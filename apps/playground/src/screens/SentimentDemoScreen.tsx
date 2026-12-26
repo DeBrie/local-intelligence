@@ -28,9 +28,9 @@ import type { ModelDefinition } from '../components';
 const SENTIMENT_MODEL: ModelDefinition = {
     id: 'distilbert-sst2',
     name: 'DistilBERT SST-2',
-    description: 'Sentiment analysis model for 3-class classification (positive, negative, neutral)',
+    description: 'Positive and negative sentiment with a low-confidence fallback',
     version: '1.0.0',
-    sizeBytes: 67_000_000,
+    sizeBytes: 267_900_000,
     format: 'onnx',
     usedBy: ['Sentiment Analysis'],
 };
@@ -59,7 +59,7 @@ export function SentimentDemoScreen() {
     } = useSentiment({
         autoInitialize: true,
         config: {
-            minConfidence: 0.5,
+            minConfidence: 0.7,
             defaultLabel: 'neutral',
             enableCaching: true,
             maxCacheSize: 100,
@@ -88,6 +88,7 @@ export function SentimentDemoScreen() {
         handleDownload,
         handleInitialize,
         handleRedownload,
+        handleCancelDownload,
     } = useModelState({
         modelId: 'distilbert-sst2',
         onDownload: handleModelDownload,
@@ -113,7 +114,7 @@ export function SentimentDemoScreen() {
             Alert.alert('Error', 'Model not ready. Please download and load the model first.');
             return;
         }
-        await analyze(inputText);
+        await analyze(inputText).catch(() => undefined); // Hook displays the error.
     };
 
     const handleGetStats = async () => {
@@ -154,7 +155,7 @@ export function SentimentDemoScreen() {
             <View style={styles.header}>
                 <Text style={styles.title}>Sentiment Analysis</Text>
                 <Text style={styles.subtitle}>
-                    On-device 3-class classification with DistilBERT ONNX model
+                    DistilBERT classifies positive and negative sentiment. Low-confidence results are labeled neutral.
                 </Text>
             </View>
 
@@ -166,6 +167,7 @@ export function SentimentDemoScreen() {
                     onDownload={handleDownload}
                     onInitialize={handleInitialize}
                     onRedownload={handleRedownload}
+                    onCancelDownload={handleCancelDownload}
                     showMetadata={true}
                     compact={false}
                 />

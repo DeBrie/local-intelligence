@@ -43,6 +43,7 @@ module.exports = withNxMetro(mergeConfig(defaultConfig, customConfig), {
   extensions: [],
   // Specify folders to watch, in addition to Nx defaults (workspace libraries and node_modules)
   watchFolders: [
+    path.resolve(workspaceRoot, 'benchmarks'),
     require('path').resolve(__dirname, '../../libs/core'),
     require('path').resolve(__dirname, '../../libs/pii'),
     require('path').resolve(__dirname, '../../libs/sentiment'),

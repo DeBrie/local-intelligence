@@ -3,9 +3,12 @@
   "compilerOptions": {
     "declaration": true,
     "outDir": "./lib/typescript",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./lib/typescript/tsconfig.build.tsbuildinfo"
   },
-  "include": ["src"],
+  "include": [
+    "src"
+  ],
   "exclude": [
     "node_modules",
     "lib",

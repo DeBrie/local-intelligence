@@ -18,22 +18,18 @@ npm install @local-intelligence/pii @local-intelligence/core
 ## Usage
 
 ```typescript
-import { initialize, downloadModel, detectPII, redactPII } from '@local-intelligence/pii';
+import { initialize, waitForModel, detectEntities, redact } from '@local-intelligence/pii';
 
-// Initialize and download model (~38MB)
-await initialize();
-await downloadModel();
-
-// Detect PII entities
-const result = await detectPII('Contact John Smith at john@email.com');
-console.log(result.entities);
-// [{ type: 'PERSON', text: 'John Smith', confidence: 0.92 },
-//  { type: 'EMAIL', text: 'john@email.com', confidence: 0.98 }]
-
-// Redact PII
-const redacted = await redactPII('Call me at 555-123-4567');
-console.log(redacted.redactedText); // 'Call me at [PHONE]'
+await initialize({ preserveLength: false });
+await waitForModel();
+const entities = await detectEntities('Contact John Smith at john@email.com');
+const result = await redact('Call me at 555-123-4567');
+console.log(result.redactedText); // 'Call me at [PHONE_NUMBER]'
 ```
+
+With ML types enabled, initialization starts the model download by default. To control downloads explicitly, set `autoDownload: false`, then call `downloadModel()` and `waitForModel()`. Regex-only configurations such as `enabledTypes: ['email_address', 'phone_number']` do not need a model.
+
+Offsets are UTF-16 indices, with an exclusive end. The ML path rejects inputs above 510 WordPiece tokens to avoid returning a partially scanned result. Split long inputs at sentence boundaries and review results before relying on redaction. Detection can miss sensitive data. Results also include the original text.
 
 ## Supported Entity Types
 

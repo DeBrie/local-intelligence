@@ -30,45 +30,40 @@ jest.mock('react-native', () => ({
   },
 }));
 
-import {
-  initialize,
-  getDeviceCapabilities,
-  getModelStatus,
-  downloadModel,
-  cancelDownload,
-  deleteModel,
-  clearModelCache,
-  getCacheSize,
-  isReady,
-  getConfig,
-} from '../LocalIntelligenceCore';
-import { InitializationError, ModelDownloadError } from '../errors';
+let errors: typeof import('../errors');
 
 describe('@local-intelligence/core', () => {
+  let api: typeof import('../LocalIntelligenceCore');
+  let features: typeof import('../featureModel');
   const mockNativeModule = NativeModules.LocalIntelligenceCore;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.isolateModules(() => {
+      api = require('../LocalIntelligenceCore');
+      features = require('../featureModel');
+      errors = require('../errors');
+    });
   });
 
   describe('initialize', () => {
     it('should initialize with default config', async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
 
-      await initialize();
+      await api.initialize();
 
       expect(mockNativeModule.initialize).toHaveBeenCalledWith(
         expect.stringContaining(
           '"cdnBaseUrl":"https://cdn.localintelligence.dev/models"',
         ),
       );
-      expect(isReady()).toBe(true);
+      expect(api.isReady()).toBe(true);
     });
 
     it('should initialize with custom config', async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
 
-      await initialize({
+      await api.initialize({
         cdnBaseUrl: 'https://custom.cdn.com/models',
         maxConcurrentDownloads: 4,
         enableLogging: true,
@@ -82,14 +77,16 @@ describe('@local-intelligence/core', () => {
     it('should throw InitializationError on failure', async () => {
       mockNativeModule.initialize.mockRejectedValue(new Error('Native error'));
 
-      await expect(initialize()).rejects.toThrow(InitializationError);
+      await expect(api.initialize()).rejects.toThrow(
+        errors.InitializationError,
+      );
     });
 
     it('should not reinitialize if already initialized', async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
 
-      await initialize();
-      await initialize();
+      await api.initialize();
+      await api.initialize();
 
       expect(mockNativeModule.initialize).toHaveBeenCalledTimes(1);
     });
@@ -98,7 +95,7 @@ describe('@local-intelligence/core', () => {
   describe('getDeviceCapabilities', () => {
     beforeEach(async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
-      await initialize();
+      await api.initialize();
     });
 
     it('should return device capabilities', async () => {
@@ -116,7 +113,7 @@ describe('@local-intelligence/core', () => {
         JSON.stringify(mockCapabilities),
       );
 
-      const capabilities = await getDeviceCapabilities();
+      const capabilities = await api.getDeviceCapabilities();
 
       expect(capabilities).toEqual(mockCapabilities);
       expect(capabilities.platform).toBe('android');
@@ -127,7 +124,7 @@ describe('@local-intelligence/core', () => {
   describe('getModelStatus', () => {
     beforeEach(async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
-      await initialize();
+      await api.initialize();
     });
 
     it('should return not_downloaded status for new model', async () => {
@@ -135,7 +132,7 @@ describe('@local-intelligence/core', () => {
         JSON.stringify({ state: 'not_downloaded' }),
       );
 
-      const status = await getModelStatus('bert-small-pii');
+      const status = await api.getModelStatus('bert-small-pii');
 
       expect(status.state).toBe('not_downloaded');
     });
@@ -149,7 +146,7 @@ describe('@local-intelligence/core', () => {
         }),
       );
 
-      const status = await getModelStatus('bert-small-pii');
+      const status = await api.getModelStatus('bert-small-pii');
 
       expect(status.state).toBe('ready');
       if (status.state === 'ready') {
@@ -162,7 +159,7 @@ describe('@local-intelligence/core', () => {
   describe('downloadModel', () => {
     beforeEach(async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
-      await initialize();
+      await api.initialize();
     });
 
     it('should download model and return path', async () => {
@@ -173,7 +170,7 @@ describe('@local-intelligence/core', () => {
         }),
       );
 
-      const path = await downloadModel('bert-small-pii');
+      const path = await api.downloadModel('bert-small-pii');
 
       expect(path).toBe('/data/models/bert-small-pii.onnx');
       expect(mockNativeModule.downloadModel).toHaveBeenCalledWith(
@@ -186,20 +183,20 @@ describe('@local-intelligence/core', () => {
         JSON.stringify({ error: 'Network error' }),
       );
 
-      await expect(downloadModel('bert-small-pii')).rejects.toThrow(
-        ModelDownloadError,
-      );
+      await expect(
+        api.downloadModel('bert-small-pii', { maxRetries: 0 }),
+      ).rejects.toThrow(errors.ModelDownloadError);
     });
 
     it('should call progress callback during download', async () => {
-      const mockEmitter = new NativeEventEmitter(mockNativeModule);
       mockNativeModule.downloadModel.mockResolvedValue(
         JSON.stringify({ path: '/data/models/bert-small-pii.onnx' }),
       );
 
       const onProgress = jest.fn();
-      await downloadModel('bert-small-pii', onProgress);
+      await api.downloadModel('bert-small-pii', onProgress);
 
+      const mockEmitter = jest.mocked(NativeEventEmitter).mock.results[0].value;
       expect(mockEmitter.addListener).toHaveBeenCalledWith(
         'LocalIntelligenceDownloadProgress',
         expect.any(Function),
@@ -207,16 +204,141 @@ describe('@local-intelligence/core', () => {
     });
   });
 
+  describe('shared transfers', () => {
+    beforeEach(async () => {
+      mockNativeModule.initialize.mockResolvedValue(true);
+      await Promise.all([
+        api.initialize({ cdnBaseUrl: 'https://test.example/models' }),
+        api.initialize(),
+      ]);
+    });
+
+    it('surfaces a native load failure without waiting for the timeout', async () => {
+      const native = {
+        getModelStatus: jest
+          .fn()
+          .mockResolvedValue(
+            JSON.stringify({
+              isModelReady: false,
+              error: 'Invalid ONNX graph',
+            }),
+          ),
+        notifyModelDownloaded: jest.fn(),
+      };
+      const feature = features.createFeatureModel('bert-small-pii', native);
+      await expect(feature.waitForModel(0)).rejects.toThrow(
+        'Invalid ONNX graph',
+      );
+    });
+
+    it('reloads a cached model after native memory eviction', async () => {
+      const native = {
+        getModelStatus: jest
+          .fn()
+          .mockResolvedValueOnce(
+            JSON.stringify({ isModelReady: false, isModelLoading: false }),
+          )
+          .mockResolvedValue(JSON.stringify({ isModelReady: true })),
+        notifyModelDownloaded: jest.fn(),
+      };
+      const feature = features.createFeatureModel('bert-small-pii', native);
+      mockNativeModule.getModelStatus.mockResolvedValue(
+        JSON.stringify({ state: 'ready', path: '/cache/pii' }),
+      );
+      await feature.connect(false);
+      await feature.waitForModel(1000);
+      expect(native.notifyModelDownloaded).toHaveBeenCalledTimes(2);
+      feature.disconnect();
+    });
+
+    it('coalesces requests, filters progress and releases every listener', async () => {
+      expect(mockNativeModule.initialize).toHaveBeenCalledTimes(1);
+      expect(api.getConfig().cdnBaseUrl).toBe('https://test.example/models');
+      mockNativeModule.downloadModel.mockResolvedValue(
+        JSON.stringify({ path: '/cache/one' }),
+      );
+      const progress = jest.fn();
+      const requests = [
+        api.downloadModel('one', progress),
+        api.downloadModel('one', jest.fn()),
+      ];
+      const emitter = jest.mocked(NativeEventEmitter).mock.results[0].value;
+      const callback = emitter.addListener.mock.calls[0][1];
+      callback({ modelId: 'other', progress: 0 });
+      callback({ modelId: 'one', progress: 0.5 });
+      expect(progress).toHaveBeenCalledTimes(1);
+      expect(await Promise.all(requests)).toEqual(['/cache/one', '/cache/one']);
+      expect(mockNativeModule.downloadModel).toHaveBeenCalledTimes(1);
+      for (const listener of emitter.addListener.mock.results)
+        expect(listener.value.remove).toHaveBeenCalledTimes(1);
+    });
+
+    it('limits concurrent requests and cancels queued models before native work', async () => {
+      let release!: (value: string) => void;
+      mockNativeModule.downloadModel
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              release = resolve;
+            }),
+        )
+        .mockResolvedValue(JSON.stringify({ path: '/cache/ok' }));
+      const first = api.downloadModel('first');
+      const second = api.downloadModel('second');
+      const third = api.downloadModel('third');
+      const fourth = api.downloadModel('fourth');
+      const rejected = expect(third).rejects.toThrow('cancelled');
+      expect(mockNativeModule.downloadModel).toHaveBeenCalledTimes(2);
+      const status = api.getModelStatus('third');
+      await api.cancelDownload('third');
+      expect(await status).toEqual({ state: 'downloading', progress: 0 });
+      await rejected;
+      expect(mockNativeModule.cancelDownload).not.toHaveBeenCalled();
+      release(JSON.stringify({ path: '/cache/first' }));
+      await Promise.all([first, second, fourth]);
+      expect(
+        mockNativeModule.downloadModel.mock.calls.map(([id]: string[]) => id),
+      ).toEqual(['first', 'second', 'fourth']);
+    });
+
+    it('cancels the retry delay without restarting the transfer', async () => {
+      mockNativeModule.downloadModel.mockRejectedValue(new Error('offline'));
+      mockNativeModule.cancelDownload.mockResolvedValue(false);
+      const pending = api.downloadModel('one', { retryDelayMs: 60000 });
+      const rejected = expect(pending).rejects.toThrow('cancelled');
+      await Promise.resolve();
+      expect(await api.cancelDownload('one')).toBe(true);
+      await rejected;
+      expect(mockNativeModule.downloadModel).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects invalid IDs before reaching the filesystem', async () => {
+      await expect(api.deleteModel('../invalid')).rejects.toThrow(
+        'Invalid model identifier',
+      );
+      expect(mockNativeModule.deleteModel).not.toHaveBeenCalled();
+    });
+
+    it('removes a model completion subscription when its owner disconnects', () => {
+      const stop = api.onModelDownloaded(jest.fn());
+      const emitter = jest.mocked(NativeEventEmitter).mock.results[0].value;
+      stop();
+      expect(
+        emitter.addListener.mock.results[0].value.remove,
+      ).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('cancelDownload', () => {
     beforeEach(async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
-      await initialize();
+      await api.initialize();
     });
 
     it('should cancel active download', async () => {
       mockNativeModule.cancelDownload.mockResolvedValue(true);
 
-      const result = await cancelDownload('bert-small-pii');
+      const result = await api.cancelDownload('bert-small-pii');
 
       expect(result).toBe(true);
       expect(mockNativeModule.cancelDownload).toHaveBeenCalledWith(
@@ -227,7 +349,7 @@ describe('@local-intelligence/core', () => {
     it('should return false if no active download', async () => {
       mockNativeModule.cancelDownload.mockResolvedValue(false);
 
-      const result = await cancelDownload('nonexistent-model');
+      const result = await api.cancelDownload('nonexistent-model');
 
       expect(result).toBe(false);
     });
@@ -236,13 +358,13 @@ describe('@local-intelligence/core', () => {
   describe('deleteModel', () => {
     beforeEach(async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
-      await initialize();
+      await api.initialize();
     });
 
     it('should delete downloaded model', async () => {
       mockNativeModule.deleteModel.mockResolvedValue(true);
 
-      const result = await deleteModel('bert-small-pii');
+      const result = await api.deleteModel('bert-small-pii');
 
       expect(result).toBe(true);
     });
@@ -251,13 +373,13 @@ describe('@local-intelligence/core', () => {
   describe('clearModelCache', () => {
     beforeEach(async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
-      await initialize();
+      await api.initialize();
     });
 
     it('should clear all cached models', async () => {
       mockNativeModule.clearModelCache.mockResolvedValue(undefined);
 
-      await clearModelCache();
+      await api.clearModelCache();
 
       expect(mockNativeModule.clearModelCache).toHaveBeenCalled();
     });
@@ -266,13 +388,13 @@ describe('@local-intelligence/core', () => {
   describe('getCacheSize', () => {
     beforeEach(async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
-      await initialize();
+      await api.initialize();
     });
 
     it('should return cache size in bytes', async () => {
       mockNativeModule.getCacheSize.mockResolvedValue(83000000);
 
-      const size = await getCacheSize();
+      const size = await api.getCacheSize();
 
       expect(size).toBe(83000000);
     });
@@ -282,12 +404,12 @@ describe('@local-intelligence/core', () => {
     it('should return current config', async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
 
-      await initialize({
+      await api.initialize({
         cdnBaseUrl: 'https://test.cdn.com',
         enableLogging: true,
       });
 
-      const config = getConfig();
+      const config = api.getConfig();
 
       expect(config.cdnBaseUrl).toBe('https://test.cdn.com');
       expect(config.enableLogging).toBe(true);

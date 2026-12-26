@@ -2,7 +2,6 @@ package com.localintelligence.core
 
 import android.app.ActivityManager
 import android.content.Context
-import android.content.res.AssetManager
 import android.os.Build
 import com.facebook.react.bridge.*
 import com.facebook.react.module.annotations.ReactModule
@@ -24,10 +23,12 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
     }
 
     private var config: CoreConfig? = null
-    private val modelCache = java.util.concurrent.ConcurrentHashMap<String, ModelStatus>()
-    private val activeDownloads = mutableMapOf<String, Job>()
+    private val activeDownloads = java.util.concurrent.ConcurrentHashMap<String, Job>()
+    private val progress = java.util.concurrent.ConcurrentHashMap<String, Double>()
+    private val cacheLock = Any()
+    private val tokenizerModels = setOf("bert-small-pii", "distilbert-sst2", "minilm-l6-v2")
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private var listenerCount = 0
+    @Volatile private var listenerCount = 0
 
     override fun getName(): String = NAME
 
@@ -36,7 +37,7 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
         try {
             val json = JSONObject(configJson)
             config = CoreConfig(
-                modelCacheDir = json.optString("modelCacheDir", null),
+                modelCacheDir = json.optString("modelCacheDir").takeIf { it.isNotBlank() },
                 cdnBaseUrl = json.optString("cdnBaseUrl", "https://cdn.localintelligence.dev/models"),
                 maxConcurrentDownloads = json.optInt("maxConcurrentDownloads", 2),
                 enableLogging = json.optBoolean("enableLogging", false)
@@ -70,22 +71,18 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
     @ReactMethod
     fun getModelStatus(modelId: String, promise: Promise) {
         try {
-            val status = when {
-                modelCache.containsKey(modelId) -> modelCache[modelId]!!
-                activeDownloads.containsKey(modelId) -> ModelStatus("downloading", 0.0, null, null, null)
-                else -> {
-                    val path = getModelPath(modelId)
-                    if (path != null && File(path).exists()) {
-                        val size = File(path).length()
-                        ModelStatus("ready", null, size, path, null).also {
-                            modelCache[modelId] = it
-                        }
-                    } else {
-                        ModelStatus("not_downloaded", null, null, null, null)
+            val status = synchronized(cacheLock) {
+                val path = if (activeDownloads.containsKey(modelId)) null else getModelPath(modelId)
+                when {
+                    activeDownloads.containsKey(modelId) -> ModelStatus("downloading", progress[modelId] ?: 0.0, null, null, null)
+                    path != null -> {
+                        val file = File(path)
+                        val size = file.length() + File(file.parentFile, "model.onnx.data").length()
+                        ModelStatus("ready", null, size, path, null)
                     }
+                    else -> ModelStatus("not_downloaded", null, null, null, null)
                 }
             }
-            
             promise.resolve(status.toJson().toString())
         } catch (e: Exception) {
             promise.reject("ENCODE_ERROR", "Failed to encode status", e)
@@ -100,162 +97,179 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
             return
         }
 
-        val job = scope.launch {
+        if (!modelId.matches(Regex("[a-zA-Z0-9_-][a-zA-Z0-9_.-]*"))) {
+            promise.reject("INVALID_INPUT", "Invalid model identifier")
+            return
+        }
+        // Register before launching, including metadata and vocabulary requests.
+        val job = Job(scope.coroutineContext[Job])
+        if (activeDownloads.putIfAbsent(modelId, job) != null) {
+            job.complete()
+            promise.reject("BUSY", "Download already active")
+            return
+        }
+        scope.launch(job, start = CoroutineStart.UNDISPATCHED) {
+            var staging: File? = null
             try {
-                // First fetch metadata to determine model format
-                val metadataUrl = URL("${cfg.cdnBaseUrl}/$modelId/latest/metadata.json")
-                val metadataConnection = metadataUrl.openConnection() as HttpURLConnection
-                metadataConnection.requestMethod = "GET"
-                metadataConnection.connect()
-                
-                val metadataJson = metadataConnection.inputStream.bufferedReader().use { it.readText() }
-                val metadata = JSONObject(metadataJson)
-                metadataConnection.disconnect()
-                
-                // Determine file name based on format in metadata
+                yield()
+                ensureActive()
+                val root = File(requireNotNull(getCacheDirectory()))
+                val dir = File(root, ".$modelId-${java.util.UUID.randomUUID()}.partial")
+                check(dir.mkdirs()) { "Could not create download directory" }
+                staging = dir
+                val base = "${cfg.cdnBaseUrl.trimEnd('/')}/$modelId/latest"
+                val metadataFile = File(dir, "$modelId.metadata.json")
+                fetch("$base/metadata.json", metadataFile)
+                val metadata = JSONObject(metadataFile.readText())
                 val format = metadata.optString("format", "tflite")
-                val fileName = when (format) {
+                val filename = when (format) {
                     "onnx" -> "model.onnx"
                     "tflite" -> "android.tflite"
-                    else -> "android.tflite"
+                    else -> error("Unsupported model format: $format")
                 }
-                val fileExtension = when (format) {
-                    "onnx" -> ".onnx"
-                    else -> ".tflite"
+                val model = File(dir, "$modelId.$format")
+                fetch("$base/$filename", model, modelId)
+                val size = metadata.optLong("size_bytes", 0)
+                check(model.length() >= 1024 && (size == 0L || model.length() == size)) {
+                    "Invalid $filename size: ${model.length()} (expected $size)"
                 }
-                
-                val urlString = "${cfg.cdnBaseUrl}/$modelId/latest/$fileName"
-                val url = URL(urlString)
-                val connection = url.openConnection() as HttpURLConnection
-                connection.requestMethod = "GET"
-                connection.connect()
-
-                val totalBytes = connection.contentLength.toLong()
-                val expectedSize = metadata.optLong("size_bytes", 0)
-                val cacheDir = getCacheDirectory() ?: throw Exception("Failed to get cache directory")
-                val destPath = File(cacheDir, "$modelId$fileExtension").absolutePath
-                val destFile = File(destPath)
-                destFile.parentFile?.mkdirs()
-
-                var bytesDownloaded = 0L
-                val buffer = ByteArray(8192)
-
-                connection.inputStream.use { input ->
-                    FileOutputStream(destFile).use { output ->
-                        var bytesRead: Int
-                        while (input.read(buffer).also { bytesRead = it } != -1) {
-                            output.write(buffer, 0, bytesRead)
-                            bytesDownloaded += bytesRead
-                            
-                            if (listenerCount > 0) {
-                                val progress = if (totalBytes > 0) bytesDownloaded.toDouble() / totalBytes else 0.0
-                                sendDownloadProgress(modelId, bytesDownloaded, totalBytes, progress)
-                            }
+                val sha = metadata.optString("sha256").ifEmpty {
+                    if (metadata.optString("checksum_algorithm") == "sha256") metadata.optString("checksum") else ""
+                }
+                check(sha.isEmpty() || calculateSHA256(model).equals(sha, true)) { "Checksum verification failed" }
+                // The exported ONNX graph references this exact sibling name.
+                if (format == "onnx" && usesExternalWeights(model)) {
+                    fetch("$base/model.onnx.data", File(dir, "model.onnx.data"), modelId)
+                }
+                fetch("$base/vocab.txt", File(dir, "$modelId.vocab.txt"), optional = modelId !in tokenizerModels)
+                val dest = File(root, "$modelId.model")
+                synchronized(cacheLock) {
+                    ensureActive()
+                    val backup = File(root, "$modelId.previous")
+                    for (candidate in listOf(dest, backup)) {
+                        check(!candidate.exists() || File(candidate, "$modelId.metadata.json").isFile) {
+                            "Refusing to overwrite an unrelated cache entry"
                         }
                     }
-                }
-                
-                // Validate downloaded file size
-                val actualSize = destFile.length()
-                if (expectedSize > 0 && actualSize != expectedSize) {
-                    destFile.delete()
-                    throw Exception("Model file size mismatch: expected $expectedSize bytes, got $actualSize bytes")
-                }
-                
-                // Validate minimum file size (models should be at least 1KB)
-                if (actualSize < 1024) {
-                    destFile.delete()
-                    throw Exception("Downloaded model file is too small: $actualSize bytes")
-                }
-                
-                // Verify SHA256 checksum if provided
-                val expectedChecksum = metadata.optString("sha256", null)
-                if (expectedChecksum != null && expectedChecksum.isNotEmpty()) {
-                    val actualChecksum = calculateSHA256(destFile)
-                    if (!actualChecksum.equals(expectedChecksum, ignoreCase = true)) {
-                        destFile.delete()
-                        throw Exception("Checksum verification failed: expected $expectedChecksum, got $actualChecksum")
+                    if (backup.exists()) check(backup.deleteRecursively())
+                    if (dest.exists()) check(dest.renameTo(backup))
+                    if (!dir.renameTo(dest)) {
+                        backup.renameTo(dest)
+                        error("Failed to install model")
                     }
+                    backup.deleteRecursively()
+                    deleteLegacy(root, modelId)
+                    activeDownloads.remove(modelId, job)
                 }
-                
-                // Also save metadata locally
-                val metadataPath = File(cacheDir, "$modelId.metadata.json")
-                metadataPath.writeText(metadataJson)
-                
-                // Download vocab.txt if available (for tokenizer)
-                try {
-                    val vocabUrl = URL("${cfg.cdnBaseUrl}/$modelId/latest/vocab.txt")
-                    val vocabConnection = vocabUrl.openConnection() as HttpURLConnection
-                    vocabConnection.requestMethod = "GET"
-                    vocabConnection.connect()
-                    
-                    if (vocabConnection.responseCode == 200) {
-                        val vocabPath = File(cacheDir, "$modelId.vocab.txt")
-                        vocabConnection.inputStream.use { input ->
-                            FileOutputStream(vocabPath).use { output ->
-                                input.copyTo(output)
-                            }
-                        }
-                    }
-                    vocabConnection.disconnect()
-                } catch (e: Exception) {
-                    // Vocab download is optional, continue without it
-                }
-
-                val status = ModelStatus("ready", null, destFile.length(), destPath, null)
-                modelCache[modelId] = status
-                activeDownloads.remove(modelId)
-                
-                // Emit model downloaded event for other modules to listen
+                val path = File(dest, model.name).absolutePath
                 if (listenerCount > 0) {
                     val params = Arguments.createMap().apply {
                         putString("modelId", modelId)
-                        putString("path", destPath)
+                        putString("path", path)
                         putString("format", format)
                     }
-                    withContext(Dispatchers.Main) {
-                        reactApplicationContext
-                            .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
-                            .emit("LocalIntelligenceModelDownloaded", params)
-                    }
+                    reactApplicationContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                        .emit("LocalIntelligenceModelDownloaded", params)
                 }
-
-                withContext(Dispatchers.Main) {
-                    promise.resolve(JSONObject().put("path", destPath).put("format", format).toString())
-                }
+                promise.resolve(JSONObject().put("path", path).put("format", format).toString())
             } catch (e: Exception) {
-                activeDownloads.remove(modelId)
-                withContext(Dispatchers.Main) {
-                    promise.reject("DOWNLOAD_ERROR", e.message ?: "Unknown download error", e)
-                }
+                activeDownloads.remove(modelId, job)
+                promise.reject("DOWNLOAD_ERROR", if (isActive) e.message else "Download cancelled", e)
+            } finally {
+                staging?.deleteRecursively()
+                progress.remove(modelId)
+                job.complete()
             }
         }
+    }
 
-        activeDownloads[modelId] = job
+    private suspend fun fetch(url: String, dest: File, id: String? = null, optional: Boolean = false) {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 15000
+            connection.readTimeout = 30000
+            val code = connection.responseCode
+            if (optional && code == 404) return
+            check(code == 200) { "HTTP $code downloading ${url.substringAfterLast('/')}" }
+            val total = connection.contentLengthLong
+            var received = 0L
+            val buffer = ByteArray(65536)
+            connection.inputStream.use { input ->
+                dest.outputStream().use { output ->
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                        received += count
+                        if (id != null && total > 0) {
+                            val fraction = received.toDouble() / total
+                            progress[id] = fraction
+                            if (listenerCount > 0) sendDownloadProgress(id, received, total, fraction)
+                        }
+                    }
+                }
+            }
+            check(received > 0 && (total <= 0 || total == received)) { "Incomplete ${dest.name}" }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun usesExternalWeights(file: File): Boolean {
+        val marker = "model.onnx.data".toByteArray()
+        file.inputStream().buffered().use { stream ->
+            var matched = 0
+            while (true) {
+                val byte = stream.read()
+                if (byte < 0) return false
+                matched = when (byte) {
+                    marker[matched].toInt() -> matched + 1
+                    marker[0].toInt() -> 1
+                    else -> 0
+                }
+                if (matched == marker.size) return true
+            }
+        }
     }
 
     @ReactMethod
     fun cancelDownload(modelId: String, promise: Promise) {
-        val job = activeDownloads[modelId]
-        if (job != null) {
-            job.cancel()
-            activeDownloads.remove(modelId)
-            promise.resolve(true)
-        } else {
-            promise.resolve(false)
+        synchronized(cacheLock) {
+            val job = activeDownloads[modelId]
+            job?.cancel()
+            promise.resolve(job != null)
         }
+    }
+
+    private fun deleteLegacy(root: File, id: String): Boolean {
+        var deleted = false
+        for (ext in listOf("onnx", "tflite", "metadata.json", "vocab.txt")) {
+            val file = File(root, "$id.$ext")
+            if (file.isFile) {
+                check(file.delete())
+                deleted = true
+            }
+        }
+        return deleted
     }
 
     @ReactMethod
     fun deleteModel(modelId: String, promise: Promise) {
         try {
-            val path = getModelPath(modelId)
-            if (path != null && File(path).exists()) {
-                File(path).delete()
-                modelCache.remove(modelId)
-                promise.resolve(true)
-            } else {
-                promise.resolve(false)
+            require(modelId.matches(Regex("[a-zA-Z0-9_-][a-zA-Z0-9_.-]*")))
+            synchronized(cacheLock) {
+                activeDownloads[modelId]?.cancel()
+                val root = File(requireNotNull(getCacheDirectory()))
+                var deleted = deleteLegacy(root, modelId)
+                for (suffix in listOf("model", "previous")) {
+                    val dir = File(root, "$modelId.$suffix")
+                    if (dir.isDirectory && File(dir, "$modelId.metadata.json").isFile) {
+                        check(dir.deleteRecursively())
+                        deleted = true
+                    }
+                }
+                promise.resolve(deleted)
             }
         } catch (e: Exception) {
             promise.reject("DELETE_ERROR", "Failed to delete model", e)
@@ -265,12 +279,20 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
     @ReactMethod
     fun clearModelCache(promise: Promise) {
         try {
-            val cacheDir = getCacheDirectory()
-            if (cacheDir != null) {
-                File(cacheDir).deleteRecursively()
-                File(cacheDir).mkdirs()
+            synchronized(cacheLock) {
+                activeDownloads.values.forEach { it.cancel() }
+                val root = File(requireNotNull(getCacheDirectory()))
+                for (file in root.listFiles().orEmpty()) {
+                    val id = file.name.substringBeforeLast(".")
+                    if (file.extension in listOf("model", "previous") && File(file, "$id.metadata.json").isFile) {
+                        check(file.deleteRecursively())
+                    } else if (file.name.endsWith(".metadata.json")) {
+                        deleteLegacy(root, file.name.removeSuffix(".metadata.json"))
+                    } else if (config?.modelCacheDir == null && file.isFile) {
+                        check(file.delete())
+                    }
+                }
             }
-            modelCache.clear()
             promise.resolve(true)
         } catch (e: Exception) {
             promise.reject("CLEAR_ERROR", "Failed to clear cache", e)
@@ -301,7 +323,7 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
                 return
             }
             
-            val metadataFile = File(cacheDir, "$modelId.metadata.json")
+            val metadataFile = File(cacheDir, "$modelId.model/$modelId.metadata.json").takeIf { it.isFile } ?: File(cacheDir, "$modelId.metadata.json")
             if (!metadataFile.exists()) {
                 promise.reject("METADATA_NOT_FOUND", "No local metadata found for model $modelId")
                 return
@@ -353,20 +375,22 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
 
     private fun getModelPath(modelId: String): String? {
         val cacheDir = getCacheDirectory() ?: return null
-        // Check for both formats in cache
-        val onnxFile = File(cacheDir, "$modelId.onnx")
-        if (onnxFile.exists()) return onnxFile.absolutePath
-        val tfliteFile = File(cacheDir, "$modelId.tflite")
-        if (tfliteFile.exists()) return tfliteFile.absolutePath
-        
-        // Check for bundled model in assets and extract if available
-        val bundledPath = extractBundledModelIfExists(modelId)
-        if (bundledPath != null) return bundledPath
-        
-        // Default to tflite for new downloads
-        return tfliteFile.absolutePath
+        val dir = File(cacheDir, "$modelId.model")
+        val backup = File(cacheDir, "$modelId.previous")
+        if (!dir.exists() && backup.exists()) backup.renameTo(dir)
+        for (root in listOf(dir, File(cacheDir))) {
+            for (ext in listOf("onnx", "tflite")) {
+                val file = File(root, "$modelId.$ext")
+                if (!file.isFile || file.length() < 1024) continue
+                if (modelId in tokenizerModels && File(root, "$modelId.vocab.txt").length() == 0L) continue
+                if (ext == "onnx" && file.length() < 1048576 && usesExternalWeights(file) &&
+                    File(root, "model.onnx.data").length() == 0L) continue
+                return file.absolutePath
+            }
+        }
+        return extractBundledModelIfExists(modelId)
     }
-    
+
     private fun extractBundledModelIfExists(modelId: String): String? {
         val cacheDir = getCacheDirectory() ?: return null
         val assets = reactApplicationContext.assets
@@ -445,7 +469,7 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
     private fun getSupportedDelegates(): org.json.JSONArray {
         val delegates = org.json.JSONArray()
         delegates.put("cpu")
-        delegates.put("gpu")
+        if (checkGPUAvailability()) delegates.put("gpu")
         if (checkNNAPIAvailability()) {
             delegates.put("nnapi")
         }

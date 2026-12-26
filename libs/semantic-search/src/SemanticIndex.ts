@@ -1,4 +1,6 @@
+import type { DB, Transaction } from '@op-engineering/op-sqlite';
 import {
+  defaultDimensions,
   generateEmbedding,
   generateEmbeddingBatch,
 } from './LocalIntelligenceSemanticSearch';
@@ -17,7 +19,8 @@ export interface SemanticIndexOptions {
 }
 
 export class SemanticIndex {
-  private db: any = null;
+  private db!: DB;
+  private cosine = false;
   private tableName: string;
   private embeddingDimensions: number;
   private databasePath: string;
@@ -26,7 +29,14 @@ export class SemanticIndex {
   constructor(options: SemanticIndexOptions) {
     this.databasePath = options.databasePath;
     this.tableName = options.tableName ?? 'semantic_index';
-    this.embeddingDimensions = options.embeddingDimensions ?? 384;
+    this.embeddingDimensions = options.embeddingDimensions ?? defaultDimensions;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(this.tableName))
+      throw new Error('Invalid table name');
+    if (
+      !Number.isSafeInteger(this.embeddingDimensions) ||
+      this.embeddingDimensions < 1
+    )
+      throw new Error('Invalid embedding dimensions');
   }
 
   async initialize(): Promise<void> {
@@ -55,17 +65,77 @@ export class SemanticIndex {
       // sqlite-vec virtual table uses rowid by default
       await this.db.execute(`
         CREATE VIRTUAL TABLE IF NOT EXISTS ${this.tableName}_vec USING vec0(
-          embedding float[${this.embeddingDimensions}]
+          embedding float[${this.embeddingDimensions}] distance_metric=cosine
         )
       `);
 
+      const schema = await this.db.execute(
+        'SELECT sql FROM sqlite_master WHERE name = ? COLLATE NOCASE',
+        [`${this.tableName}_vec`],
+      );
+      const sql = String(schema.rows[0]?.sql);
+      const width = sql.match(/float\[(\d+)\]/i);
+      if (width && Number(width[1]) !== this.embeddingDimensions) {
+        throw new Error(
+          `Index has ${width[1]} dimensions, expected ${this.embeddingDimensions}. Rebuild it with the current model.`,
+        );
+      }
+      this.cosine = /distance_metric\s*=\s*cosine/i.test(sql);
       this.isInitialized = true;
     } catch (error) {
+      this.db?.close();
       throw new Error(
         `Failed to initialize SemanticIndex: ${error instanceof Error ? error.message : String(error)}. ` +
           'Make sure @op-engineering/op-sqlite is installed with sqlite-vec extension.',
       );
     }
+  }
+
+  private vector(values: number[]): string {
+    if (
+      values.length !== this.embeddingDimensions ||
+      !values.every(Number.isFinite) ||
+      !values.some((v) => v !== 0)
+    ) {
+      throw new Error(
+        `Expected a nonzero vector of ${this.embeddingDimensions} finite numbers`,
+      );
+    }
+    return JSON.stringify(values);
+  }
+
+  private async write(
+    tx: Transaction,
+    entry: IndexEntry,
+    values: number[],
+    skip?: boolean,
+  ): Promise<boolean> {
+    const table = this.tableName;
+    const existing = await tx.execute(
+      `SELECT rowid FROM ${table} WHERE doc_id=?`,
+      [entry.id],
+    );
+    const old = existing.rows[0]?.rowid;
+    if (old != null && skip) return false;
+    const vector = this.vector(values);
+    const metadata = entry.metadata ? JSON.stringify(entry.metadata) : null;
+    if (old != null) {
+      await tx.execute(`DELETE FROM ${table}_vec WHERE rowid=?`, [old]);
+      await tx.execute(
+        `UPDATE ${table} SET text=?, embedding=?, metadata=? WHERE rowid=?`,
+        [entry.text, vector, metadata, old],
+      );
+    } else {
+      await tx.execute(
+        `INSERT INTO ${table}(doc_id,text,embedding,metadata) VALUES(?,?,?,?)`,
+        [entry.id, entry.text, vector, metadata],
+      );
+    }
+    await tx.execute(
+      `INSERT INTO ${table}_vec(rowid,embedding) SELECT rowid,embedding FROM ${table} WHERE doc_id=?`,
+      [entry.id],
+    );
+    return true;
   }
 
   async add(
@@ -74,106 +144,44 @@ export class SemanticIndex {
     options: AddEntryOptions = {},
   ): Promise<void> {
     this.ensureInitialized();
-
-    if (options.skipDuplicates) {
-      const existing = await this.db.execute(
-        `SELECT doc_id FROM ${this.tableName} WHERE doc_id = ?`,
-        [id],
+    if (options.skipDuplicates && (await this.getEntry(id))) return;
+    const { embedding } = await generateEmbedding(text);
+    await this.db.transaction(async (tx) => {
+      await this.write(
+        tx,
+        { id, text, metadata: options.metadata },
+        embedding,
+        options.skipDuplicates,
       );
-      const rows = existing.rows?._array || existing.rows || [];
-      if (rows.length > 0) {
-        return;
-      }
-    }
-
-    const embeddingResult = await generateEmbedding(text);
-    const embeddingJson = JSON.stringify(embeddingResult.embedding);
-    const metadataJson = options.metadata
-      ? JSON.stringify(options.metadata)
-      : null;
-
-    // Insert into main table and get rowid
-    await this.db.execute(
-      `INSERT OR REPLACE INTO ${this.tableName} (doc_id, text, embedding, metadata) VALUES (?, ?, ?, ?)`,
-      [id, text, embeddingJson, metadataJson],
-    );
-
-    // Get the rowid for the vec table
-    const rowResult = await this.db.execute(
-      `SELECT rowid FROM ${this.tableName} WHERE doc_id = ?`,
-      [id],
-    );
-    const rowid =
-      rowResult.rows?._array?.[0]?.rowid ?? rowResult.rows?.[0]?.rowid;
-
-    // Insert into vec table with matching rowid
-    await this.db.execute(
-      `INSERT OR REPLACE INTO ${this.tableName}_vec (rowid, embedding) VALUES (?, ?)`,
-      [rowid, embeddingJson],
-    );
+    });
   }
 
   async addBatch(
-    entries: Array<{
-      id: string;
-      text: string;
-      metadata?: Record<string, unknown>;
-    }>,
+    entries: IndexEntry[],
     options: { skipDuplicates?: boolean } = {},
   ): Promise<{ added: number; skipped: number }> {
     this.ensureInitialized();
-
-    const texts = entries.map((e) => e.text);
-    const batchResult = await generateEmbeddingBatch(texts);
-
+    if (!entries.length) return { added: 0, skipped: 0 };
+    const { embeddings } = await generateEmbeddingBatch(
+      entries.map((e) => e.text),
+    );
+    if (embeddings.length !== entries.length)
+      throw new Error('Incomplete embedding batch');
     let added = 0;
-    let skipped = 0;
-
-    for (let i = 0; i < entries.length; i++) {
-      const entry = entries[i];
-      const embedding = batchResult.embeddings[i].embedding;
-
-      if (options.skipDuplicates) {
-        const existing = await this.db.execute(
-          `SELECT doc_id FROM ${this.tableName} WHERE doc_id = ?`,
-          [entry.id],
-        );
-        const existingRows = existing.rows?._array || existing.rows || [];
-        if (existingRows.length > 0) {
-          skipped++;
-          continue;
-        }
+    await this.db.transaction(async (tx) => {
+      for (const [index, entry] of entries.entries()) {
+        if (
+          await this.write(
+            tx,
+            entry,
+            embeddings[index].embedding,
+            options.skipDuplicates,
+          )
+        )
+          added++;
       }
-
-      const embeddingJson = JSON.stringify(embedding);
-      const metadataJson = entry.metadata
-        ? JSON.stringify(entry.metadata)
-        : null;
-
-      // Insert into main table
-      await this.db.execute(
-        `INSERT OR REPLACE INTO ${this.tableName} (doc_id, text, embedding, metadata) VALUES (?, ?, ?, ?)`,
-        [entry.id, entry.text, embeddingJson, metadataJson],
-      );
-
-      // Get the rowid for the vec table
-      const rowResult = await this.db.execute(
-        `SELECT rowid FROM ${this.tableName} WHERE doc_id = ?`,
-        [entry.id],
-      );
-      const rowid =
-        rowResult.rows?._array?.[0]?.rowid ?? rowResult.rows?.[0]?.rowid;
-
-      // Insert into vec table with matching rowid
-      await this.db.execute(
-        `INSERT OR REPLACE INTO ${this.tableName}_vec (rowid, embedding) VALUES (?, ?)`,
-        [rowid, embeddingJson],
-      );
-
-      added++;
-    }
-
-    return { added, skipped };
+    });
+    return { added, skipped: entries.length - added };
   }
 
   async search(
@@ -181,143 +189,97 @@ export class SemanticIndex {
     options: SearchOptions = {},
   ): Promise<SearchResult[]> {
     this.ensureInitialized();
-
-    const { limit = 10, minSimilarity = 0.0, includeMetadata = true } = options;
-
-    const queryEmbedding = await generateEmbedding(query);
-
-    console.log('Query embedding length:', queryEmbedding.embedding.length);
-
-    // Query sqlite-vec for nearest neighbors
-    const vecResults = await this.db.execute(
-      `SELECT rowid, distance 
-       FROM ${this.tableName}_vec 
-       WHERE embedding MATCH ?
-       ORDER BY distance
-       LIMIT ?`,
-      [JSON.stringify(queryEmbedding.embedding), limit * 2],
+    const { limit = 10, minSimilarity = 0, includeMetadata = true } = options;
+    if (!Number.isSafeInteger(limit) || limit < 0)
+      throw new Error('Invalid search limit');
+    if (!limit) return [];
+    const vector = this.vector((await generateEmbedding(query)).embedding);
+    const table = this.tableName;
+    // Legacy vec0 tables use L2. Compute cosine directly for them without rewriting user data.
+    const nearest =
+      this.cosine && limit <= 4096
+        ? `SELECT rowid, distance FROM ${table}_vec WHERE embedding MATCH ? AND k = ? ORDER BY distance`
+        : `SELECT rowid, vec_distance_cosine(embedding, ?) AS distance FROM ${table} ORDER BY distance LIMIT ?`;
+    const { rows } = await this.db.execute(
+      `SELECT d.doc_id,d.text,d.metadata,n.distance
+      FROM (${nearest}) n JOIN ${table} d ON d.rowid=n.rowid ORDER BY n.distance`,
+      [vector, limit],
     );
-
-    console.log('Vec results:', JSON.stringify(vecResults));
-
-    const results: SearchResult[] = [];
-
-    const vecRows = vecResults.rows?._array || vecResults.rows || [];
-    console.log('Vec rows count:', vecRows.length);
-
-    for (const vecRow of vecRows) {
-      const similarity = 1 - vecRow.distance;
-
-      if (similarity < minSimilarity) {
-        continue;
-      }
-
-      // Look up the document by rowid
-      const docResult = await this.db.execute(
-        `SELECT doc_id, text, metadata FROM ${this.tableName} WHERE rowid = ?`,
-        [vecRow.rowid],
-      );
-
-      const docRows = docResult.rows?._array || docResult.rows || [];
-      if (docRows.length > 0) {
-        const doc = docRows[0];
-        results.push({
-          id: doc.doc_id,
-          text: doc.text,
-          similarity,
-          metadata:
-            includeMetadata && doc.metadata
-              ? JSON.parse(doc.metadata)
-              : undefined,
-        });
-      }
-
-      if (results.length >= limit) {
-        break;
-      }
-    }
-
-    return results;
+    return rows
+      .filter(
+        (row) =>
+          row.distance != null && 1 - Number(row.distance) >= minSimilarity,
+      )
+      .map((row) => ({
+        id: String(row.doc_id),
+        text: String(row.text),
+        similarity: Math.min(1, Math.max(-1, 1 - Number(row.distance))),
+        metadata:
+          includeMetadata && row.metadata
+            ? JSON.parse(String(row.metadata))
+            : undefined,
+      }));
   }
 
   async remove(id: string): Promise<boolean> {
     this.ensureInitialized();
-
-    // Get rowid first for vec table deletion
-    const rowResult = await this.db.execute(
-      `SELECT rowid FROM ${this.tableName} WHERE doc_id = ?`,
-      [id],
-    );
-    const rowid =
-      rowResult.rows?._array?.[0]?.rowid ?? rowResult.rows?.[0]?.rowid;
-
-    const result = await this.db.execute(
-      `DELETE FROM ${this.tableName} WHERE doc_id = ?`,
-      [id],
-    );
-
-    if (rowid) {
-      await this.db.execute(
-        `DELETE FROM ${this.tableName}_vec WHERE rowid = ?`,
-        [rowid],
+    let removed = false;
+    await this.db.transaction(async (tx) => {
+      await tx.execute(
+        `DELETE FROM ${this.tableName}_vec WHERE rowid=(SELECT rowid FROM ${this.tableName} WHERE doc_id=?)`,
+        [id],
       );
-    }
-
-    return result.rowsAffected > 0;
+      removed =
+        (await tx.execute(`DELETE FROM ${this.tableName} WHERE doc_id=?`, [id]))
+          .rowsAffected > 0;
+    });
+    return removed;
   }
 
   async clear(): Promise<void> {
     this.ensureInitialized();
-
-    await this.db.execute(`DELETE FROM ${this.tableName}`);
-    await this.db.execute(`DELETE FROM ${this.tableName}_vec`);
+    await this.db.transaction(async (tx) => {
+      await tx.execute(`DELETE FROM ${this.tableName}_vec`);
+      await tx.execute(`DELETE FROM ${this.tableName}`);
+    });
   }
 
   async getEntry(id: string): Promise<IndexEntry | null> {
     this.ensureInitialized();
-
-    const result = await this.db.execute(
-      `SELECT doc_id, text, metadata, created_at FROM ${this.tableName} WHERE doc_id = ?`,
+    const { rows } = await this.db.execute(
+      `SELECT doc_id,text,metadata,created_at FROM ${this.tableName} WHERE doc_id=?`,
       [id],
     );
-
-    const rows = result.rows?._array || result.rows || [];
-    if (rows.length === 0) {
-      return null;
-    }
-
     const row = rows[0];
+    if (!row) return null;
     return {
-      id: row.doc_id,
-      text: row.text,
-      metadata: row.metadata ? JSON.parse(row.metadata) : undefined,
-      createdAt: row.created_at,
+      id: String(row.doc_id),
+      text: String(row.text),
+      metadata: row.metadata ? JSON.parse(String(row.metadata)) : undefined,
+      createdAt: Number(row.created_at),
     };
   }
 
   async getStats(): Promise<IndexStats> {
     this.ensureInitialized();
-
-    const countResult = await this.db.execute(
-      `SELECT COUNT(*) as count FROM ${this.tableName}`,
+    const { rows } = await this.db.execute(
+      `SELECT COUNT(*) AS count FROM ${this.tableName}`,
     );
-
-    const rows = countResult.rows?._array || countResult.rows || [];
-    const count = rows[0]?.count ?? 0;
-
+    const pages = await this.db.execute('PRAGMA page_count');
+    const size = await this.db.execute('PRAGMA page_size');
     return {
-      totalEntries: count,
-      databaseSizeBytes: 0,
+      totalEntries: Number(rows[0].count),
+      databaseSizeBytes:
+        Number(pages.rows[0].page_count) * Number(size.rows[0].page_size),
       embeddingDimensions: this.embeddingDimensions,
       tableName: this.tableName,
     };
   }
 
   async close(): Promise<void> {
-    if (this.db) {
-      await this.db.close();
-      this.db = null;
+    if (this.isInitialized) {
       this.isInitialized = false;
+      this.db.close();
     }
   }
 

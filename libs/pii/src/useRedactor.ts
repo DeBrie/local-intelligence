@@ -1,5 +1,10 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { initialize, detectEntities, redact, redactBatch } from './LocalIntelligencePII';
+import {
+  initialize,
+  detectEntities,
+  redact,
+  redactBatch,
+} from './LocalIntelligencePII';
 import type { PIIEntity, RedactionResult, PIIConfig } from './types';
 
 export interface UseRedactorOptions {
@@ -59,7 +64,8 @@ export function useRedactor(
       setError(null);
 
       try {
-        await initialize(config);
+        if (!(await initialize(config ?? initialConfig)))
+          throw new Error('Native initialization failed');
         if (mountedRef.current) {
           setIsInitialized(true);
         }
@@ -155,8 +161,8 @@ export function useRedactor(
 
       try {
         const results = await redactBatch(texts);
-        if (mountedRef.current && results.length > 0) {
-          setResult(results[results.length - 1]);
+        if (mountedRef.current) {
+          setResult(results.at(-1) ?? null);
           const allEntities = results.flatMap((r) => r.entities);
           setEntities(allEntities);
         }

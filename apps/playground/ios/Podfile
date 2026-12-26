@@ -24,7 +24,7 @@ target 'Playground' do
   pod 'local-intelligence-semantic-search', :path => '../../../libs/semantic-search'
   
   # Enable modular headers for onnxruntime (required for Swift static libraries)
-  pod 'onnxruntime-objc', :modular_headers => true
+  pod 'onnxruntime-objc', :podspec => './onnxruntime-objc.podspec', :modular_headers => true
 
   use_react_native!(
     :path => config[:reactNativePath],
@@ -40,5 +40,15 @@ target 'Playground' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        # fmt 11.0.2's consteval path fails with newer Apple Clang.
+        config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17' if target.name == 'fmt'
+        version = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if version && Gem::Version.new(version) < Gem::Version.new(min_ios_version_supported)
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
   end
 end

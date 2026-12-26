@@ -120,3 +120,7 @@ libs/*/lib/
 
 # npm pack artifacts
 *.tgz
+*.tsbuildinfo
+.kotlin/
+
+benchmarks/results/

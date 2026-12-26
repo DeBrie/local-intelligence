@@ -3,8 +3,21 @@
   "compilerOptions": {
     "declaration": true,
     "outDir": "./lib/typescript",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./lib/typescript/tsconfig.build.tsbuildinfo"
   },
-  "include": ["src"],
-  "exclude": ["node_modules", "lib", "**/__tests__/*", "**/*.test.ts"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "node_modules",
+    "lib",
+    "**/__tests__/*",
+    "**/*.test.ts"
+  ],
+  "references": [
+    {
+      "path": "../core/tsconfig.build.json"
+    }
+  ]
 }

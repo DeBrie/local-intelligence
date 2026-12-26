@@ -14,7 +14,7 @@ On-device AI for React Native — privacy-first, hardware-accelerated machine le
     <td align="center">
       <img src="assets/sentiment-analysis.png" width="250" alt="Sentiment Analysis" /><br />
       <b>Sentiment Analysis</b><br />
-      <sub>On-device 3-class sentiment classification with confidence scores and score breakdown</sub>
+      <sub>Binary classification with a configurable low-confidence fallback with confidence scores and score breakdown</sub>
     </td>
   </tr>
   <tr>
@@ -48,34 +48,41 @@ On-device AI for React Native — privacy-first, hardware-accelerated machine le
 | Package                               | Description                                                   | Size    | Model Size | Status     |
 | ------------------------------------- | ------------------------------------------------------------- | ------- | ---------- | ---------- |
 | `@local-intelligence/core`            | Native engine, model management, hardware detection           | 9.1 kB  | -          | ✅ MVP     |
-| `@local-intelligence/pii`             | PII detection with NLTagger+BERT (iOS) / BERT-ONNX (Android)  | 11.1 kB | ~38 MB     | ✅ MVP     |
-| `@local-intelligence/sentiment`       | Sentiment analysis with DistilBERT-SST2 ONNX (both platforms) | 9.2 kB  | ~67 MB     | ✅ MVP     |
+| `@local-intelligence/pii`             | PII detection with Regex and BERT-ONNX on both platforms  | 11.1 kB | ~114 MB     | ✅ MVP     |
+| `@local-intelligence/sentiment`       | Sentiment analysis with DistilBERT-SST2 ONNX (both platforms) | 9.2 kB  | ~268 MB     | ✅ MVP     |
 | `@local-intelligence/semantic-search` | Text embeddings: NLEmbedding (iOS) / MiniLM TFLite (Android)  | 10.5 kB | ~45 MB     | ✅ MVP     |
 | `@local-intelligence/chat`            | On-device LLM (Foundation Models / ExecuTorch)                | -       | -          | 🚧 Planned |
 
-> **Zero runtime JS dependencies** — all packages rely solely on React Native's native runtime and platform ML frameworks. Models are downloaded on-demand from our CDN (`cdn.localintelligence.dev`).
+Inference runs on the device. Initial setup downloads model assets from `cdn.localintelligence.dev`. Persistent semantic search uses `@op-engineering/op-sqlite` with sqlite-vec.
 
 ## Models
 
-Models are hosted on Cloudflare R2 and downloaded automatically when first needed:
+Model sizes include the external weights. The PII and sentiment graphs refer to distinct files that both have the name `model.onnx.data`. Keep each graph, its weights and its vocabulary together in a separate directory.
 
 | Model             | Package         | Format | Size  | Source                                                                                                                    |
 | ----------------- | --------------- | ------ | ----- | ------------------------------------------------------------------------------------------------------------------------- |
-| `bert-small-pii`  | pii             | ONNX   | 38 MB | [gravitee-io/bert-small-pii-detection](https://huggingface.co/gravitee-io/bert-small-pii-detection)                       |
+| `bert-small-pii`  | pii             | ONNX   | 114 MB | [gravitee-io/bert-small-pii-detection](https://huggingface.co/gravitee-io/bert-small-pii-detection)                       |
 | `minilm-l6-v2`    | semantic-search | TFLite | 45 MB | [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)                   |
-| `distilbert-sst2` | sentiment       | ONNX   | 67 MB | [distilbert-base-uncased-finetuned-sst-2-english](https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english) |
+| `distilbert-sst2` | sentiment       | ONNX   | 268 MB | [distilbert-base-uncased-finetuned-sst-2-english](https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english) |
 
 > **⚠️ Cross-Platform Note:** iOS semantic-search uses Apple's NLEmbedding (512-dim) while Android uses MiniLM-L6-v2 TFLite (384-dim). Embeddings are **not compatible across platforms** - indexes built on one platform cannot be searched from another.
+
+## Sentiment model repair
+
+The published [sentiment weights](https://cdn.localintelligence.dev/models/distilbert-sst2/latest/model.onnx.data) belong alongside the 55,588-byte ONNX graph. To rebuild this specific export for a mirror or recovery, run `uv run --python 3.11 scripts/repair_sentiment.py`. The script checks the graph, vocabulary and upstream checkpoint hashes, then compares logits on five samples. It refuses to mix different exports.
+
+The output is `dist/model-repair/distilbert-sst2/latest/model.onnx.data`. The script does not publish anything. Serve the file next to the exact graph and vocabulary on your model server. For local testing, initialize core with `cdnBaseUrl` pointing to a compatible server before initializing any feature.
 
 ## Features
 
 ### Model Version Tracking
 
-Check for and apply model updates:
+Version checks use the `version` field in hosted metadata. Without this field, the API reports `unversioned` and cannot detect a newer copy automatically.
 
 ```typescript
-import { checkForModelUpdate, updateModel } from '@local-intelligence/core';
+import { initialize, checkForModelUpdate, updateModel } from '@local-intelligence/core';
 
+await initialize();
 // Check if update available
 const { hasUpdate, currentVersion, latestVersion } = await checkForModelUpdate('bert-small-pii');
 
@@ -103,7 +110,7 @@ await unloadModel(); // Frees memory immediately
 
 ### Accuracy Benchmarks
 
-Run benchmarks to validate model accuracy:
+Run the [native checks](benchmarks/README.md) with a booted Android emulator. Each suite uses a small set of sample inputs.
 
 ```bash
 npm run benchmark:pii      # PII detection (target: F1 > 0.80)
@@ -117,9 +124,9 @@ See `benchmarks/README.md` for details.
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.13+ (required for the SQLite integration tests)
 - React Native 0.76+ (New Architecture required)
-- Xcode 15+ (for iOS)
+- Xcode and CocoaPods (for iOS)
 - Android Studio (for Android)
 
 ### Installation
@@ -130,15 +137,15 @@ git clone https://github.com/local-intelligence/local-intelligence.git
 cd local-intelligence
 
 # Install dependencies
-npm install
+npm ci
 
 # iOS: Install pods
 cd apps/playground/ios && pod install && cd ../../..
 
 # Run the playground app
-nx run playground:run-ios
+npx nx run @local-intelligence/playground:run-ios
 # or
-nx run playground:run-android
+npx nx run @local-intelligence/playground:run-android
 ```
 
 ## Development
@@ -148,7 +155,10 @@ This is an Nx monorepo with the following structure:
 ```
 local-intelligence/
 ├── libs/
-│   └── core/           # @local-intelligence/core - Native Bridge Module
+│   ├── core/           # Native bridge and download manager
+│   ├── pii/
+│   ├── sentiment/
+│   └── semantic-search/
 ├── apps/
 │   └── playground/     # Demo app showcasing all features
 ├── nx.json             # Nx configuration
@@ -205,7 +215,7 @@ git commit -m "docs(workspace): update README"
 
 | Platform | Minimum Version | Notes                        |
 | -------- | --------------- | ---------------------------- |
-| iOS      | 15.0            | Core ML, NLTagger            |
+| iOS      | 15.0            | NLEmbedding, ONNX Runtime            |
 | iOS      | 26.0            | Foundation Models (for chat) |
 | Android  | API 24          | LiteRT base support          |
 | Android  | API 27          | NNAPI acceleration           |

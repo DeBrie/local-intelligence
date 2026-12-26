@@ -16,6 +16,9 @@ export interface Spec extends TurboModule {
 
   clearModelCache(): Promise<boolean>;
 
+  hasBundledModel(modelId: string): Promise<boolean>;
+  getLocalModelMetadata(modelId: string): Promise<string>;
+
   getCacheSize(): Promise<number>;
 
   addListener(eventName: string): void;

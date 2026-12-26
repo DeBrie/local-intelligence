@@ -28,5 +28,19 @@
     "eslint.config.cjs",
     "eslint.config.mjs"
   ],
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.jsx"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.jsx"],
+  "references": [
+    {
+      "path": "../../libs/semantic-search/tsconfig.build.json"
+    },
+    {
+      "path": "../../libs/sentiment/tsconfig.build.json"
+    },
+    {
+      "path": "../../libs/pii/tsconfig.build.json"
+    },
+    {
+      "path": "../../libs/core/tsconfig.build.json"
+    }
+  ]
 }

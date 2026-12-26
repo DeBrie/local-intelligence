@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'libs/core/**'
+      - 'scripts/repair_sentiment.py'
       - 'libs/pii/**'
       - 'libs/semantic-search/**'
       - 'libs/sentiment/**'
@@ -11,6 +13,8 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'libs/core/**'
+      - 'scripts/repair_sentiment.py'
       - 'libs/pii/**'
       - 'libs/semantic-search/**'
       - 'libs/sentiment/**'
@@ -28,57 +32,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build packages
-        run: npm run build
-
-      - name: Run PII benchmark
-        id: pii_benchmark
-        run: npm run benchmark:pii
-        continue-on-error: true
-
-      - name: Run Sentiment benchmark
-        id: sentiment_benchmark
-        run: npm run benchmark:sentiment
-        continue-on-error: true
-
-      - name: Run Semantic benchmark
-        id: semantic_benchmark
-        run: npm run benchmark:semantic
-        continue-on-error: true
-
-      - name: Generate benchmark report
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Enable KVM
         run: |
-          echo "# Benchmark Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "## PII Detection" >> $GITHUB_STEP_SUMMARY
-          echo "Status: ${{ steps.pii_benchmark.outcome }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "## Sentiment Analysis" >> $GITHUB_STEP_SUMMARY
-          echo "Status: ${{ steps.sentiment_benchmark.outcome }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "## Semantic Search" >> $GITHUB_STEP_SUMMARY
-          echo "Status: ${{ steps.semantic_benchmark.outcome }}" >> $GITHUB_STEP_SUMMARY
-
-      - name: Check benchmark thresholds
-        run: |
-          if [ "${{ steps.pii_benchmark.outcome }}" == "failure" ] || \
-             [ "${{ steps.sentiment_benchmark.outcome }}" == "failure" ] || \
-             [ "${{ steps.semantic_benchmark.outcome }}" == "failure" ]; then
-            echo "One or more benchmarks failed to meet minimum thresholds"
-            exit 1
-          fi
-
-      - name: Upload benchmark artifacts
-        uses: actions/upload-artifact@v4
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run native model benchmarks
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          ram-size: 3072M
+          script: npm run benchmark
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: benchmark-results

@@ -7,8 +7,10 @@ import Metal
 class LocalIntelligenceCore: RCTEventEmitter {
     
     private var config: CoreConfig?
-    private var modelCache: [String: ModelStatus] = [:]
-    private var activeDownloads: [String: URLSessionDownloadTask] = [:]
+    private let cacheLock = NSLock()
+    private var activeDownloads: [String: Task<Void, Never>] = [:]
+    private var progress: [String: Double] = [:]
+    private let tokenizerModels: Set<String> = ["bert-small-pii", "distilbert-sst2", "minilm-l6-v2"]
     private var hasListeners = false
     
     override init() {
@@ -76,18 +78,18 @@ class LocalIntelligenceCore: RCTEventEmitter {
     func getModelStatus(modelId: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
         let status: ModelStatus
         
-        if let cachedStatus = modelCache[modelId] {
-            status = cachedStatus
-        } else if let path = getModelPath(modelId: modelId), FileManager.default.fileExists(atPath: path) {
-            let fileSize = getFileSize(path: path)
-            status = ModelStatus(state: "ready", progress: nil, sizeBytes: fileSize, path: path, message: nil)
-            modelCache[modelId] = status
-        } else if activeDownloads[modelId] != nil {
-            status = ModelStatus(state: "downloading", progress: 0, sizeBytes: nil, path: nil, message: nil)
+        cacheLock.lock()
+        if activeDownloads[modelId] != nil {
+            status = ModelStatus(state: "downloading", progress: progress[modelId] ?? 0, sizeBytes: nil, path: nil, message: nil)
+        } else if let path = getModelPath(modelId: modelId) {
+            let weights = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("model.onnx.data")
+            let size = getFileSize(path: path) + getFileSize(path: weights.path)
+            status = ModelStatus(state: "ready", progress: nil, sizeBytes: size, path: path, message: nil)
         } else {
             status = ModelStatus(state: "not_downloaded", progress: nil, sizeBytes: nil, path: nil, message: nil)
         }
-        
+        cacheLock.unlock()
+
         do {
             let encoder = JSONEncoder()
             let data = try encoder.encode(status)
@@ -105,151 +107,183 @@ class LocalIntelligenceCore: RCTEventEmitter {
             return
         }
         
-        let cdnBaseUrl = config.cdnBaseUrl ?? "https://cdn.localintelligence.dev/models"
-        
-        // First fetch metadata to determine model format
-        let metadataUrlString = "\(cdnBaseUrl)/\(modelId)/latest/metadata.json"
-        guard let metadataUrl = URL(string: metadataUrlString) else {
-            reject("INVALID_URL", "Invalid metadata URL", nil)
+        guard let root = getCacheDirectory(), validId(modelId),
+              let base = URL(string: config.cdnBaseUrl ?? "https://cdn.localintelligence.dev/models") else {
+            reject("INVALID_INPUT", "Invalid model ID, URL or cache directory", nil)
             return
         }
-        
-        URLSession.shared.dataTask(with: metadataUrl) { [weak self] data, response, error in
-            guard let self = self else { return }
-            
-            if let error = error {
-                reject("METADATA_ERROR", "Failed to fetch metadata: \(error.localizedDescription)", error)
-                return
-            }
-            
-            guard let data = data,
-                  let metadata = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                reject("METADATA_ERROR", "Failed to parse metadata", nil)
-                return
-            }
-            
-            // Determine file name based on format - iOS uses ONNX via CoreML or direct ONNX
-            let format = metadata["format"] as? String ?? "onnx"
-            let fileName: String
-            let fileExtension: String
-            
-            switch format {
-            case "coreml":
-                fileName = "ios.mlmodelc.zip"
-                fileExtension = ".mlmodelc"
-            case "onnx":
-                fileName = "model.onnx"
-                fileExtension = ".onnx"
-            default:
-                fileName = "model.onnx"
-                fileExtension = ".onnx"
-            }
-            
-            let urlString = "\(cdnBaseUrl)/\(modelId)/latest/\(fileName)"
-            guard let url = URL(string: urlString) else {
-                reject("INVALID_URL", "Invalid download URL", nil)
-                return
-            }
-            
-            let expectedSize = metadata["size_bytes"] as? Int64 ?? 0
-            let expectedChecksum = metadata["sha256"] as? String
-            let delegate = DownloadDelegate(
-                core: self,
-                modelId: modelId,
-                format: format,
-                fileExtension: fileExtension,
-                expectedSize: expectedSize,
-                expectedChecksum: expectedChecksum,
-                metadata: metadata,
-                resolve: resolve,
-                reject: reject
-            )
-            
-            let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
-            let task = session.downloadTask(with: url)
-            
-            self.activeDownloads[modelId] = task
-            task.resume()
-        }.resume()
-    }
-    
-    /// Downloads the vocab file for a model if available (called after main model download completes)
-    private func downloadVocabFile(modelId: String, cdnBaseUrl: String, completion: @escaping () -> Void) {
-        let vocabUrlString = "\(cdnBaseUrl)/\(modelId)/latest/vocab.txt"
-        guard let vocabUrl = URL(string: vocabUrlString) else {
-            completion()
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        guard activeDownloads[modelId] == nil else {
+            reject("BUSY", "Download already active", nil)
             return
         }
-        
-        URLSession.shared.dataTask(with: vocabUrl) { [weak self] vocabData, response, _ in
-            defer { completion() }
-            
-            // Check if vocab file exists (404 means no vocab file for this model)
-            if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 404 {
-                print("[Core] No vocab file available for model \(modelId)")
-                return
-            }
-            
-            if let vocabData = vocabData,
-               let cacheDir = self?.getCacheDirectory() {
-                let vocabPath = (cacheDir as NSString).appendingPathComponent("\(modelId).vocab.txt")
-                do {
-                    try vocabData.write(to: URL(fileURLWithPath: vocabPath))
-                    print("[Core] Vocab file downloaded to \(vocabPath)")
-                } catch {
-                    print("[Core] Failed to write vocab file: \(error)")
+        activeDownloads[modelId] = Task {
+            let fm = FileManager.default
+            let cache = URL(fileURLWithPath: root, isDirectory: true)
+            let staging = cache.appendingPathComponent(".\(UUID().uuidString).partial")
+            let dest = cache.appendingPathComponent("\(modelId).model")
+            let remote = base.appendingPathComponent(modelId).appendingPathComponent("latest")
+            defer { try? fm.removeItem(at: staging) }
+            do {
+                try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+                let meta = staging.appendingPathComponent("\(modelId).metadata.json")
+                try await fetch(remote, "metadata.json", to: meta)
+                guard let metadata = try JSONSerialization.jsonObject(with: Data(contentsOf: meta)) as? [String: Any] else {
+                    throw DownloadError("Invalid metadata")
                 }
+                let format = metadata["format"] as? String ?? "onnx"
+                guard format == "onnx", modelId != "minilm-l6-v2" else {
+                    throw DownloadError("Unsupported iOS model format. Semantic search uses NLEmbedding.")
+                }
+                let model = staging.appendingPathComponent("\(modelId).onnx")
+                let delegate = DownloadDelegate(core: self, modelId: modelId)
+                try await fetch(remote, "model.onnx", to: model, delegate: delegate)
+                let size = getFileSize(path: model.path)
+                let expected = metadata["size_bytes"] as? Int64 ?? 0
+                guard size >= 1024, expected == 0 || size == expected else {
+                    throw DownloadError("Invalid model size: \(size) (expected \(expected))")
+                }
+                let checksum = metadata["sha256"] as? String ??
+                    ((metadata["checksum_algorithm"] as? String == "sha256") ? metadata["checksum"] as? String : nil)
+                if let checksum = checksum, sha256Hash(fileAt: model) != checksum.lowercased() {
+                    throw DownloadError("Checksum verification failed")
+                }
+                // ONNX resolves external tensors relative to the graph, by this exact name.
+                if try usesExternalWeights(model) {
+                    try await fetch(remote, "model.onnx.data", to: staging.appendingPathComponent("model.onnx.data"), delegate: delegate)
+                }
+                try await fetch(remote, "vocab.txt", to: staging.appendingPathComponent("\(modelId).vocab.txt"),
+                                optional: !tokenizerModels.contains(modelId))
+                let path = dest.appendingPathComponent(model.lastPathComponent).path
+                let result = try JSONSerialization.data(withJSONObject: ["path": path, "format": format])
+                try install(staging, at: dest, modelId: modelId)
+                if hasListeners {
+                    sendEvent(withName: "LocalIntelligenceModelDownloaded", body: ["modelId": modelId, "path": path, "format": format])
+                }
+                resolve(String(decoding: result, as: UTF8.self))
+            } catch {
+                finishFailure(modelId)
+                reject("DOWNLOAD_ERROR", Task.isCancelled ? "Download cancelled" : error.localizedDescription, error)
             }
-        }.resume()
+        }
     }
-    
+
+    private struct DownloadError: LocalizedError {
+        let errorDescription: String?
+        init(_ message: String) { errorDescription = message }
+    }
+
+    private func validId(_ id: String) -> Bool {
+        id.range(of: "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$", options: .regularExpression) != nil
+    }
+
+    private func usesExternalWeights(_ file: URL) throws -> Bool {
+        let data = try Data(contentsOf: file, options: .mappedIfSafe)
+        return data.range(of: Data("model.onnx.data".utf8)) != nil
+    }
+
+    private func fetch(_ base: URL, _ name: String, to dest: URL, optional: Bool = false,
+                       delegate: DownloadDelegate? = nil) async throws {
+        try Task.checkCancellation()
+        let (file, response) = try await URLSession.shared.download(from: base.appendingPathComponent(name), delegate: delegate)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if optional && code == 404 { return }
+        guard code == 200 else { throw DownloadError("HTTP \(code) downloading \(name)") }
+        let size = getFileSize(path: file.path)
+        guard size > 0 else { throw DownloadError("Empty \(name)") }
+        try FileManager.default.moveItem(at: file, to: dest)
+    }
+
+    private func install(_ staging: URL, at dest: URL, modelId: String) throws {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        try Task.checkCancellation()
+        let fm = FileManager.default
+        if fm.fileExists(atPath: dest.path) {
+            guard fm.fileExists(atPath: dest.appendingPathComponent("\(modelId).metadata.json").path) else {
+                throw DownloadError("Refusing to overwrite an unrelated cache entry")
+            }
+            _ = try fm.replaceItemAt(dest, withItemAt: staging)
+        } else {
+            try fm.moveItem(at: staging, to: dest)
+        }
+        _ = try? deleteLegacy(dest.deletingLastPathComponent(), modelId)
+        activeDownloads[modelId] = nil
+        progress[modelId] = nil
+    }
+
+    private func finishFailure(_ id: String) {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        activeDownloads[id] = nil
+        progress[id] = nil
+    }
+
     @objc(cancelDownload:withResolver:withRejecter:)
     func cancelDownload(modelId: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        if let task = activeDownloads[modelId] {
-            task.cancel()
-            activeDownloads.removeValue(forKey: modelId)
-            resolve(true)
-        } else {
-            resolve(false)
-        }
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        let task = activeDownloads[modelId]
+        task?.cancel()
+        resolve(task != nil)
     }
-    
+
+    private func deleteLegacy(_ root: URL, _ id: String) throws -> Bool {
+        var deleted = false
+        for ext in ["onnx", "mlmodel", "vocab.txt", "metadata.json"] {
+            let file = root.appendingPathComponent("\(id).\(ext)")
+            var isDirectory: ObjCBool = false
+            if FileManager.default.fileExists(atPath: file.path, isDirectory: &isDirectory), !isDirectory.boolValue {
+                try FileManager.default.removeItem(at: file)
+                deleted = true
+            }
+        }
+        return deleted
+    }
+
     @objc(deleteModel:withResolver:withRejecter:)
     func deleteModel(modelId: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        guard let path = getModelPath(modelId: modelId) else {
-            resolve(false)
-            return
-        }
-        
+        guard let cache = getCacheDirectory(), validId(modelId) else { resolve(false); return }
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        activeDownloads[modelId]?.cancel()
         do {
-            try FileManager.default.removeItem(atPath: path)
-            modelCache.removeValue(forKey: modelId)
-            resolve(true)
-        } catch {
-            reject("DELETE_ERROR", "Failed to delete model", error)
-        }
+            let root = URL(fileURLWithPath: cache)
+            var deleted = try deleteLegacy(root, modelId)
+            let dir = root.appendingPathComponent("\(modelId).model")
+            if FileManager.default.fileExists(atPath: dir.appendingPathComponent("\(modelId).metadata.json").path) {
+                try FileManager.default.removeItem(at: dir)
+                deleted = true
+            }
+            resolve(deleted)
+        } catch { reject("DELETE_ERROR", error.localizedDescription, error) }
     }
-    
+
     @objc(clearModelCache:withRejecter:)
     func clearModelCache(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        guard let cacheDir = getCacheDirectory() else {
-            reject("CACHE_ERROR", "Cache directory not found", nil)
-            return
-        }
-        
+        guard let cache = getCacheDirectory() else { resolve(false); return }
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        activeDownloads.values.forEach { $0.cancel() }
         do {
-            let contents = try FileManager.default.contentsOfDirectory(atPath: cacheDir)
-            for item in contents {
-                let itemPath = (cacheDir as NSString).appendingPathComponent(item)
-                try FileManager.default.removeItem(atPath: itemPath)
+            let fm = FileManager.default
+            let root = URL(fileURLWithPath: cache)
+            for url in try fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) {
+                let id = url.deletingPathExtension().lastPathComponent
+                if url.pathExtension == "model" && fm.fileExists(atPath: url.appendingPathComponent("\(id).metadata.json").path) {
+                    try fm.removeItem(at: url)
+                } else if url.lastPathComponent.hasSuffix(".metadata.json") {
+                    _ = try deleteLegacy(root, String(url.lastPathComponent.dropLast(".metadata.json".count)))
+                } else if config?.modelCacheDir == nil && !url.hasDirectoryPath && fm.fileExists(atPath: url.path) {
+                    try fm.removeItem(at: url)
+                }
             }
-            modelCache.removeAll()
             resolve(true)
-        } catch {
-            reject("CLEAR_ERROR", "Failed to clear cache", error)
-        }
+        } catch { reject("CLEAR_ERROR", error.localizedDescription, error) }
     }
-    
+
     @objc(getCacheSize:withRejecter:)
     func getCacheSize(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
         guard let cacheDir = getCacheDirectory() else {
@@ -273,92 +307,20 @@ class LocalIntelligenceCore: RCTEventEmitter {
     }
     
     func sendDownloadProgress(modelId: String, bytesDownloaded: Int64, totalBytes: Int64) {
-        guard hasListeners else { return }
+
         
         let progress = totalBytes > 0 ? Double(bytesDownloaded) / Double(totalBytes) : 0
         
+        cacheLock.lock()
+        self.progress[modelId] = progress
+        cacheLock.unlock()
+        guard hasListeners else { return }
         sendEvent(withName: "LocalIntelligenceDownloadProgress", body: [
             "modelId": modelId,
             "bytesDownloaded": bytesDownloaded,
             "totalBytes": totalBytes,
             "progress": progress
         ])
-    }
-    
-    func handleDownloadComplete(modelId: String, location: URL, format: String, fileExtension: String, expectedSize: Int64, expectedChecksum: String?, metadata: [String: Any], resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        activeDownloads.removeValue(forKey: modelId)
-        
-        guard let cacheDir = getCacheDirectory() else {
-            reject("DOWNLOAD_ERROR", "Failed to get cache directory", nil)
-            return
-        }
-        
-        let destPath = (cacheDir as NSString).appendingPathComponent("\(modelId)\(fileExtension)")
-        
-        do {
-            let destURL = URL(fileURLWithPath: destPath)
-            let destDir = destURL.deletingLastPathComponent()
-            
-            if !FileManager.default.fileExists(atPath: destDir.path) {
-                try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
-            }
-            
-            if FileManager.default.fileExists(atPath: destPath) {
-                try FileManager.default.removeItem(atPath: destPath)
-            }
-            
-            try FileManager.default.moveItem(at: location, to: destURL)
-            
-            // Validate file size
-            let actualSize = getFileSize(path: destPath)
-            if expectedSize > 0 && actualSize != expectedSize {
-                try FileManager.default.removeItem(atPath: destPath)
-                reject("DOWNLOAD_ERROR", "Model file size mismatch: expected \(expectedSize) bytes, got \(actualSize) bytes", nil)
-                return
-            }
-            
-            if actualSize < 1024 {
-                try FileManager.default.removeItem(atPath: destPath)
-                reject("DOWNLOAD_ERROR", "Downloaded model file is too small: \(actualSize) bytes", nil)
-                return
-            }
-            
-            // Verify checksum if provided
-            if let expected = expectedChecksum {
-                let actualChecksum = sha256Hash(fileAt: destURL)
-                if actualChecksum != expected.lowercased() {
-                    try FileManager.default.removeItem(atPath: destPath)
-                    reject("DOWNLOAD_ERROR", "Checksum verification failed: expected \(expected), got \(actualChecksum ?? "nil")", nil)
-                    return
-                }
-            }
-            
-            // Save metadata locally
-            let metadataPath = (cacheDir as NSString).appendingPathComponent("\(modelId).metadata.json")
-            if let metadataData = try? JSONSerialization.data(withJSONObject: metadata) {
-                try metadataData.write(to: URL(fileURLWithPath: metadataPath))
-            }
-            
-            let status = ModelStatus(state: "ready", progress: nil, sizeBytes: actualSize, path: destPath, message: nil)
-            self.modelCache[modelId] = status
-            
-            // Download vocab file before resolving (needed for tokenizer-based models)
-            let cdnBaseUrl = self.config?.cdnBaseUrl ?? "https://cdn.localintelligence.dev/models"
-            self.downloadVocabFile(modelId: modelId, cdnBaseUrl: cdnBaseUrl) { [weak self] in
-                // Emit model downloaded event after vocab is ready
-                if self?.hasListeners == true {
-                    self?.sendEvent(withName: "LocalIntelligenceModelDownloaded", body: [
-                        "modelId": modelId,
-                        "path": destPath,
-                        "format": format
-                    ])
-                }
-                
-                resolve("{\"path\": \"\(destPath)\", \"format\": \"\(format)\"}")
-            }
-        } catch {
-            reject("DOWNLOAD_ERROR", error.localizedDescription, error)
-        }
     }
     
     private func sha256Hash(fileAt url: URL) -> String? {
@@ -368,11 +330,6 @@ class LocalIntelligenceCore: RCTEventEmitter {
             _ = CC_SHA256($0.baseAddress, CC_LONG(data.count), &hash)
         }
         return hash.map { String(format: "%02x", $0) }.joined()
-    }
-    
-    func handleDownloadError(modelId: String, error: Error, reject: @escaping RCTPromiseRejectBlock) {
-        activeDownloads.removeValue(forKey: modelId)
-        reject("DOWNLOAD_ERROR", error.localizedDescription, error)
     }
     
     private func setupCacheDirectory() {
@@ -398,26 +355,21 @@ class LocalIntelligenceCore: RCTEventEmitter {
     private func getModelPath(modelId: String) -> String? {
         guard let cacheDir = getCacheDirectory() else { return nil }
         
-        // Check for different formats in cache
-        let onnxPath = (cacheDir as NSString).appendingPathComponent("\(modelId).onnx")
-        if FileManager.default.fileExists(atPath: onnxPath) {
-            return onnxPath
+        let root = URL(fileURLWithPath: cacheDir)
+        for dir in [root.appendingPathComponent("\(modelId).model"), root] {
+            for ext in ["onnx", "mlmodel"] {
+                let file = dir.appendingPathComponent("\(modelId).\(ext)")
+                let size = getFileSize(path: file.path)
+                guard size >= 1024 else { continue }
+                if tokenizerModels.contains(modelId), getFileSize(path: dir.appendingPathComponent("\(modelId).vocab.txt").path) == 0 { continue }
+                if ext == "onnx", size < 1048576, (try? usesExternalWeights(file)) != false,
+                   getFileSize(path: dir.appendingPathComponent("model.onnx.data").path) == 0 { continue }
+                return file.path
+            }
         }
-        
-        let mlmodelPath = (cacheDir as NSString).appendingPathComponent("\(modelId).mlmodel")
-        if FileManager.default.fileExists(atPath: mlmodelPath) {
-            return mlmodelPath
-        }
-        
-        // Check for bundled model and extract if available
-        if let bundledPath = extractBundledModelIfExists(modelId: modelId) {
-            return bundledPath
-        }
-        
-        // Default to onnx for new downloads
-        return onnxPath
+        return extractBundledModelIfExists(modelId: modelId)
     }
-    
+
     private func extractBundledModelIfExists(modelId: String) -> String? {
         guard let cacheDir = getCacheDirectory() else { return nil }
         
@@ -470,7 +422,8 @@ class LocalIntelligenceCore: RCTEventEmitter {
             return
         }
         
-        let metadataPath = (cacheDir as NSString).appendingPathComponent("\(modelId).metadata.json")
+        let nested = (cacheDir as NSString).appendingPathComponent("\(modelId).model/\(modelId).metadata.json")
+        let metadataPath = FileManager.default.fileExists(atPath: nested) ? nested : (cacheDir as NSString).appendingPathComponent("\(modelId).metadata.json")
         
         guard FileManager.default.fileExists(atPath: metadataPath) else {
             reject("METADATA_NOT_FOUND", "No local metadata found for model \(modelId)", nil)
@@ -544,42 +497,21 @@ class LocalIntelligenceCore: RCTEventEmitter {
     }
 }
 
-class DownloadDelegate: NSObject, URLSessionDownloadDelegate {
+final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     weak var core: LocalIntelligenceCore?
     let modelId: String
-    let format: String
-    let fileExtension: String
-    let expectedSize: Int64
-    let expectedChecksum: String?
-    let metadata: [String: Any]
-    let resolve: RCTPromiseResolveBlock
-    let reject: RCTPromiseRejectBlock
-    
-    init(core: LocalIntelligenceCore, modelId: String, format: String, fileExtension: String, expectedSize: Int64, expectedChecksum: String?, metadata: [String: Any], resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+
+    init(core: LocalIntelligenceCore, modelId: String) {
         self.core = core
         self.modelId = modelId
-        self.format = format
-        self.fileExtension = fileExtension
-        self.expectedSize = expectedSize
-        self.expectedChecksum = expectedChecksum
-        self.metadata = metadata
-        self.resolve = resolve
-        self.reject = reject
     }
-    
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-        core?.handleDownloadComplete(modelId: modelId, location: location, format: format, fileExtension: fileExtension, expectedSize: expectedSize, expectedChecksum: expectedChecksum, metadata: metadata, resolve: resolve, reject: reject)
-    }
-    
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {}
+
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
         core?.sendDownloadProgress(modelId: modelId, bytesDownloaded: totalBytesWritten, totalBytes: totalBytesExpectedToWrite)
     }
     
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        if let error = error {
-            core?.handleDownloadError(modelId: modelId, error: error, reject: reject)
-        }
-    }
 }
 
 struct CoreConfig: Codable {

@@ -26,6 +26,8 @@ class LocalIntelligenceSentiment: RCTEventEmitter {
     private var ortEnv: ORTEnv?
     private var tokenizer: WordPieceTokenizer?
     private var isModelReady = false
+    private var isModelLoading = false
+    private var loadError: String?
     private let modelLock = NSLock()
     private var memoryWarningObserver: NSObjectProtocol?
     private var lastAccessTime: Date = Date()
@@ -133,6 +135,7 @@ class LocalIntelligenceSentiment: RCTEventEmitter {
                 }
             }
             
+            cacheQueue.sync(flags: .barrier) { self.cache.removeAll() }
             isInitialized = true
             resolve(true)
         } catch {
@@ -193,13 +196,9 @@ class LocalIntelligenceSentiment: RCTEventEmitter {
                     self.cacheResult(text: text, result: result)
                 }
                 
-                // Emit event
-                self.sendEvent(withName: "onSentimentAnalysis", body: [
-                    "result": try? JSONEncoder().encode(result)
-                ])
-                
                 let jsonData = try JSONEncoder().encode(result)
-                let jsonString = String(data: jsonData, encoding: .utf8) ?? "{}"
+                let jsonString = String(decoding: jsonData, as: UTF8.self)
+                self.sendEvent(withName: "onSentimentAnalysis", body: ["result": jsonString])
                 resolve(jsonString)
             } catch {
                 reject("MODEL_NOT_READY", error.localizedDescription, error)
@@ -396,21 +395,10 @@ class LocalIntelligenceSentiment: RCTEventEmitter {
             let negativeProb = Double(probs[0])
             let positiveProb = Double(probs[1])
             
-            // Determine label and confidence
-            let label: String
-            let confidence: Double
-            
-            if positiveProb > negativeProb {
-                label = "positive"
-                confidence = positiveProb
-            } else {
-                label = "negative"
-                confidence = negativeProb
-            }
-            
-            // Calculate neutral as inverse of max confidence (SST-2 is binary)
-            let neutralScore = 1.0 - confidence
-            
+            let confidence = max(positiveProb, negativeProb)
+            let label = confidence < config.minConfidence ? config.defaultLabel
+                : (positiveProb > negativeProb ? "positive" : "negative")
+
             let processingTime = (CFAbsoluteTimeGetCurrent() - startTime) * 1000
             
             return SentimentResult(
@@ -420,7 +408,7 @@ class LocalIntelligenceSentiment: RCTEventEmitter {
                 scores: SentimentResult.Scores(
                     positive: positiveProb,
                     negative: negativeProb,
-                    neutral: neutralScore
+                    neutral: 0
                 ),
                 processingTimeMs: processingTime
             )
@@ -438,6 +426,7 @@ class LocalIntelligenceSentiment: RCTEventEmitter {
     
     private func cacheResult(text: String, result: SentimentResult) {
         cacheQueue.async(flags: .barrier) {
+            guard self.config.maxCacheSize > 0 else { return }
             // Evict oldest entries if cache is full
             if self.cache.count >= self.config.maxCacheSize {
                 let sortedKeys = self.cache.sorted { $0.value.timestamp < $1.value.timestamp }
@@ -455,59 +444,53 @@ class LocalIntelligenceSentiment: RCTEventEmitter {
     
     @objc(notifyModelDownloaded:withPath:)
     func notifyModelDownloaded(_ modelId: String, path: String) {
-        print("[Sentiment] notifyModelDownloaded called with modelId: \(modelId), path: \(path)")
         
         if modelId == LocalIntelligenceSentiment.MODEL_ID {
             let modelFile = URL(fileURLWithPath: path)
             let vocabFile = modelFile.deletingLastPathComponent().appendingPathComponent("\(LocalIntelligenceSentiment.MODEL_ID).vocab.txt")
             
-            let modelExists = FileManager.default.fileExists(atPath: modelFile.path)
-            let vocabExists = FileManager.default.fileExists(atPath: vocabFile.path)
-            
-            print("[Sentiment] Model file exists: \(modelExists) at \(modelFile.path)")
-            print("[Sentiment] Vocab file exists: \(vocabExists) at \(vocabFile.path)")
-            
-            if modelExists && vocabExists {
-                DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                    self?.loadOnnxModel(modelFile: modelFile, vocabFile: vocabFile)
-                }
-            } else {
-                print("[Sentiment] ERROR: Missing required files for model loading")
+            modelLock.lock()
+            isModelReady = false
+            isModelLoading = true
+            loadError = nil
+            modelLock.unlock()
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                self?.loadOnnxModel(modelFile: modelFile, vocabFile: vocabFile)
             }
         }
     }
-    
+
     @objc(getModelStatus:withRejecter:)
     func getModelStatus(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        let status = isModelReady ? "ready" : "not_ready"
-        let result: [String: Any] = [
-            "status": status,
+        modelLock.lock()
+        defer { modelLock.unlock() }
+        var result: [String: Any] = [
+            "status": isModelReady ? "ready" : "not_ready",
             "modelId": LocalIntelligenceSentiment.MODEL_ID,
-            "isModelReady": isModelReady
+            "isModelReady": isModelReady,
+            "isModelLoading": isModelLoading
         ]
-        
+        result["error"] = loadError
         do {
             let jsonData = try JSONSerialization.data(withJSONObject: result)
-            let jsonString = String(data: jsonData, encoding: .utf8) ?? "{}"
-            resolve(jsonString)
+            resolve(String(decoding: jsonData, as: UTF8.self))
         } catch {
             reject("STATUS_ERROR", "Failed to get model status", error)
         }
     }
-    
+
     private func loadOnnxModel(modelFile: URL, vocabFile: URL) {
-        print("[Sentiment] loadOnnxModel starting...")
         modelLock.lock()
-        defer { modelLock.unlock() }
+        defer {
+            isModelLoading = false
+            modelLock.unlock()
+        }
         
         do {
             // Load tokenizer first
-            print("[Sentiment] Loading tokenizer from \(vocabFile.path)")
             tokenizer = try WordPieceTokenizer(vocabFile: vocabFile)
-            print("[Sentiment] Tokenizer loaded successfully")
             
             // Initialize ONNX Runtime environment
-            print("[Sentiment] Initializing ONNX Runtime environment")
             ortEnv = try ORTEnv(loggingLevel: .warning)
             
             // Create session options
@@ -515,21 +498,19 @@ class LocalIntelligenceSentiment: RCTEventEmitter {
             try sessionOptions.setGraphOptimizationLevel(.all)
             
             // Create session
-            print("[Sentiment] Creating ONNX session from \(modelFile.path)")
             ortSession = try ORTSession(env: ortEnv!, modelPath: modelFile.path, sessionOptions: sessionOptions)
-            print("[Sentiment] ONNX session created successfully")
             
+            cacheQueue.sync(flags: .barrier) { self.cache.removeAll() }
             isModelReady = true
-            print("[Sentiment] Model is now ready!")
             
             // Emit model ready event
             DispatchQueue.main.async { [weak self] in
-                print("[Sentiment] Emitting onModelReady event")
                 self?.sendEvent(withName: "onModelReady", body: [
                     "modelId": LocalIntelligenceSentiment.MODEL_ID
                 ])
             }
         } catch {
+            loadError = error.localizedDescription
             print("[Sentiment] ERROR loading model: \(error.localizedDescription)")
             tokenizer = nil
             ortSession = nil

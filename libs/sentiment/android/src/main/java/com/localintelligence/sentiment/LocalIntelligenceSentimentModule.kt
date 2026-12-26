@@ -42,11 +42,20 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
     @Volatile private var ortSession: OrtSession? = null
     @Volatile private var tokenizer: WordPieceTokenizer? = null
     @Volatile private var isModelReady = false
+    @Volatile private var isModelLoading = false
+    @Volatile private var loadError: String? = null
     private val modelLock = Any()
     @Volatile private var lastAccessTimeMs: Long = System.currentTimeMillis()
 
     init {
         reactApplicationContext.registerComponentCallbacks(this)
+    }
+
+    override fun invalidate() {
+        reactApplicationContext.unregisterComponentCallbacks(this)
+        scope.cancel()
+        unloadModelInternal()
+        super.invalidate()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {}
@@ -149,6 +158,7 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
                 config.maxCacheSize = configObj.getInt("maxCacheSize")
             }
             
+            cache.clear()
             isInitialized = true
             promise.resolve(true)
         } catch (e: Exception) {
@@ -331,17 +341,11 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
         return analyzeWithONNX(text, startTime)
     }
     
-    private fun analyzeWithONNX(text: String, startTime: Long): SentimentResult {
-        val session: OrtSession
-        val env: OrtEnvironment
-        val tok: WordPieceTokenizer
-        
-        synchronized(modelLock) {
-            session = ortSession ?: throw IllegalStateException("ONNX session not initialized")
-            env = ortEnvironment ?: throw IllegalStateException("ONNX environment not initialized")
-            tok = tokenizer ?: throw IllegalStateException("Tokenizer not initialized")
-        }
-        
+    private fun analyzeWithONNX(text: String, startTime: Long): SentimentResult = synchronized(modelLock) {
+        val session = checkNotNull(ortSession)
+        val env = checkNotNull(ortEnvironment)
+        val tok = checkNotNull(tokenizer)
+
         try {
             val maxLength = 512
             val tokenized = tok.tokenize(text, maxLength, true)
@@ -350,42 +354,28 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
             val inputIdsArray = Array(1) { LongArray(maxLength) { tokenized.inputIds[it].toLong() } }
             val attentionMaskArray = Array(1) { LongArray(maxLength) { tokenized.attentionMask[it].toLong() } }
             
-            val inputIdsTensor = OnnxTensor.createTensor(env, inputIdsArray)
-            val attentionMaskTensor = OnnxTensor.createTensor(env, attentionMaskArray)
-            
-            val inputs = mapOf(
-                "input_ids" to inputIdsTensor,
-                "attention_mask" to attentionMaskTensor
-            )
-            
-            val outputs = session.run(inputs)
-            val logits = (outputs[0].value as Array<FloatArray>)[0]
-            
+            val logits = OnnxTensor.createTensor(env, inputIdsArray).use { ids ->
+                OnnxTensor.createTensor(env, attentionMaskArray).use { mask ->
+                    session.run(mapOf("input_ids" to ids, "attention_mask" to mask)).use { outputs ->
+                        @Suppress("UNCHECKED_CAST")
+                        (outputs[0].value as Array<FloatArray>)[0]
+                    }
+                }
+            }
+
             // Apply softmax to get probabilities
             val probs = softmax(logits)
             val negativeProb = probs[0].toDouble()
             val positiveProb = probs[1].toDouble()
             
-            // Determine label and confidence
-            val label: String
-            val confidence: Double
-            
-            if (positiveProb > negativeProb) {
-                label = "positive"
-                confidence = positiveProb
-            } else {
-                label = "negative"
-                confidence = negativeProb
+            val confidence = maxOf(positiveProb, negativeProb)
+            val label = when {
+                confidence < config.minConfidence -> config.defaultLabel
+                positiveProb > negativeProb -> "positive"
+                else -> "negative"
             }
-            
-            // Calculate neutral as inverse of max confidence (SST-2 is binary)
-            val neutralScore = 1.0 - confidence
-            
+
             val processingTime = (System.currentTimeMillis() - startTime).toDouble()
-            
-            inputIdsTensor.close()
-            attentionMaskTensor.close()
-            outputs.close()
             
             return SentimentResult(
                 text = text,
@@ -394,7 +384,7 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
                 scores = SentimentResult.Scores(
                     positive = positiveProb,
                     negative = negativeProb,
-                    neutral = neutralScore
+                    neutral = 0.0
                 ),
                 processingTimeMs = processingTime
             )
@@ -427,6 +417,9 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
     @ReactMethod
     fun notifyModelDownloaded(modelId: String, path: String) {
         if (modelId == MODEL_ID) {
+            isModelReady = false
+            isModelLoading = true
+            loadError = null
             scope.launch {
                 loadOnnxModel(path)
             }
@@ -440,42 +433,29 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
             put("status", status)
             put("modelId", MODEL_ID)
             put("isModelReady", isModelReady)
+            put("isModelLoading", isModelLoading)
+            put("error", loadError)
         }
         promise.resolve(result.toString())
     }
     
     private fun loadOnnxModel(modelPath: String) {
-        android.util.Log.d("Sentiment", "loadOnnxModel called with path: $modelPath")
         synchronized(modelLock) {
             try {
                 val modelFile = File(modelPath)
-                if (!modelFile.exists()) {
-                    android.util.Log.e("Sentiment", "Model file does not exist: $modelPath")
-                    return
-                }
-                android.util.Log.d("Sentiment", "Model file exists: ${modelFile.absolutePath}")
-                
-                // Load vocab file
                 val vocabFile = File(modelFile.parent, "$MODEL_ID.vocab.txt")
-                if (!vocabFile.exists()) {
-                    android.util.Log.e("Sentiment", "Vocab file does not exist: ${vocabFile.absolutePath}")
-                    return
-                }
-                android.util.Log.d("Sentiment", "Vocab file exists: ${vocabFile.absolutePath}")
-                
+                check(modelFile.isFile && vocabFile.isFile) { "Missing model or vocabulary" }
+
                 // Initialize tokenizer
-                android.util.Log.d("Sentiment", "Initializing tokenizer...")
                 tokenizer = WordPieceTokenizer(vocabFile)
-                android.util.Log.d("Sentiment", "Tokenizer initialized successfully")
                 
                 // Initialize ONNX Runtime
-                android.util.Log.d("Sentiment", "Initializing ONNX Runtime...")
                 ortEnvironment = OrtEnvironment.getEnvironment()
+                cache.clear()
+                ortSession?.close()
                 ortSession = ortEnvironment?.createSession(modelPath)
-                android.util.Log.d("Sentiment", "ONNX session created successfully")
                 
                 isModelReady = true
-                android.util.Log.d("Sentiment", "Model is now ready!")
                 
                 // Emit model ready event
                 val params = Arguments.createMap().apply {
@@ -483,16 +463,21 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
                 }
                 sendEvent("onModelReady", params)
             } catch (e: Exception) {
+                loadError = e.message ?: "Sentiment model could not be loaded"
                 android.util.Log.e("Sentiment", "Error loading model: ${e.message}", e)
                 ortSession = null
                 ortEnvironment = null
                 tokenizer = null
                 isModelReady = false
+            } finally {
+                isModelLoading = false
             }
         }
     }
 
+    @Synchronized
     private fun cacheResult(text: String, result: SentimentResult) {
+        if (config.maxCacheSize <= 0) return
         // Evict oldest entries if cache is full
         if (cache.size >= config.maxCacheSize) {
             val sortedEntries = cache.entries.sortedBy { it.value.timestamp }

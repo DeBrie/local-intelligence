@@ -1,3 +1,4 @@
+import { initialize as initializeModel } from './LocalIntelligenceSemanticSearch';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { SemanticIndex, SemanticIndexOptions } from './SemanticIndex';
 import type {
@@ -55,42 +56,51 @@ export function useSemanticSearch(
   const indexRef = useRef<SemanticIndex | null>(null);
   const mountedRef = useRef(true);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (autoInitialize) {
-      initializeIndex();
-    }
-  }, [autoInitialize]);
-
+  const generation = useRef(0);
+  const { databasePath, tableName, embeddingDimensions } = indexOptions;
   const initializeIndex = useCallback(async () => {
-    if (!mountedRef.current) return;
-
+    if (!mountedRef.current || indexRef.current) return;
+    const run = ++generation.current;
     setIsLoading(true);
     setError(null);
-
     try {
-      const index = new SemanticIndex(indexOptions);
+      const index = new SemanticIndex({
+        databasePath,
+        tableName,
+        embeddingDimensions,
+      });
+      if (!(await initializeModel({ embeddingDimensions })))
+        throw new Error('Embedding model unavailable');
+      if (run !== generation.current) return;
       await index.initialize();
+      if (run !== generation.current) {
+        await index.close();
+        return;
+      }
       indexRef.current = index;
-      if (mountedRef.current) {
-        setIsInitialized(true);
-      }
+      setIsInitialized(true);
     } catch (err) {
-      if (mountedRef.current) {
+      if (run === generation.current)
         setError(err instanceof Error ? err : new Error(String(err)));
-      }
     } finally {
-      if (mountedRef.current) {
-        setIsLoading(false);
-      }
+      if (run === generation.current) setIsLoading(false);
     }
-  }, [indexOptions]);
+  }, [databasePath, tableName, embeddingDimensions]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    setIsInitialized(false);
+    setResults([]);
+    setStats(null);
+    if (autoInitialize) void initializeIndex();
+    return () => {
+      mountedRef.current = false;
+      generation.current++;
+      const current = indexRef.current;
+      indexRef.current = null;
+      void current?.close();
+    };
+  }, [autoInitialize, initializeIndex]);
 
   const searchAction = useCallback(
     async (
@@ -279,13 +289,16 @@ export function useSemanticSearch(
   }, []);
 
   const closeAction = useCallback(async (): Promise<void> => {
-    if (indexRef.current) {
-      await indexRef.current.close();
-      indexRef.current = null;
-      if (mountedRef.current) {
-        setIsInitialized(false);
-      }
+    generation.current++;
+    const index = indexRef.current;
+    indexRef.current = null;
+    if (mountedRef.current) {
+      setIsInitialized(false);
+      setIsLoading(false);
+      setResults([]);
+      setStats(null);
     }
+    await index?.close();
   }, []);
 
   return {

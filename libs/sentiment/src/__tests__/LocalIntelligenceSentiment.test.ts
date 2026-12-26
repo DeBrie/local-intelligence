@@ -30,6 +30,7 @@ jest.mock('react-native', () => ({
 
 import {
   initialize,
+  destroy,
   analyze,
   analyzeBatch,
   getStats,
@@ -44,6 +45,7 @@ describe('@local-intelligence/sentiment', () => {
   const mockNativeModule = NativeModules.LocalIntelligenceSentiment;
 
   beforeEach(() => {
+    destroy();
     jest.clearAllMocks();
   });
 
@@ -293,18 +295,8 @@ describe('@local-intelligence/sentiment', () => {
 
   describe('error handling', () => {
     it('should throw if not initialized when analyzing', async () => {
-      // Reset initialization state by clearing mocks
-      jest.resetModules();
-
-      // Re-import to get fresh state - this test verifies the error message format
-      const mockAnalyze = jest
-        .fn()
-        .mockRejectedValue(new Error('Not initialized'));
-      mockNativeModule.analyze = mockAnalyze;
-
-      // The actual implementation checks isInitialized flag
-      // This test verifies the module requires initialization
-      expect(mockNativeModule.analyze).toBeDefined();
+      await expect(analyze('Hello')).rejects.toThrow('not initialized');
+      expect(mockNativeModule.analyze).not.toHaveBeenCalled();
     });
   });
 });

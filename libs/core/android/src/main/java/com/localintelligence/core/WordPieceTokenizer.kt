@@ -192,8 +192,7 @@ class WordPieceTokenizer(vocabFile: File) {
             
             if (foundSubToken == null) {
                 // Character not in vocab, use [UNK]
-                subTokens.add(unkToken)
-                start++
+                return listOf(unkToken)
             } else {
                 subTokens.add(foundSubToken)
                 start = end

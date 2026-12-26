@@ -2,7 +2,17 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "declaration": true,
-    "declarationDir": "./lib"
+    "declarationDir": "./lib",
+    "tsBuildInfoFile": "./lib/tsconfig.build.tsbuildinfo"
   },
-  "exclude": ["node_modules", "lib", "**/*.test.ts"]
+  "exclude": [
+    "node_modules",
+    "lib",
+    "**/*.test.ts"
+  ],
+  "references": [
+    {
+      "path": "../core/tsconfig.build.json"
+    }
+  ]
 }

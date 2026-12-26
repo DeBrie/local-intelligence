@@ -5,6 +5,18 @@
   "references": [
     {
       "path": "./apps/playground"
+    },
+    {
+      "path": "./libs/semantic-search"
+    },
+    {
+      "path": "./libs/sentiment"
+    },
+    {
+      "path": "./libs/core"
+    },
+    {
+      "path": "./libs/pii"
     }
   ]
 }

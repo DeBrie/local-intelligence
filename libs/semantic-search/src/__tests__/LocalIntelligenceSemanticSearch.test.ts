@@ -9,7 +9,7 @@
  * - JS (SemanticIndex): add, addBatch, search, remove, clear, getEntry, getStats
  */
 
-import { NativeModules } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 
 // Mock React Native modules
 jest.mock('react-native', () => ({
@@ -21,10 +21,12 @@ jest.mock('react-native', () => ({
       getModelStatus: jest.fn(),
       preloadModel: jest.fn(),
       unloadModel: jest.fn(),
-      notifyModelDownloaded: jest.fn(),
+      loadModelAtPath: jest.fn(),
     },
     LocalIntelligenceCore: {
-      // Core module for model download events
+      initialize: jest.fn().mockResolvedValue(true),
+      getModelStatus: jest.fn(),
+      downloadModel: jest.fn(),
     },
   },
   NativeEventEmitter: jest.fn().mockImplementation(() => ({
@@ -32,12 +34,14 @@ jest.mock('react-native', () => ({
     removeAllListeners: jest.fn(),
   })),
   Platform: {
+    OS: 'ios',
     select: jest.fn((obj: Record<string, unknown>) => obj.default || obj.ios),
   },
 }));
 
 import {
   initialize,
+  cleanup,
   generateEmbedding,
   generateEmbeddingBatch,
   getModelStatus,
@@ -48,6 +52,7 @@ describe('@local-intelligence/semantic-search', () => {
   const mockNativeModule = NativeModules.LocalIntelligenceSemanticSearch;
 
   beforeEach(() => {
+    cleanup();
     jest.clearAllMocks();
   });
 
@@ -75,6 +80,46 @@ describe('@local-intelligence/semantic-search', () => {
         expect.stringContaining('"databasePath":"/custom/path/db.sqlite"'),
       );
     });
+  });
+
+  it('uses the built-in iOS model without downloading MiniLM', async () => {
+    const os = Platform.OS;
+    try {
+      Object.assign(Platform, { OS: 'ios' });
+      mockNativeModule.initialize.mockResolvedValue(true);
+      await initialize();
+      expect(
+        JSON.parse(mockNativeModule.initialize.mock.calls[0][0])
+          .embeddingDimensions,
+      ).toBe(512);
+      expect(
+        NativeModules.LocalIntelligenceCore.getModelStatus,
+      ).not.toHaveBeenCalled();
+    } finally {
+      Object.assign(Platform, { OS: os });
+    }
+  });
+
+  it('loads the cached Android model using the actual core path', async () => {
+    const os = Platform.OS;
+    try {
+      Object.assign(Platform, { OS: 'android' });
+      mockNativeModule.initialize.mockResolvedValue(true);
+      mockNativeModule.loadModelAtPath.mockResolvedValue(true);
+      NativeModules.LocalIntelligenceCore.getModelStatus.mockResolvedValue(
+        JSON.stringify({ state: 'ready', path: '/custom/model.tflite' }),
+      );
+      expect(await initialize()).toBe(true);
+      expect(mockNativeModule.loadModelAtPath).toHaveBeenCalledWith(
+        'minilm-l6-v2',
+        '/custom/model.tflite',
+      );
+      expect(
+        NativeModules.LocalIntelligenceCore.downloadModel,
+      ).not.toHaveBeenCalled();
+    } finally {
+      Object.assign(Platform, { OS: os });
+    }
   });
 
   describe('generateEmbedding', () => {

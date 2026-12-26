@@ -10,7 +10,8 @@ export interface Spec extends TurboModule {
 
   getModelStatus(): Promise<string>;
 
-  preloadModel(): Promise<boolean>;
+  preloadModel?: () => Promise<boolean>;
+  loadModelAtPath?: (id: string, path: string) => Promise<boolean>;
 
   unloadModel(): Promise<boolean>;
 
@@ -19,4 +20,6 @@ export interface Spec extends TurboModule {
   removeListeners(count: number): void;
 }
 
-export default TurboModuleRegistry.getEnforcing<Spec>('LocalIntelligenceSemanticSearch');
+export default TurboModuleRegistry.getEnforcing<Spec>(
+  'LocalIntelligenceSemanticSearch',
+);

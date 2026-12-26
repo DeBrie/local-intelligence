@@ -1,4 +1,5 @@
-import { NativeModules, NativeEventEmitter, Platform } from 'react-native';
+import * as core from '@local-intelligence/core';
+import { NativeModules, Platform } from 'react-native';
 import type {
   SemanticSearchConfig,
   EmbeddingResult,
@@ -24,19 +25,13 @@ const LocalIntelligenceSemanticSearchModule = NativeModule
       },
     );
 
-let eventEmitter: NativeEventEmitter | null = null;
 let isInitialized = false;
 let currentConfig: SemanticSearchConfig = {};
-let modelDownloadSubscription: { remove: () => void } | null = null;
-
-function getEventEmitter(): NativeEventEmitter {
-  if (!eventEmitter) {
-    eventEmitter = new NativeEventEmitter(
-      LocalIntelligenceSemanticSearchModule,
-    );
-  }
-  return eventEmitter;
-}
+let loading: Promise<boolean> | undefined;
+let progress = 0;
+const embeddings = new Set<EmbeddingEventCallback>();
+const progressListeners = new Set<ProgressEventCallback>();
+export const defaultDimensions = Platform.OS === 'ios' ? 512 : 384;
 
 const DEFAULT_MODEL_ID = 'minilm-l6-v2';
 
@@ -44,108 +39,49 @@ export async function initialize(
   config: SemanticSearchConfig = {},
 ): Promise<boolean> {
   if (isInitialized) {
-    return true;
+    if (loading) return loading;
+    if ((await getModelStatus()).status === 'ready') return true;
+    return preloadModel();
   }
 
   const nativeConfig = {
     databasePath: config.databasePath ?? '',
     tableName: config.tableName ?? 'semantic_index',
-    embeddingDimensions: config.embeddingDimensions ?? 384,
+    embeddingDimensions: config.embeddingDimensions ?? defaultDimensions,
     modelId: config.modelId ?? DEFAULT_MODEL_ID,
   };
 
   const result = await LocalIntelligenceSemanticSearchModule.initialize(
     JSON.stringify(nativeConfig),
   );
-  if (result) {
-    isInitialized = true;
-    currentConfig = config;
-    subscribeToModelDownloads(nativeConfig.modelId);
-
-    // Trigger model download in background if not already available
-    triggerModelDownloadIfNeeded(nativeConfig.modelId).catch(() => {
-      // Silently fail - user will get MODEL_NOT_READY error when trying to generate embeddings
-    });
+  if (!result) return false;
+  currentConfig = nativeConfig;
+  isInitialized = true;
+  if (Platform.OS === 'android') {
+    try {
+      return await preloadModel();
+    } catch (error) {
+      isInitialized = false;
+      throw error;
+    }
   }
-  return result;
+  return true;
 }
 
-/**
- * Triggers download of the embedding model if it's not already available.
- * Returns the model path if successful.
- */
-export async function ensureModelReady(
-  modelId: string = DEFAULT_MODEL_ID,
-): Promise<string> {
-  try {
-    const CoreModule = NativeModules.LocalIntelligenceCore;
-    if (!CoreModule) {
-      throw new Error('Core module not available');
-    }
-
-    // Check if model is already downloaded
-    const statusJson = await CoreModule.getModelStatus(modelId);
-    const status = JSON.parse(statusJson);
-
-    if (status.state === 'ready') {
-      return status.path;
-    }
-
-    // Download the model
-    const resultJson = await CoreModule.downloadModel(modelId);
-    const result = JSON.parse(resultJson);
-    return result.path;
-  } catch (error) {
-    throw new Error(
-      `Failed to download embedding model: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
-}
-
-async function triggerModelDownloadIfNeeded(modelId: string): Promise<void> {
-  try {
-    const CoreModule = NativeModules.LocalIntelligenceCore;
-    if (!CoreModule) return;
-
-    const statusJson = await CoreModule.getModelStatus(modelId);
-    const status = JSON.parse(statusJson);
-
-    if (status.state === 'not_downloaded') {
-      // Start download in background
-      CoreModule.downloadModel(modelId).catch(() => {
-        // Silently fail - user can manually trigger download
-      });
-    }
-  } catch {
-    // Silently fail
-  }
-}
-
-function subscribeToModelDownloads(modelId: string): void {
-  if (modelDownloadSubscription) {
-    return;
-  }
-
-  try {
-    const CoreModule = NativeModules.LocalIntelligenceCore;
-    if (CoreModule) {
-      const coreEmitter = new NativeEventEmitter(CoreModule);
-      modelDownloadSubscription = coreEmitter.addListener(
-        'LocalIntelligenceModelDownloaded',
-        (event: { modelId: string; path: string }) => {
-          // Notify native semantic-search module when embedding model is downloaded
-          if (event.modelId === modelId) {
-            LocalIntelligenceSemanticSearchModule.notifyModelDownloaded?.(
-              event.modelId,
-              event.path,
-            );
-          }
-        },
-      );
-    }
-  } catch {
-    // Core module not available, skip subscription
-  }
+async function prepare(): Promise<boolean> {
+  if (Platform.OS !== 'android')
+    return LocalIntelligenceSemanticSearchModule.preloadModel();
+  const id = currentConfig.modelId ?? DEFAULT_MODEL_ID;
+  await core.initialize();
+  const status = await core.getModelStatus(id);
+  const path =
+    status.state === 'ready'
+      ? status.path
+      : await core.downloadModel(id, (event: core.DownloadProgress) => {
+          progress = event.progress * 100;
+          progressListeners.forEach((listener) => listener(progress));
+        });
+  return LocalIntelligenceSemanticSearchModule.loadModelAtPath(id, path);
 }
 
 export async function generateEmbedding(
@@ -159,7 +95,9 @@ export async function generateEmbedding(
 
   const resultJson =
     await LocalIntelligenceSemanticSearchModule.generateEmbedding(text);
-  return JSON.parse(resultJson) as EmbeddingResult;
+  const result = JSON.parse(resultJson) as EmbeddingResult;
+  embeddings.forEach((listener) => listener(result));
+  return result;
 }
 
 export async function generateEmbeddingBatch(
@@ -173,7 +111,11 @@ export async function generateEmbeddingBatch(
 
   const resultJson =
     await LocalIntelligenceSemanticSearchModule.generateEmbeddingBatch(texts);
-  return JSON.parse(resultJson) as BatchEmbeddingResult;
+  const result = JSON.parse(resultJson) as BatchEmbeddingResult;
+  result.embeddings.forEach((item) =>
+    embeddings.forEach((listener) => listener(item)),
+  );
+  return result;
 }
 
 export async function getModelStatus(): Promise<{
@@ -181,19 +123,28 @@ export async function getModelStatus(): Promise<{
   progress?: number;
   error?: string;
 }> {
+  if (loading) return { status: 'downloading', progress };
   const resultJson =
     await LocalIntelligenceSemanticSearchModule.getModelStatus();
   return JSON.parse(resultJson);
 }
 
 export async function preloadModel(): Promise<boolean> {
-  return LocalIntelligenceSemanticSearchModule.preloadModel();
+  if (!isInitialized) return initialize();
+  if (!loading) {
+    progress = 0;
+    loading = prepare().finally(() => {
+      loading = undefined;
+    });
+  }
+  return loading;
 }
 
 export async function unloadModel(): Promise<boolean> {
   if (!isInitialized) {
     return true;
   }
+  await loading;
   return LocalIntelligenceSemanticSearchModule.unloadModel();
 }
 
@@ -203,26 +154,19 @@ export type ProgressEventCallback = (progress: number) => void;
 export function onEmbeddingGenerated(
   callback: EmbeddingEventCallback,
 ): () => void {
-  const emitter = getEventEmitter();
-  const subscription = emitter.addListener('onEmbeddingGenerated', (event) => {
-    callback(JSON.parse(event.result));
-  });
-
-  return () => subscription.remove();
+  embeddings.add(callback);
+  return () => {
+    embeddings.delete(callback);
+  };
 }
 
 export function onModelDownloadProgress(
   callback: ProgressEventCallback,
 ): () => void {
-  const emitter = getEventEmitter();
-  const subscription = emitter.addListener(
-    'onModelDownloadProgress',
-    (event) => {
-      callback(event.progress);
-    },
-  );
-
-  return () => subscription.remove();
+  progressListeners.add(callback);
+  return () => {
+    progressListeners.delete(callback);
+  };
 }
 
 export function isReady(): boolean {
@@ -238,10 +182,8 @@ export function getConfig(): SemanticSearchConfig {
  * Call this when unmounting or when the module is no longer needed.
  */
 export function cleanup(): void {
-  if (modelDownloadSubscription) {
-    modelDownloadSubscription.remove();
-    modelDownloadSubscription = null;
-  }
+  embeddings.clear();
+  progressListeners.clear();
   isInitialized = false;
   currentConfig = {};
 }

@@ -191,17 +191,7 @@ function cosineSimilarity(a: number[], b: number[]): number {
 }
 
 function calculateSpearmanCorrelation(x: number[], y: number[]): number {
-  const n = x.length;
-  const rankX = getRanks(x);
-  const rankY = getRanks(y);
-
-  let sumDiffSquared = 0;
-  for (let i = 0; i < n; i++) {
-    const diff = rankX[i] - rankY[i];
-    sumDiffSquared += diff * diff;
-  }
-
-  return 1 - (6 * sumDiffSquared) / (n * (n * n - 1));
+  return calculatePearsonCorrelation(getRanks(x), getRanks(y));
 }
 
 function getRanks(arr: number[]): number[] {
@@ -209,11 +199,12 @@ function getRanks(arr: number[]): number[] {
     .map((val, idx) => ({ val, idx }))
     .sort((a, b) => a.val - b.val);
   const ranks = new Array(arr.length);
-
-  for (let i = 0; i < sorted.length; i++) {
-    ranks[sorted[i].idx] = i + 1;
+  for (let i = 0; i < sorted.length; ) {
+    let end = i + 1;
+    while (end < sorted.length && sorted[end].val === sorted[i].val) end++;
+    const average = (i + 1 + end) / 2;
+    while (i < end) ranks[sorted[i++].idx] = average;
   }
-
   return ranks;
 }
 

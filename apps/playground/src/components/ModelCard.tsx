@@ -166,7 +166,7 @@ export function ModelCard({
             {/* Actions */}
             <View style={styles.actionsContainer}>
                 {/* Download button - only enabled when not downloaded */}
-                {state.downloadState === 'not_downloaded' && !state.isDownloading && (
+                {(state.downloadState === 'not_downloaded' || state.downloadState === 'error') && !state.isDownloading && (
                     <TouchableOpacity
                         style={[styles.actionButton, styles.downloadButton]}
                         onPress={onDownload}
@@ -193,7 +193,7 @@ export function ModelCard({
                 )}
 
                 {/* Actions when downloaded */}
-                {isDownloaded && !state.isInitializing && (
+                {isDownloaded && !state.isDownloading && !state.isInitializing && (
                     <>
                         {/* Initialize button - only when not initialized */}
                         {!isInitialized && (

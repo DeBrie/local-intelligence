@@ -1,5 +1,9 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { initialize, analyze, analyzeBatch } from './LocalIntelligenceSentiment';
+import {
+  initialize,
+  analyze,
+  analyzeBatch,
+} from './LocalIntelligenceSentiment';
 import type { SentimentResult, SentimentConfig } from './types';
 
 export interface UseSentimentOptions {
@@ -58,7 +62,8 @@ export function useSentiment(
       setError(null);
 
       try {
-        await initialize(config);
+        if (!(await initialize(config ?? initialConfig)))
+          throw new Error('Native initialization failed');
         if (mountedRef.current) {
           setIsInitialized(true);
         }
@@ -124,9 +129,7 @@ export function useSentiment(
         const batchResults = batchResult.results;
         if (mountedRef.current) {
           setResults(batchResults);
-          if (batchResults.length > 0) {
-            setResult(batchResults[batchResults.length - 1]);
-          }
+          setResult(batchResults.at(-1) ?? null);
         }
         return batchResults;
       } catch (err) {

@@ -27,10 +27,11 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
         const val MEMORY_PRESSURE_IDLE_THRESHOLD_MS = 30_000L
     }
 
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    // TFLite GPU delegates must be created, used and closed on the same thread.
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val scope = CoroutineScope(worker + SupervisorJob())
     private var isInitialized = false
     @Volatile private var isModelReady = false
-    @Volatile private var isModelDownloading = false
     private var config = SemanticSearchConfig()
     private var stats = EmbeddingStats()
     @Volatile private var interpreter: Interpreter? = null
@@ -41,6 +42,16 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
 
     init {
         reactContext.registerComponentCallbacks(this)
+    }
+
+    override fun invalidate() {
+        reactApplicationContext.unregisterComponentCallbacks(this)
+        scope.launch {
+            unloadModelInternal()
+            scope.cancel()
+            worker.close()
+        }
+        super.invalidate()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {}
@@ -59,15 +70,15 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
         when {
             level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE -> {
                 // Critical memory pressure - unload immediately
-                unloadModelInternal()
+                scope.launch { unloadModelInternal() }
             }
             level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE && timeSinceLastAccess > MEMORY_PRESSURE_IDLE_THRESHOLD_MS -> {
                 // Moderate pressure and model idle - unload
-                unloadModelInternal()
+                scope.launch { unloadModelInternal() }
             }
             level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND && timeSinceLastAccess > MEMORY_PRESSURE_IDLE_THRESHOLD_MS * 2 -> {
                 // Background and model very idle - unload
-                unloadModelInternal()
+                scope.launch { unloadModelInternal() }
             }
         }
     }
@@ -111,15 +122,15 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
     fun removeListeners(count: Int) {}
     
     @ReactMethod
-    fun notifyModelDownloaded(modelId: String, path: String) {
-        // Called from JS when core module emits LocalIntelligenceModelDownloaded
-        if (modelId == config.modelId) {
-            val modelFile = File(path)
-            val vocabFile = File(modelFile.parent, "${config.modelId}.vocab.txt")
-            if (modelFile.exists() && vocabFile.exists()) {
-                scope.launch {
-                    loadModel(modelFile, vocabFile)
-                }
+    fun loadModelAtPath(modelId: String, path: String, promise: Promise) {
+        scope.launch {
+            try {
+                require(modelId == config.modelId)
+                val model = File(path)
+                loadModel(model, File(model.parent, "$modelId.vocab.txt"))
+                promise.resolve(true)
+            } catch (e: Exception) {
+                promise.reject("PRELOAD_ERROR", e.message, e)
             }
         }
     }
@@ -142,8 +153,7 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
                 config.modelId = configObj.getString("modelId")
             }
             
-            // Check if model is available, trigger download if not
-            checkAndDownloadModel()
+
             
             isInitialized = true
             promise.resolve(true)
@@ -225,15 +235,11 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
         try {
             val status = when {
                 isModelReady -> "ready"
-                isModelDownloading -> "downloading"
                 else -> "not_downloaded"
             }
             
             val result = JSONObject().apply {
                 put("status", status)
-                if (isModelDownloading) {
-                    put("progress", 50) // Placeholder progress
-                }
             }
             
             promise.resolve(result.toString())
@@ -243,21 +249,11 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
     }
 
     @ReactMethod
-    fun preloadModel(promise: Promise) {
-        scope.launch {
-            try {
-                checkAndDownloadModel()
-                promise.resolve(true)
-            } catch (e: Exception) {
-                promise.reject("PRELOAD_ERROR", "Failed to preload model", e)
-            }
-        }
-    }
-
-    @ReactMethod
     fun unloadModel(promise: Promise) {
-        unloadModelInternal()
-        promise.resolve(true)
+        scope.launch {
+            unloadModelInternal()
+            promise.resolve(true)
+        }
     }
 
     // MARK: - Private Methods
@@ -293,10 +289,26 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
             val inputIds = Array(1) { IntArray(maxLength) { i -> tokenized.inputIds[i] } }
             val attentionMask = Array(1) { IntArray(maxLength) { i -> tokenized.attentionMask[i] } }
             
+            // This export orders attention_mask before input_ids and has dynamic dimensions.
+            val inputs = Array<Any>(interp.inputTensorCount) { index ->
+                val tensor = interp.getInputTensor(index)
+                val input = when {
+                    tensor.name().contains("attention_mask") -> attentionMask
+                    tensor.name().contains("input_ids") -> inputIds
+                    tensor.name().contains("token_type_ids") -> arrayOf(IntArray(maxLength))
+                    else -> error("Unknown MiniLM input: ${tensor.name()}")
+                }
+                if (!tensor.shape().contentEquals(intArrayOf(1, maxLength))) {
+                    interp.resizeInput(index, intArrayOf(1, maxLength))
+                }
+                input
+            }
+            interp.allocateTensors()
             // Get output shape from interpreter
             val outputTensor = interp.getOutputTensor(0)
             val outputShape = outputTensor.shape()
             
+            require(outputShape.last() == config.embeddingDimensions) { "Unexpected MiniLM dimensions" }
             // Output shape could be [1, seq_len, hidden_size] or [1, hidden_size]
             val output: Any = if (outputShape.size == 3) {
                 Array(1) { Array(outputShape[1]) { FloatArray(outputShape[2]) } }
@@ -305,7 +317,7 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
             }
             
             // Run inference
-            interp.runForMultipleInputsOutputs(arrayOf(inputIds, attentionMask), mapOf(0 to output))
+            interp.runForMultipleInputsOutputs(inputs, mapOf(0 to output))
             
             // Extract embeddings based on output shape
             val embedding = DoubleArray(config.embeddingDimensions)
@@ -351,86 +363,10 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
         }
     }
 
-    // DEPRECATED: Fallback embedding removed - provides no semantic value
-    // Keeping method for reference but it should not be called
-    @Deprecated("Fallback embeddings provide no semantic value. Ensure model is downloaded first.")
-    private fun generateFallbackEmbedding(text: String): DoubleArray {
-        throw IllegalStateException("Fallback embeddings are disabled. Download the embedding model first using Core.downloadModel('${config.modelId}')")
-    }
-
-    // Original fallback implementation preserved for reference only
-    @Suppress("unused")
-    private fun generateFallbackEmbeddingLegacy(text: String): DoubleArray {
-        // Simple word-based embedding using hash functions
-        // WARNING: This provides NO semantic value - just hash-based similarity
-        val embedding = DoubleArray(config.embeddingDimensions) { 0.0 }
-        
-        val words = text.lowercase().split(Regex("\\s+"))
-        val wordSet = words.toSet()
-        
-        for ((index, word) in words.withIndex()) {
-            if (word.isBlank()) continue
-            
-            // Use multiple hash functions for better distribution
-            val hash1 = word.hashCode()
-            val hash2 = word.reversed().hashCode()
-            
-            val pos1 = Math.abs(hash1) % config.embeddingDimensions
-            val pos2 = Math.abs(hash2) % config.embeddingDimensions
-            
-            // TF-IDF-like weighting
-            val tf = words.count { it == word }.toDouble() / words.size
-            embedding[pos1] += tf
-            embedding[pos2] += tf * 0.5
-            
-            // Positional encoding
-            val positionFactor = index.toDouble() / words.size.coerceAtLeast(1)
-            embedding[(pos1 + 1) % config.embeddingDimensions] += positionFactor * 0.1
-        }
-        
-        // Character n-gram features for subword information
-        for (word in wordSet) {
-            if (word.length >= 3) {
-                for (i in 0..word.length - 3) {
-                    val ngram = word.substring(i, i + 3)
-                    val ngramPos = Math.abs(ngram.hashCode()) % config.embeddingDimensions
-                    embedding[ngramPos] += 0.1
-                }
-            }
-        }
-        
-        // L2 normalize
-        val magnitude = sqrt(embedding.sumOf { it * it })
-        if (magnitude > 0) {
-            for (i in embedding.indices) {
-                embedding[i] /= magnitude
-            }
-        }
-        
-        return embedding
-    }
-
-    private fun checkAndDownloadModel() {
-        if (isModelReady || isModelDownloading) return
-        
-        // Check if model file and vocab exist in cache
-        val cacheDir = File(reactApplicationContext.filesDir, "local_intelligence_models")
-        val modelFile = File(cacheDir, "${config.modelId}.tflite")
-        val vocabFile = File(cacheDir, "${config.modelId}.vocab.txt")
-        
-        if (modelFile.exists() && vocabFile.exists()) {
-            loadModel(modelFile, vocabFile)
-            return
-        }
-        
-        // Model not downloaded yet - will use fallback until downloaded via core module
-        isModelDownloading = false
-        isModelReady = false
-    }
-    
     private fun loadModel(modelFile: File, vocabFile: File) {
         synchronized(modelLock) {
             try {
+                unloadModelInternal()
                 // Load tokenizer first
                 tokenizer = WordPieceTokenizer(vocabFile)
                 
@@ -447,16 +383,13 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
                 }
                 
                 isModelReady = true
-                isModelDownloading = false
             } catch (e: Exception) {
-                tokenizer = null
-                interpreter = null
-                isModelReady = false
-                isModelDownloading = false
+                unloadModelInternal()
+                throw e
             }
         }
     }
-    
+
     private fun loadModelFile(file: File): MappedByteBuffer {
         FileInputStream(file).use { fileInputStream ->
             val fileChannel = fileInputStream.channel
@@ -464,16 +397,6 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
         }
     }
     
-    fun onModelDownloaded(modelId: String, path: String) {
-        if (modelId == config.modelId) {
-            val modelFile = File(path)
-            val vocabFile = File(modelFile.parent, "${config.modelId}.vocab.txt")
-            if (modelFile.exists() && vocabFile.exists()) {
-                loadModel(modelFile, vocabFile)
-            }
-        }
-    }
-
     private fun updateStats(processingTime: Double, count: Int = 1) {
         stats.totalGenerated += count
         stats.totalProcessingTimeMs += processingTime

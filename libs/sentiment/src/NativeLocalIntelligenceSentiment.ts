@@ -14,9 +14,14 @@ export interface Spec extends TurboModule {
 
   clearCache(): Promise<boolean>;
 
+  getModelStatus(): Promise<string>;
+  notifyModelDownloaded(modelId: string, path: string): void;
+
   addListener(eventName: string): void;
 
   removeListeners(count: number): void;
 }
 
-export default TurboModuleRegistry.getEnforcing<Spec>('LocalIntelligenceSentiment');
+export default TurboModuleRegistry.getEnforcing<Spec>(
+  'LocalIntelligenceSentiment',
+);

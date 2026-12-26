@@ -23,7 +23,10 @@ export class ModelDownloadError extends LocalIntelligenceError {
   override cause: Error;
 
   constructor(modelId: string, cause: Error) {
-    super(`Failed to download model: ${modelId}`, 'MODEL_DOWNLOAD_ERROR');
+    super(
+      `Failed to download model: ${modelId}: ${cause.message}`,
+      'MODEL_DOWNLOAD_ERROR',
+    );
     this.name = 'ModelDownloadError';
     this.modelId = modelId;
     this.cause = cause;

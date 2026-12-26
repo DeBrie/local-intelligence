@@ -77,6 +77,14 @@ export const ML_REQUIRED_TYPES: PIITypeName[] = [
   PIITypes.DATE_TIME,
   PIITypes.TITLE,
   PIITypes.NRP,
+  PIITypes.FINANCIAL,
+  PIITypes.IMEI,
+  PIITypes.PASSWORD,
+  PIITypes.US_BANK_NUMBER,
+  PIITypes.US_DRIVER_LICENSE,
+  PIITypes.US_ITIN,
+  PIITypes.US_LICENSE_PLATE,
+  PIITypes.US_PASSPORT,
 ];
 
 /**
@@ -92,6 +100,7 @@ export const REGEX_DETECTABLE_TYPES: PIITypeName[] = [
   PIITypes.URL,
   PIITypes.IBAN_CODE,
   PIITypes.COORDINATE,
+  PIITypes.ADDRESS,
 ];
 
 /**

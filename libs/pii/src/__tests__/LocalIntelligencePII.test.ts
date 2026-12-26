@@ -5,7 +5,7 @@
  * For full E2E testing, use Detox or similar frameworks.
  */
 
-import { NativeModules, NativeEventEmitter } from 'react-native';
+import { NativeModules } from 'react-native';
 
 // Mock React Native modules
 jest.mock('react-native', () => ({
@@ -33,8 +33,9 @@ jest.mock('react-native', () => ({
 
 import {
   initialize,
+  cleanup,
   detectEntities,
-  redactText,
+  redact,
   redactBatch,
   addCustomPattern,
   removeCustomPattern,
@@ -47,6 +48,7 @@ describe('@local-intelligence/pii', () => {
   const mockNativeModule = NativeModules.LocalIntelligencePII;
 
   beforeEach(() => {
+    cleanup();
     jest.clearAllMocks();
   });
 
@@ -72,9 +74,24 @@ describe('@local-intelligence/pii', () => {
       });
 
       expect(mockNativeModule.initialize).toHaveBeenCalledWith(
-        expect.stringContaining('"enabledTypes":["email","phone","ssn"]'),
+        expect.stringContaining(
+          '"enabledTypes":["email_address","phone_number","us_ssn"]',
+        ),
       );
     });
+  });
+
+  it('does not claim readiness when configuring a pattern fails', async () => {
+    mockNativeModule.initialize.mockResolvedValue(true);
+    mockNativeModule.addCustomPattern.mockRejectedValueOnce(
+      new Error('Invalid regex'),
+    );
+    await expect(
+      initialize({
+        customPatterns: [{ name: 'bad', pattern: '(', type: 'custom' }],
+      }),
+    ).rejects.toThrow('Invalid regex');
+    expect(isReady()).toBe(false);
   });
 
   describe('detectEntities', () => {
@@ -212,7 +229,7 @@ describe('@local-intelligence/pii', () => {
 
       mockNativeModule.redactText.mockResolvedValue(JSON.stringify(mockResult));
 
-      const result = await redactText('Contact john@example.com');
+      const result = await redact('Contact john@example.com');
 
       expect(result.redactedText).toBe('Contact ****************');
       expect(result.entities).toHaveLength(1);
@@ -229,7 +246,7 @@ describe('@local-intelligence/pii', () => {
 
       mockNativeModule.redactText.mockResolvedValue(JSON.stringify(mockResult));
 
-      const result = await redactText('Hello world');
+      const result = await redact('Hello world');
 
       expect(result.redactedText).toBe('Hello world');
       expect(result.entities).toHaveLength(0);
@@ -298,17 +315,17 @@ describe('@local-intelligence/pii', () => {
     it('should add custom regex pattern', async () => {
       mockNativeModule.addCustomPattern.mockResolvedValue(true);
 
-      const result = await addCustomPattern(
-        'employee_id',
-        'EMP-[0-9]{6}',
-        'employee_id',
-      );
+      const result = await addCustomPattern({
+        name: 'employee_id',
+        pattern: 'EMP-[0-9]{6}',
+        type: 'custom',
+      });
 
       expect(result).toBe(true);
       expect(mockNativeModule.addCustomPattern).toHaveBeenCalledWith(
         'employee_id',
         'EMP-[0-9]{6}',
-        'employee_id',
+        'custom',
       );
     });
   });

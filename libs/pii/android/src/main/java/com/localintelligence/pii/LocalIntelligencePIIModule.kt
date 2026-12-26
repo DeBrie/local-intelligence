@@ -57,9 +57,10 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var isInitialized = false
     @Volatile private var isModelReady = false
+    @Volatile private var loadError: String? = null
     @Volatile private var isModelDownloading = false
     private var config = PIIConfig()
-    private val customPatterns = mutableMapOf<String, CustomPattern>()
+    private val customPatterns = java.util.concurrent.ConcurrentHashMap<String, CustomPattern>()
     private var stats = PIIStats()
     
     // ONNX Runtime for BERT PII model
@@ -71,6 +72,13 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
 
     init {
         reactApplicationContext.registerComponentCallbacks(this)
+    }
+
+    override fun invalidate() {
+        reactApplicationContext.unregisterComponentCallbacks(this)
+        scope.cancel()
+        unloadModelInternal()
+        super.invalidate()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {}
@@ -113,17 +121,8 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
             """[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}""",
             "email_address"
         ),
-        "phone_number" to PatternInfo(
-            """\b(?:\+1[-.]?)?\(?[0-9]{3}\)?[-.]?[0-9]{3}[-.]?[0-9]{4}\b""",
-            "phone_number"
-        ),
-        // SSN regex: Must have dashes in standard format (XXX-XX-XXXX) or be preceded by SSN/Social Security keywords
-        // First group (001-899, excluding 666) - Second group (01-99) - Third group (0001-9999)
-        // This prevents matching arbitrary 9-digit numbers
-        "us_ssn" to PatternInfo(
-            """(?:(?:SSN|Social Security|social security)[:\s]*)?(?!000|666|9\d{2})[0-8]\d{2}-(?!00)\d{2}-(?!0000)\d{4}""",
-            "us_ssn"
-        ),
+        "phone_number" to PatternInfo("""(?<!\d)(?:\+?1[-. ]?)?(?:\([0-9]{3}\)|[0-9]{3})[-. ]?[0-9]{3}[-. ]?[0-9]{4}(?!\d)""", "phone_number"),
+        "us_ssn" to PatternInfo("""\b(?!000|666|9\d{2})[0-8]\d{2}-(?!00)\d{2}-(?!0000)\d{4}\b""", "us_ssn"),
         "credit_card" to PatternInfo(
             """\b(?:[0-9]{4}[-\s]?){3}[0-9]{4}\b""",
             "credit_card"
@@ -148,9 +147,9 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
             """\b[-+]?([1-8]?\d(\.\d+)?|90(\.0+)?),\s*[-+]?(180(\.0+)?|((1[0-7]\d)|([1-9]?\d))(\.\d+)?)\b""",
             "coordinate"
         ),
-        "us_driver_license" to PatternInfo(
-            """\b[A-Z][0-9]{3,8}\b""",
-            "us_driver_license"
+        "address" to PatternInfo(
+            """\b\d+\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Way|Court|Ct)\b""",
+            "address"
         )
     )
 
@@ -213,19 +212,14 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
     
     @ReactMethod
     fun notifyModelDownloaded(modelId: String, path: String) {
-        android.util.Log.d("PII", "notifyModelDownloaded called with modelId: $modelId, path: $path")
         // Called from JS when core module emits LocalIntelligenceModelDownloaded
         if (modelId == "bert-small-pii") {
             val modelFile = File(path)
             val vocabFile = File(modelFile.parent, "bert-small-pii.vocab.txt")
-            android.util.Log.d("PII", "Model file exists: ${modelFile.exists()}, Vocab file exists: ${vocabFile.exists()}")
-            if (modelFile.exists() && vocabFile.exists()) {
-                scope.launch {
-                    loadOnnxModel(modelFile, vocabFile)
-                }
-            } else {
-                android.util.Log.e("PII", "Missing required files - model: ${modelFile.absolutePath}, vocab: ${vocabFile.absolutePath}")
-            }
+            isModelReady = false
+            isModelDownloading = true
+            loadError = null
+            scope.launch { loadOnnxModel(modelFile, vocabFile) }
         }
     }
 
@@ -248,6 +242,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
                 config.preserveLength = configObj.getBoolean("preserveLength")
             }
             
+            customPatterns.clear()
             isInitialized = true
             promise.resolve(true)
         } catch (e: Exception) {
@@ -255,9 +250,8 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
         }
     }
 
-    // ML-required entity types that need BERT model for accurate detection
-    private val mlRequiredTypes = listOf("person", "organization", "location", "age", "date_time", "title", "nrp")
-    
+    private fun needsModel() = config.enabledTypes.any { it !in regexPatterns && it != "custom" }
+
     @ReactMethod
     fun detectEntities(text: String, promise: Promise) {
         if (!isInitialized) {
@@ -265,11 +259,8 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
             return
         }
         
-        // Check if user requested ML-required types but model isn't ready
-        val requestedMLTypes = config.enabledTypes.filter { mlRequiredTypes.contains(it) }
-        if (requestedMLTypes.isNotEmpty() && !isModelReady) {
-            promise.reject("MODEL_NOT_READY", 
-                "PII model not ready. ML-based entity types (${requestedMLTypes.joinToString(", ")}) require the BERT model. Call Core.downloadModel('bert-small-pii') first.")
+        if (needsModel() && !isModelReady) {
+            promise.reject("MODEL_NOT_READY", "Download and load bert-small-pii before scanning.")
             return
         }
 
@@ -294,7 +285,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
                 
                 promise.resolve(jsonArray.toString())
             } catch (e: Exception) {
-                promise.reject("DETECT_ERROR", "Failed to detect entities", e)
+                promise.reject("DETECT_ERROR", e.message, e)
             }
         }
     }
@@ -303,6 +294,11 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
     fun redactText(text: String, promise: Promise) {
         if (!isInitialized) {
             promise.reject("NOT_INITIALIZED", "PII module not initialized")
+            return
+        }
+
+        if (needsModel() && !isModelReady) {
+            promise.reject("MODEL_NOT_READY", "Download and load bert-small-pii before scanning.")
             return
         }
 
@@ -335,20 +331,13 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
                 // Emit event
                 val params = Arguments.createMap().apply {
                     putString("text", redactedText)
-                    putString("entities", JSONArray().apply {
-                        entities.forEach { entity ->
-                            put(JSONObject().apply {
-                                put("type", entity.type)
-                                put("text", entity.text)
-                            })
-                        }
-                    }.toString())
+                    putString("entities", result.getJSONArray("entities").toString())
                 }
                 sendEvent("onPIIRedaction", params)
                 
                 promise.resolve(result.toString())
             } catch (e: Exception) {
-                promise.reject("REDACT_ERROR", "Failed to redact text", e)
+                promise.reject("REDACT_ERROR", e.message, e)
             }
         }
     }
@@ -357,6 +346,11 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
     fun redactBatch(texts: ReadableArray, promise: Promise) {
         if (!isInitialized) {
             promise.reject("NOT_INITIALIZED", "PII module not initialized")
+            return
+        }
+
+        if (needsModel() && !isModelReady) {
+            promise.reject("MODEL_NOT_READY", "Download and load bert-small-pii before scanning.")
             return
         }
 
@@ -371,6 +365,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
                     val redactedText = performRedaction(text, entities)
                     val processingTime = (System.currentTimeMillis() - startTime).toDouble()
                     
+                    updateStats(entities, processingTime)
                     results.put(JSONObject().apply {
                         put("originalText", text)
                         put("redactedText", redactedText)
@@ -391,7 +386,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
                 
                 promise.resolve(results.toString())
             } catch (e: Exception) {
-                promise.reject("BATCH_ERROR", "Failed to redact batch", e)
+                promise.reject("BATCH_ERROR", e.message, e)
             }
         }
     }
@@ -413,6 +408,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
         promise.resolve(removed)
     }
 
+    @Synchronized
     @ReactMethod
     fun getStats(promise: Promise) {
         try {
@@ -433,6 +429,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
         }
     }
 
+    @Synchronized
     @ReactMethod
     fun resetStats(promise: Promise) {
         stats = PIIStats()
@@ -452,6 +449,8 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
                 put("status", status)
                 put("modelId", "bert-small-pii")
                 put("isModelReady", isModelReady)
+                put("isModelLoading", isModelDownloading)
+                put("error", loadError)
             }
             
             promise.resolve(result.toString())
@@ -505,263 +504,90 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
             }
         }
         
-        // ML-based NER detection for person names and addresses
-        // Uses tiny-bert-pii model when available, falls back to heuristics
-        if (config.enabledTypes.contains("person") || config.enabledTypes.contains("address")) {
-            detectNEREntities(text, entities)
+        if (needsModel()) detectWithBERT(text, entities)
+        val sorted = entities.filter { it.confidence >= config.minConfidence && it.startIndex < it.endIndex }
+            .sortedWith(compareBy<PIIEntity> { it.startIndex }.thenByDescending { it.endIndex })
+        // Merge overlaps, including the tail of a partially intersecting match.
+        val merged = mutableListOf<PIIEntity>()
+        for (entity in sorted) {
+            val last = merged.lastOrNull()
+            if (last == null || last.endIndex <= entity.startIndex) {
+                merged.add(entity)
+            } else if (entity.endIndex > last.endIndex) {
+                merged[merged.lastIndex] = last.copy(
+                    text = text.substring(last.startIndex, entity.endIndex),
+                    endIndex = entity.endIndex,
+                    confidence = minOf(last.confidence, entity.confidence)
+                )
+            }
         }
-        
-        // Sort and remove overlaps
-        return removeOverlappingEntities(entities.sortedBy { it.startIndex })
+        return merged
     }
 
-    private fun detectNEREntities(text: String, entities: MutableList<PIIEntity>) {
-        // Check if BERT model is available
-        if (isModelReady) {
-            detectWithBERT(text, entities)
-        } else {
-            // Fallback to heuristic detection when model not available
-            detectNamesHeuristic(text, entities)
-            detectAddressesHeuristic(text, entities)
-            
-            // Trigger background model download if not already downloading
-            if (!isModelDownloading) {
-                triggerModelDownload()
-            }
+    private fun detectWithBERT(text: String, entities: MutableList<PIIEntity>) = synchronized(modelLock) {
+        val session = checkNotNull(ortSession)
+        val env = checkNotNull(ortEnvironment)
+        val tok = checkNotNull(tokenizer)
+        lastAccessTimeMs = System.currentTimeMillis()
+        val maxLength = 512
+        val tokens = tok.tokenize(text, maxLength + 1)
+        require(tokens.tokenCount <= maxLength) {
+            "PII input exceeds 510 WordPiece tokens. Split the input before redacting."
         }
-    }
-
-    private fun detectWithBERT(text: String, entities: MutableList<PIIEntity>) {
-        val session: OrtSession
-        val env: OrtEnvironment
-        val tok: WordPieceTokenizer
-        
-        synchronized(modelLock) {
-            session = ortSession ?: run {
-                detectNamesHeuristic(text, entities)
-                detectAddressesHeuristic(text, entities)
-                return
-            }
-            env = ortEnvironment ?: run {
-                detectNamesHeuristic(text, entities)
-                detectAddressesHeuristic(text, entities)
-                return
-            }
-            tok = tokenizer ?: run {
-                detectNamesHeuristic(text, entities)
-                detectAddressesHeuristic(text, entities)
-                return
-            }
-        }
-        
-        try {
-            // Tokenize text using proper WordPiece tokenizer
-            val maxLength = 512
-            val tokenized = tok.tokenize(text, maxLength)
-            
-            // Create input tensors
-            val inputIds = LongBuffer.wrap(tokenized.inputIds.map { it.toLong() }.toLongArray())
-            val attentionMask = LongBuffer.wrap(tokenized.attentionMask.map { it.toLong() }.toLongArray())
-            
-            val inputIdsTensor = OnnxTensor.createTensor(env, inputIds, longArrayOf(1, maxLength.toLong()))
-            val attentionMaskTensor = OnnxTensor.createTensor(env, attentionMask, longArrayOf(1, maxLength.toLong()))
-            
-            val inputs = mapOf(
-                "input_ids" to inputIdsTensor,
-                "attention_mask" to attentionMaskTensor
-            )
-            
-            // Run inference
-            val results = session.run(inputs)
-            val logits = results[0].value as Array<Array<FloatArray>>
-            
-            // Parse predictions
-            val predictions = mutableListOf<Pair<Int, String>>()
-            for (i in 0 until tokenized.tokenCount) {
-                if (tokenized.attentionMask[i] == 0) continue
-                
-                val tokenLogits = logits[0][i]
-                val maxIdx = tokenLogits.indices.maxByOrNull { tokenLogits[it] } ?: 0
-                val label = PII_LABELS.getOrElse(maxIdx) { "O" }
-                
-                if (label != "O" && config.enabledTypes.contains(label.lowercase())) {
-                    predictions.add(i to label)
-                }
-            }
-            
-            // Convert token predictions to entity spans
-            convertPredictionsToEntitiesFromTokenizer(text, tokenized, predictions, entities)
-            
-            // Cleanup
-            inputIdsTensor.close()
-            attentionMaskTensor.close()
-            results.close()
-            
-        } catch (e: Exception) {
-            // Fallback on error
-            detectNamesHeuristic(text, entities)
-            detectAddressesHeuristic(text, entities)
-        }
-    }
-    
-    private fun convertPredictionsToEntitiesFromTokenizer(
-        text: String,
-        tokenized: WordPieceTokenizer.TokenizedResult,
-        predictions: List<Pair<Int, String>>,
-        entities: MutableList<PIIEntity>
-    ) {
-        // Group consecutive tokens with same label
-        var currentLabel: String? = null
-        var currentStart = -1
-        var currentEnd = -1
-        
-        for ((tokenIdx, label) in predictions) {
-            val charStart = tokenized.tokenToCharStart[tokenIdx]
-            val charEnd = tokenized.tokenToCharEnd[tokenIdx]
-            
-            if (charStart < 0) continue
-            
-            if (label == currentLabel && charStart <= currentEnd + 2) {
-                // Extend current entity
-                currentEnd = charEnd
-            } else {
-                // Save previous entity if exists
-                if (currentLabel != null && currentStart >= 0 && currentEnd <= text.length) {
-                    entities.add(PIIEntity(
-                        type = currentLabel.lowercase(),
-                        text = text.substring(currentStart, currentEnd),
-                        startIndex = currentStart,
-                        endIndex = currentEnd,
-                        confidence = 0.85
-                    ))
-                }
-                // Start new entity
-                currentLabel = label
-                currentStart = charStart
-                currentEnd = charEnd
-            }
-        }
-        
-        // Don't forget last entity
-        if (currentLabel != null && currentStart >= 0 && currentEnd <= text.length) {
-            entities.add(PIIEntity(
-                type = currentLabel.lowercase(),
-                text = text.substring(currentStart, currentEnd),
-                startIndex = currentStart,
-                endIndex = currentEnd,
-                confidence = 0.85
-            ))
-        }
-    }
-
-    private fun detectNamesHeuristic(text: String, entities: MutableList<PIIEntity>) {
-        val detectPerson = config.enabledTypes.contains("person")
-        val detectOrg = config.enabledTypes.contains("organization")
-        
-        if (!detectPerson && !detectOrg) return
-        
-        // Enhanced capitalized word sequence detection
-        val namePattern = Pattern.compile("""\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b""")
-        val matcher = namePattern.matcher(text)
-        
-        // Organization indicators
-        val orgSuffixes = listOf("Corporation", "Corp", "Company", "Co", "Inc", "LLC", "Ltd", 
-            "Limited", "Group", "Holdings", "Industries", "International", "Foundation",
-            "Association", "Institute", "University", "College", "Bank", "Partners")
-        
-        // Common non-name phrases to filter out
-        val commonPhrases = listOf("The", "This", "That", "These", "Those", "Monday", "Tuesday", 
-            "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", 
-            "March", "April", "May", "June", "July", "August", "September", "October", 
-            "November", "December", "New York", "Los Angeles", "San Francisco")
-        
-        while (matcher.find()) {
-            val match = matcher.group()
-            val words = match.split(" ")
-            
-            if (words.any { commonPhrases.contains(it) }) continue
-            
-            // Check if it looks like an organization
-            val isOrganization = words.any { word -> orgSuffixes.any { suffix -> 
-                word.equals(suffix, ignoreCase = true) 
-            }}
-            
-            if (isOrganization && detectOrg) {
-                entities.add(PIIEntity(
-                    type = "organization",
-                    text = match,
-                    startIndex = matcher.start(),
-                    endIndex = matcher.end(),
-                    confidence = if (isModelReady) 0.85 else 0.40  // Heuristic has lower accuracy
-                ))
-            } else if (!isOrganization && detectPerson) {
-                entities.add(PIIEntity(
-                    type = "person",
-                    text = match,
-                    startIndex = matcher.start(),
-                    endIndex = matcher.end(),
-                    confidence = if (isModelReady) 0.85 else 0.45  // Heuristic has lower accuracy
-                ))
-            }
-        }
-    }
-
-    private fun detectAddressesHeuristic(text: String, entities: MutableList<PIIEntity>) {
-        if (!config.enabledTypes.contains("address")) return
-        
-        // Basic US address pattern detection
-        val addressPattern = Pattern.compile(
-            """\b\d+\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Way|Court|Ct)\b""",
-            Pattern.CASE_INSENSITIVE
+        fun tensor(values: IntArray) = OnnxTensor.createTensor(
+            env, LongBuffer.wrap(LongArray(maxLength) { values[it].toLong() }), longArrayOf(1, maxLength.toLong())
         )
-        val matcher = addressPattern.matcher(text)
-        
-        while (matcher.find()) {
-            entities.add(PIIEntity(
-                type = "address",
-                text = matcher.group(),
-                startIndex = matcher.start(),
-                endIndex = matcher.end(),
-                confidence = if (isModelReady) 0.85 else 0.40  // Heuristic has lower accuracy
-            ))
+        tensor(tokens.inputIds).use { ids ->
+            tensor(tokens.attentionMask).use { mask ->
+                session.run(mapOf("input_ids" to ids, "attention_mask" to mask)).use { result ->
+                    @Suppress("UNCHECKED_CAST")
+                    val rows = (result[0].value as Array<Array<FloatArray>>)[0]
+                    var previousToken = -2
+                    for (i in 0 until tokens.tokenCount) {
+                        val start = tokens.tokenToCharStart[i]
+                        val end = tokens.tokenToCharEnd[i]
+                        if (start < 0) continue
+                        val row = rows[i]
+                        val bio = row.size == 2 * PII_LABELS.size - 1
+                        require(bio || row.size == PII_LABELS.size) { "Unexpected PII output width" }
+                        val id = row.indices.maxBy { row[it] }
+                        if (id == 0) continue
+                        val type = PII_LABELS[if (bio) (id + 1) / 2 else id].lowercase()
+                        if (type !in config.enabledTypes) continue
+                        var score = 1.0 / row.sumOf { kotlin.math.exp((it - row[id]).toDouble()) }
+                        require(score.isFinite())
+                        if (score < config.minConfidence) continue
+                        var first = start
+                        val last = entities.lastOrNull()
+                        if (previousToken + 1 == i && last?.type == type &&
+                            (!bio || id % 2 == 0 || last.startIndex == start)) {
+                            first = last.startIndex
+                            score = minOf(score, last.confidence)
+                            entities.removeAt(entities.lastIndex)
+                        }
+                        entities.add(PIIEntity(type, text.substring(first, end), first, end, score))
+                        previousToken = i
+                    }
+                }
+            }
         }
     }
 
-    private fun triggerModelDownload() {
-        // Check if model already exists in cache
-        val cacheDir = File(reactApplicationContext.filesDir, "local_intelligence_models")
-        val modelFile = File(cacheDir, "bert-small-pii.onnx")
-        val vocabFile = File(cacheDir, "bert-small-pii.vocab.txt")
-        
-        if (modelFile.exists() && vocabFile.exists()) {
-            loadOnnxModel(modelFile, vocabFile)
-            return
-        }
-        
-        // Model not downloaded yet - will use regex/heuristics until downloaded via core module
-        isModelDownloading = false
-        isModelReady = false
-    }
-    
     private fun loadOnnxModel(modelFile: File, vocabFile: File) {
-        android.util.Log.d("PII", "loadOnnxModel called with model: ${modelFile.absolutePath}, vocab: ${vocabFile.absolutePath}")
         synchronized(modelLock) {
             try {
                 // Load tokenizer first
-                android.util.Log.d("PII", "Initializing tokenizer...")
                 tokenizer = WordPieceTokenizer(vocabFile)
-                android.util.Log.d("PII", "Tokenizer initialized successfully")
                 
                 // Then load ONNX model
-                android.util.Log.d("PII", "Initializing ONNX Runtime...")
                 ortEnvironment = OrtEnvironment.getEnvironment()
+                ortSession?.close()
                 ortSession = ortEnvironment?.createSession(modelFile.absolutePath)
-                android.util.Log.d("PII", "ONNX session created successfully")
                 
                 isModelReady = true
                 isModelDownloading = false
-                android.util.Log.d("PII", "Model is now ready!")
             } catch (e: Exception) {
+                loadError = e.message ?: "PII model could not be loaded"
                 android.util.Log.e("PII", "Error loading model: ${e.message}", e)
                 tokenizer = null
                 ortSession = null
@@ -772,11 +598,9 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
     }
     
     fun onModelDownloaded(modelId: String, path: String) {
-        android.util.Log.d("PII", "onModelDownloaded called with modelId: $modelId, path: $path")
         if (modelId == "bert-small-pii") {
             val modelFile = File(path)
             val vocabFile = File(modelFile.parent, "bert-small-pii.vocab.txt")
-            android.util.Log.d("PII", "Model file exists: ${modelFile.exists()}, Vocab file exists: ${vocabFile.exists()}")
             if (modelFile.exists() && vocabFile.exists()) {
                 loadOnnxModel(modelFile, vocabFile)
             } else {
@@ -803,20 +627,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
         return sb.toString()
     }
 
-    private fun removeOverlappingEntities(entities: List<PIIEntity>): List<PIIEntity> {
-        val result = mutableListOf<PIIEntity>()
-        var lastEnd = -1
-        
-        entities.forEach { entity ->
-            if (entity.startIndex >= lastEnd) {
-                result.add(entity)
-                lastEnd = entity.endIndex
-            }
-        }
-        
-        return result
-    }
-
+    @Synchronized
     private fun updateStats(entities: List<PIIEntity>, processingTime: Double) {
         stats.totalScanned++
         stats.totalRedacted += entities.size

@@ -13,7 +13,7 @@ npm install @local-intelligence/sentiment @local-intelligence/core
 - **On-device inference** - All processing happens locally
 - **DistilBERT-SST2** - Production-grade sentiment classification
 - **Batch analysis** - Analyze multiple texts efficiently
-- **Caching** - Built-in result caching with LRU eviction
+- **Caching** - Built-in result caching with bounded storage
 
 ## Usage
 
@@ -23,7 +23,7 @@ import { initialize, downloadModel, waitForModel, analyze, destroy } from '@loca
 // Initialize
 await initialize();
 
-// Download and load model (~67MB)
+// Download and load model (~268 MB)
 await downloadModel((progress) => console.log(`${progress}%`));
 await waitForModel();
 
@@ -31,11 +31,15 @@ await waitForModel();
 const result = await analyze('I love this product!');
 console.log(result.label); // 'positive'
 console.log(result.confidence); // 0.95
-console.log(result.scores); // { positive: 0.95, negative: 0.03, neutral: 0.02 }
+console.log(result.scores); // { positive: 0.95, negative: 0.05, neutral: 0 }
 
 // Cleanup
 destroy();
 ```
+
+SST-2 has two outputs. The scores are positive and negative probabilities and `neutral` is zero. When the highest probability is below `minConfidence`, the returned label is `defaultLabel` (neutral by default). Confidence still reports the highest binary probability.
+
+The hosted graph requires `model.onnx.data` alongside it. See the [repair procedure](../../README.md#sentiment-model-repair) if the server returns HTTP 404.
 
 ## API
 

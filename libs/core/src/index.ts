@@ -12,6 +12,7 @@ export {
   checkForModelUpdate,
   updateModel,
   getModelMetadata,
+  hasBundledModel,
   onModelDownloaded,
 } from './LocalIntelligenceCore';
 
@@ -25,6 +26,7 @@ export type {
   ModelStatusError,
   ModelState,
   ModelInfo,
+  ModelMetadata,
   DownloadProgress,
   DownloadProgressCallback,
 } from './types';
@@ -37,3 +39,9 @@ export {
   InferenceError,
   InitializationError,
 } from './errors';
+
+export type {
+  DownloadOptions,
+  ModelDownloadedCallback,
+} from './LocalIntelligenceCore';
+export { createFeatureModel } from './featureModel';

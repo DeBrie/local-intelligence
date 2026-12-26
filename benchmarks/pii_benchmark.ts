@@ -155,6 +155,7 @@ const testCases: PIITestCase[] = [
 interface BenchmarkResult {
   totalCases: number;
   passedCases: number;
+  mismatches: Array<{ text: string; missed: string[]; unexpected: string[] }>;
   truePositives: number;
   falsePositives: number;
   falseNegatives: number;
@@ -174,6 +175,7 @@ export async function runPIIBenchmark(
   let falsePositives = 0;
   let falseNegatives = 0;
   let passedCases = 0;
+  const mismatches: BenchmarkResult['mismatches'] = [];
 
   for (const testCase of testCases) {
     const detected = await detectEntities(testCase.text);
@@ -214,6 +216,16 @@ export async function runPIIBenchmark(
       matchedDetected.size === detected.length
     ) {
       passedCases++;
+    } else {
+      mismatches.push({
+        text: testCase.text,
+        missed: expected
+          .filter((_, i) => !matchedExpected.has(i))
+          .map((e) => e.type + ' ' + e.text),
+        unexpected: detected
+          .filter((_, i) => !matchedDetected.has(i))
+          .map((e) => e.type + ' ' + e.text),
+      });
     }
   }
 
@@ -224,6 +236,7 @@ export async function runPIIBenchmark(
   return {
     totalCases: testCases.length,
     passedCases,
+    mismatches,
     truePositives,
     falsePositives,
     falseNegatives,

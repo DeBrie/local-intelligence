@@ -49,6 +49,8 @@ export interface RedactionResult {
 }
 
 export interface PIIConfig {
+  /** Download missing ML weights during initialization. Defaults to true. */
+  autoDownload?: boolean;
   enabledTypes?: PIIEntityType[];
   customPatterns?: CustomPattern[];
   redactionChar?: string;

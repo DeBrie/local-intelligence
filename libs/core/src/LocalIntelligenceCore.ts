@@ -45,18 +45,33 @@ function getEventEmitter(): NativeEventEmitter {
   return eventEmitter;
 }
 
-export async function initialize(config?: CoreConfig): Promise<void> {
+let initializing: Promise<void> | undefined;
+export function initialize(config?: CoreConfig): Promise<void> {
+  return (initializing ??= initializeOnce(config).finally(() => {
+    initializing = undefined;
+  }));
+}
+
+async function initializeOnce(config?: CoreConfig): Promise<void> {
   if (isInitialized) {
     return;
   }
 
-  const mergedConfig: CoreConfig = {
+  const mergedConfig = {
     cdnBaseUrl: DEFAULT_CDN_BASE_URL,
-    maxConcurrentDownloads: 2,
-    enableLogging: __DEV__,
+    enableLogging: typeof __DEV__ !== 'undefined' && __DEV__,
     ...config,
+    maxConcurrentDownloads: config?.maxConcurrentDownloads ?? 2,
   };
 
+  if (
+    !Number.isSafeInteger(mergedConfig.maxConcurrentDownloads) ||
+    mergedConfig.maxConcurrentDownloads < 1
+  ) {
+    throw new InitializationError(
+      'maxConcurrentDownloads must be a positive integer',
+    );
+  }
   try {
     const configJson = JSON.stringify(mergedConfig);
     const success = await LocalIntelligenceCoreModule.initialize(configJson);
@@ -84,8 +99,10 @@ export async function getDeviceCapabilities(): Promise<DeviceCapabilities> {
 }
 
 export async function getModelStatus(modelId: string): Promise<ModelStatus> {
+  validateModelId(modelId);
   ensureInitialized();
 
+  if (waiting.has(modelId)) return { state: 'downloading', progress: 0 };
   const resultJson = await LocalIntelligenceCoreModule.getModelStatus(modelId);
   return JSON.parse(resultJson) as ModelStatus;
 }
@@ -100,6 +117,7 @@ export async function downloadModel(
   modelId: string,
   optionsOrCallback?: DownloadOptions | DownloadProgressCallback,
 ): Promise<string> {
+  validateModelId(modelId);
   ensureInitialized();
 
   // Support both old callback-only API and new options API
@@ -108,7 +126,12 @@ export async function downloadModel(
       ? { onProgress: optionsOrCallback }
       : (optionsOrCallback ?? {});
 
-  const { onProgress, maxRetries = 3, retryDelayMs = 1000 } = options;
+  const { onProgress } = options;
+  if (
+    options.maxRetries !== undefined &&
+    (!Number.isSafeInteger(options.maxRetries) || options.maxRetries < 0)
+  )
+    throw new Error('maxRetries must be a nonnegative integer');
 
   let subscription: { remove: () => void } | null = null;
 
@@ -124,6 +147,72 @@ export async function downloadModel(
     );
   }
 
+  try {
+    let transfer = downloads.get(modelId);
+    if (!transfer) {
+      const controller = new AbortController();
+      const promise = scheduleDownload(
+        modelId,
+        options,
+        controller.signal,
+      ).finally(() => downloads.delete(modelId));
+      transfer = { controller, promise };
+      downloads.set(modelId, transfer);
+    }
+    return await transfer.promise;
+  } finally {
+    subscription?.remove();
+  }
+}
+
+const downloads = new Map<
+  string,
+  { controller: AbortController; promise: Promise<string> }
+>();
+
+let active = 0;
+const waiting = new Map<string, () => void>();
+
+async function scheduleDownload(
+  modelId: string,
+  options: DownloadOptions,
+  signal: AbortSignal,
+) {
+  if (active >= (currentConfig.maxConcurrentDownloads ?? 2)) {
+    await new Promise<void>((resolve, reject) => {
+      const cancel = () => {
+        waiting.delete(modelId);
+        reject(
+          new ModelDownloadError(modelId, new Error('Download cancelled')),
+        );
+      };
+      signal.addEventListener('abort', cancel);
+      waiting.set(modelId, () => {
+        waiting.delete(modelId);
+        signal.removeEventListener('abort', cancel);
+        resolve();
+      });
+    });
+  } else {
+    active++;
+  }
+  try {
+    if (signal.aborted)
+      throw new ModelDownloadError(modelId, new Error('Download cancelled'));
+    return await runDownload(modelId, options, signal);
+  } finally {
+    // Hand the reserved slot directly to the oldest waiter.
+    const next = waiting.values().next().value;
+    if (next) next();
+    else active--;
+  }
+}
+
+async function runDownload(
+  modelId: string,
+  { maxRetries = 3, retryDelayMs = 1000 }: DownloadOptions,
+  signal: AbortSignal,
+): Promise<string> {
   let lastError: Error | null = null;
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -131,6 +220,9 @@ export async function downloadModel(
       const resultJson =
         await LocalIntelligenceCoreModule.downloadModel(modelId);
       const result = JSON.parse(resultJson);
+      if (!result?.path || typeof result.path !== 'string') {
+        throw new Error(result?.error || 'Download returned no model path');
+      }
       return result.path;
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
@@ -138,17 +230,27 @@ export async function downloadModel(
       // Check if it's a network error worth retrying
       const isRetryable = isNetworkError(lastError);
 
-      if (!isRetryable || attempt >= maxRetries) {
+      if (signal.aborted || !isRetryable || attempt >= maxRetries) {
         break;
       }
 
       // Exponential backoff
       const delay = retryDelayMs * Math.pow(2, attempt);
-      await sleep(delay);
+      await new Promise<void>((resolve) => {
+        const finish = () => {
+          clearTimeout(timer);
+          signal.removeEventListener('abort', finish);
+          resolve();
+        };
+        const timer = setTimeout(finish, delay);
+        signal.addEventListener('abort', finish);
+      });
+      if (signal.aborted) {
+        lastError = new Error('Download cancelled');
+        break;
+      }
     }
   }
-
-  subscription?.remove();
 
   throw new ModelDownloadError(
     modelId,
@@ -169,22 +271,28 @@ function isNetworkError(error: Error): boolean {
   );
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export async function cancelDownload(modelId: string): Promise<boolean> {
+  validateModelId(modelId);
   ensureInitialized();
-  return LocalIntelligenceCoreModule.cancelDownload(modelId);
+  const transfer = downloads.get(modelId);
+  const queued = waiting.has(modelId);
+  transfer?.controller.abort();
+  const cancelled =
+    queued || (await LocalIntelligenceCoreModule.cancelDownload(modelId));
+  if (transfer) await transfer.promise.catch(() => undefined);
+  return cancelled || !!transfer;
 }
 
 export async function deleteModel(modelId: string): Promise<boolean> {
+  validateModelId(modelId);
   ensureInitialized();
+  if (downloads.has(modelId)) await cancelDownload(modelId);
   return LocalIntelligenceCoreModule.deleteModel(modelId);
 }
 
 export async function clearModelCache(): Promise<void> {
   ensureInitialized();
+  await Promise.all([...downloads.keys()].map(cancelDownload));
   await LocalIntelligenceCoreModule.clearModelCache();
 }
 
@@ -194,6 +302,7 @@ export async function getCacheSize(): Promise<number> {
 }
 
 export async function hasBundledModel(modelId: string): Promise<boolean> {
+  validateModelId(modelId);
   return LocalIntelligenceCoreModule.hasBundledModel(modelId);
 }
 
@@ -211,32 +320,25 @@ export type ModelDownloadedCallback = (event: {
   format: string;
 }) => void;
 
-const modelDownloadedListeners: ModelDownloadedCallback[] = [];
-
 export function onModelDownloaded(
   callback: ModelDownloadedCallback,
 ): () => void {
-  modelDownloadedListeners.push(callback);
+  const subscription = getEventEmitter().addListener(
+    'LocalIntelligenceModelDownloaded',
+    callback,
+  );
+  return () => subscription.remove();
+}
 
-  // Set up native event listener if this is the first subscriber
-  if (modelDownloadedListeners.length === 1) {
-    const emitter = getEventEmitter();
-    emitter.addListener('LocalIntelligenceModelDownloaded', (event) => {
-      modelDownloadedListeners.forEach((listener) => listener(event));
-    });
-  }
-
-  return () => {
-    const index = modelDownloadedListeners.indexOf(callback);
-    if (index > -1) {
-      modelDownloadedListeners.splice(index, 1);
-    }
-  };
+function validateModelId(modelId: string): void {
+  if (!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(modelId))
+    throw new Error('Invalid model identifier');
 }
 
 export async function getModelMetadata(
   modelId: string,
 ): Promise<ModelMetadata> {
+  validateModelId(modelId);
   const cdnBaseUrl =
     currentConfig.cdnBaseUrl || 'https://cdn.localintelligence.dev/models';
   const metadataUrl = `${cdnBaseUrl}/${modelId}/latest/metadata.json`;
@@ -250,7 +352,15 @@ export async function getModelMetadata(
         response.status,
       );
     }
-    return (await response.json()) as ModelMetadata;
+    const metadata = await response.json();
+    return {
+      ...metadata,
+      id: metadata.id ?? metadata.model_id ?? modelId,
+      name: metadata.name ?? modelId,
+      version: metadata.version ?? 'unversioned',
+      format:
+        metadata.format ?? (modelId === 'minilm-l6-v2' ? 'tflite' : undefined),
+    };
   } catch (error) {
     if (error instanceof NetworkError) throw error;
     throw new NetworkError(
@@ -288,11 +398,14 @@ export async function checkForModelUpdate(modelId: string): Promise<{
       version?: string;
     };
 
-    const currentVersion = localMetadata.version || '0.0.0';
+    const currentVersion = localMetadata.version || 'unversioned';
     const latestVersion = latestMetadata.version;
 
     // Compare semantic versions
-    const hasUpdate = compareVersions(currentVersion, latestVersion) < 0;
+    const hasUpdate =
+      latestVersion !== 'unversioned' &&
+      (currentVersion === 'unversioned' ||
+        compareVersions(currentVersion, latestVersion) < 0);
 
     return {
       hasUpdate,
@@ -340,7 +453,10 @@ export async function updateModel(
   if (!updateInfo.hasUpdate) {
     const status = await getModelStatus(modelId);
     if (status.state === 'ready') {
-      return { path: status.path, version: updateInfo.currentVersion! };
+      return {
+        path: status.path,
+        version: updateInfo.currentVersion ?? updateInfo.latestVersion,
+      };
     }
   }
 

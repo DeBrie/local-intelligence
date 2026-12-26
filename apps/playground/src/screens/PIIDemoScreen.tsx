@@ -19,7 +19,7 @@ const PII_MODEL: ModelDefinition = {
     name: 'BERT Small PII',
     description: 'Personal information detection model for names, emails, phones, SSN, etc.',
     version: '1.0.0',
-    sizeBytes: 30_000_000,
+    sizeBytes: 114_189_885,
     format: 'onnx',
     usedBy: ['PII Redaction'],
 };
@@ -47,6 +47,7 @@ export function PIIDemoScreen() {
     } = useRedactor({
         autoInitialize: true,
         config: {
+            autoDownload: false,
             enabledTypes: [
                 'person',
                 'organization',
@@ -88,6 +89,7 @@ export function PIIDemoScreen() {
         handleDownload,
         handleInitialize,
         handleRedownload,
+        handleCancelDownload,
     } = useModelState({
         modelId: 'bert-small-pii',
         onDownload: handleModelDownload,
@@ -109,7 +111,7 @@ export function PIIDemoScreen() {
             Alert.alert('Error', 'Please enter some text to analyze');
             return;
         }
-        await detect(inputText);
+        await detect(inputText).catch(() => undefined); // Hook displays the error.
     };
 
     const handleRedact = async () => {
@@ -117,7 +119,7 @@ export function PIIDemoScreen() {
             Alert.alert('Error', 'Please enter some text to redact');
             return;
         }
-        await redact(inputText);
+        await redact(inputText).catch(() => undefined); // Hook displays the error.
     };
 
     const handleGetStats = async () => {
@@ -166,7 +168,7 @@ export function PIIDemoScreen() {
             <View style={styles.header}>
                 <Text style={styles.title}>PII Redaction</Text>
                 <Text style={styles.subtitle}>
-                    On-device privacy protection with NLTagger (iOS) / Regex (Android)
+                    On-device privacy protection with BERT and regular expressions
                 </Text>
             </View>
 
@@ -178,6 +180,7 @@ export function PIIDemoScreen() {
                     onDownload={handleDownload}
                     onInitialize={handleInitialize}
                     onRedownload={handleRedownload}
+                    onCancelDownload={handleCancelDownload}
                     showMetadata={true}
                     compact={false}
                 />
@@ -218,14 +221,14 @@ export function PIIDemoScreen() {
                 <TouchableOpacity
                     style={[styles.button, styles.detectButton]}
                     onPress={handleDetect}
-                    disabled={!isInitialized || isLoading}
+                    disabled={!isInitialized || !isModelReady || isLoading}
                 >
                     <Text style={styles.buttonText}>Detect</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                     style={[styles.button, styles.redactButton]}
                     onPress={handleRedact}
-                    disabled={!isInitialized || isLoading}
+                    disabled={!isInitialized || !isModelReady || isLoading}
                 >
                     <Text style={styles.buttonText}>Redact</Text>
                 </TouchableOpacity>

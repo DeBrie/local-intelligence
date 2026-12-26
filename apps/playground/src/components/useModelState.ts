@@ -105,6 +105,13 @@ export function useModelState({
     }
   }, [autoCheckStatus, checkStatus]);
 
+  // A transfer can start in a different screen or finish while this one is mounted.
+  useEffect(() => {
+    if (!autoCheckStatus || !state.isDownloading) return;
+    const timer = setInterval(checkStatus, 1000);
+    return () => clearInterval(timer);
+  }, [autoCheckStatus, state.isDownloading, checkStatus]);
+
   const handleInitialize = useCallback(async () => {
     setState((prev) => ({ ...prev, isInitializing: true }));
 
@@ -177,6 +184,8 @@ export function useModelState({
         setState((prev) => ({ ...prev, isInitializing: false }));
       }
     } catch (error) {
+      await checkStatus();
+      if (error instanceof Error && /cancel/i.test(error.message)) return;
       Alert.alert(
         'Download Failed',
         error instanceof Error ? error.message : 'Unknown error',
@@ -187,36 +196,18 @@ export function useModelState({
         downloadProgress: 0,
       }));
     }
-  }, [modelId, onInitialize, onDownload]);
+  }, [modelId, onInitialize, onDownload, checkStatus]);
 
   const handleRedownload = useCallback(async () => {
     Alert.alert(
       'Re-download Model',
-      'This will delete and re-download the model. Continue?',
+      'Replace the cached model once the new download succeeds?',
       [
         { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Re-download',
-          onPress: async () => {
-            try {
-              await coreDeleteModel(modelId);
-              setState((prev) => ({
-                ...prev,
-                downloadState: 'not_downloaded',
-                activityState: 'not_initialized',
-              }));
-              await handleDownload();
-            } catch (error) {
-              Alert.alert(
-                'Re-download Failed',
-                error instanceof Error ? error.message : 'Unknown error',
-              );
-            }
-          },
-        },
+        { text: 'Re-download', onPress: handleDownload },
       ],
     );
-  }, [modelId, handleDownload]);
+  }, [handleDownload]);
 
   const handleDelete = useCallback(async () => {
     Alert.alert(
@@ -252,6 +243,7 @@ export function useModelState({
   const handleCancelDownload = useCallback(async () => {
     try {
       await coreCancelDownload(modelId);
+      await checkStatus();
       setState((prev) => ({
         ...prev,
         isDownloading: false,
@@ -263,7 +255,7 @@ export function useModelState({
         error instanceof Error ? error.message : 'Unknown error',
       );
     }
-  }, [modelId]);
+  }, [modelId, checkStatus]);
 
   return {
     state,

@@ -33,7 +33,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - Yoga
   - local-intelligence-pii (0.0.1):
-    - onnxruntime-objc (~> 1.16.0)
+    - onnxruntime-objc (~> 1.20.0)
     - React-Core
   - local-intelligence-semantic-search (0.1.0):
     - DoubleConversion
@@ -60,13 +60,9 @@ PODS:
     - ReactCommon/turbomodule/core
     - Yoga
   - local-intelligence-sentiment (0.0.1):
-    - onnxruntime-objc (~> 1.16.0)
+    - onnxruntime-objc (~> 1.20.0)
     - React-Core
-  - onnxruntime-c (1.16.3)
-  - onnxruntime-objc (1.16.3):
-    - onnxruntime-objc/Core (= 1.16.3)
-  - onnxruntime-objc/Core (1.16.3):
-    - onnxruntime-c (= 1.16.3)
+  - onnxruntime-objc (1.20.0)
   - op-sqlite (11.4.9):
     - DoubleConversion
     - glog
@@ -1929,7 +1925,7 @@ DEPENDENCIES:
   - local-intelligence-pii (from `../../../libs/pii`)
   - local-intelligence-semantic-search (from `../../../libs/semantic-search`)
   - local-intelligence-sentiment (from `../../../libs/sentiment`)
-  - onnxruntime-objc
+  - onnxruntime-objc (from `./onnxruntime-objc.podspec`)
   - "op-sqlite (from `../../../node_modules/@op-engineering/op-sqlite`)"
   - RCT-Folly (from `../../../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCT-Folly/Fabric (from `../../../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
@@ -2002,8 +1998,6 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
-    - onnxruntime-c
-    - onnxruntime-objc
     - SocketRocket
 
 EXTERNAL SOURCES:
@@ -2030,6 +2024,8 @@ EXTERNAL SOURCES:
     :path: "../../../libs/semantic-search"
   local-intelligence-sentiment:
     :path: "../../../libs/sentiment"
+  onnxruntime-objc:
+    :podspec: "./onnxruntime-objc.podspec"
   op-sqlite:
     :path: "../../../node_modules/@op-engineering/op-sqlite"
   RCT-Folly:
@@ -2174,11 +2170,10 @@ SPEC CHECKSUMS:
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   hermes-engine: 13c84524b3b6e884b2cf3b3b1e002ffd147d88a3
   local-intelligence-core: 7f7dddc7b6e228d6b25851274feeb8e2adc76b4f
-  local-intelligence-pii: 2b74d54c2aa9e469781d566aece6e2c312e1b7a5
+  local-intelligence-pii: 09cfefea21a1dfafec444548400c71174462b382
   local-intelligence-semantic-search: 64f9524e2fb2d5b8b304d29f7ccff8da66cbb9e3
-  local-intelligence-sentiment: 28b43e757bdda09b6c1f0ac4d79d12bb4c2eae30
-  onnxruntime-c: 74e86835396f767f56835ea44cfe7630d8e58a4b
-  onnxruntime-objc: 67a7633965d57f9648a0c7cc858d32c5c6b414f4
+  local-intelligence-sentiment: 171977f8dbd58800ff9bbd6f48393d2fcf1ed765
+  onnxruntime-objc: 7dee8fdb2ca0e122bd5f50d4b9cc38e496168345
   op-sqlite: 8012bfa2b0c9e699984371e4df3c293e07f7ef6a
   RCT-Folly: e78785aa9ba2ed998ea4151e314036f6c49e6d82
   RCTDeprecation: b9b1716eec53aaeaa859aa45e27de7b615cff732
@@ -2248,6 +2243,6 @@ SPEC CHECKSUMS:
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 9663a18d096f7f7e17a535cf00849db756709955
 
-PODFILE CHECKSUM: 98d36eb58cf6e9481fbe2a45524500ee346d6afe
+PODFILE CHECKSUM: d051b93e3822f6a1d23ca77adbbf610bf9c7eec6
 
 COCOAPODS: 1.16.2

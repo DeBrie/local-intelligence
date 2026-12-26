@@ -19,5 +19,9 @@
     "@testing-library/react-native": "*",
     "react-test-renderer": "*",
     "metro-config": "*"
+  },
+  "op-sqlite": {
+    "sqliteVec": true,
+    "fts5": true
   }
 }

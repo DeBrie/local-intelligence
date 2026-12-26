@@ -7,6 +7,7 @@ import UIKit
 @objc(LocalIntelligenceSemanticSearch)
 class LocalIntelligenceSemanticSearch: NSObject {
     
+    private let lock = NSRecursiveLock()
     private var isInitialized = false
     private var config = SemanticSearchConfig()
     private var embeddingModel: NLEmbedding?
@@ -51,6 +52,8 @@ class LocalIntelligenceSemanticSearch: NSObject {
     }
     
     private func handleMemoryWarning() {
+        lock.lock()
+        defer { lock.unlock() }
         // Unload model if it hasn't been used recently (> 30 seconds)
         let timeSinceLastAccess = Date().timeIntervalSince(lastAccessTime)
         if timeSinceLastAccess > 30 {
@@ -65,6 +68,8 @@ class LocalIntelligenceSemanticSearch: NSObject {
     @objc func initialize(_ configJson: String,
                           resolve: @escaping RCTPromiseResolveBlock,
                           reject: @escaping RCTPromiseRejectBlock) {
+        lock.lock()
+        defer { lock.unlock() }
         do {
             if let data = configJson.data(using: .utf8),
                let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
@@ -89,6 +94,10 @@ class LocalIntelligenceSemanticSearch: NSObject {
                 embeddingModel = NLEmbedding.sentenceEmbedding(for: .english)
             }
             
+            guard embeddingModel != nil else {
+                reject("MODEL_NOT_READY", "English sentence embeddings unavailable", nil)
+                return
+            }
             isInitialized = true
             resolve(true)
         } catch {
@@ -178,10 +187,12 @@ class LocalIntelligenceSemanticSearch: NSObject {
     
     @objc func getModelStatus(_ resolve: @escaping RCTPromiseResolveBlock,
                                reject: @escaping RCTPromiseRejectBlock) {
-        // iOS uses built-in NLEmbedding, always ready
+        lock.lock()
+        defer { lock.unlock() }
+
         let result: [String: Any] = [
-            "status": "ready",
-            "progress": 100
+            "status": embeddingModel == nil ? "not_downloaded" : "ready",
+            "progress": embeddingModel == nil ? 0 : 100
         ]
         
         do {
@@ -195,15 +206,19 @@ class LocalIntelligenceSemanticSearch: NSObject {
     
     @objc func preloadModel(_ resolve: @escaping RCTPromiseResolveBlock,
                              reject: @escaping RCTPromiseRejectBlock) {
+        lock.lock()
+        defer { lock.unlock() }
         // iOS uses built-in NLEmbedding, no preload needed
         if #available(iOS 13.0, *) {
             embeddingModel = NLEmbedding.sentenceEmbedding(for: .english)
         }
-        resolve(true)
+        resolve(embeddingModel != nil)
     }
     
     @objc func unloadModel(_ resolve: @escaping RCTPromiseResolveBlock,
                             reject: @escaping RCTPromiseRejectBlock) {
+        lock.lock()
+        defer { lock.unlock() }
         embeddingModel = nil
         resolve(true)
     }
@@ -219,6 +234,8 @@ class LocalIntelligenceSemanticSearch: NSObject {
     // MARK: - Private Methods
     
     private func generateEmbeddingInternal(text: String) throws -> [Double] {
+        lock.lock()
+        defer { lock.unlock() }
         // Track last access time for memory pressure handling
         lastAccessTime = Date()
         
@@ -242,32 +259,9 @@ class LocalIntelligenceSemanticSearch: NSObject {
         case embeddingFailed
     }
     
-    private func generateFallbackEmbedding(text: String) -> [Double] {
-        // Simple fallback embedding using character-level features
-        // This is NOT semantic - just a placeholder for older iOS versions
-        var embedding = [Double](repeating: 0.0, count: config.embeddingDimensions)
-        
-        let words = text.lowercased().split(separator: " ")
-        for (index, word) in words.enumerated() {
-            let hash = word.hashValue
-            let position = abs(hash) % config.embeddingDimensions
-            embedding[position] += 1.0 / Double(words.count)
-            
-            // Add positional encoding
-            let positionFactor = Double(index) / Double(max(words.count, 1))
-            embedding[(position + 1) % config.embeddingDimensions] += positionFactor * 0.1
-        }
-        
-        // Normalize
-        let magnitude = sqrt(embedding.reduce(0) { $0 + $1 * $1 })
-        if magnitude > 0 {
-            embedding = embedding.map { $0 / magnitude }
-        }
-        
-        return embedding
-    }
-    
     private func updateStats(processingTime: Double, count: Int = 1) {
+        lock.lock()
+        defer { lock.unlock() }
         stats.totalGenerated += count
         stats.totalProcessingTimeMs += processingTime
         stats.processCount += 1

@@ -29,7 +29,7 @@ class WordPieceTokenizer {
         let content = try String(contentsOf: vocabFile, encoding: .utf8)
         var vocabMap: [String: Int] = [:]
         
-        for (index, line) in content.components(separatedBy: .newlines).enumerated() {
+        for (index, line) in content.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: .newlines).enumerated() {
             if !line.isEmpty {
                 vocabMap[line] = index
             }
@@ -69,7 +69,7 @@ class WordPieceTokenizer {
             // WordPiece tokenization
             let subTokens = wordPieceTokenize(token: token)
             
-            for (subIdx, subToken) in subTokens.enumerated() {
+            for subToken in subTokens {
                 if tokenIdx >= maxTokens { break }
                 
                 let tokenId = vocab[subToken] ?? unkTokenId
@@ -106,7 +106,9 @@ class WordPieceTokenizer {
         var currentToken = ""
         var tokenStart = -1
         
-        for (i, char) in text.enumerated() {
+        var i = 0
+        for char in text {
+            defer { i += char.utf16.count }
             if char.isWhitespace {
                 if !currentToken.isEmpty {
                     tokens.append((currentToken.lowercased(), tokenStart, i))
@@ -120,7 +122,7 @@ class WordPieceTokenizer {
                     tokenStart = -1
                 }
                 // Punctuation is its own token
-                tokens.append((String(char), i, i + 1))
+                tokens.append((String(char), i, i + char.utf16.count))
             } else {
                 if tokenStart == -1 { tokenStart = i }
                 currentToken.append(char)
@@ -129,7 +131,7 @@ class WordPieceTokenizer {
         
         // Don't forget the last token
         if !currentToken.isEmpty {
-            tokens.append((currentToken.lowercased(), tokenStart, text.count))
+            tokens.append((currentToken.lowercased(), tokenStart, text.utf16.count))
         }
         
         return tokens
@@ -169,8 +171,7 @@ class WordPieceTokenizer {
             
             if foundSubToken == nil {
                 // Character not in vocab, use [UNK]
-                subTokens.append(unkToken)
-                start += 1
+                return [unkToken]
             } else {
                 subTokens.append(foundSubToken!)
                 start = end

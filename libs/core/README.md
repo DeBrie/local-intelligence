@@ -17,12 +17,13 @@ npm install @local-intelligence/core
 ## Usage
 
 ```typescript
-import { getDeviceCapabilities, downloadModel, getModelStatus, checkForModelUpdate } from '@local-intelligence/core';
+import { initialize, getDeviceCapabilities, downloadModel, getModelStatus, checkForModelUpdate } from '@local-intelligence/core';
 
+await initialize();
 // Check device capabilities
 const capabilities = await getDeviceCapabilities();
-console.log(capabilities.hasNeuralEngine); // iOS Neural Engine
-console.log(capabilities.hasNNAPI); // Android NNAPI
+console.log(capabilities.hasNPU); // iOS Neural Engine
+console.log(capabilities.supportedDelegates.includes("nnapi")); // Android NNAPI
 
 // Download a model
 await downloadModel('distilbert-sst2', (progress) => {

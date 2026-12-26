@@ -32,6 +32,14 @@ RCT_EXTERN_METHOD(clearModelCache:(RCTPromiseResolveBlock)resolve
 RCT_EXTERN_METHOD(getCacheSize:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
 
+RCT_EXTERN_METHOD(hasBundledModel:(NSString *)modelId
+                  withResolver:(RCTPromiseResolveBlock)resolve
+                  withRejecter:(RCTPromiseRejectBlock)reject)
+
+RCT_EXTERN_METHOD(getLocalModelMetadata:(NSString *)modelId
+                  withResolver:(RCTPromiseResolveBlock)resolve
+                  withRejecter:(RCTPromiseRejectBlock)reject)
+
 + (BOOL)requiresMainQueueSetup
 {
   return NO;

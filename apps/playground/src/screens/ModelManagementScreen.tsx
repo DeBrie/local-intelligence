@@ -20,8 +20,8 @@ import {
     isReady as isCoreReady,
 } from '@local-intelligence/core';
 import type { ModelStatus } from '@local-intelligence/core';
-import { initialize as initializeSentiment } from '@local-intelligence/sentiment';
-import { initialize as initializePII } from '@local-intelligence/pii';
+import { initialize as initializeSentiment, waitForModel as waitForSentiment } from '@local-intelligence/sentiment';
+import { initialize as initializePII, waitForModel as waitForPII } from '@local-intelligence/pii';
 import { initialize as initializeSemanticSearch } from '@local-intelligence/semantic-search';
 
 // Model definitions for each platform
@@ -41,9 +41,9 @@ const MODEL_DEFINITIONS: ModelDefinition[] = [
     {
         id: 'distilbert-sst2',
         name: 'DistilBERT SST-2',
-        description: 'Sentiment analysis model for 3-class classification',
+        description: 'Positive and negative sentiment classification',
         version: '1.0.0',
-        sizeBytes: 67_000_000,
+        sizeBytes: 267_900_000,
         format: 'onnx',
         platform: 'both',
         usedBy: ['Sentiment Analysis'],
@@ -54,7 +54,7 @@ const MODEL_DEFINITIONS: ModelDefinition[] = [
         name: 'BERT Small PII',
         description: 'Personal information detection model',
         version: '1.0.0',
-        sizeBytes: 30_000_000,
+        sizeBytes: 114_189_885,
         format: 'onnx',
         platform: 'both',
         usedBy: ['PII Redaction'],
@@ -65,7 +65,7 @@ const MODEL_DEFINITIONS: ModelDefinition[] = [
         name: 'MiniLM-L6-v2',
         description: 'Sentence embeddings for semantic search',
         version: '1.0.0',
-        sizeBytes: 23_000_000,
+        sizeBytes: 45_261_916,
         format: 'tflite',
         platform: 'android',
         usedBy: ['Semantic Search'],
@@ -133,7 +133,7 @@ export function ModelManagementScreen() {
                     isDownloading: downloadStatus.state === 'downloading',
                     downloadProgress:
                         downloadStatus.state === 'downloading'
-                            ? downloadStatus.progress
+                            ? downloadStatus.progress * 100
                             : 0,
                     isInitializing: false,
                 };
@@ -252,14 +252,13 @@ export function ModelManagementScreen() {
     const handleRedownload = async (modelId: string, modelName: string) => {
         Alert.alert(
             'Re-download Model',
-            `This will delete and re-download ${modelName}. Continue?`,
+            `Download a fresh copy of ${modelName}. Continue?`,
             [
                 { text: 'Cancel', style: 'cancel' },
                 {
                     text: 'Re-download',
                     onPress: async () => {
                         try {
-                            await deleteModel(modelId);
                             await handleDownload(modelId);
                         } catch (error) {
                             Alert.alert(
@@ -285,11 +284,12 @@ export function ModelManagementScreen() {
         try {
             if (modelId === 'distilbert-sst2') {
                 await initializeSentiment({
-                    minConfidence: 0.5,
+                    minConfidence: 0.7,
                     defaultLabel: 'neutral',
                     enableCaching: true,
                     maxCacheSize: 100,
                 });
+                await waitForSentiment();
             } else if (modelId === 'bert-small-pii') {
                 await initializePII({
                     enabledTypes: [
@@ -305,6 +305,7 @@ export function ModelManagementScreen() {
                     minConfidence: 0.7,
                     preserveLength: true,
                 });
+                await waitForPII();
             } else if (modelId === 'minilm-l6-v2') {
                 await initializeSemanticSearch({
                     embeddingDimensions: 384,

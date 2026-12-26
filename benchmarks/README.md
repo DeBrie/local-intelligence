@@ -1,58 +1,28 @@
-# Local Intelligence Benchmarks
+# Native model checks
 
-This directory contains accuracy benchmarks for all ML models used in Local Intelligence.
+The runner builds a standalone Android playground variant (`com.playground.benchmark`) with the React Native entry point in `native.js`. It runs the public package APIs against the real models on a booted Android emulator. These are small, hand-written regression samples. Scores apply only to these inputs.
 
-## Benchmark Datasets
+| Suite | Inputs | Required score |
+| --- | --- | --- |
+| PII | 11 examples with structured identifiers, names, and negative cases | F1 ≥ 0.80 |
+| Sentiment | 30 positive or negative reviews | Accuracy ≥ 0.88 |
+| Semantic search | 20 sentence pairs with similarity ratings | Spearman ≥ 0.70 |
 
-### PII Detection
+The runner also checks custom redaction and UTF-16 offsets, batch redaction, model status, SQLite vector insertion and replacement, nearest-neighbor search, and model unloading.
 
-- **Dataset**: Custom PII benchmark based on CoNLL-2003 and OntoNotes patterns
-- **Expected Accuracy**: >85% F1 score for named entities, >95% for regex-based patterns
-- **Test file**: `pii_benchmark.ts`
+## Running locally
 
-### Sentiment Analysis
+Install Node 22.13 or newer, Python 3, curl, JDK 17 and the Android SDK. Set `ANDROID_HOME` and start one emulator. Set `ANDROID_SERIAL` if multiple targets are connected.
 
-- **Dataset**: SST-2 (Stanford Sentiment Treebank)
-- **Expected Accuracy**: ~91% accuracy with DistilBERT-SST2
-- **Test file**: `sentiment_benchmark.ts`
-
-### Semantic Search
-
-- **Dataset**: STS-B (Semantic Textual Similarity Benchmark)
-- **Expected Accuracy**: >0.75 Spearman correlation
-- **Test file**: `semantic_benchmark.ts`
-
-## Running Benchmarks
-
-```bash
-# Install dependencies
-npm install
-
-# Run all benchmarks
+```sh
+npm ci
 npm run benchmark
-
-# Run specific benchmark
+# Or pick a single suite
 npm run benchmark:pii
 npm run benchmark:sentiment
 npm run benchmark:semantic
 ```
 
-## CI/CD Integration
+Allow several minutes and space for the Android build and model downloads. The runner serves only the selected artifacts over loopback on port 19872 via adb reverse. All models, including the external ONNX weights, come from `cdn.localintelligence.dev`. No artifacts are uploaded by the local runner.
 
-Benchmarks are automatically run on:
-
-- Pull requests that modify model-related code
-- Model updates (when new versions are uploaded to CDN)
-- Weekly scheduled runs
-
-See `.github/workflows/benchmarks.yml` for the CI configuration.
-
-## Accuracy Thresholds
-
-| Model           | Metric   | Minimum | Target |
-| --------------- | -------- | ------- | ------ |
-| bert-small-pii  | F1 Score | 0.80    | 0.90   |
-| distilbert-sst2 | Accuracy | 0.88    | 0.91   |
-| minilm-l6-v2    | Spearman | 0.70    | 0.78   |
-
-If any benchmark falls below the minimum threshold, the CI pipeline will fail.
+Results go to `benchmarks/results/`. A failed runtime check or missed minimum score exits nonzero. The GitHub workflow runs on relevant changes and weekly, and saves the JSON results.

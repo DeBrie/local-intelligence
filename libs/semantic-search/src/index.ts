@@ -1,5 +1,6 @@
 export {
   initialize,
+  cleanup,
   generateEmbedding,
   generateEmbeddingBatch,
   getModelStatus,

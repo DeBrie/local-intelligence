@@ -82,10 +82,7 @@ export function SemanticSearchDemoScreen() {
         setIsLoading(true);
         setError(null);
         try {
-            // Use default model ID (minilm-l6-v2 on Android, NLEmbedding on iOS)
-            await initialize({
-                embeddingDimensions: 384, // MiniLM-L6-v2 uses 384 dimensions
-            });
+            if (!await initialize()) throw new Error('Embedding model unavailable');
             setIsInitialized(true);
             await checkModelStatus();
             Alert.alert('Success', 'Embedding model initialized (in-memory search)');
