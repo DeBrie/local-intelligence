@@ -1,0 +1,34 @@
+[
+  {
+    "request": {
+      "op": "vision.classify",
+      "imagePath": "vision/dog.jpg",
+      "modelPath": "vision",
+      "limit": 3
+    },
+    "expected": {
+      "label": "Samoyed"
+    }
+  },
+  {
+    "request": {
+      "op": "vision.detect",
+      "imagePath": "vision/dog.jpg",
+      "modelPath": "vision"
+    },
+    "expected": {
+      "label": "dog"
+    }
+  },
+  {
+    "request": {
+      "op": "ocr",
+      "imagePath": "vision/sample.png",
+      "modelPath": "vision"
+    },
+    "expected": {
+      "contains": "quick",
+      "minLines": 8
+    }
+  }
+]

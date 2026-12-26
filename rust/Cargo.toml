@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["runtime", "tokenizer", "sdk", "retrieval", "mobile"]
+
+[profile.dev]
+debug = 0

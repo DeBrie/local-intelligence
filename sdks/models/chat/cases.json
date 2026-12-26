@@ -1,0 +1,13 @@
+[
+  {
+    "request": {
+      "op": "chat",
+      "modelPath": "chat",
+      "prompt": "What is the capital of France?",
+      "maxTokens": 7
+    },
+    "expected": {
+      "contains": "Paris"
+    }
+  }
+]

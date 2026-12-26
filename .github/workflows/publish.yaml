@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   publish:
+    if: github.event_name != 'release' || startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     environment: publish
 

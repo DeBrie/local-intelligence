@@ -1,0 +1,27 @@
+[package]
+name = "local-intelligence"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Local Intelligence on-device inference runtime for ONNX and GGUF models"
+repository = "https://github.com/DeBrie/local-intelligence"
+
+[features]
+default = []
+onnx = ["dep:ort", "dep:ort-sys", "dep:local-intelligence-tokenizer"]
+chat = ["dep:llama-cpp-2", "dep:encoding_rs"]
+
+[dependencies]
+llama-cpp-2 = { version = "0.1", default-features = false, optional = true }
+encoding_rs = { version = "0.8", optional = true }
+local-intelligence-tokenizer = { version = "0.1.0", path = "../tokenizer", optional = true }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "load-dynamic", "api-20"], optional = true }
+
+# CocoaPods supplies the static ORT implementation at final link time.
+[target.'cfg(target_os = "ios")'.dependencies]
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "api-20"], optional = true }
+ort-sys = { version = "=2.0.0-rc.12", default-features = false, features = ["disable-linking"], optional = true }

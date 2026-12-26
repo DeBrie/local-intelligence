@@ -1,0 +1,30 @@
+[
+  {
+    "request": {
+      "op": "speech",
+      "modelPath": "audio/kokoro-82m-v1-int8",
+      "voice": "af_heart",
+      "text": "Please open the front door.",
+      "language": "en-US",
+      "outputPath": "audio/door.wav"
+    },
+    "expected": {
+      "sampleRate": 24000,
+      "minDuration": 0.5,
+      "maxDuration": 5
+    }
+  },
+  {
+    "request": {
+      "op": "transcribe",
+      "modelPath": "audio/asr",
+      "audioPath": "audio/jfk.wav",
+      "language": "en-US"
+    },
+    "expected": {
+      "contains": "YOUR COUNTRY",
+      "minSegments": 12,
+      "maxEnd": 11
+    }
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "request": {
+      "op": "embed",
+      "modelPath": "language/minilm",
+      "text": "A cat is looking out of the window."
+    },
+    "expected": {
+      "dimensions": 384,
+      "norm": 1.0,
+      "first": 0.1158344
+    }
+  },
+  {
+    "request": {
+      "op": "translate",
+      "modelPath": "language/opus-en-es",
+      "source": "en",
+      "target": "es",
+      "text": "Good morning."
+    },
+    "expected": {
+      "text": "Buenos días."
+    }
+  }
+]

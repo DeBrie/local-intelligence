@@ -1,0 +1,38 @@
+#pragma once
+#include "local_intelligence.h"
+#include <exception>
+#include <functional>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+
+namespace local_intelligence {
+using listener = std::function<bool(std::string_view)>;
+
+// Fragments are borrowed for the duration of the callback only.
+inline std::string execute(const std::string &request, const listener &on_delta = {}) {
+    if (request.find('\0') != std::string::npos)
+        throw std::invalid_argument("Unexpected NUL in JSON");
+
+    struct State {
+        const listener &callback;
+        std::exception_ptr failure;
+    } state{on_delta, {}};
+    li_listener emit = [](const unsigned char *bytes, size_t length, void *context) noexcept -> int {
+        auto &state = *static_cast<State *>(context);
+        try {
+            return state.callback({reinterpret_cast<const char *>(bytes), length});
+        } catch (...) {
+            state.failure = std::current_exception();
+            return 0;
+        }
+    };
+    char *raw = nullptr;
+    int status = li_execute(request.c_str(), on_delta ? emit : nullptr, &state, &raw);
+    std::unique_ptr<char, decltype(&li_free)> result(raw, li_free);
+    if (state.failure) std::rethrow_exception(state.failure);
+    if (status != 0) throw std::runtime_error(result.get());
+    return result.get();
+}
+} // namespace local_intelligence

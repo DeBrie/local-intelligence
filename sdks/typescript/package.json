@@ -1,0 +1,22 @@
+{
+  "name": "@local-intelligence/sdk",
+  "version": "0.1.0",
+  "description": "Typed Node.js client for the local Rust runtime",
+  "license": "MIT",
+  "main": "./dist/sdks/typescript/index.js",
+  "types": "./dist/sdks/typescript/index.d.ts",
+  "files": [
+    "dist/libs/core/src/sdkTypes.*",
+    "dist/PHONEME-NOTICES.txt",
+    "dist/sdks/typescript"
+  ],
+  "scripts": {
+    "build": "../../rust/sdk/build.sh node && npm run bundle",
+    "bundle": "tsc -p tsconfig.json && cp ../../rust/sdk/PHONEME-NOTICES.txt dist/ && cp \"${CARGO_TARGET_DIR:-../../rust/target}/debug/local_intelligence_sdk.node\" dist/sdks/typescript/",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.9",
+    "typescript": "~5.9.2"
+  }
+}

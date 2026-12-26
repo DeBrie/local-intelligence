@@ -1,0 +1,546 @@
+//! Portable Kokoro, evaluation-only MMS-TTS and Wav2Vec2 CTC. Audio stays in the caller's
+//! filesystem. The host owns playback, recording and user permissions.
+use super::{error, session, SdkError};
+use hound::{SampleFormat, WavReader, WavSpec, WavWriter};
+use ort::value::Tensor;
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::fs::{self, File};
+use std::io::BufWriter;
+use std::path::Path;
+
+type Result<T> = std::result::Result<T, SdkError>;
+const RATE: usize = 16_000;
+const WAV: WavSpec = WavSpec {
+    channels: 1,
+    sample_rate: RATE as u32,
+    bits_per_sample: 16,
+    sample_format: SampleFormat::Int,
+};
+
+pub(super) fn execute(op: &str, request: &Value) -> Result<Value> {
+    let threads = super::intra_op_num_threads(request)?;
+    let field = |key: &str| {
+        request[key]
+            .as_str()
+            .filter(|s| !s.trim().is_empty())
+            .ok_or_else(|| error(format!("Expected non-empty string field {key}")))
+    };
+    if request.get("language").is_some()
+        && !matches!(
+            field("language")?.to_ascii_lowercase().as_str(),
+            "en" | "en-us"
+        )
+    {
+        return Err(error("This audio profile supports English only"));
+    }
+    let dir = Path::new(field("modelPath")?);
+    match op {
+        "speech" => {
+            let text = field("text")?;
+            let path = field("outputPath")?;
+            // Older callers supply an MMS directory with vocab.json. Never fall
+            // back to these non-commercial weights for a Kokoro voice request.
+            if dir.is_dir() && dir.join("vocab.json").is_file() && !dir.join("model.onnx").exists()
+            {
+                if request.get("voice").is_some() {
+                    return Err(error("Voice selection requires a Kokoro model"));
+                }
+                synthesize_mms(dir, text, path, threads)
+            } else {
+                let voice = if request.get("voice").is_some() {
+                    field("voice")?
+                } else {
+                    "af_heart"
+                };
+                kokoro(dir, text, path, voice, threads)
+            }
+        }
+        "transcribe" => transcribe(dir, field("audioPath")?, threads),
+        _ => Err(error("Unsupported audio operation")),
+    }
+}
+
+fn vocabulary(dir: &Path) -> Result<HashMap<String, usize>> {
+    let bytes = fs::read(dir.join("vocab.json")).map_err(error)?;
+    serde_json::from_slice(&bytes).map_err(error)
+}
+
+// The English VITS tokenizer interleaves a blank at both ends and between
+// every pair of graphemes. Its blank ID is also the ID of the letter k.
+fn encode(text: &str, vocab: &HashMap<String, usize>) -> Result<Vec<i64>> {
+    if text.len() > 4096 {
+        return Err(error("Split speech into shorter utterances"));
+    }
+    let mut normalized = String::new();
+    for ch in text.chars() {
+        normalized.push(match ch {
+            'a'..='z' | 'A'..='Z' | '-' | '\'' => ch.to_ascii_lowercase(),
+            '’' => '\'',
+            c if c.is_whitespace()
+                || c.is_ascii_punctuation()
+                || matches!(c, '…' | '–' | '—' | '“' | '”') =>
+            {
+                ' '
+            }
+            _ => {
+                return Err(error(
+                    "Use English letters and spell out numbers for speech",
+                ))
+            }
+        });
+    }
+    let cleaned = normalized.split_whitespace().collect::<Vec<_>>().join(" ");
+    if !cleaned.contains(|c: char| c.is_ascii_alphabetic()) || cleaned.len() > 240 {
+        return Err(error("Expected 1–240 English characters for speech"));
+    }
+    if vocab.get("k") != Some(&0) {
+        return Err(error("Expected English MMS-TTS vocabulary"));
+    }
+    let mut ids = vec![0];
+    for c in cleaned.chars() {
+        let id = vocab
+            .get(&c.to_string())
+            .filter(|&&id| id < 38)
+            .ok_or_else(|| error("Invalid English MMS-TTS vocabulary"))?;
+        ids.extend([*id as i64, 0]);
+    }
+    Ok(ids)
+}
+
+const KOKORO_RATE: u32 = 24_000;
+const VOICES: [&str; 4] = ["af_heart", "af_bella", "am_michael", "am_fenrir"];
+
+fn kokoro(
+    location: &Path,
+    text: &str,
+    path: &str,
+    voice: &str,
+    threads: Option<u32>,
+) -> Result<Value> {
+    if !VOICES.contains(&voice) {
+        return Err(error(
+            "Unknown Kokoro voice. Use af_heart, af_bella, am_michael or am_fenrir",
+        ));
+    }
+    // React Native's downloadModel returns a graph path. Standalone SDKs can
+    // also pass an unpacked directory with the original CDN filenames.
+    let graph = if location.is_dir() {
+        location.join("model.onnx")
+    } else {
+        location.to_owned()
+    };
+    let dir = graph
+        .parent()
+        .ok_or_else(|| error("Expected a Kokoro graph or directory"))?;
+    let tokenizer: Value =
+        serde_json::from_slice(&fs::read(dir.join("tokenizer.json")).map_err(error)?)
+            .map_err(error)?;
+    let vocab = &tokenizer["model"]["vocab"];
+    if vocab["$"] != 0 || vocab[" "] != 16 {
+        return Err(error("Expected the Kokoro v1.0 tokenizer"));
+    }
+    let phonemes = super::phonemes::english(text).map_err(error)?;
+    let mut ids = vec![0_i64];
+    for symbol in phonemes.chars() {
+        let id = vocab[symbol.to_string()]
+            .as_i64()
+            .filter(|n| (1..178).contains(n))
+            .ok_or_else(|| error(format!("Unsupported Kokoro phoneme {symbol:?}")))?;
+        ids.push(id);
+    }
+    let length = ids.len() - 1;
+    if !(1..=510).contains(&length) {
+        return Err(error(
+            "Split Kokoro input into utterances of at most 510 phonemes",
+        ));
+    }
+    ids.push(0);
+    // Each of the 510 rows contains a 256-float style for one sequence length.
+    let data = fs::read(dir.join(format!("{voice}.bin"))).map_err(error)?;
+    if data.len() != 510 * 256 * 4 {
+        return Err(error("Invalid Kokoro voice size"));
+    }
+    let style: Vec<f32> = data[(length - 1) * 1024..length * 1024]
+        .chunks_exact(4)
+        .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        .collect();
+    if style.iter().any(|v| !v.is_finite()) {
+        return Err(error("Invalid Kokoro voice data"));
+    }
+    let mut model = session(&graph, threads)?;
+    let output = model
+        .run(ort::inputs![
+            "input_ids" => Tensor::from_array(([1,ids.len()],ids)).map_err(error)?,
+            "style" => Tensor::from_array(([1,256],style)).map_err(error)?,
+            "speed" => Tensor::from_array(([1],vec![1.0_f32])).map_err(error)?
+        ])
+        .map_err(error)?;
+    let (shape, samples) = output
+        .get("waveform")
+        .ok_or_else(|| error("Missing Kokoro waveform"))?
+        .try_extract_tensor::<f32>()
+        .map_err(error)?;
+    write_audio(path, shape, samples, KOKORO_RATE)
+}
+
+fn synthesize_mms(dir: &Path, text: &str, path: &str, threads: Option<u32>) -> Result<Value> {
+    let ids = encode(text, &vocabulary(dir)?)?;
+    let shape = [1, ids.len()];
+    let mut model = session(&dir.join("model_quantized.onnx"), threads)?;
+    let output = model
+        .run(ort::inputs![
+            "input_ids" => Tensor::from_array((shape, ids)).map_err(error)?,
+            "attention_mask" => Tensor::from_array((shape, vec![1_i64; shape[1]])).map_err(error)?
+        ])
+        .map_err(error)?;
+    let (shape, samples) = output
+        .get("waveform")
+        .ok_or_else(|| error("Missing waveform output"))?
+        .try_extract_tensor::<f32>()
+        .map_err(error)?;
+    write_audio(path, shape, samples, RATE as u32)
+}
+
+fn write_audio(path: &str, shape: &[i64], samples: &[f32], rate: u32) -> Result<Value> {
+    if !matches!(shape, [1, _]) || samples.is_empty() || samples.iter().any(|x| !x.is_finite()) {
+        return Err(error("Invalid speech waveform"));
+    }
+
+    // Never truncate an existing file, including the input model or a symlink.
+    let file = File::create_new(path).map_err(error)?;
+    let write = || -> hound::Result<()> {
+        let spec = WavSpec {
+            sample_rate: rate,
+            ..WAV
+        };
+        let peak = samples.iter().fold(1_f32, |p, x| p.max(x.abs()));
+        let mut writer = WavWriter::new(BufWriter::new(file), spec)?;
+        for sample in samples {
+            writer.write_sample((sample / peak * i16::MAX as f32).round() as i16)?;
+        }
+        writer.finalize()
+    };
+    if let Err(e) = write() {
+        let _ = fs::remove_file(path);
+        return Err(error(e));
+    }
+    Ok(
+        json!({"outputPath": path, "sampleRate": rate, "duration": samples.len() as f64 / rate as f64}),
+    )
+}
+
+fn seconds(samples: usize) -> f64 {
+    samples as f64 / RATE as f64
+}
+
+// The seven Wav2Vec2 convolution layers have a 400-sample receptive field
+// and produce a CTC emission every 320 samples (20 ms).
+const FIELD: usize = 400;
+const STRIDE: usize = 320;
+const LABELS: usize = 32;
+
+#[derive(Default, Serialize)]
+struct Word {
+    text: String,
+    start: f64,
+    end: f64,
+}
+
+#[derive(Default)]
+struct Decoder {
+    previous: usize,
+    word: Word,
+    words: Vec<Word>,
+}
+
+impl Decoder {
+    fn boundary(&mut self) {
+        if !self.word.text.is_empty() {
+            self.words.push(std::mem::take(&mut self.word));
+        }
+    }
+
+    fn emit(&mut self, label: usize, token: &str, sample: usize) {
+        // Collapse consecutive repeats *before* removing blank/special IDs.
+        // A blank between identical letters makes both letters audible.
+        if token == "|" {
+            self.boundary();
+        } else if label >= 4 {
+            if self.word.text.is_empty() {
+                self.word.start = seconds(sample);
+            }
+            if label != self.previous {
+                self.word.text.push_str(token);
+            }
+            self.word.end = seconds(sample + FIELD);
+        }
+        self.previous = label;
+    }
+
+    fn finish(mut self) -> Value {
+        self.boundary();
+        let text = self
+            .words
+            .iter()
+            .map(|word| word.text.as_str())
+            .collect::<Vec<_>>()
+            .join(" ");
+        json!({"text": text, "segments": self.words})
+    }
+}
+
+fn ctc_labels(dir: &Path) -> Result<Vec<String>> {
+    let vocab = vocabulary(dir)?;
+    let mut labels = vec![String::new(); LABELS];
+    for (symbol, id) in vocab {
+        if id >= LABELS || !labels[id].is_empty() {
+            return Err(error("Invalid CTC token ID"));
+        }
+        labels[id] = symbol;
+    }
+    if labels[0] != "<pad>" || labels[4] != "|" || labels[5..].iter().any(|s| s.len() != 1) {
+        return Err(error("Expected English Wav2Vec2 vocabulary"));
+    }
+    Ok(labels)
+}
+
+fn normalize(samples: &mut [f32]) {
+    let n = samples.len() as f64;
+    let mean = samples.iter().map(|&x| x as f64).sum::<f64>() / n;
+    let variance = samples
+        .iter()
+        .map(|&x| (x as f64 - mean).powi(2))
+        .sum::<f64>()
+        / n;
+    let scale = (variance + 1e-7).sqrt();
+    for x in samples {
+        *x = ((*x as f64 - mean) / scale) as f32;
+    }
+}
+
+// Wav2Vec2 needs 16 kHz. Filter before reducing Kokoro audio by 2/3.
+// The sampling positions alternate between integer and half-sample phases.
+fn downsample(samples: &[f32], length: usize) -> Vec<f32> {
+    use std::f64::consts::PI;
+    const HALF: usize = 16;
+    let phases = [0.0, 0.5].map(|phase| {
+        let mut taps = [0_f32; 2 * HALF + 1];
+        for (i, tap) in taps.iter_mut().enumerate() {
+            let x = i as f64 - HALF as f64 - phase;
+            let sinc = if x == 0. {
+                0.625
+            } else {
+                (0.625 * PI * x).sin() / (PI * x)
+            };
+            *tap = (sinc * (0.5 + 0.5 * (PI * x / HALF as f64).cos())) as f32;
+        }
+        let sum: f32 = taps.iter().sum();
+        taps.map(|v| v / sum)
+    });
+    (0..length)
+        .map(|i| {
+            let center = i * 3 / 2;
+            phases[i % 2]
+                .iter()
+                .enumerate()
+                .map(|(n, tap)| {
+                    let j = (center + n).saturating_sub(HALF).min(samples.len() - 1);
+                    samples[j] * tap
+                })
+                .sum()
+        })
+        .collect()
+}
+
+fn transcribe(dir: &Path, path: &str, threads: Option<u32>) -> Result<Value> {
+    let mut reader = WavReader::open(path).map_err(error)?;
+    let rate = reader.spec().sample_rate;
+    let length = (u64::from(reader.duration()) * RATE as u64 / u64::from(rate.max(1))) as usize;
+    if !matches!(rate, 16000 | KOKORO_RATE)
+        || reader.spec()
+            != (WavSpec {
+                sample_rate: rate,
+                ..WAV
+            })
+        || length < FIELD
+    {
+        return Err(error(
+            "Expected a mono 16 or 24 kHz PCM16 WAV of at least 25 ms",
+        ));
+    }
+    let labels = ctc_labels(dir)?;
+    let mut model = session(&dir.join("model_quantized.onnx"), threads)?;
+    let mut decoder = Decoder::default();
+
+    // Cap attention memory independently of recording length. Adjacent windows
+    // share one second of context on each side, but never emit a frame twice.
+    const WINDOW: usize = 12 * RATE;
+    for start in (0..length).step_by(WINDOW) {
+        let end = (start + WINDOW).min(length);
+        let left = start.saturating_sub(RATE);
+        let right = (end + RATE).min(length);
+        let source_index = |index: usize| (index as u64 * u64::from(rate) / RATE as u64) as u32;
+        reader.seek(source_index(left)).map_err(error)?;
+        let mut samples = reader
+            .samples::<i16>()
+            .take((source_index(right) - source_index(left)) as usize)
+            .map(|x| x.map(|n| n as f32 / 32768.0))
+            .collect::<hound::Result<Vec<_>>>()
+            .map_err(error)?;
+        if rate == KOKORO_RATE {
+            samples = downsample(&samples, right - left);
+        }
+        normalize(&mut samples);
+        let frames = 1 + (samples.len() - FIELD) / STRIDE;
+        let output = model
+            .run(ort::inputs![
+                "input_values" => Tensor::from_array(([1, samples.len()], samples)).map_err(error)?
+            ])
+            .map_err(error)?;
+        let (shape, scores) = output
+            .get("logits")
+            .ok_or_else(|| error("Missing CTC logits"))?
+            .try_extract_tensor::<f32>()
+            .map_err(error)?;
+        if shape[..] != [1, frames as i64, LABELS as i64] || scores.iter().any(|x| !x.is_finite()) {
+            return Err(error("Invalid Wav2Vec2 logits"));
+        }
+        for (frame, row) in scores.chunks_exact(LABELS).enumerate() {
+            let at = left + frame * STRIDE;
+            if (start..end).contains(&at) {
+                let id = (1..LABELS).fold(0, |best, i| if row[i] > row[best] { i } else { best });
+                decoder.emit(id, &labels[id], at);
+            }
+        }
+    }
+    Ok(decoder.finish())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn interleaves_vits_blanks_and_validates_text() {
+        let vocab = HashMap::from([("k".into(), 0), ("o".into(), 22), (" ".into(), 19)]);
+        assert_eq!(
+            encode("OK,  OK!", &vocab).unwrap(),
+            [0, 22, 0, 0, 0, 19, 0, 22, 0, 0, 0]
+        );
+        for bad in ["...", "é", "123", &"o".repeat(241)] {
+            assert!(encode(bad, &vocab).is_err());
+        }
+    }
+
+    #[test]
+    fn ctc_repeats_and_word_times() {
+        let mut decoder = Decoder::default();
+        for (frame, (id, label)) in [
+            (8, "O"),
+            (8, "O"),
+            (0, "<pad>"),
+            (8, "O"),
+            (4, "|"),
+            (4, "|"),
+            (26, "K"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            decoder.emit(id, label, frame * STRIDE);
+        }
+        let result = decoder.finish();
+        assert_eq!(result["text"], "OO K");
+        assert_eq!(
+            result["segments"],
+            json!([
+                {"text":"OO","start":0.0,"end":0.085},
+                {"text":"K","start":0.12,"end":0.145}
+            ])
+        );
+        assert_eq!(
+            Decoder::default().finish(),
+            json!({"text":"","segments":[]})
+        );
+    }
+
+    #[test]
+    fn rejects_missing_fields_and_unsupported_languages() {
+        assert!(execute("transcribe", &json!({"modelPath":"asr"})).is_err());
+        assert!(execute("speech", &json!({"language":"es"}))
+            .unwrap_err()
+            .to_string()
+            .contains("English"));
+    }
+
+    #[test]
+    fn kokoro_rejects_unlisted_voices() {
+        let request =
+            json!({"modelPath":".","text":"Hello","outputPath":"unused","voice":"../other"});
+        assert!(execute("speech", &request)
+            .unwrap_err()
+            .to_string()
+            .contains("Unknown Kokoro voice"));
+    }
+
+    #[test]
+    fn converts_kokoro_rate_without_aliasing_high_frequencies() {
+        let steady = downsample(&[0.5; 240], 160);
+        assert!(steady.iter().all(|v| (v - 0.5).abs() < 0.0001));
+        let high: Vec<_> = (0..240)
+            .map(|i| (i as f32 * std::f32::consts::PI * 10. / 12.).sin())
+            .collect();
+        let filtered = downsample(&high, 160);
+        assert!(filtered[16..144].iter().all(|v| v.abs() < 0.01));
+    }
+
+    #[test]
+    #[ignore = "requires sdks/models/audio/fetch.py and ORT_DYLIB_PATH"]
+    fn real_audio() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/parity/audio");
+        let path =
+            std::env::temp_dir().join(format!("local-intelligence-{}.wav", std::process::id()));
+        let request = json!({
+            "op":"speech", "text":"Please open the front door.", "intraOpNumThreads":1,
+            "modelPath":root.join("kokoro-82m-v1-int8"), "outputPath":path
+        });
+        let result: Value =
+            serde_json::from_str(&crate::execute(request.to_string()).unwrap()).unwrap();
+        let mut wav = WavReader::open(&path).unwrap();
+        fs::remove_file(path).unwrap();
+        assert_eq!(
+            wav.spec(),
+            WavSpec {
+                sample_rate: KOKORO_RATE,
+                ..WAV
+            }
+        );
+        assert!(wav.duration() > 8000);
+        assert!(
+            (result["duration"].as_f64().unwrap() - wav.duration() as f64 / KOKORO_RATE as f64)
+                .abs()
+                < 1e-6
+        );
+        assert!(wav
+            .samples::<i16>()
+            .any(|s| s.unwrap().unsigned_abs() > 500));
+        let request = json!({
+            "op":"transcribe", "audioPath":root.join("jfk.wav"), "modelPath":root.join("asr"),
+            "intraOpNumThreads":1
+        });
+        let result: Value =
+            serde_json::from_str(&crate::execute(request.to_string()).unwrap()).unwrap();
+        assert!(result["text"].as_str().unwrap().contains("YOUR COUNTRY"));
+        let segments = result["segments"].as_array().unwrap();
+        assert!(segments.len() >= 12);
+        let mut previous = 0.;
+        for segment in segments {
+            let start = segment["start"].as_f64().unwrap();
+            let end = segment["end"].as_f64().unwrap();
+            assert!(start >= previous && end > start && end <= 11.);
+            previous = end;
+        }
+    }
+}

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(SdkSmoke LANGUAGES CXX)
+add_subdirectory(../cpp sdk)
+add_executable(cpp-smoke smoke.cpp)
+target_link_libraries(cpp-smoke PRIVATE LocalIntelligence::SDK)
+target_compile_options(cpp-smoke PRIVATE -Wall -Wextra -Werror)
