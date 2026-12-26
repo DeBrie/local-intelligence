@@ -19,8 +19,9 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
-    <None Condition="'$(AdditionalRuntimeDir)' != ''" Include="$(AdditionalRuntimeDir)/**/*"
-          Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
+    <None Condition="'$(AdditionalRuntimeDir)' != ''"
+          Include="$(AdditionalRuntimeDir)/osx-arm64/native/liblocal_intelligence_sdk.dylib"
+          Pack="true" PackagePath="runtimes/osx-arm64/native/" />
     <None Include="../../rust/sdk/PHONEME-NOTICES.txt" Pack="true" PackagePath="/" />
     <None Update="README.md" Pack="true" PackagePath="/" />
     <Content Include="$(NativeDir)/$(NativeName)" Link="$(NativeName)"

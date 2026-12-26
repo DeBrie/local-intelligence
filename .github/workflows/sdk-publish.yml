@@ -1,0 +1,90 @@
+name: Publish a verified standalone SDK
+
+on:
+  push:
+    tags: ['sdk-pypi-*', 'sdk-nuget-*']
+  workflow_dispatch:
+    inputs:
+      registry:
+        type: choice
+        required: true
+        options: [pypi, nuget]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      registry: ${{ steps.select.outputs.registry }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require the SDK release commit and verify its packages
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_REGISTRY: ${{ inputs.registry }}
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("rust/sdk/Cargo.toml","rb"))["package"]["version"])')
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            case "$GITHUB_REF_NAME" in
+              "sdk-pypi-$version") registry=pypi ;;
+              "sdk-nuget-$version") registry=nuget ;;
+              *) exit 1 ;;
+            esac
+          else
+            registry="$INPUT_REGISTRY"
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$version" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh release view "$version" --json isDraft --jq .isDraft)" = false
+          case "$registry" in
+            pypi) pattern="local_intelligence_sdk-$version-*.whl" ;;
+            nuget) pattern="LocalIntelligence.$version.nupkg" ;;
+            *) exit 1 ;;
+          esac
+          gh release download "$version" --pattern "$pattern" --dir packages
+          for file in packages/*; do
+            expected=$(awk -v name="${file#packages/}" '$2 == name {print $1}' sdks/SHA256SUMS)
+            test "$(sha256sum "$file" | cut -d' ' -f1)" = "$expected"
+          done
+          echo "registry=$registry" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified
+          path: packages/
+          if-no-files-found: error
+  pypi:
+    needs: verify
+    if: needs.verify.outputs.registry == 'pypi'
+    environment: publish
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+  nuget:
+    needs: verify
+    if: needs.verify.outputs.registry == 'nuget'
+    environment: publish
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified
+          path: dist
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - run: dotnet nuget push 'dist/*.nupkg' --source https://api.nuget.org/v3/index.json --api-key "$NUGET_KEY"
+        env:
+          NUGET_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
