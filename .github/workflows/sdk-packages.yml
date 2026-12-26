@@ -3,6 +3,7 @@ name: Verify standalone SDK packages
 on:
   push:
     branches: ['sdk-release/**']
+    paths: ['sdks/cpp/**', 'sdks/csharp/**', 'rust/**', '.github/workflows/sdk-packages.yml']
   workflow_dispatch:
 
 permissions:
