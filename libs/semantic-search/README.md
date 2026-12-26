@@ -5,8 +5,12 @@ On-device semantic search and text embeddings for React Native. Build vector sea
 ## Installation
 
 ```bash
-npm install @local-intelligence/semantic-search @local-intelligence/core @op-engineering/op-sqlite
+npm install @local-intelligence/semantic-search @local-intelligence/core
 ```
+
+Core includes the Rust storage engine and SQLite. Run `pod install` in the iOS folder and rebuild the native app. When upgrading, remove any manual SQLite driver configuration used solely for Local Intelligence.
+
+Keep the same `databasePath` to reopen an existing index. Relative names resolve under the app’s databases directory on Android and Library on iOS, or the configured iOS app group container. Absolute paths are accepted. Use `:memory:` for an isolated index that disappears on `close()`.
 
 ## Features
 
@@ -16,7 +20,7 @@ npm install @local-intelligence/semantic-search @local-intelligence/core @op-eng
 - **iOS**: NLEmbedding (512-dim)
 - **Android**: MiniLM-L6-v2 TFLite (384-dim)
 
-Enable `"op-sqlite": { "sqliteVec": true }` in your app’s package.json and rebuild native dependencies.
+Rust uses the bundled sqlite-vec extension for cosine search. The first open of a plain SQLite index builds its vector index from the stored embeddings.
 
 ## Usage
 

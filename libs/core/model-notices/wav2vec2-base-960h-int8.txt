@@ -1,0 +1,17 @@
+Wav2Vec2 Base 960h, English speech recognition
+Model by Facebook AI (Meta). ONNX conversion by Xenova.
+
+Original model and Apache License 2.0 declaration
+https://huggingface.co/facebook/wav2vec2-base-960h/tree/22aad52d435eb6dbaf354bdad9b0da84ce7d6156
+
+Quantized ONNX export
+https://huggingface.co/Xenova/wav2vec2-base-960h/tree/a19f851b3d42865797e410752b4c570c871e4825
+
+The export converts the model to ONNX and quantizes weights to 8 bits.
+The export identifies the original model and declares no separate license.
+The upstream Apache License 2.0 applies to the model in this converted form.
+See the accompanying LICENSE.txt.
+
+Local Intelligence packages onnx/model_quantized.onnx at the directory root
+alongside vocab.json. Both files retain the exact bytes from the export.
+No training data, recordings or test clips are included.

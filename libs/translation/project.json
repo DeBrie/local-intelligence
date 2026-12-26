@@ -1,0 +1,23 @@
+{
+  "name": "translation",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/translation/src",
+  "projectType": "library",
+  "tags": ["scope:translation", "type:lib"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run build",
+        "cwd": "libs/translation"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run typecheck",
+        "cwd": "libs/translation"
+      }
+    }
+  }
+}

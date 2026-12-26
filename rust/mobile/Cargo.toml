@@ -1,0 +1,23 @@
+[package]
+name = "local-intelligence-mobile"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[features]
+portable = ["dep:local-intelligence-sdk"]
+
+[dependencies]
+local-intelligence-sdk = { path = "../sdk", features = ["full"], optional = true }
+local-intelligence = { path = "../runtime", features = ["onnx"] }
+local-intelligence-tokenizer = { path = "../tokenizer" }
+local-intelligence-retrieval = { path = "../retrieval" }
+thiserror = "2"
+uniffi = { version = "0.29", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"

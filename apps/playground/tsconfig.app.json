@@ -30,6 +30,14 @@
   ],
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.jsx"],
   "references": [
+    { "path": "../../libs/chat/tsconfig.build.json" },
+    { "path": "../../libs/ocr/tsconfig.build.json" },
+    { "path": "../../libs/rag/tsconfig.build.json" },
+    { "path": "../../libs/speech/tsconfig.build.json" },
+    { "path": "../../libs/transcription/tsconfig.build.json" },
+    { "path": "../../libs/translation/tsconfig.build.json" },
+    { "path": "../../libs/vector-store/tsconfig.build.json" },
+    { "path": "../../libs/vision/tsconfig.build.json" },
     {
       "path": "../../libs/semantic-search/tsconfig.build.json"
     },

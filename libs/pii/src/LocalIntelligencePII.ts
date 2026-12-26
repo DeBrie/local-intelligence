@@ -1,4 +1,7 @@
-import { createFeatureModel } from '@local-intelligence/core';
+import {
+  createFeatureModel,
+  validateIntraOpNumThreads,
+} from '@local-intelligence/core';
 import {
   PII_MODEL_ID,
   ML_REQUIRED_TYPES,
@@ -50,6 +53,7 @@ export async function initialize(config: PIIConfig = {}): Promise<boolean> {
   }
 
   const nativeConfig = {
+    intraOpNumThreads: validateIntraOpNumThreads(config.intraOpNumThreads),
     enabledTypes: [
       ...new Set(
         (config.enabledTypes ?? DEFAULT_ENABLED_TYPES).map((type) => {
@@ -200,6 +204,8 @@ export async function getModelStatus(): Promise<{
   modelId: string;
   isModelReady: boolean;
   isModelLoading?: boolean;
+  /** Explicit override on the loaded session. Absent for automatic threading. */
+  intraOpNumThreads?: number;
   error?: string;
 }> {
   const resultJson = await LocalIntelligencePIIModule.getModelStatus();

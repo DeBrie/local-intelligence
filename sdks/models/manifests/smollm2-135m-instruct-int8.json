@@ -1,0 +1,32 @@
+{
+  "id": "smollm2-135m-instruct-int8",
+  "model_id": "smollm2-135m-instruct-int8",
+  "name": "SmolLM2 135M Instruct INT8",
+  "version": "1.0.0",
+  "task": "chat",
+  "format": "onnx",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.txt",
+  "notice_file": "NOTICE.txt",
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "hf_model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "size_bytes": 139264387,
+  "files": {
+    "LICENSE.txt": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    "NOTICE.txt": {
+      "sha256": "ba3f843cab4bdc25e111ff3f91c7fe5f6eca901dc300d0d5a6ab48a5ffe472c5",
+      "size_bytes": 492
+    },
+    "model_quantized.onnx": {
+      "sha256": "ecc1a19eece6494e2963cf74f78ace35916e8d0b803168ddd41db00979f18e39",
+      "size_bytes": 137147981
+    },
+    "tokenizer.json": {
+      "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "size_bytes": 2104556
+    }
+  }
+}

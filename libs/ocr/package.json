@@ -1,0 +1,69 @@
+{
+  "name": "@local-intelligence/ocr",
+  "version": "0.3.0",
+  "description": "Extract text from document images for React Native",
+  "main": "lib/commonjs/index.js",
+  "module": "lib/module/index.js",
+  "types": "lib/typescript/index.d.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "lib",
+    "ios",
+    "android",
+    "*.podspec",
+    "!ios/build",
+    "!android/build",
+    "!**/__tests__",
+    "!**/__fixtures__",
+    "!**/__mocks__",
+    "!**/*.tsbuildinfo"
+  ],
+  "scripts": {
+    "build": "bob build",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "react-native",
+    "on-device",
+    "ocr"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DeBrie/local-intelligence.git",
+    "directory": "libs/ocr"
+  },
+  "author": "Local Intelligence",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/DeBrie/local-intelligence/issues"
+  },
+  "homepage": "https://github.com/DeBrie/local-intelligence#readme",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@local-intelligence/core": "^0.3.0",
+    "react": ">=18.0.0",
+    "react-native": ">=0.76.0"
+  },
+  "devDependencies": {
+    "react-native-builder-bob": "^0.23.0"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      "commonjs",
+      "module",
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  }
+}

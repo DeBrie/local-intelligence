@@ -1,0 +1,331 @@
+//! Portable preprocessing and output decoding for the graphs in sdks/models/vision.
+mod ocr;
+use super::{error, session, SdkError};
+use image::{imageops, DynamicImage, ImageDecoder, ImageReader, Limits, RgbImage};
+use ort::{session::Session, value::Tensor};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::path::Path;
+
+type Result<T> = std::result::Result<T, SdkError>;
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Request<'a> {
+    model_path: &'a str,
+    image_path: &'a str,
+    min_confidence: Option<f32>,
+    limit: Option<usize>,
+}
+
+pub fn execute(op: &str, request: &Value) -> Result<Value> {
+    let threads = super::intra_op_num_threads(request)?;
+    let r = Request::deserialize(request).map_err(error)?;
+    if r.model_path.trim().is_empty() || r.image_path.trim().is_empty() {
+        return Err(error("Expected modelPath and imagePath"));
+    }
+    if r.min_confidence.is_some_and(|c| !(0.0..=1.0).contains(&c)) {
+        return Err(error("minConfidence must be in [0,1]"));
+    }
+    if r.limit.is_some_and(|n| !(1..=1000).contains(&n)) {
+        return Err(error("limit must be in 1..=1000"));
+    }
+    let dir = Path::new(r.model_path);
+    let image = read_image(r.image_path)?;
+    match op {
+        "vision.classify" => classify(
+            dir,
+            &image,
+            r.min_confidence.unwrap_or(0.),
+            r.limit.unwrap_or(5),
+            threads,
+        ),
+        "vision.detect" => detect(
+            dir,
+            &image,
+            r.min_confidence.unwrap_or(0.35),
+            r.limit.unwrap_or(100),
+            threads,
+        ),
+        "ocr" => ocr::recognize(dir, &image, r.min_confidence.unwrap_or(0.5), threads),
+        _ => Err(error("Unknown vision operation")),
+    }
+}
+
+fn read_image(path: &str) -> Result<RgbImage> {
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(8192);
+    limits.max_image_height = Some(8192);
+    limits.max_alloc = Some(128 * 1024 * 1024);
+    let mut reader = ImageReader::open(path)
+        .map_err(error)?
+        .with_guessed_format()
+        .map_err(error)?;
+    reader.limits(limits);
+    let decoder = reader.into_decoder().map_err(error)?;
+    let (w, h) = decoder.dimensions();
+    if w == 0 || h == 0 || u64::from(w) * u64::from(h) > 24_000_000 {
+        return Err(error("Expected a nonempty image up to 24 megapixels"));
+    }
+    Ok(DynamicImage::from_decoder(decoder)
+        .map_err(error)?
+        .into_rgb8())
+}
+
+// Create a planar NCHW tensor with optional right/bottom padding.
+fn input(
+    image: &RgbImage,
+    width: u32,
+    height: u32,
+    pad: f32,
+    normalize: impl Fn([u8; 3]) -> [f32; 3],
+) -> Result<Tensor<f32>> {
+    let plane = (width * height) as usize;
+    let mut data = vec![pad; plane * 3];
+    for (x, y, pixel) in image.enumerate_pixels() {
+        let i = (y * width + x) as usize;
+        for (c, v) in normalize(pixel.0).into_iter().enumerate() {
+            data[c * plane + i] = v;
+        }
+    }
+    Tensor::from_array(([1usize, 3, height as usize, width as usize], data)).map_err(error)
+}
+
+fn infer(model: &mut Session, pixels: Tensor<f32>, expected: &[i64]) -> Result<Vec<f32>> {
+    let outputs = model.run(ort::inputs![pixels]).map_err(error)?;
+    if outputs.len() != 1 {
+        return Err(error("Expected a single vision output"));
+    }
+    let (shape, scores) = outputs[0].try_extract_tensor::<f32>().map_err(error)?;
+    if shape.len() != expected.len()
+        || shape
+            .iter()
+            .zip(expected)
+            .any(|(&n, &m)| n <= 0 || (m != -1 && m != n))
+    {
+        return Err(error(format!("Unexpected vision output shape {shape:?}")));
+    }
+    if !scores.iter().all(|v| v.is_finite()) {
+        return Err(error("Non-finite model output"));
+    }
+    Ok(scores.to_vec())
+}
+
+fn labels(path: &Path, count: usize) -> Result<Vec<String>> {
+    let labels: Vec<_> = std::fs::read_to_string(path)
+        .map_err(error)?
+        .lines()
+        .map(|s| s.trim().to_owned())
+        .collect();
+    if labels.len() != count || labels.iter().any(String::is_empty) {
+        return Err(error(format!(
+            "Expected {count} labels at {}",
+            path.display()
+        )));
+    }
+    Ok(labels)
+}
+
+fn classify(
+    dir: &Path,
+    image: &RgbImage,
+    threshold: f32,
+    limit: usize,
+    threads: Option<u32>,
+) -> Result<Value> {
+    let labels = labels(&dir.join("imagenet.txt"), 1000)?;
+    let (w, h) = image.dimensions();
+    let side = (w.min(h) * 224 / 256).max(1);
+    let crop = imageops::crop_imm(image, (w - side) / 2, (h - side) / 2, side, side);
+    let rgb = imageops::resize(&*crop, 224, 224, imageops::Triangle);
+    let pixels = input(&rgb, 224, 224, 0., |[r, g, b]| {
+        [
+            (r as f32 / 255. - 0.485) / 0.229,
+            (g as f32 / 255. - 0.456) / 0.224,
+            (b as f32 / 255. - 0.406) / 0.225,
+        ]
+    })?;
+    let mut scores = infer(
+        &mut session(&dir.join("mobilenet.onnx"), threads)?,
+        pixels,
+        &[1, 1000],
+    )?;
+    let (_, maximum) = best(&scores);
+    for score in &mut scores {
+        *score = (*score - maximum).exp();
+    }
+    let denominator: f32 = scores.iter().sum();
+    for score in &mut scores {
+        *score /= denominator;
+    }
+    let mut ranked: Vec<_> = scores
+        .into_iter()
+        .enumerate()
+        .filter(|(_, s)| *s >= threshold)
+        .collect();
+    ranked.sort_by(|a, b| b.1.total_cmp(&a.1));
+    Ok(Value::Array(
+        ranked
+            .into_iter()
+            .take(limit)
+            .map(|(i, confidence)| json!({"label":labels[i],"confidence":confidence}))
+            .collect(),
+    ))
+}
+
+#[derive(Copy, Clone, serde::Serialize)]
+struct Bounds {
+    x: f32,
+    y: f32,
+    width: f32,
+    height: f32,
+}
+
+impl Bounds {
+    fn iou(self, other: Self) -> f32 {
+        let w = (self.x + self.width).min(other.x + other.width) - self.x.max(other.x);
+        let h = (self.y + self.height).min(other.y + other.height) - self.y.max(other.y);
+        let intersection = w.max(0.) * h.max(0.);
+        intersection / (self.width * self.height + other.width * other.height - intersection)
+    }
+}
+
+struct Object {
+    class: usize,
+    confidence: f32,
+    bounds: Bounds,
+}
+
+fn detect(
+    dir: &Path,
+    image: &RgbImage,
+    threshold: f32,
+    limit: usize,
+    threads: Option<u32>,
+) -> Result<Value> {
+    let labels = labels(&dir.join("coco.txt"), 80)?;
+    let (w, h) = image.dimensions();
+    let scale = 640. / w.max(h) as f32;
+    let (w, h) = (
+        ((w as f32 * scale) as u32).max(1),
+        ((h as f32 * scale) as u32).max(1),
+    );
+    let rgb = imageops::resize(image, w, h, imageops::Triangle);
+    let pixels = input(&rgb, 640, 640, 114., |p| p.map(f32::from))?;
+    let predictions = infer(
+        &mut session(&dir.join("yolox.onnx"), threads)?,
+        pixels,
+        &[1, 8400, 85],
+    )?;
+    let mut rows = predictions.chunks_exact(85);
+    let mut candidates = Vec::new();
+    // Decode the three YOLOX feature grids. Discard boxes entirely in padding.
+    for stride in [8, 16, 32] {
+        let size = 640 / stride;
+        for (i, p) in rows.by_ref().take(size * size).enumerate() {
+            let (class, probability) = best(&p[5..]);
+            let confidence = p[4] * probability;
+            if confidence < threshold {
+                continue;
+            }
+            if confidence > 1. {
+                return Err(error("Expected object probabilities"));
+            }
+            let edge = |offset: f32, extent: f32, cell: usize, length: u32| {
+                let unit = stride as f32 / length as f32;
+                let center = (offset + cell as f32) * unit;
+                let radius = extent.exp() * 0.5 * unit;
+                (
+                    (center - radius).clamp(0., 1.),
+                    (center + radius).clamp(0., 1.),
+                )
+            };
+            let (x, right) = edge(p[0], p[2], i % size, w);
+            let (y, bottom) = edge(p[1], p[3], i / size, h);
+            if right > x && bottom > y {
+                candidates.push(Object {
+                    class,
+                    confidence,
+                    bounds: Bounds {
+                        x,
+                        y,
+                        width: right - x,
+                        height: bottom - y,
+                    },
+                });
+            }
+        }
+    }
+    candidates.sort_by(|a, b| b.confidence.total_cmp(&a.confidence));
+    let mut keep: Vec<Object> = Vec::new();
+    for obj in candidates {
+        if keep
+            .iter()
+            .any(|k| k.class == obj.class && k.bounds.iou(obj.bounds) > 0.5)
+        {
+            continue;
+        }
+        keep.push(obj);
+        if keep.len() == limit {
+            break;
+        }
+    }
+    Ok(Value::Array(
+        keep.into_iter()
+            .map(|obj| {
+                json!({
+                    "labels":[{"label":labels[obj.class],"confidence":obj.confidence}],
+                    "bounds":obj.bounds
+                })
+            })
+            .collect(),
+    ))
+}
+
+fn best(scores: &[f32]) -> (usize, f32) {
+    scores
+        .iter()
+        .copied()
+        .enumerate()
+        .fold((0, scores[0]), |a, b| if a.1 >= b.1 { a } else { b })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_bad_options_before_opening_files() {
+        let req = json!({"modelPath":"missing", "imagePath":"missing", "limit":0});
+        assert!(execute("vision.detect", &req)
+            .unwrap_err()
+            .to_string()
+            .contains("limit"));
+        assert!(execute(
+            "ocr",
+            &json!({"modelPath":"missing", "imagePath":"missing", "minConfidence":2})
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("minConfidence"));
+    }
+    #[test]
+    #[ignore = "requires sdks/models/vision/fetch.py and ORT_DYLIB_PATH"]
+    fn real_models() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/parity/vision");
+        let request = |op: &str, image: &str| {
+            let req = json!({"op": op, "modelPath": path, "imagePath": path.join(image), "intraOpNumThreads": 1});
+            let raw = crate::execute(req.to_string()).unwrap();
+            serde_json::from_str::<Value>(&raw).unwrap()
+        };
+        let classes = request("vision.classify", "dog.jpg");
+        assert_eq!(classes[0]["label"], "Samoyed");
+        assert!(classes[0]["confidence"].as_f64().unwrap() > 0.7);
+        let objects = request("vision.detect", "dog.jpg");
+        assert_eq!(objects[0]["labels"][0]["label"], "dog");
+        assert!(objects[0]["bounds"]["width"].as_f64().unwrap() > 0.7);
+        let ocr = request("ocr", "sample.png");
+        assert_eq!(ocr["lines"].as_array().unwrap().len(), 12);
+        assert!(ocr["text"].as_str().unwrap().contains("quick"));
+    }
+}

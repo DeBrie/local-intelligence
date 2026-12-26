@@ -4,7 +4,7 @@ import android.content.ComponentCallbacks2
 import android.content.res.Configuration
 import com.facebook.react.bridge.*
 import com.facebook.react.modules.core.DeviceEventManagerModule
-import com.localintelligence.core.WordPieceTokenizer
+import uniffi.local_intelligence_mobile.MobileTokenizer
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -12,8 +12,6 @@ import org.tensorflow.lite.Interpreter
 import org.tensorflow.lite.gpu.GpuDelegate
 import java.io.File
 import java.io.FileInputStream
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 import kotlin.math.sqrt
@@ -36,7 +34,7 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
     private var stats = EmbeddingStats()
     @Volatile private var interpreter: Interpreter? = null
     private var gpuDelegate: GpuDelegate? = null
-    @Volatile private var tokenizer: WordPieceTokenizer? = null
+    @Volatile private var tokenizer: MobileTokenizer? = null
     private val modelLock = Any()
     @Volatile private var lastAccessTimeMs: Long = System.currentTimeMillis()
 
@@ -89,6 +87,7 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
             interpreter = null
             gpuDelegate?.close()
             gpuDelegate = null
+            tokenizer?.close()
             tokenizer = null
             isModelReady = false
         }
@@ -129,6 +128,9 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
                 val model = File(path)
                 loadModel(model, File(model.parent, "$modelId.vocab.txt"))
                 promise.resolve(true)
+            } catch (e: LinkageError) {
+                unloadModelInternal()
+                promise.reject("PRELOAD_ERROR", e.message, e)
             } catch (e: Exception) {
                 promise.reject("PRELOAD_ERROR", e.message, e)
             }
@@ -273,7 +275,7 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
 
     private fun generateWithTFLite(text: String): DoubleArray {
         val interp: Interpreter
-        val tok: WordPieceTokenizer
+        val tok: MobileTokenizer
         
         synchronized(modelLock) {
             interp = interpreter ?: throw IllegalStateException("TFLite interpreter not initialized")
@@ -283,11 +285,11 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
         try {
             // Tokenize text using proper WordPiece tokenizer
             val maxLength = 256
-            val tokenized = tok.tokenize(text, maxLength)
+            val tokenized = tok.encode(text, maxLength.toUInt(), true)
             
             // Prepare input tensors as proper 2D int arrays [batch_size, seq_length]
-            val inputIds = Array(1) { IntArray(maxLength) { i -> tokenized.inputIds[i] } }
-            val attentionMask = Array(1) { IntArray(maxLength) { i -> tokenized.attentionMask[i] } }
+            val inputIds = arrayOf(tokenized.inputIds.toIntArray())
+            val attentionMask = arrayOf(tokenized.attentionMask.toIntArray())
             
             // This export orders attention_mask before input_ids and has dynamic dimensions.
             val inputs = Array<Any>(interp.inputTensorCount) { index ->
@@ -326,7 +328,7 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
                 // [1, seq_len, hidden_size] - need mean pooling
                 @Suppress("UNCHECKED_CAST")
                 val output3d = output as Array<Array<FloatArray>>
-                val seqLen = tokenized.tokenCount.coerceAtMost(outputShape[1])
+                val seqLen = tokenized.tokenCount.toInt().coerceAtMost(outputShape[1])
                 
                 for (dim in 0 until config.embeddingDimensions.coerceAtMost(outputShape[2])) {
                     var sum = 0.0
@@ -368,7 +370,7 @@ class LocalIntelligenceSemanticSearchModule(reactContext: ReactApplicationContex
             try {
                 unloadModelInternal()
                 // Load tokenizer first
-                tokenizer = WordPieceTokenizer(vocabFile)
+                tokenizer = MobileTokenizer.load(vocabFile.absolutePath)
                 
                 // Try GPU delegate first
                 try {

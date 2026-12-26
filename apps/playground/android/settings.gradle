@@ -25,6 +25,9 @@ rootProject.name = 'Playground'
 
 include ':app'
 
+include ':local-intelligence-speech'
+project(':local-intelligence-speech').projectDir = new File(rootProject.projectDir, '../../../libs/speech/android')
+
 include ':local-intelligence-core'
 project(':local-intelligence-core').projectDir = new File(rootProject.projectDir, '../../../libs/core/android')
 

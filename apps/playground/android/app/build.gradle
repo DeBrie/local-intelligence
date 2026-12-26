@@ -91,6 +91,7 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
+    sourceSets.main.assets.srcDir("../../samples")
     namespace "com.playground"
     defaultConfig {
         applicationId "com.playground"
@@ -111,7 +112,8 @@ android {
         debug {
             if (nativeBenchmark) {
                 applicationIdSuffix ".benchmark"
-                debuggable false
+                // Only the SDK fixture runner needs adb run-as to stage models.
+                debuggable project.hasProperty("sdkParity")
             }
             signingConfig signingConfigs.debug
         }
@@ -128,6 +130,7 @@ dependencies {
     implementation("com.facebook.react:react-android")
 
     // Local libraries
+    implementation project(':local-intelligence-speech')
     implementation project(':local-intelligence-core')
     implementation project(':local-intelligence-pii')
     implementation project(':local-intelligence-sentiment')

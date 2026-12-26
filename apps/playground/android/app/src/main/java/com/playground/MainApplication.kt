@@ -1,6 +1,7 @@
 package com.playground
 
 import android.app.Application
+import com.localintelligence.speech.LocalIntelligenceSpeechPackage
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
@@ -24,6 +25,7 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               // Packages that cannot be autolinked yet can be added manually here, for example:
               add(LocalIntelligenceCorePackage())
+              add(LocalIntelligenceSpeechPackage())
               add(LocalIntelligencePIIPackage())
               add(LocalIntelligenceSentimentPackage())
               add(LocalIntelligenceSemanticSearchPackage())
@@ -31,7 +33,8 @@ class MainApplication : Application(), ReactApplication {
 
         override fun getJSMainModuleName(): String = "src/main"
 
-        override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
+        override fun getUseDeveloperSupport(): Boolean =
+            BuildConfig.DEBUG && !BuildConfig.APPLICATION_ID.endsWith(".benchmark")
 
         override val isNewArchEnabled: Boolean = BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
         override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED

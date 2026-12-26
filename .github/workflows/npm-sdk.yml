@@ -1,0 +1,43 @@
+name: Build Node SDK for npm
+on:
+  workflow_dispatch:
+  push:
+    branches: ['npm-release/**']
+    paths: ['rust/**', 'sdks/typescript/**', 'libs/core/src/sdkTypes.ts', '.github/workflows/npm-sdk.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  addon:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and verify the native addon
+        run: |
+          cargo build --locked --release --manifest-path rust/sdk/Cargo.toml --features full,node
+          target=$(node -p 'process.platform + "-" + process.arch')
+          suffix=so
+          if [[ "$RUNNER_OS" == macOS ]]; then suffix=dylib; fi
+          cp "rust/target/release/liblocal_intelligence_sdk.$suffix" "local_intelligence_sdk.$target.node"
+          node - <<'JS'
+          const assert = require('node:assert/strict');
+          const sdk = require(`./local_intelligence_sdk.${process.platform}-${process.arch}.node`);
+          const call = (op, args = {}) => JSON.parse(sdk.execute(JSON.stringify({op, ...args})));
+          assert.ok(call('device').cpuThreads > 0);
+          const databasePath = 'smoke.sqlite';
+          call('rag.index', {databasePath, id: 'check', text: 'The reset button is green.'});
+          assert.match(call('rag.answer', {databasePath, question:'What color is the reset button?'}).answer, /green/);
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-${{ matrix.runner }}
+          path: local_intelligence_sdk.*.node
+          if-no-files-found: error

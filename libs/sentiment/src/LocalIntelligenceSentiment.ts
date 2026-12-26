@@ -1,4 +1,7 @@
-import { createFeatureModel } from '@local-intelligence/core';
+import {
+  createFeatureModel,
+  validateIntraOpNumThreads,
+} from '@local-intelligence/core';
 import { NativeModules, NativeEventEmitter, Platform } from 'react-native';
 import type {
   SentimentConfig,
@@ -52,6 +55,7 @@ export async function initialize(
   }
 
   const nativeConfig = {
+    intraOpNumThreads: validateIntraOpNumThreads(config.intraOpNumThreads),
     minConfidence: config.minConfidence ?? 0.5,
     defaultLabel: config.defaultLabel ?? 'neutral',
     enableCaching: config.enableCaching ?? true,
@@ -77,6 +81,8 @@ export async function getModelStatus(): Promise<{
   modelId: string;
   isModelReady: boolean;
   isModelLoading?: boolean;
+  /** Explicit override on the loaded session. Absent for automatic threading. */
+  intraOpNumThreads?: number;
   error?: string;
 }> {
   const resultJson = await LocalIntelligenceSentimentModule.getModelStatus();

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <PackageId>LocalIntelligence</PackageId>
+    <Authors>Local Intelligence</Authors>
+    <PackageProjectUrl>https://localintelligence.dev</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/DeBrie/local-intelligence</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Description>Local Intelligence Rust runtime for .NET</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../rust/target/debug/native</NativeDir>
+    <NativeName Condition="$([MSBuild]::IsOSPlatform('OSX'))">liblocal_intelligence_sdk.dylib</NativeName>
+    <NativeName Condition="$([MSBuild]::IsOSPlatform('Linux'))">liblocal_intelligence_sdk.so</NativeName>
+    <NativeName Condition="$([MSBuild]::IsOSPlatform('Windows'))">local_intelligence_sdk.dll</NativeName>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Condition="'$(AdditionalRuntimeDir)' != ''"
+          Include="$(AdditionalRuntimeDir)/osx-arm64/native/liblocal_intelligence_sdk.dylib"
+          Pack="true" PackagePath="runtimes/osx-arm64/native/" />
+    <None Include="../../rust/sdk/PHONEME-NOTICES.txt" Pack="true" PackagePath="/" />
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <Content Include="$(NativeDir)/$(NativeName)" Link="$(NativeName)"
+             Pack="true" PackagePath="runtimes/$(NETCoreSdkRuntimeIdentifier)/native/"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckNativeSdk" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(NativeDir)/$(NativeName)')"
+           Text="Build the Rust SDK with rust/sdk/build.sh ffi or set NativeDir to a directory with $(NativeName)." />
+  </Target>
+</Project>

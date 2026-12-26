@@ -1,0 +1,50 @@
+{
+  "id": "opus-mt-en-es-int8",
+  "model_id": "opus-mt-en-es-int8",
+  "name": "OPUS-MT English to Spanish INT8",
+  "version": "1.0.0",
+  "task": "translate",
+  "format": "onnx",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.txt",
+  "notice_file": "NOTICE.txt",
+  "revision": "4b002a4c7edd54a7ced58877258b87f7efd3f892",
+  "hf_model_id": "Xenova/opus-mt-en-es",
+  "source_language": "en",
+  "target_language": "es",
+  "size_bytes": 116103282,
+  "files": {
+    "LICENSE.txt": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    "NOTICE.txt": {
+      "sha256": "71025bb62d8671443273ef8b5d00fb35e8ea9bd088a38463d62ed9b20260f286",
+      "size_bytes": 1008
+    },
+    "config.json": {
+      "sha256": "499eae1f97eeba63172fc884f92fd727ae803b7ceb79c0f653aa4b011152af2f",
+      "size_bytes": 1468
+    },
+    "decoder_model_quantized.onnx": {
+      "sha256": "2b45074cc819f1d901e40510d7bc0781d99327d16c7eca04518c4ee0c3d6ba10",
+      "size_bytes": 59842102
+    },
+    "encoder_model_quantized.onnx": {
+      "sha256": "03434edd1147e6c49e22066e9dc5888235e99cc35a6711d1c4ea5b06455d5da9",
+      "size_bytes": 52899742
+    },
+    "source.spm": {
+      "sha256": "4dd547c24816a335e7b0b2e63376a8f1b3cbfc671eda5ab808dd44fdadaa8791",
+      "size_bytes": 801636
+    },
+    "target.spm": {
+      "sha256": "e236ee6d866b635c0142114f8647f39831f9d92534aa2aad75c942f6a78ad0e3",
+      "size_bytes": 825924
+    },
+    "vocab.json": {
+      "sha256": "b074b4cca0036ade5a39ea97faabd534e1015482c480fc2cb02c6481983eb163",
+      "size_bytes": 1720044
+    }
+  }
+}

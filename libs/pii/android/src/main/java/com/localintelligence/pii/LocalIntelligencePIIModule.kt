@@ -1,119 +1,33 @@
 package com.localintelligence.pii
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
-import android.content.ComponentCallbacks2
-import android.content.res.Configuration
 import com.facebook.react.bridge.*
 import com.facebook.react.modules.core.DeviceEventManagerModule
-import com.localintelligence.core.WordPieceTokenizer
+import com.localintelligence.core.BertModel
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
-import java.nio.LongBuffer
 import java.util.regex.Pattern
+import uniffi.local_intelligence_mobile.MobileException
 
 class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
-    ReactContextBaseJavaModule(reactContext), ComponentCallbacks2 {
+    ReactContextBaseJavaModule(reactContext) {
 
     companion object {
         const val NAME = "LocalIntelligencePII"
-        const val MEMORY_PRESSURE_IDLE_THRESHOLD_MS = 30_000L
-
-        // PII Labels from gravitee-io/bert-small-pii-detection model
-        val PII_LABELS = listOf(
-            "O",  // Outside (not PII)
-            "AGE",
-            "COORDINATE",
-            "CREDIT_CARD",
-            "DATE_TIME",
-            "EMAIL_ADDRESS",
-            "FINANCIAL",
-            "IBAN_CODE",
-            "IMEI",
-            "IP_ADDRESS",
-            "LOCATION",
-            "MAC_ADDRESS",
-            "NRP",
-            "ORGANIZATION",
-            "PASSWORD",
-            "PERSON",
-            "PHONE_NUMBER",
-            "TITLE",
-            "URL",
-            "US_BANK_NUMBER",
-            "US_DRIVER_LICENSE",
-            "US_ITIN",
-            "US_LICENSE_PLATE",
-            "US_PASSPORT",
-            "US_SSN"
-        )
-
-        fun labelToType(label: String): String = label.lowercase()
+        const val MODEL_ID = "bert-small-pii"
     }
 
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var isInitialized = false
-    @Volatile private var isModelReady = false
-    @Volatile private var loadError: String? = null
-    @Volatile private var isModelDownloading = false
     private var config = PIIConfig()
     private val customPatterns = java.util.concurrent.ConcurrentHashMap<String, CustomPattern>()
     private var stats = PIIStats()
-    
-    // ONNX Runtime for BERT PII model
-    @Volatile private var ortEnvironment: OrtEnvironment? = null
-    @Volatile private var ortSession: OrtSession? = null
-    @Volatile private var tokenizer: WordPieceTokenizer? = null
-    private val modelLock = Any()
-    @Volatile private var lastAccessTimeMs: Long = System.currentTimeMillis()
-
-    init {
-        reactApplicationContext.registerComponentCallbacks(this)
-    }
+    private val model = BertModel(reactContext, MODEL_ID, scope)
 
     override fun invalidate() {
-        reactApplicationContext.unregisterComponentCallbacks(this)
         scope.cancel()
-        unloadModelInternal()
+        model.close()
         super.invalidate()
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {}
-
-    override fun onLowMemory() {
-        handleMemoryPressure(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
-    }
-
-    override fun onTrimMemory(level: Int) {
-        handleMemoryPressure(level)
-    }
-
-    private fun handleMemoryPressure(level: Int) {
-        val timeSinceLastAccess = System.currentTimeMillis() - lastAccessTimeMs
-        
-        when {
-            level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE -> {
-                unloadModelInternal()
-            }
-            level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE && timeSinceLastAccess > MEMORY_PRESSURE_IDLE_THRESHOLD_MS -> {
-                unloadModelInternal()
-            }
-            level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND && timeSinceLastAccess > MEMORY_PRESSURE_IDLE_THRESHOLD_MS * 2 -> {
-                unloadModelInternal()
-            }
-        }
-    }
-
-    private fun unloadModelInternal() {
-        synchronized(modelLock) {
-            ortSession?.close()
-            ortSession = null
-            tokenizer = null
-            isModelReady = false
-        }
     }
 
     private val regexPatterns = mapOf(
@@ -182,13 +96,6 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
         val confidence: Double
     )
 
-    data class RedactionResult(
-        val originalText: String,
-        val redactedText: String,
-        val entities: List<PIIEntity>,
-        val processingTimeMs: Double
-    )
-
     override fun getName(): String = NAME
 
     private fun sendEvent(eventName: String, params: WritableMap) {
@@ -197,36 +104,22 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
             .emit(eventName, params)
     }
 
-    private var modelDownloadSubscription: Any? = null
-    
     @ReactMethod
-    fun addListener(eventName: String) {
-        // Subscribe to model download events from core module
-        if (eventName == "onPIIRedaction" && modelDownloadSubscription == null) {
-            // Will be handled via JS bridge
-        }
-    }
+    fun addListener(eventName: String) {}
 
     @ReactMethod
     fun removeListeners(count: Int) {}
     
     @ReactMethod
     fun notifyModelDownloaded(modelId: String, path: String) {
-        // Called from JS when core module emits LocalIntelligenceModelDownloaded
-        if (modelId == "bert-small-pii") {
-            val modelFile = File(path)
-            val vocabFile = File(modelFile.parent, "bert-small-pii.vocab.txt")
-            isModelReady = false
-            isModelDownloading = true
-            loadError = null
-            scope.launch { loadOnnxModel(modelFile, vocabFile) }
-        }
+        if (modelId == MODEL_ID) model.load(path)
     }
 
     @ReactMethod
     fun initialize(configJson: String, promise: Promise) {
         try {
             val configObj = JSONObject(configJson)
+            model.configureThreads(configObj)
             
             if (configObj.has("enabledTypes")) {
                 val typesArray = configObj.getJSONArray("enabledTypes")
@@ -259,7 +152,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
             return
         }
         
-        if (needsModel() && !isModelReady) {
+        if (needsModel() && !model.isReady) {
             promise.reject("MODEL_NOT_READY", "Download and load bert-small-pii before scanning.")
             return
         }
@@ -297,7 +190,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
             return
         }
 
-        if (needsModel() && !isModelReady) {
+        if (needsModel() && !model.isReady) {
             promise.reject("MODEL_NOT_READY", "Download and load bert-small-pii before scanning.")
             return
         }
@@ -349,7 +242,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
             return
         }
 
-        if (needsModel() && !isModelReady) {
+        if (needsModel() && !model.isReady) {
             promise.reject("MODEL_NOT_READY", "Download and load bert-small-pii before scanning.")
             return
         }
@@ -438,25 +331,7 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
 
     @ReactMethod
     fun getModelStatus(promise: Promise) {
-        try {
-            val status = when {
-                isModelReady -> "ready"
-                isModelDownloading -> "downloading"
-                else -> "not_ready"
-            }
-            
-            val result = JSONObject().apply {
-                put("status", status)
-                put("modelId", "bert-small-pii")
-                put("isModelReady", isModelReady)
-                put("isModelLoading", isModelDownloading)
-                put("error", loadError)
-            }
-            
-            promise.resolve(result.toString())
-        } catch (e: Exception) {
-            promise.reject("STATUS_ERROR", "Failed to get model status", e)
-        }
+        promise.resolve(model.status(loadingStatus = "downloading"))
     }
 
     private fun detectEntitiesInternal(text: String): List<PIIEntity> {
@@ -524,88 +399,18 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
         return merged
     }
 
-    private fun detectWithBERT(text: String, entities: MutableList<PIIEntity>) = synchronized(modelLock) {
-        val session = checkNotNull(ortSession)
-        val env = checkNotNull(ortEnvironment)
-        val tok = checkNotNull(tokenizer)
-        lastAccessTimeMs = System.currentTimeMillis()
-        val maxLength = 512
-        val tokens = tok.tokenize(text, maxLength + 1)
-        require(tokens.tokenCount <= maxLength) {
-            "PII input exceeds 510 WordPiece tokens. Split the input before redacting."
+    private fun detectWithBERT(text: String, entities: MutableList<PIIEntity>) {
+        val spans = try {
+            model.run { it.detect(text, config.minConfidence) }
+        } catch (e: MobileException.TooLong) {
+            throw IllegalArgumentException("PII input exceeds 510 WordPiece tokens. Split the input before redacting.", e)
         }
-        fun tensor(values: IntArray) = OnnxTensor.createTensor(
-            env, LongBuffer.wrap(LongArray(maxLength) { values[it].toLong() }), longArrayOf(1, maxLength.toLong())
-        )
-        tensor(tokens.inputIds).use { ids ->
-            tensor(tokens.attentionMask).use { mask ->
-                session.run(mapOf("input_ids" to ids, "attention_mask" to mask)).use { result ->
-                    @Suppress("UNCHECKED_CAST")
-                    val rows = (result[0].value as Array<Array<FloatArray>>)[0]
-                    var previousToken = -2
-                    for (i in 0 until tokens.tokenCount) {
-                        val start = tokens.tokenToCharStart[i]
-                        val end = tokens.tokenToCharEnd[i]
-                        if (start < 0) continue
-                        val row = rows[i]
-                        val bio = row.size == 2 * PII_LABELS.size - 1
-                        require(bio || row.size == PII_LABELS.size) { "Unexpected PII output width" }
-                        val id = row.indices.maxBy { row[it] }
-                        if (id == 0) continue
-                        val type = PII_LABELS[if (bio) (id + 1) / 2 else id].lowercase()
-                        if (type !in config.enabledTypes) continue
-                        var score = 1.0 / row.sumOf { kotlin.math.exp((it - row[id]).toDouble()) }
-                        require(score.isFinite())
-                        if (score < config.minConfidence) continue
-                        var first = start
-                        val last = entities.lastOrNull()
-                        if (previousToken + 1 == i && last?.type == type &&
-                            (!bio || id % 2 == 0 || last.startIndex == start)) {
-                            first = last.startIndex
-                            score = minOf(score, last.confidence)
-                            entities.removeAt(entities.lastIndex)
-                        }
-                        entities.add(PIIEntity(type, text.substring(first, end), first, end, score))
-                        previousToken = i
-                    }
-                }
-            }
-        }
-    }
-
-    private fun loadOnnxModel(modelFile: File, vocabFile: File) {
-        synchronized(modelLock) {
-            try {
-                // Load tokenizer first
-                tokenizer = WordPieceTokenizer(vocabFile)
-                
-                // Then load ONNX model
-                ortEnvironment = OrtEnvironment.getEnvironment()
-                ortSession?.close()
-                ortSession = ortEnvironment?.createSession(modelFile.absolutePath)
-                
-                isModelReady = true
-                isModelDownloading = false
-            } catch (e: Exception) {
-                loadError = e.message ?: "PII model could not be loaded"
-                android.util.Log.e("PII", "Error loading model: ${e.message}", e)
-                tokenizer = null
-                ortSession = null
-                isModelReady = false
-                isModelDownloading = false
-            }
-        }
-    }
-    
-    fun onModelDownloaded(modelId: String, path: String) {
-        if (modelId == "bert-small-pii") {
-            val modelFile = File(path)
-            val vocabFile = File(modelFile.parent, "bert-small-pii.vocab.txt")
-            if (modelFile.exists() && vocabFile.exists()) {
-                loadOnnxModel(modelFile, vocabFile)
-            } else {
-                android.util.Log.e("PII", "Missing required files for model loading")
-            }
+        for (span in spans) {
+            if (span.kind !in config.enabledTypes) continue
+            entities.add(PIIEntity(
+                span.kind, text.substring(span.startIndex, span.endIndex),
+                span.startIndex, span.endIndex, span.confidence
+            ))
         }
     }
 

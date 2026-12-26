@@ -1,0 +1,32 @@
+{
+  "id": "pp-ocrv4",
+  "model_id": "pp-ocrv4",
+  "name": "PP-OCRv4 detection and recognition",
+  "version": "1.0.0",
+  "task": "ocr",
+  "format": "onnx",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.txt",
+  "notice_file": "NOTICE.txt",
+  "revision": "1.4.4",
+  "source": "https://pypi.org/project/rapidocr-onnxruntime/1.4.4/",
+  "size_bytes": 15615763,
+  "files": {
+    "LICENSE.txt": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    "NOTICE.txt": {
+      "sha256": "5ead7a9f0c95e302c68ba7c1d323535e24d9fe577388bfe129ef5b1bb61d3cc8",
+      "size_bytes": 930
+    },
+    "det.onnx": {
+      "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+      "size_bytes": 4745517
+    },
+    "rec.onnx": {
+      "sha256": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+      "size_bytes": 10857958
+    }
+  }
+}

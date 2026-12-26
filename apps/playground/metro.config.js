@@ -44,9 +44,8 @@ module.exports = withNxMetro(mergeConfig(defaultConfig, customConfig), {
   // Specify folders to watch, in addition to Nx defaults (workspace libraries and node_modules)
   watchFolders: [
     path.resolve(workspaceRoot, 'benchmarks'),
-    require('path').resolve(__dirname, '../../libs/core'),
-    require('path').resolve(__dirname, '../../libs/pii'),
-    require('path').resolve(__dirname, '../../libs/sentiment'),
-    require('path').resolve(__dirname, '../../libs/semantic-search'),
+    ...Object.keys(require('./package.json').dependencies)
+      .filter((name) => name.startsWith('@local-intelligence/'))
+      .map((name) => path.resolve(workspaceRoot, 'libs', name.split('/')[1])),
   ],
 });

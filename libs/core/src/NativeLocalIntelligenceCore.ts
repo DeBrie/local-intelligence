@@ -4,6 +4,12 @@ import { TurboModuleRegistry } from 'react-native';
 export interface Spec extends TurboModule {
   initialize(config: string): Promise<boolean>;
 
+  executeLocal(request: string, streamId: string): Promise<string>;
+
+  cancelLocal(streamId: string): void;
+
+  executeRetrieval(request: string): Promise<string>;
+
   getDeviceCapabilities(): Promise<string>;
 
   getModelStatus(modelId: string): Promise<string>;

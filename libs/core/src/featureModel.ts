@@ -10,6 +10,15 @@ interface FeatureModule {
   notifyModelDownloaded(modelId: string, path: string): void;
 }
 
+/** Reject invalid overrides before JSON serialization can turn NaN into null. */
+export function validateIntraOpNumThreads(count?: number): number | undefined {
+  if (count === undefined) return undefined;
+  if (!Number.isInteger(count) || count < 1 || count > 256) {
+    throw new RangeError('intraOpNumThreads must be an integer from 1 to 256');
+  }
+  return count;
+}
+
 /** Coordinate core's disk cache with a feature's native inference session. */
 export function createFeatureModel(id: string, native: FeatureModule) {
   let unsubscribe: (() => void) | undefined;

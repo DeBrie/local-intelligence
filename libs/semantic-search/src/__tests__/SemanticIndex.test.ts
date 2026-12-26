@@ -1,5 +1,14 @@
+import { executeRetrieval as mockExecuteRetrieval } from '@local-intelligence/core/__tests__/sqlite';
 import { SemanticIndex } from '../SemanticIndex';
 
+jest.mock('react-native', () => ({
+  NativeModules: {
+    LocalIntelligenceCore: { executeRetrieval: mockExecuteRetrieval },
+  },
+  Platform: { select: () => '' },
+}));
+
+let mockModel = 'sample';
 const mockVectors: Record<string, number[]> = {
   east: [2, 0],
   north: [0, 1],
@@ -8,45 +17,14 @@ const mockVectors: Record<string, number[]> = {
 };
 jest.mock('../LocalIntelligenceSemanticSearch', () => ({
   defaultDimensions: 512,
+  getEmbeddingModelId: () => mockModel,
   generateEmbedding: async (text: string) => ({ embedding: mockVectors[text] }),
   generateEmbeddingBatch: async (texts: string[]) => ({
     embeddings: texts.map((text) => ({ embedding: mockVectors[text] })),
   }),
 }));
 
-// Only replace the RN transport. All SQL, vector operations and transactions run in SQLite.
-jest.mock('@op-engineering/op-sqlite', () => ({
-  open: () => {
-    const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
-    const db = new DatabaseSync(':memory:', { allowExtension: true });
-    require('sqlite-vec').load(db);
-    const execute = async (sql: string, params: unknown[] = []) => {
-      const stmt = db.prepare(sql);
-      if (/^\s*(SELECT|PRAGMA)/i.test(sql))
-        return { rows: stmt.all(...params) };
-      return { rows: [], rowsAffected: stmt.run(...params).changes };
-    };
-    return {
-      execute,
-      close: () => db.close(),
-      transaction: async (fn: (tx: unknown) => Promise<void>) => {
-        db.exec('BEGIN');
-        try {
-          await fn({ execute });
-          db.exec('COMMIT');
-        } catch (e) {
-          db.exec('ROLLBACK');
-          throw e;
-        }
-      },
-    };
-  },
-}));
-
-const integration = process.getBuiltinModule?.('node:sqlite')
-  ? describe
-  : describe.skip;
-integration('SQLite vector index', () => {
+describe('Rust SQLite vector index', () => {
   let index: SemanticIndex;
   beforeEach(async () => {
     index = new SemanticIndex({
@@ -56,6 +34,15 @@ integration('SQLite vector index', () => {
     await index.initialize();
   });
   afterEach(() => index.close());
+  it('rejects vectors after the active model changes', async () => {
+    mockModel = 'other';
+    try {
+      await expect(index.search('east')).rejects.toThrow('model changed');
+      await expect(index.add('a', 'east')).rejects.toThrow('model changed');
+    } finally {
+      mockModel = 'sample';
+    }
+  });
   it('uses cosine similarity and updates the same document without stale matches', async () => {
     await index.add('a', 'east');
     await index.add('b', 'near', { metadata: { source: 'demo' } });
@@ -82,7 +69,13 @@ integration('SQLite vector index', () => {
         { id: 'b', text: 'bad' },
       ]),
     ).rejects.toThrow('vector');
-    expect(await index.getEntry('a')).toMatchObject({ text: 'east' });
+    const first = await index.getEntry('a');
+    expect(first).toMatchObject({
+      text: 'east',
+      createdAt: expect.any(Number),
+    });
+    expect(first).not.toHaveProperty('embedding');
+    expect(first).not.toHaveProperty('metadata');
     expect((await index.search('east'))[0].similarity).toBeCloseTo(1);
     expect((await index.getStats()).databaseSizeBytes).toBeGreaterThan(0);
     await index.clear();

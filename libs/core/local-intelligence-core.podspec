@@ -13,7 +13,34 @@ Pod::Spec.new do |s|
   s.author          = package["author"]
   s.source          = { :git => package["repository"]["url"], :tag => "v#{s.version}" }
 
-  s.source_files    = "ios/**/*.{h,m,mm,swift}"
+  bindings = 'dist/mobile/host/local_intelligence_mobile.swift'
+  framework = 'dist/mobile/ios/LocalIntelligence.xcframework'
+  # npm ships both artifacts. Only run Cargo for a source checkout.
+  rust = File.expand_path('../../rust', __dir__)
+  build = File.join(rust, 'mobile/build.sh')
+  checkout = File.basename(File.dirname(__dir__)) == 'libs' && File.file?(build)
+  manifest = File.join(__dir__, framework, 'Info.plist')
+  missing = !File.file?(manifest) || !File.file?(File.join(__dir__, bindings))
+  stale = checkout && !missing && Dir.glob(
+    File.join(rust, '{Cargo.*,mobile/build.sh,{mobile,sdk,runtime,retrieval,tokenizer}/{Cargo.toml,build.rs,src/**/*.rs}}')
+  ).any? { |file| File.mtime(file) > File.mtime(manifest) }
+  if missing || stale
+    unless checkout && system('bash', build, 'ios')
+      raise 'Missing Local Intelligence Rust artifacts. Run rust/mobile/build.sh ios in the source checkout or reinstall @local-intelligence/core.'
+    end
+  end
 
+  s.source_files = "ios/**/*.{h,m,mm,swift}", bindings
+  runtime_version = '1.20.0'
+  runtime = "dist/ort/#{runtime_version}/onnxruntime.xcframework"
+  unless File.file?(File.join(__dir__, runtime, 'Info.plist'))
+    unless system('bash', File.join(__dir__, 'ios/prepare-onnxruntime.sh'), runtime_version)
+      raise 'Failed to prepare the ONNX Runtime iOS framework'
+    end
+  end
+  s.vendored_frameworks = framework, runtime
+  s.preserve_paths = "dist/ort/#{runtime_version}/LICENSE"
+  s.weak_frameworks = 'CoreML'
+  s.libraries = 'c++'
   install_modules_dependencies(s)
 end

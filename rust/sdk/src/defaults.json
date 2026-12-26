@@ -1,0 +1,9 @@
+{
+  "chat": "smollm2-135m-instruct-int8",
+  "vision.classify": "mobilenet-v2-12",
+  "vision.detect": "yolox",
+  "ocr": "pp-ocrv4",
+  "transcribe": "wav2vec2-base-960h-int8",
+  "translate": "opus-mt-en-es-int8",
+  "speech": "kokoro-82m-v1-int8"
+}

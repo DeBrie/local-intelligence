@@ -1,0 +1,33 @@
+{
+  "id": "mobilenet-v2-12",
+  "model_id": "mobilenet-v2-12",
+  "name": "MobileNet v2 opset 12",
+  "version": "1.0.0",
+  "task": "vision.classify",
+  "format": "onnx",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.txt",
+  "notice_file": "NOTICE.txt",
+  "revision": "c5cae0f1942c8d7727372c7b1f6b485aa39e4421",
+  "source": "https://github.com/onnx/models",
+  "label_license": "BSD-3-Clause",
+  "size_bytes": 13988872,
+  "files": {
+    "LICENSE.txt": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    "NOTICE.txt": {
+      "sha256": "5dec35770bb2ce85d31c9a0563afb5269a45818adefb2bfb4d68937802fc8dab",
+      "size_bytes": 2455
+    },
+    "imagenet.txt": {
+      "sha256": "ee4fa67b1dd46919ef87529b70e25bdd1ec9ebd350de3ad426e6640eb70320a1",
+      "size_bytes": 10488
+    },
+    "mobilenet.onnx": {
+      "sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5",
+      "size_bytes": 13964571
+    }
+  }
+}

@@ -1,0 +1,43 @@
+name: SDK model parity
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - name: Prepare ONNX Runtime and verify model fixtures
+        run: |
+          python3 -m pip install onnxruntime==1.20.1
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          from pathlib import Path
+          import onnxruntime
+          library, = (Path(onnxruntime.__file__).parent / "capi").glob("libonnxruntime.so.*")
+          print(f"ORT_DYLIB_PATH={library}")
+          PY
+          python3 sdks/models/fetch.py --defaults
+      - name: Compare host SDKs against Rust
+        run: sdks/tests/run.sh --parity --cdn-models --clients rust python typescript cpp csharp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: host-parity
+          path: dist/parity/results.json
+          if-no-files-found: warn

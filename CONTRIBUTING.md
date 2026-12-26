@@ -11,6 +11,8 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ## Development Setup
 
+Install stable Rust and the [mobile targets](rust/mobile/README.md#building-from-source) for each platform you plan to build. The storage tests use Cargo to compile the local retrieval runner.
+
 ```bash
 # Install dependencies
 npm install
@@ -30,7 +32,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/). Format: `ty
 
 **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 
-**Scopes:** `core`, `pii`, `sentiment`, `semantic-search`, `chat`, `playground`, `workspace`, `deps`
+Use the package name or a shared [commit scope](commitlint.config.js).
 
 **Examples:**
 
@@ -51,7 +53,8 @@ git commit -m "docs(workspace): update README"
 ## Code Style
 
 - Follow existing code patterns
-- Use TypeScript for all new code
+- Use TypeScript for React Native APIs and Rust for shared native logic. Follow the [Rust testing guide](rust/README.md) for runtime changes.
+- Keep core as the only required Local Intelligence peer. Run `node --test tools/features.test.cjs` to verify package boundaries.
 - Add JSDoc comments for public APIs
 - Keep native code (Swift/Kotlin) consistent with existing style
 

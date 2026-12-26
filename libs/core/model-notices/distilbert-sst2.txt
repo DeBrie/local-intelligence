@@ -1,0 +1,10 @@
+DistilBERT base uncased, fine-tuned on SST-2 for English sentiment
+Model by Hugging Face.
+Apache License 2.0. See the accompanying LICENSE.txt.
+
+https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english/tree/714eb0fa89d2f80546fda750413ed43d93601a13
+
+Local Intelligence distributes a converted ONNX graph (model.onnx) with
+external weights (model.onnx.data) repacked from the upstream ONNX export,
+an unchanged WordPiece vocabulary and a two-class label map.
+No SST-2 training examples are distributed.

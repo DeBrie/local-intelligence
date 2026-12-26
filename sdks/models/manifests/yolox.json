@@ -1,0 +1,32 @@
+{
+  "id": "yolox",
+  "model_id": "yolox",
+  "name": "YOLOX-S",
+  "version": "1.0.0",
+  "task": "vision.detect",
+  "format": "onnx",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.txt",
+  "notice_file": "NOTICE.txt",
+  "revision": "48b10fa505aeb51fbd127fc60a5c660040e823b7",
+  "source": "https://github.com/opencv/opencv_zoo",
+  "size_bytes": 35870791,
+  "files": {
+    "LICENSE.txt": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    "NOTICE.txt": {
+      "sha256": "b69f0e7329bd0fb6729bad214a250894bb9d6efca428bae691d75eb1538b6c31",
+      "size_bytes": 810
+    },
+    "coco.txt": {
+      "sha256": "bd17f1ee35d5f3c862a4894605855abbb9dda4b0621fdb0ac4c2c8c7bb7e730a",
+      "size_bytes": 621
+    },
+    "yolox.onnx": {
+      "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+      "size_bytes": 35858002
+    }
+  }
+}

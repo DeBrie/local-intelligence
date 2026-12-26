@@ -1,5 +1,9 @@
 package com.playground
 
+import android.os.Bundle
+import java.io.File
+import java.io.IOException
+
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
@@ -18,5 +22,22 @@ class MainActivity : ReactActivity() {
    * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
-      DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+      object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
+          override fun getLaunchOptions(): Bundle {
+              // SDK file APIs need real filesystem paths, not APK asset URIs.
+              val directory = File(cacheDir, "samples")
+              try {
+                  directory.mkdirs()
+                  for (name in listOf("ticket.png", "retriever.jpg", "announcement.wav")) {
+                      assets.open(name).use { input ->
+                          File(directory, name).outputStream().use { input.copyTo(it) }
+                      }
+                  }
+              } catch (error: IOException) {
+                  android.util.Log.w("Playground", "Cannot prepare demo files", error)
+                  return Bundle()
+              }
+              return Bundle().apply { putString("samples", directory.absolutePath) }
+          }
+      }
 }

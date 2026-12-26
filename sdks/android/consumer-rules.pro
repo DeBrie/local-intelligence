@@ -1,0 +1,2 @@
+-keep class uniffi.local_intelligence_sdk.** { *; }
+-keep class com.sun.jna.** { *; }

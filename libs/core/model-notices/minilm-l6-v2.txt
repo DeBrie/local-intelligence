@@ -1,0 +1,9 @@
+all-MiniLM-L6-v2
+Model by the Sentence Transformers team.
+Apache License 2.0. See the accompanying LICENSE.txt.
+
+https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/c9745ed1d9f207416be6d2e6f8de32d1f16199bf
+
+Local Intelligence distributes a TensorFlow Lite conversion (android.tflite)
+with float16 encoder weights and an unchanged WordPiece vocabulary. The
+checkpoint's dense pooler is omitted. The SDK uses mean pooling.

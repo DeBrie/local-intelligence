@@ -29,5 +29,7 @@ dependencies {
     implementation("com.facebook.react:react-android")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
-    implementation(project(":local-intelligence-core"))
+    // React Native autolinks @local-intelligence/core with an underscore.
+    // The monorepo playground registers the same module under a hyphenated name.
+    implementation(project(rootProject.findProject(":local-intelligence_core")?.path ?: ":local-intelligence-core"))
 }

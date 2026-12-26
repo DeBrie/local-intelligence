@@ -29,8 +29,8 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
-      - name: Check Metro and Detox parser compatibility
-        run: node --test tools/parsers.test.cjs
+      - name: Check parser compatibility and feature independence
+        run: node --test tools/parsers.test.cjs tools/features.test.cjs
 
       - name: Lint affected
         run: npx nx affected --target=lint --base=origin/main~1 --head=HEAD
@@ -41,10 +41,39 @@ jobs:
       - name: Build affected
         run: npx nx affected --target=build --base=origin/main~1 --head=HEAD
 
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test shared Rust modules
+        working-directory: rust
+        run: |
+          cargo fmt --all --check
+          cargo test --locked --workspace --features local-intelligence-sdk/ffi,local-intelligence-sdk/full,local-intelligence-sdk/chat,local-intelligence-mobile/portable
+          cargo build --locked -p local-intelligence-retrieval --example retrieve
+      - name: Verify SQLite interoperability
+        run: |
+          LI_RETRIEVE_BIN="$PWD/rust/target/debug/examples/retrieve" \
+            npx jest --runInBand --projects libs/{rag,vector-store,semantic-search}/jest.config.js
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check CDN model licenses and download integrity
+        run: |
+          python3 -B sdks/models/test_cdn.py
+          python3 -B sdks/models/audio/test_fetch.py
+          python3 -B sdks/models/vision/test_fetch.py
+      - name: Compare Python, Node, TypeScript, C++ and C# SDKs
+        run: sdks/tests/run.sh
+
   build-ios:
     runs-on: macos-latest
     needs: lint-test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
 
@@ -55,6 +84,16 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - uses: ./.github/actions/build-mobile
+        with:
+          platform: ios
+
+      - name: Build standalone Swift SDK and tests
+        run: |
+          cd sdks/ios
+          ./build.sh
+          xcodebuild -scheme LocalIntelligence -destination 'generic/platform=iOS Simulator' build-for-testing
 
       - name: Install CocoaPods
         run: |
@@ -74,7 +113,6 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     needs: lint-test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
 
@@ -83,13 +121,15 @@ jobs:
           node-version: 22
           cache: 'npm'
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
       - name: Install dependencies
         run: npm ci
+
+      - uses: ./.github/actions/build-mobile
+        with:
+          platform: android
+
+      - name: Build standalone Android SDK and Java and Kotlin tests
+        run: apps/playground/android/gradlew -p sdks/android assembleRelease assembleDebugAndroidTest
 
       - name: Build Android
         run: |

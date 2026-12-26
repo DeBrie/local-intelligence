@@ -1,0 +1,16 @@
+Kokoro-82M v1.0, English speech synthesis
+Model by Hexgrad. ONNX conversion by ONNX Community.
+Apache License 2.0. See the accompanying LICENSE.txt.
+
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231
+
+Local Intelligence distributes the original graph bytes as model.onnx with
+the original tokenizer and four US English voice files. See metadata.json
+for the exact source graph and checksums. No audio samples are included.
+
+Upstream training data credits from Hexgrad
+Koniwa tnc, https://github.com/koniwa/koniwa
+CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+SIWIS, https://datashare.ed.ac.uk/handle/10283/2353
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/

@@ -1,0 +1,13 @@
+YOLOX-S, object detection
+
+YOLOX by Megvii. OpenCV Zoo contribution by Sri Siddarth Chakaravarthy,
+Google Summer of Code 2022. OpenCV Zoo distributes the graph and class
+labels under the Apache License, Version 2.0. See LICENSE.txt.
+https://github.com/Megvii-BaseDetection/YOLOX
+https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox
+
+Local Intelligence renamed object_detection_yolox_2022nov.onnx to yolox.onnx
+without changing its contents. For coco.txt, Local Intelligence extracted
+the 80 class names from the classes tuple in OpenCV Zoo's demo.py and
+formatted them one per line in the original order. No images are included.
+https://github.com/opencv/opencv_zoo/blob/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox/demo.py

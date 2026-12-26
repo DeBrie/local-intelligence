@@ -5,6 +5,8 @@ import ReactAppDependencyProvider
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
+  // React Native reads the delegate's window when the app becomes active.
+  weak var window: UIWindow?
   var launchOptions: [UIApplication.LaunchOptionsKey: Any]?
 
   func application(
@@ -36,10 +38,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     reactNativeFactory = factory
 
     window = UIWindow(windowScene: windowScene)
+    app?.window = window
 
     factory.startReactNative(
       withModuleName: "Playground",
       in: window,
+      initialProperties: ["samples": Bundle.main.bundlePath + "/samples"],
       launchOptions: app?.launchOptions
     )
   }

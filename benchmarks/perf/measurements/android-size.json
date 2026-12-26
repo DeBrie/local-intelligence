@@ -1,0 +1,61 @@
+{
+  "native": {
+    "compressed": 50056124,
+    "uncompressed": 58527878,
+    "nativeLibrariesBytes": {
+      "libappmodules.so": 1350704,
+      "libc++_shared.so": 1292904,
+      "libcrsqlite.so": 1051032,
+      "libfbjni.so": 177000,
+      "libhermes.so": 2259008,
+      "libhermestooling.so": 156144,
+      "libimagepipeline.so": 8760,
+      "libjsi.so": 417384,
+      "libnative-filters.so": 23712,
+      "libnative-imagetranscoder.so": 585376,
+      "libonnxruntime.so": 17571152,
+      "libonnxruntime4j_jni.so": 82056,
+      "libop-sqlite.so": 1841344,
+      "libreact_codegen_rnscreens.so": 561592,
+      "libreact_codegen_rnsvg.so": 569656,
+      "libreact_codegen_safeareacontext.so": 173216,
+      "libreactnative.so": 6562560,
+      "librnscreens.so": 95168,
+      "libsqlite_vec.so": 135456,
+      "libtensorflowlite_gpu_jni.so": 3639872,
+      "libtensorflowlite_jni.so": 3837936
+    },
+    "hermesBundleBytes": 955508,
+    "dexBytes": 13557960,
+    "description": "arm64-v8a release APK, Hermes, R8 off, debug signing. Compressed is the APK file length including signing and alignment. Uncompressed is the sum of ZIP member sizes. Neither includes downloaded models."
+  },
+  "rust": {
+    "compressed": 50155593,
+    "uncompressed": 58827707,
+    "nativeLibrariesBytes": {
+      "libappmodules.so": 1327008,
+      "libc++_shared.so": 1292904,
+      "libfbjni.so": 177000,
+      "libhermes.so": 2259008,
+      "libhermestooling.so": 156144,
+      "libimagepipeline.so": 8760,
+      "libjnidispatch.so": 165992,
+      "libjsi.so": 417384,
+      "liblocal_intelligence_mobile.so": 2901408,
+      "libnative-filters.so": 23712,
+      "libnative-imagetranscoder.so": 585376,
+      "libonnxruntime.so": 17571152,
+      "libonnxruntime4j_jni.so": 82056,
+      "libreact_codegen_rnscreens.so": 561592,
+      "libreact_codegen_rnsvg.so": 569656,
+      "libreact_codegen_safeareacontext.so": 173216,
+      "libreactnative.so": 6562560,
+      "librnscreens.so": 95168,
+      "libtensorflowlite_gpu_jni.so": 3639872,
+      "libtensorflowlite_jni.so": 3837936
+    },
+    "hermesBundleBytes": 943916,
+    "dexBytes": 13818516,
+    "description": "arm64-v8a release APK, Hermes, R8 off, debug signing. Compressed is the APK file length including signing and alignment. Uncompressed is the sum of ZIP member sizes. Neither includes downloaded models."
+  }
+}

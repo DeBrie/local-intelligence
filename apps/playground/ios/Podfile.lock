@@ -8,7 +8,7 @@ PODS:
   - hermes-engine (0.79.7):
     - hermes-engine/Pre-built (= 0.79.7)
   - hermes-engine/Pre-built (0.79.7)
-  - local-intelligence-core (0.2.0):
+  - local-intelligence-core (0.3.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -32,10 +32,10 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - local-intelligence-pii (0.2.0):
-    - onnxruntime-objc (~> 1.20.0)
+  - local-intelligence-pii (0.3.0):
+    - local-intelligence-core
     - React-Core
-  - local-intelligence-semantic-search (0.2.0):
+  - local-intelligence-semantic-search (0.3.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -59,36 +59,11 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - local-intelligence-sentiment (0.2.0):
-    - onnxruntime-objc (~> 1.20.0)
+  - local-intelligence-sentiment (0.3.0):
+    - local-intelligence-core
     - React-Core
-  - onnxruntime-objc (1.20.0)
-  - op-sqlite (11.4.9):
-    - DoubleConversion
-    - glog
-    - hermes-engine
-    - RCT-Folly (= 2024.11.18.00)
-    - RCTRequired
-    - RCTTypeSafety
-    - React
-    - React-callinvoker
+  - local-intelligence-speech (0.3.0):
     - React-Core
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-hermes
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/bridging
-    - ReactCommon/turbomodule/core
-    - Yoga
   - RCT-Folly (2024.11.18.00):
     - boost
     - DoubleConversion
@@ -1925,8 +1900,7 @@ DEPENDENCIES:
   - local-intelligence-pii (from `../../../libs/pii`)
   - local-intelligence-semantic-search (from `../../../libs/semantic-search`)
   - local-intelligence-sentiment (from `../../../libs/sentiment`)
-  - onnxruntime-objc (from `./onnxruntime-objc.podspec`)
-  - "op-sqlite (from `../../../node_modules/@op-engineering/op-sqlite`)"
+  - local-intelligence-speech (from `../../../libs/speech`)
   - RCT-Folly (from `../../../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCT-Folly/Fabric (from `../../../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCTDeprecation (from `../../../node_modules/react-native/ReactApple/Libraries/RCTFoundation/RCTDeprecation`)
@@ -2024,10 +1998,8 @@ EXTERNAL SOURCES:
     :path: "../../../libs/semantic-search"
   local-intelligence-sentiment:
     :path: "../../../libs/sentiment"
-  onnxruntime-objc:
-    :podspec: "./onnxruntime-objc.podspec"
-  op-sqlite:
-    :path: "../../../node_modules/@op-engineering/op-sqlite"
+  local-intelligence-speech:
+    :path: "../../../libs/speech"
   RCT-Folly:
     :podspec: "../../../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec"
   RCTDeprecation:
@@ -2169,12 +2141,11 @@ SPEC CHECKSUMS:
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   hermes-engine: 13c84524b3b6e884b2cf3b3b1e002ffd147d88a3
-  local-intelligence-core: 13195838432e80a9df6e1f359564b55b5f437ce2
-  local-intelligence-pii: c8c641d898b7fb4b2ab1d26f3404d34a5eb19f2f
-  local-intelligence-semantic-search: 019606d2bd47dabe7527699bcdf49ce68c43daaf
-  local-intelligence-sentiment: 207ca891f38289b08e0d9b5ad66a1338e764e869
-  onnxruntime-objc: 7dee8fdb2ca0e122bd5f50d4b9cc38e496168345
-  op-sqlite: 8012bfa2b0c9e699984371e4df3c293e07f7ef6a
+  local-intelligence-core: fe9fb3a24e13c1928ae1bc8540aec21c96c34a79
+  local-intelligence-pii: 74c620b166e2c76e8b737c1dac97c2a41f8289ac
+  local-intelligence-semantic-search: 8c7f345f5cdd0cb52ad82b324970eaa9dbc1e5f0
+  local-intelligence-sentiment: c5c3212f8938dec70a99645d34787a0fa3a8ecc6
+  local-intelligence-speech: d0a8730c147a2c3f0da9e57cc67c4b98fc3ea1e2
   RCT-Folly: e78785aa9ba2ed998ea4151e314036f6c49e6d82
   RCTDeprecation: b9b1716eec53aaeaa859aa45e27de7b615cff732
   RCTRequired: 862acb469086f601f81aab298e00c2a13d572099
@@ -2243,6 +2214,6 @@ SPEC CHECKSUMS:
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 9663a18d096f7f7e17a535cf00849db756709955
 
-PODFILE CHECKSUM: d051b93e3822f6a1d23ca77adbbf610bf9c7eec6
+PODFILE CHECKSUM: 11fb48448363f9bae9f3b96b70cb346d14d5d6dd
 
 COCOAPODS: 1.16.2

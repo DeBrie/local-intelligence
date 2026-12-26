@@ -1,0 +1,14 @@
+{
+  "native": {
+    "uncompressed": 31540643,
+    "compressed": 10532634,
+    "executable": 24259392,
+    "description": "arm64 iOS simulator Release .app, stripped executable, shared JS bundle, ad hoc signed, ZIP level 6, no model files"
+  },
+  "rust": {
+    "uncompressed": 32943671,
+    "compressed": 11218088,
+    "executable": 25861008,
+    "description": "arm64 iOS simulator Release .app, stripped executable, shared JS bundle, ad hoc signed, ZIP level 6, no model files"
+  }
+}

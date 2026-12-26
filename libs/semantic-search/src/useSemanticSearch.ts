@@ -57,21 +57,30 @@ export function useSemanticSearch(
   const mountedRef = useRef(true);
 
   const generation = useRef(0);
-  const { databasePath, tableName, embeddingDimensions } = indexOptions;
+  const {
+    databasePath,
+    tableName,
+    embeddingDimensions,
+    revision,
+    preprocessing,
+  } = indexOptions;
   const initializeIndex = useCallback(async () => {
     if (!mountedRef.current || indexRef.current) return;
     const run = ++generation.current;
     setIsLoading(true);
     setError(null);
     try {
+      if (!(await initializeModel({ embeddingDimensions })))
+        throw new Error('Embedding model unavailable');
+      if (run !== generation.current) return;
+      // Capture the active model identity only after initialization completes.
       const index = new SemanticIndex({
         databasePath,
         tableName,
         embeddingDimensions,
+        revision,
+        preprocessing,
       });
-      if (!(await initializeModel({ embeddingDimensions })))
-        throw new Error('Embedding model unavailable');
-      if (run !== generation.current) return;
       await index.initialize();
       if (run !== generation.current) {
         await index.close();
@@ -85,7 +94,7 @@ export function useSemanticSearch(
     } finally {
       if (run === generation.current) setIsLoading(false);
     }
-  }, [databasePath, tableName, embeddingDimensions]);
+  }, [databasePath, tableName, embeddingDimensions, revision, preprocessing]);
 
   useEffect(() => {
     mountedRef.current = true;

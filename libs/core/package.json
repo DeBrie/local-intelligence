@@ -1,6 +1,6 @@
 {
   "name": "@local-intelligence/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Core native engine for local-intelligence - JSI/TurboModule runtime, model management, and hardware detection",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
@@ -12,7 +12,13 @@
     "lib",
     "ios",
     "android",
+    "model-notices",
     "local-intelligence-core.podspec",
+    "dist/mobile/PHONEME-NOTICES.txt",
+    "dist/mobile/host/local_intelligence_mobile.swift",
+    "dist/mobile/host/uniffi",
+    "dist/mobile/android",
+    "dist/mobile/ios/LocalIntelligence.xcframework",
     "!ios/build",
     "!android/build",
     "!**/__tests__",
@@ -22,6 +28,7 @@
   ],
   "scripts": {
     "build": "bob build",
+    "prepack": "node ../../rust/mobile/verify-package.cjs",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [

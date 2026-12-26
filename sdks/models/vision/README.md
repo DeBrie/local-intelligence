@@ -1,0 +1,39 @@
+# Vision and OCR
+
+Build the Rust SDK with the `vision` feature. Run this command from the repository root with Python 3.9+ and curl to install all three model packages without test images.
+
+```sh
+python3 sdks/models/vision/fetch.py --models-only
+```
+
+The installer checks [pinned SHA-256 digests](../cdn.sha256) for the CDN downloads. Use `dist/parity/vision` as the shared `modelPath`. Each package's licence, notice and metadata live under `dist/parity/vision/<model-id>/`. Inference runs offline.
+
+Each request takes a trusted `modelPath` directory and an `imagePath` pointing to an upright JPEG or PNG. The decoder accepts images up to 24 megapixels and 8,192 pixels per side. Rasterize documents and apply orientation before inference. All boxes use fractional `x`, `y`, `width` and `height` measured from the top left. The optional `minConfidence` ranges from 0 to 1. Vision operations return up to `limit` results (1–1,000).
+
+| Operation | Model ID | Files in modelPath | Result |
+| --- | --- | --- | --- |
+| `vision.classify` | `mobilenet-v2-12` | `mobilenet.onnx`, `imagenet.txt` | An array of labels and confidence scores in descending order. Defaults to 5 labels with a minimum score of 0. |
+| `vision.detect` | `yolox` | `yolox.onnx`, `coco.txt` | Objects with `bounds` and `labels`. Defaults to 100 detections with a minimum score of 0.35. |
+| `ocr` | `pp-ocrv4` | `det.onnx`, `rec.onnx` | Newline-separated `text` and `lines` containing text and bounds. Defaults to minimum recognition confidence of 0.5. |
+
+OCR detects horizontal text regions and recognizes upright lines in reading order. Rotate skewed input first and split dense pages with more than 256 regions. The recognizer reads the character dictionary embedded in the model. Recognition quality depends on the typeface, script and resolution.
+
+## Reproduce the checks
+
+Set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20. The [cases](cases.json) resolve paths relative to `dist/parity`. The default fetch also retrieves [dog.jpg](https://github.com/pytorch/hub/blob/master/images/dog.jpg) and [eurotext.png](https://github.com/tesseract-ocr/tessdoc/blob/main/images/eurotext.png) directly from their upstream repositories. Keep these test inputs out of distributed packages. The model licences do not cover the images.
+
+```sh
+python3 -m unittest discover -s sdks/models/vision
+python3 sdks/models/vision/fetch.py
+cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features vision vision -- --include-ignored
+```
+
+## Model sources and distribution
+
+The CDN packages preserve the upstream graph bytes. Include each model's `LICENSE.txt` and `NOTICE.txt` when redistributing it and identify any changes you make. The [CDN licence review](../CDN-LICENSES.md) covers the distributed files.
+
+- [ONNX Model Zoo MobileNet v2](https://github.com/onnx/models/tree/c5cae0f1942c8d7727372c7b1f6b485aa39e4421/validated/vision/classification/mobilenet) uses Apache 2.0. The 1,000 labels come from [TorchVision's `_IMAGENET_CATEGORIES`](https://github.com/pytorch/vision/blob/4174d08e42fb04453a373a1208bb086913347adf/torchvision/models/_meta.py). The package notice includes the [BSD 3-Clause licence](https://github.com/pytorch/vision/blob/4174d08e42fb04453a373a1208bb086913347adf/LICENSE) for those labels, with trailing whitespace removed.
+- [OpenCV Zoo YOLOX-S](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox) and the 80 names from its [`classes` tuple](https://github.com/opencv/opencv_zoo/blob/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox/demo.py) use Apache 2.0.
+- [RapidOCR 1.4.4](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/) supplies both PP-OCRv4 graphs. Their digests match the [RapidOCR registry](https://github.com/RapidAI/RapidOCR/blob/7273a2a8f96ec140036b21888f7256e4d035078f/python/rapidocr/default_models.yaml#L310-L330), covered by its [Apache 2.0 model notice](https://github.com/RapidAI/RapidOCR/blob/7273a2a8f96ec140036b21888f7256e4d035078f/python/MODEL_LICENSES.md).
+
+Both label files preserve class order and use one UTF-8 name per line with a final newline. The installer automatically replaces the two known older parity label files after verifying their digests. It refuses to overwrite custom files. Two classifier names and six detector names changed, including `crane` to `crane bird` at classifier index 134 and `motorbike` to `motorcycle` at detector index 3.

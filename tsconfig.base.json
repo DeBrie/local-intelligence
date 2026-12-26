@@ -28,7 +28,15 @@
       "@local-intelligence/semantic-search": [
         "libs/semantic-search/src/index.ts"
       ],
-      "@local-intelligence/semantic-search/*": ["libs/semantic-search/src/*"]
+      "@local-intelligence/semantic-search/*": ["libs/semantic-search/src/*"],
+      "@local-intelligence/chat": ["libs/chat/src/index.ts"],
+      "@local-intelligence/transcription": ["libs/transcription/src/index.ts"],
+      "@local-intelligence/ocr": ["libs/ocr/src/index.ts"],
+      "@local-intelligence/vision": ["libs/vision/src/index.ts"],
+      "@local-intelligence/translation": ["libs/translation/src/index.ts"],
+      "@local-intelligence/vector-store": ["libs/vector-store/src/index.ts"],
+      "@local-intelligence/rag": ["libs/rag/src/index.ts"],
+      "@local-intelligence/speech": ["libs/speech/src/index.ts"]
     }
   }
 }
