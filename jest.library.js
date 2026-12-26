@@ -8,14 +8,7 @@ module.exports = {
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',
-      {
-        tsconfig: {
-          module: 'CommonJS',
-          moduleResolution: 'node',
-          isolatedModules: true,
-          customConditions: null,
-        },
-      },
+      { tsconfig: '<rootDir>/../../tsconfig.jest.json' },
     ],
   },
 };

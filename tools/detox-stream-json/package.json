@@ -1,0 +1,9 @@
+{
+  "name": "@local-intelligence/detox-stream-json",
+  "private": true,
+  "version": "1.7.5",
+  "exports": {
+    "./jsonl/Parser": "./parser.cjs",
+    "./streamers/StreamArray.js": "./array.cjs"
+  }
+}
