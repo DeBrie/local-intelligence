@@ -8,7 +8,7 @@ PODS:
   - hermes-engine (0.79.7):
     - hermes-engine/Pre-built (= 0.79.7)
   - hermes-engine/Pre-built (0.79.7)
-  - local-intelligence-core (0.0.1):
+  - local-intelligence-core (0.2.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -32,10 +32,10 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - local-intelligence-pii (0.0.1):
+  - local-intelligence-pii (0.2.0):
     - onnxruntime-objc (~> 1.20.0)
     - React-Core
-  - local-intelligence-semantic-search (0.1.0):
+  - local-intelligence-semantic-search (0.2.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -59,7 +59,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - local-intelligence-sentiment (0.0.1):
+  - local-intelligence-sentiment (0.2.0):
     - onnxruntime-objc (~> 1.20.0)
     - React-Core
   - onnxruntime-objc (1.20.0)
@@ -2169,10 +2169,10 @@ SPEC CHECKSUMS:
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   hermes-engine: 13c84524b3b6e884b2cf3b3b1e002ffd147d88a3
-  local-intelligence-core: 7f7dddc7b6e228d6b25851274feeb8e2adc76b4f
-  local-intelligence-pii: 09cfefea21a1dfafec444548400c71174462b382
-  local-intelligence-semantic-search: 64f9524e2fb2d5b8b304d29f7ccff8da66cbb9e3
-  local-intelligence-sentiment: 171977f8dbd58800ff9bbd6f48393d2fcf1ed765
+  local-intelligence-core: 13195838432e80a9df6e1f359564b55b5f437ce2
+  local-intelligence-pii: c8c641d898b7fb4b2ab1d26f3404d34a5eb19f2f
+  local-intelligence-semantic-search: 019606d2bd47dabe7527699bcdf49ce68c43daaf
+  local-intelligence-sentiment: 207ca891f38289b08e0d9b5ad66a1338e764e869
   onnxruntime-objc: 7dee8fdb2ca0e122bd5f50d4b9cc38e496168345
   op-sqlite: 8012bfa2b0c9e699984371e4df3c293e07f7ef6a
   RCT-Folly: e78785aa9ba2ed998ea4151e314036f6c49e6d82

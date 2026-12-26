@@ -1,7 +1,7 @@
 {
   "name": "@local-intelligence/pii",
-  "version": "0.0.1",
-  "description": "On-device PII redaction for React Native - NLTagger (iOS) and BERT (Android) powered entity detection",
+  "version": "0.2.0",
+  "description": "On-device PII detection and redaction for React Native with regular expressions and BERT on iOS and Android",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
   "types": "lib/typescript/index.d.ts",
@@ -17,7 +17,8 @@
     "!android/build",
     "!**/__tests__",
     "!**/__fixtures__",
-    "!**/__mocks__"
+    "!**/__mocks__",
+    "!**/*.tsbuildinfo"
   ],
   "scripts": {
     "build": "bob build",
@@ -36,21 +37,21 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/debrie/local-intelligence.git",
+    "url": "https://github.com/DeBrie/local-intelligence.git",
     "directory": "libs/pii"
   },
   "author": "Local Intelligence",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/debrie/local-intelligence/issues"
+    "url": "https://github.com/DeBrie/local-intelligence/issues"
   },
-  "homepage": "https://github.com/debrie/local-intelligence#readme",
+  "homepage": "https://github.com/DeBrie/local-intelligence#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"
   },
   "peerDependencies": {
-    "@local-intelligence/core": "*",
+    "@local-intelligence/core": "^0.2.0",
     "react": ">=18.0.0",
     "react-native": ">=0.76.0"
   },

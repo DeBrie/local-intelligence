@@ -19,9 +19,6 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     environment: publish
-    defaults:
-      run:
-        working-directory: debrie-workspace
 
     steps:
       - name: Checkout
@@ -37,26 +34,41 @@ jobs:
         run: npm ci
 
       - name: Build packages
-        run: npx nx run-many --target=build --all
+        run: npx nx run-many --target=build --projects=core,pii,sentiment,semantic-search
+
+      - name: Check release tag against package versions
+        if: github.event_name == 'release'
+        run: |
+          for pkg in core pii sentiment semantic-search; do
+            version=$(node -p "require('./libs/$pkg/package.json').version")
+            test "$GITHUB_REF_NAME" = "v$version"
+          done
+
+      - name: Set up npm for trusted publishing
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
 
       - name: Publish @local-intelligence/core
         if: inputs.dry_run != true
-        working-directory: debrie-workspace/libs/core
+        working-directory: libs/core
         run: npm publish --access public --provenance
 
       - name: Publish @local-intelligence/pii
         if: inputs.dry_run != true
-        working-directory: debrie-workspace/libs/pii
+        working-directory: libs/pii
         run: npm publish --access public --provenance
 
       - name: Publish @local-intelligence/sentiment
         if: inputs.dry_run != true
-        working-directory: debrie-workspace/libs/sentiment
+        working-directory: libs/sentiment
         run: npm publish --access public --provenance
 
       - name: Publish @local-intelligence/semantic-search
         if: inputs.dry_run != true
-        working-directory: debrie-workspace/libs/semantic-search
+        working-directory: libs/semantic-search
         run: npm publish --access public --provenance
 
       - name: Dry run - Show what would be published

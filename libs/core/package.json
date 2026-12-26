@@ -1,6 +1,6 @@
 {
   "name": "@local-intelligence/core",
-  "version": "0.0.1",
+  "version": "0.2.0",
   "description": "Core native engine for local-intelligence - JSI/TurboModule runtime, model management, and hardware detection",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
@@ -17,7 +17,8 @@
     "!android/build",
     "!**/__tests__",
     "!**/__fixtures__",
-    "!**/__mocks__"
+    "!**/__mocks__",
+    "!**/*.tsbuildinfo"
   ],
   "scripts": {
     "build": "bob build",
@@ -35,15 +36,15 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/debrie/local-intelligence.git",
+    "url": "https://github.com/DeBrie/local-intelligence.git",
     "directory": "libs/core"
   },
   "author": "Local Intelligence",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/debrie/local-intelligence/issues"
+    "url": "https://github.com/DeBrie/local-intelligence/issues"
   },
-  "homepage": "https://github.com/debrie/local-intelligence#readme",
+  "homepage": "https://github.com/DeBrie/local-intelligence#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"

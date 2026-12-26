@@ -1,6 +1,6 @@
 {
   "name": "@local-intelligence/semantic-search",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "On-device semantic search with vector embeddings for React Native",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -11,7 +11,13 @@
     "lib",
     "ios",
     "android",
-    "*.podspec"
+    "*.podspec",
+    "!ios/build",
+    "!android/build",
+    "!**/__tests__",
+    "!**/__fixtures__",
+    "!**/__mocks__",
+    "!**/*.tsbuildinfo"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -30,15 +36,15 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/debrie/local-intelligence.git",
+    "url": "https://github.com/DeBrie/local-intelligence.git",
     "directory": "libs/semantic-search"
   },
   "bugs": {
-    "url": "https://github.com/debrie/local-intelligence/issues"
+    "url": "https://github.com/DeBrie/local-intelligence/issues"
   },
-  "homepage": "https://github.com/debrie/local-intelligence#readme",
+  "homepage": "https://github.com/DeBrie/local-intelligence#readme",
   "peerDependencies": {
-    "@local-intelligence/core": "*",
+    "@local-intelligence/core": "^0.2.0",
     "@op-engineering/op-sqlite": ">=7.0.0",
     "react": ">=18.0.0",
     "react-native": ">=0.76.0"
