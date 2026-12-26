@@ -1,3 +1,4 @@
+// Pre-migration reference used only by the parity test.
 package com.localintelligence.core
 
 import java.io.BufferedReader
@@ -9,20 +10,20 @@ import java.io.FileReader
  * Implements the standard BERT tokenization algorithm.
  */
 class WordPieceTokenizer(vocabFile: File) {
-    
+
     private val vocab: Map<String, Int>
     private val unkToken = "[UNK]"
     private val clsToken = "[CLS]"
     private val sepToken = "[SEP]"
     private val padToken = "[PAD]"
     private val maxInputCharsPerWord = 200
-    
+
     val unkTokenId: Int
     val clsTokenId: Int
     val sepTokenId: Int
     val padTokenId: Int
     val vocabSize: Int
-    
+
     init {
         vocab = loadVocab(vocabFile)
         vocabSize = vocab.size
@@ -31,7 +32,7 @@ class WordPieceTokenizer(vocabFile: File) {
         sepTokenId = vocab[sepToken] ?: 102
         padTokenId = vocab[padToken] ?: 0
     }
-    
+
     private fun loadVocab(file: File): Map<String, Int> {
         val vocabMap = mutableMapOf<String, Int>()
         BufferedReader(FileReader(file)).use { reader ->
@@ -43,7 +44,7 @@ class WordPieceTokenizer(vocabFile: File) {
         }
         return vocabMap
     }
-    
+
     /**
      * Tokenize text and return token IDs with attention mask.
      * @param text Input text to tokenize
@@ -56,32 +57,32 @@ class WordPieceTokenizer(vocabFile: File) {
         val attentionMask = IntArray(maxLength)
         val tokenToCharStart = IntArray(maxLength) { -1 }
         val tokenToCharEnd = IntArray(maxLength) { -1 }
-        
+
         var tokenIdx = 0
-        
+
         // Add [CLS] token
         if (addSpecialTokens) {
             inputIds[tokenIdx] = clsTokenId
             attentionMask[tokenIdx] = 1
             tokenIdx++
         }
-        
+
         // Basic tokenization: split on whitespace and punctuation
         val basicTokens = basicTokenize(text)
-        
+
         for ((token, charStart, charEnd) in basicTokens) {
             if (tokenIdx >= maxLength - (if (addSpecialTokens) 1 else 0)) break
-            
+
             // WordPiece tokenization
             val subTokens = wordPieceTokenize(token)
-            
+
             for ((subIdx, subToken) in subTokens.withIndex()) {
                 if (tokenIdx >= maxLength - (if (addSpecialTokens) 1 else 0)) break
-                
+
                 val tokenId = vocab[subToken] ?: unkTokenId
                 inputIds[tokenIdx] = tokenId
                 attentionMask[tokenIdx] = 1
-                
+
                 // Map first subtoken to original char positions
                 if (subIdx == 0) {
                     tokenToCharStart[tokenIdx] = charStart
@@ -91,20 +92,20 @@ class WordPieceTokenizer(vocabFile: File) {
                     tokenToCharStart[tokenIdx] = charStart
                     tokenToCharEnd[tokenIdx] = charEnd
                 }
-                
+
                 tokenIdx++
             }
         }
-        
+
         // Add [SEP] token
         if (addSpecialTokens && tokenIdx < maxLength) {
             inputIds[tokenIdx] = sepTokenId
             attentionMask[tokenIdx] = 1
             tokenIdx++
         }
-        
+
         // Remaining positions are already 0 (padding)
-        
+
         return TokenizedResult(
             inputIds = inputIds,
             attentionMask = attentionMask,
@@ -113,7 +114,7 @@ class WordPieceTokenizer(vocabFile: File) {
             tokenCount = tokenIdx
         )
     }
-    
+
     /**
      * Basic tokenization: split on whitespace and punctuation, lowercase
      */
@@ -121,10 +122,10 @@ class WordPieceTokenizer(vocabFile: File) {
         val tokens = mutableListOf<Triple<String, Int, Int>>()
         val currentToken = StringBuilder()
         var tokenStart = -1
-        
+
         for (i in text.indices) {
             val char = text[i]
-            
+
             when {
                 char.isWhitespace() -> {
                     if (currentToken.isNotEmpty()) {
@@ -148,15 +149,15 @@ class WordPieceTokenizer(vocabFile: File) {
                 }
             }
         }
-        
+
         // Don't forget the last token
         if (currentToken.isNotEmpty()) {
             tokens.add(Triple(currentToken.toString().lowercase(), tokenStart, text.length))
         }
-        
+
         return tokens
     }
-    
+
     /**
      * WordPiece tokenization: break unknown words into subwords
      */
@@ -164,32 +165,32 @@ class WordPieceTokenizer(vocabFile: File) {
         if (token.length > maxInputCharsPerWord) {
             return listOf(unkToken)
         }
-        
+
         // Check if whole token is in vocab
         if (vocab.containsKey(token)) {
             return listOf(token)
         }
-        
+
         val subTokens = mutableListOf<String>()
         var start = 0
-        
+
         while (start < token.length) {
             var end = token.length
             var foundSubToken: String? = null
-            
+
             while (start < end) {
                 var subStr = token.substring(start, end)
                 if (start > 0) {
                     subStr = "##$subStr"
                 }
-                
+
                 if (vocab.containsKey(subStr)) {
                     foundSubToken = subStr
                     break
                 }
                 end--
             }
-            
+
             if (foundSubToken == null) {
                 // Character not in vocab, use [UNK]
                 return listOf(unkToken)
@@ -198,10 +199,10 @@ class WordPieceTokenizer(vocabFile: File) {
                 start = end
             }
         }
-        
+
         return subTokens
     }
-    
+
     private fun isPunctuation(char: Char): Boolean {
         val cp = char.code
         // ASCII punctuation
@@ -217,7 +218,7 @@ class WordPieceTokenizer(vocabFile: File) {
                Character.getType(char) == Character.INITIAL_QUOTE_PUNCTUATION.toInt() ||
                Character.getType(char) == Character.FINAL_QUOTE_PUNCTUATION.toInt()
     }
-    
+
     data class TokenizedResult(
         val inputIds: IntArray,
         val attentionMask: IntArray,

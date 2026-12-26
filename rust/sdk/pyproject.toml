@@ -1,0 +1,18 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "local-intelligence-sdk"
+description = "On-device inference, tokenization and retrieval with Local Intelligence"
+license = "MIT"
+requires-python = ">=3.9"
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://localintelligence.dev"
+Repository = "https://github.com/DeBrie/local-intelligence"
+
+[tool.maturin]
+features = ["python", "full"]
+include = [{ path = "PHONEME-NOTICES.txt", format = ["wheel", "sdist"] }]

@@ -1,0 +1,9 @@
+SmolLM2-135M-Instruct, English chat and text generation
+Model and ONNX export by Hugging Face's SmolLM team.
+Apache License 2.0. See the accompanying LICENSE.txt.
+
+https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac
+
+Local Intelligence distributes onnx/model_quantized.onnx at the directory
+root as model_quantized.onnx together with tokenizer.json. Both files
+retain the original bytes. No training examples or runtime code are included.

@@ -31,6 +31,12 @@ With ML types enabled, initialization starts the model download by default. To c
 
 Offsets are UTF-16 indices, with an exclusive end. The ML path rejects inputs above 510 WordPiece tokens to avoid returning a partially scanned result. Split long inputs at sentence boundaries and review results before relying on redaction. Detection can miss sensitive data. Results also include the original text.
 
+### ONNX Runtime threading
+
+Android and iOS select the intra-op thread count automatically. To set a fixed count for this model, call `await initialize({ intraOpNumThreads: 2 })`. Use an integer from 1 to 256. The setting applies to each new session, including reloads. Once the model is ready, `(await getModelStatus()).intraOpNumThreads` reports the override or `undefined` for automatic mode.
+
+Repeated initialization keeps the existing configuration. To change the count, call `cleanup()` first, then initialize again. Omit `intraOpNumThreads` to return to automatic mode.
+
 ## Supported Entity Types
 
 | Type          | Examples                |

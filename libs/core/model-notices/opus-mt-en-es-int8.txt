@@ -1,0 +1,19 @@
+OPUS-MT English to Spanish, machine translation
+Model by Helsinki-NLP, University of Helsinki. ONNX conversion by Xenova.
+
+Original model and Apache License 2.0 declaration
+https://huggingface.co/Helsinki-NLP/opus-mt-en-es/tree/5bc4493d463cf000c1f0b50f8d56886a392ed4ab
+
+Quantized ONNX export
+https://huggingface.co/Xenova/opus-mt-en-es/tree/4b002a4c7edd54a7ced58877258b87f7efd3f892
+
+The export converts the Marian encoder and decoder to separate ONNX graphs,
+quantizes weights to 8 bits and serializes the configuration and vocabulary.
+The export identifies the original model and declares no separate license.
+The upstream Apache License 2.0 applies to the model in this converted form.
+See the accompanying LICENSE.txt.
+
+Local Intelligence packages onnx/encoder_model_quantized.onnx and
+onnx/decoder_model_quantized.onnx at the directory root alongside config.json,
+vocab.json, source.spm and target.spm. All six files retain the exact bytes
+from the export. No training data or test corpora are included.

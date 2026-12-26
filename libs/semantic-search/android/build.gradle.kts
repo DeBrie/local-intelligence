@@ -32,5 +32,7 @@ dependencies {
     implementation("org.tensorflow:tensorflow-lite-gpu:2.14.0")
     implementation("org.tensorflow:tensorflow-lite-gpu-api:2.14.0")
     implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
-    implementation(project(":local-intelligence-core"))
+    // React Native autolinks @local-intelligence/core with an underscore.
+    // The monorepo playground registers the same module under a hyphenated name.
+    implementation(project(rootProject.findProject(":local-intelligence_core")?.path ?: ":local-intelligence-core"))
 }

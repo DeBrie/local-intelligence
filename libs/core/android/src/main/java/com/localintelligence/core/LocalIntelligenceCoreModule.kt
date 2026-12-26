@@ -8,6 +8,10 @@ import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import kotlinx.coroutines.*
 import org.json.JSONObject
+import uniffi.local_intelligence_mobile.MobileDeltaListener
+import uniffi.local_intelligence_mobile.executeLocal as executeRust
+import uniffi.local_intelligence_mobile.MobileRetrieval
+import uniffi.local_intelligence_mobile.MobileException
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -26,11 +30,98 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
     private val activeDownloads = java.util.concurrent.ConcurrentHashMap<String, Job>()
     private val progress = java.util.concurrent.ConcurrentHashMap<String, Double>()
     private val cacheLock = Any()
+    private val kokoroModels = setOf("kokoro-82m-v1-int8", "kokoro-82m-v1-uint8")
+    private val kokoroFiles = listOf(
+        "tokenizer.json", "af_heart.bin", "af_bella.bin", "am_michael.bin", "am_fenrir.bin",
+        "LICENSE.txt", "NOTICE.txt"
+    )
+    // Rust resolves these files relative to the directory passed as modelPath.
+    private val directoryModels = mapOf(
+        "smollm2-135m-instruct-int8" to listOf("model_quantized.onnx", "tokenizer.json"),
+        "mobilenet-v2-12" to listOf("mobilenet.onnx", "imagenet.txt"),
+        "yolox" to listOf("yolox.onnx", "coco.txt"),
+        "pp-ocrv4" to listOf("det.onnx", "rec.onnx"),
+        "wav2vec2-base-960h-int8" to listOf("model_quantized.onnx", "vocab.json"),
+        "opus-mt-en-es-int8" to listOf(
+            "encoder_model_quantized.onnx", "decoder_model_quantized.onnx",
+            "config.json", "source.spm", "target.spm", "vocab.json"
+        )
+    ).mapValues { it.value + listOf("LICENSE.txt", "NOTICE.txt") }
     private val tokenizerModels = setOf("bert-small-pii", "distilbert-sst2", "minilm-l6-v2")
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val lifetime = SupervisorJob()
+    private val scope = CoroutineScope(Dispatchers.IO + lifetime)
+    private val retrieval = lazy { MobileRetrieval() }
+    // Keep a close request behind earlier writes submitted by the JS bridge.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val retrievalDispatcher = Dispatchers.IO.limitedParallelism(1)
+    private val databaseDirectory by lazy {
+        // Resolve relative names beside existing op-sqlite databases.
+        val directory = requireNotNull(reactApplicationContext.getDatabasePath("defaultDatabase").parentFile)
+        check(directory.isDirectory || directory.mkdirs()) { "Cannot create database directory" }
+        directory.absolutePath
+    }
     @Volatile private var listenerCount = 0
 
+    init {
+        // Close only after all in-flight native calls have returned.
+        lifetime.invokeOnCompletion {
+            if (retrieval.isInitialized()) retrieval.value.close()
+        }
+    }
+
     override fun getName(): String = NAME
+
+    private val streams = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    @ReactMethod
+    fun cancelLocal(streamId: String) {
+        streams.remove(streamId)
+    }
+
+    @ReactMethod
+    fun executeLocal(request: String, streamId: String, promise: Promise) {
+        val listener = if (streamId.isEmpty()) null else object : MobileDeltaListener {
+            override fun onDelta(delta: String): Boolean {
+                if (!lifetime.isActive || !streams.contains(streamId)) return false
+                val event = Arguments.createMap().apply {
+                    putString("id", streamId)
+                    putString("delta", delta)
+                }
+                reactApplicationContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                    .emit("LocalIntelligenceDelta", event)
+                return true
+            }
+        }
+        if (listener != null) streams.add(streamId)
+        scope.launch {
+            try {
+                promise.resolve(executeRust(request, listener))
+            } catch (e: MobileException.Failure) {
+                promise.reject("LOCAL_ERROR", e.detail, e)
+            } catch (e: LinkageError) {
+                promise.reject("LOCAL_ERROR", e.message, e)
+            } catch (e: Exception) {
+                promise.reject("LOCAL_ERROR", e.message, e)
+            } finally {
+                streams.remove(streamId)
+            }
+        }
+    }
+
+    @ReactMethod
+    fun executeRetrieval(request: String, promise: Promise) {
+        scope.launch(retrievalDispatcher) {
+            try {
+                promise.resolve(retrieval.value.executeRetrieval(request, databaseDirectory))
+            } catch (e: MobileException.Failure) {
+                promise.reject("RETRIEVAL_ERROR", e.detail, e)
+            } catch (e: LinkageError) {
+                promise.reject("RETRIEVAL_ERROR", e.message, e)
+            } catch (e: Exception) {
+                promise.reject("RETRIEVAL_ERROR", e.message, e)
+            }
+        }
+    }
 
     @ReactMethod
     fun initialize(configJson: String, promise: Promise) {
@@ -77,7 +168,10 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
                     activeDownloads.containsKey(modelId) -> ModelStatus("downloading", progress[modelId] ?: 0.0, null, null, null)
                     path != null -> {
                         val file = File(path)
-                        val size = file.length() + File(file.parentFile, "model.onnx.data").length()
+                        val size = directoryModels[modelId]?.sumOf { File(file, it).length() } ?: run {
+                            val extras = if (modelId in kokoroModels) kokoroFiles else listOf("model.onnx.data")
+                            file.length() + extras.sumOf { File(file.parentFile, it).length() }
+                        }
                         ModelStatus("ready", null, size, path, null)
                     }
                     else -> ModelStatus("not_downloaded", null, null, null, null)
@@ -121,27 +215,43 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
                 val metadataFile = File(dir, "$modelId.metadata.json")
                 fetch("$base/metadata.json", metadataFile)
                 val metadata = JSONObject(metadataFile.readText())
-                val format = metadata.optString("format", "tflite")
-                val filename = when (format) {
-                    "onnx" -> "model.onnx"
-                    "tflite" -> "android.tflite"
-                    else -> error("Unsupported model format: $format")
-                }
+                val kokoro = modelId in kokoroModels
+                val format = metadata.optString("format", if (kokoro) "onnx" else "tflite")
                 val model = File(dir, "$modelId.$format")
-                fetch("$base/$filename", model, modelId)
-                val size = metadata.optLong("size_bytes", 0)
-                check(model.length() >= 1024 && (size == 0L || model.length() == size)) {
-                    "Invalid $filename size: ${model.length()} (expected $size)"
+                if (kokoro || modelId in directoryModels) {
+                    val assets = packageManifest(modelId, metadata)
+                    val total = assets.sumOf { it.size }
+                    var completed = 0L
+                    for (asset in assets) {
+                        ensureActive()
+                        val file = if (asset.name == "model.onnx") model else File(dir, asset.name)
+                        fetch("$base/${asset.name}", file, modelId, offset = completed, packageSize = total)
+                        check(file.length() == asset.size && calculateSHA256(file).equals(asset.sha, true)) {
+                            "Size or checksum verification failed for ${asset.name}"
+                        }
+                        completed += asset.size
+                    }
+                } else {
+                    val filename = when (format) {
+                        "onnx" -> "model.onnx"
+                        "tflite" -> "android.tflite"
+                        else -> error("Unsupported model format: $format")
+                    }
+                    fetch("$base/$filename", model, modelId)
+                    val size = metadata.optLong("size_bytes", 0)
+                    check(model.length() >= 1024 && (size == 0L || model.length() == size)) {
+                        "Invalid $filename size: ${model.length()} (expected $size)"
+                    }
+                    val sha = metadata.optString("sha256").ifEmpty {
+                        if (metadata.optString("checksum_algorithm") == "sha256") metadata.optString("checksum") else ""
+                    }
+                    check(sha.isEmpty() || calculateSHA256(model).equals(sha, true)) { "Checksum verification failed" }
+                    // The exported ONNX graph references this exact sibling name.
+                    if (format == "onnx" && usesExternalWeights(model)) {
+                        fetch("$base/model.onnx.data", File(dir, "model.onnx.data"), modelId)
+                    }
+                    fetch("$base/vocab.txt", File(dir, "$modelId.vocab.txt"), optional = modelId !in tokenizerModels)
                 }
-                val sha = metadata.optString("sha256").ifEmpty {
-                    if (metadata.optString("checksum_algorithm") == "sha256") metadata.optString("checksum") else ""
-                }
-                check(sha.isEmpty() || calculateSHA256(model).equals(sha, true)) { "Checksum verification failed" }
-                // The exported ONNX graph references this exact sibling name.
-                if (format == "onnx" && usesExternalWeights(model)) {
-                    fetch("$base/model.onnx.data", File(dir, "model.onnx.data"), modelId)
-                }
-                fetch("$base/vocab.txt", File(dir, "$modelId.vocab.txt"), optional = modelId !in tokenizerModels)
                 val dest = File(root, "$modelId.model")
                 synchronized(cacheLock) {
                     ensureActive()
@@ -161,7 +271,7 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
                     deleteLegacy(root, modelId)
                     activeDownloads.remove(modelId, job)
                 }
-                val path = File(dest, model.name).absolutePath
+                val path = if (modelId in directoryModels) dest.absolutePath else File(dest, model.name).absolutePath
                 if (listenerCount > 0) {
                     val params = Arguments.createMap().apply {
                         putString("modelId", modelId)
@@ -183,7 +293,46 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
         }
     }
 
-    private suspend fun fetch(url: String, dest: File, id: String? = null, optional: Boolean = false) {
+    private data class ModelAsset(val name: String, val size: Long, val sha: String)
+
+    // Use fixed filenames only. A manifest cannot redirect writes outside staging.
+    private fun packageManifest(modelId: String, metadata: JSONObject): List<ModelAsset> {
+        val files = metadata.getJSONObject("files")
+        val names = if (modelId in kokoroModels) {
+            check(metadata.optString("format", "onnx") == "onnx") { "Kokoro requires ONNX" }
+            listOf("model.onnx") + kokoroFiles
+        } else {
+            val required = directoryModels.getValue(modelId)
+            val ids = listOf("id", "model_id").filter { metadata.has(it) }
+            check(ids.isNotEmpty() && ids.all { metadata.get(it) == modelId } &&
+                metadata.optString("format") == "onnx" && metadata.optString("license") == "Apache-2.0" &&
+                files.length() == required.size && required.all { files.has(it) }) {
+                "Invalid package manifest for $modelId"
+            }
+            required
+        }
+        return names.map { name ->
+            // Kokoro declares its graph checksum at the top level.
+            val graph = name == "model.onnx"
+            val entry = if (graph) metadata else files.getJSONObject(name)
+            val sha = entry.getString("sha256")
+            val size = entry.getLong("size_bytes")
+            check(size in (if (name.endsWith(".onnx")) 1024L else 1L)..0xffffffffL &&
+                sha.matches(Regex("[0-9a-fA-F]{64}"))) {
+                "Missing or invalid size or SHA-256 for $name"
+            }
+            if (graph && files.has(name)) {
+                val copy = files.getJSONObject(name)
+                check(copy.getLong("size_bytes") == size && copy.getString("sha256").equals(sha, true)) {
+                    "Conflicting graph metadata"
+                }
+            }
+            ModelAsset(name, size, sha)
+        }
+    }
+
+    private suspend fun fetch(url: String, dest: File, id: String? = null, optional: Boolean = false,
+                              offset: Long = 0, packageSize: Long? = null) {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 15000
@@ -202,10 +351,11 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
                         if (count < 0) break
                         output.write(buffer, 0, count)
                         received += count
-                        if (id != null && total > 0) {
-                            val fraction = received.toDouble() / total
+                        val expected = packageSize ?: total
+                        if (id != null && expected > 0) {
+                            val fraction = (offset + received).toDouble() / expected
                             progress[id] = fraction
-                            if (listenerCount > 0) sendDownloadProgress(id, received, total, fraction)
+                            if (listenerCount > 0) sendDownloadProgress(id, offset + received, expected, fraction)
                         }
                     }
                 }
@@ -378,6 +528,17 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
         val dir = File(cacheDir, "$modelId.model")
         val backup = File(cacheDir, "$modelId.previous")
         if (!dir.exists() && backup.exists()) backup.renameTo(dir)
+        if (modelId in kokoroModels || modelId in directoryModels) {
+            // Validate presence and sizes without rehashing a large graph on each status call.
+            val metadata = File(dir, "$modelId.metadata.json")
+            val manifest = runCatching { packageManifest(modelId, JSONObject(metadata.readText())) }.getOrNull() ?: return null
+            val graph = File(dir, "$modelId.onnx")
+            for (asset in manifest) {
+                val file = if (asset.name == "model.onnx") graph else File(dir, asset.name)
+                if (!file.isFile || file.length() != asset.size) return null
+            }
+            return if (modelId in directoryModels) dir.absolutePath else graph.absolutePath
+        }
         for (root in listOf(dir, File(cacheDir))) {
             for (ext in listOf("onnx", "tflite")) {
                 val file = File(root, "$modelId.$ext")

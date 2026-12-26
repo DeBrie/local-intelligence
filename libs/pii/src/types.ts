@@ -49,6 +49,8 @@ export interface RedactionResult {
 }
 
 export interface PIIConfig {
+  /** ONNX Runtime intra-op threads (1–256). Omit to use automatic threading. */
+  intraOpNumThreads?: number;
   /** Download missing ML weights during initialization. Defaults to true. */
   autoDownload?: boolean;
   enabledTypes?: PIIEntityType[];

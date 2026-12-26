@@ -11,6 +11,8 @@ import { NativeModules, NativeEventEmitter } from 'react-native';
 jest.mock('react-native', () => ({
   NativeModules: {
     LocalIntelligenceCore: {
+      executeLocal: jest.fn(),
+      cancelLocal: jest.fn(),
       initialize: jest.fn(),
       getDeviceCapabilities: jest.fn(),
       getModelStatus: jest.fn(),
@@ -43,6 +45,103 @@ describe('@local-intelligence/core', () => {
       api = require('../LocalIntelligenceCore');
       features = require('../featureModel');
       errors = require('../errors');
+    });
+  });
+
+  describe('shared SDK', () => {
+    const request = {
+      op: 'chat',
+      modelPath: '/models/chat',
+      prompt: 'Hi',
+    } as const;
+
+    it('uses the same default model IDs as the Rust SDK', () => {
+      expect(api.DEFAULT_MODELS).toEqual(
+        require('../../../../rust/sdk/src/defaults.json'),
+      );
+    });
+
+    it('forwards a model root for local and streaming generation', async () => {
+      const input = {
+        op: 'chat',
+        modelRoot: '/models',
+        prompt: 'Hi',
+      } as const;
+      mockNativeModule.executeLocal
+        .mockResolvedValueOnce('"hello"')
+        .mockResolvedValueOnce('"hello"');
+      await expect(api.executeLocal(input)).resolves.toEqual('hello');
+      await expect(api.streamLocal(input, () => true)).resolves.toEqual(
+        'hello',
+      );
+      expect(mockNativeModule.executeLocal.mock.calls).toEqual([
+        [JSON.stringify(input), ''],
+        [JSON.stringify(input), '1'],
+      ]);
+    });
+
+    it('can use local models before download initialization', async () => {
+      const input = {
+        op: 'embed',
+        modelPath: '/models/mini',
+        text: 'Hi',
+      } as const;
+      mockNativeModule.executeLocal.mockResolvedValueOnce('[0,1]');
+      await expect(api.executeLocal(input)).resolves.toEqual([0, 1]);
+      expect(mockNativeModule.executeLocal).toHaveBeenCalledWith(
+        JSON.stringify(input),
+        '',
+      );
+      expect(mockNativeModule.initialize).not.toHaveBeenCalled();
+    });
+
+    it('filters other streams and ignores queued events after cancellation', async () => {
+      mockNativeModule.executeLocal.mockResolvedValueOnce('"late"');
+      const listener = jest.fn(() => false);
+      const result = api.streamLocal(request, listener);
+      const id = mockNativeModule.executeLocal.mock.calls[0][1];
+      const emitter = jest.mocked(NativeEventEmitter).mock.results[0].value;
+      const emit = emitter.addListener.mock.calls[0][1];
+      emit({ id: 'other', delta: 'unrelated' });
+      emit({ id, delta: 'first' });
+      emit({ id, delta: 'late' });
+      await expect(result).rejects.toThrow('Generation cancelled');
+      expect(listener.mock.calls).toEqual([['first']]);
+      expect(mockNativeModule.cancelLocal).toHaveBeenCalledWith(id);
+      expect(
+        emitter.addListener.mock.results[0].value.remove,
+      ).toHaveBeenCalledTimes(1);
+    });
+
+    it('can abort an active stream before its first fragment', async () => {
+      const controller = new AbortController();
+      mockNativeModule.executeLocal.mockImplementationOnce(async () => {
+        controller.abort();
+        throw new Error('native cancellation');
+      });
+      await expect(
+        api.streamLocal(request, () => true, controller.signal),
+      ).rejects.toMatchObject({ code: 'CANCELLED' });
+      const id = mockNativeModule.executeLocal.mock.calls[0][1];
+      expect(mockNativeModule.cancelLocal).toHaveBeenCalledWith(id);
+    });
+
+    it('keeps listener exceptions when native cancellation also fails', async () => {
+      mockNativeModule.executeLocal.mockRejectedValueOnce(
+        new Error('cancelled'),
+      );
+      const failure = new Error('render failed');
+      const result = api.streamLocal(request, () => {
+        throw failure;
+      });
+      const id = mockNativeModule.executeLocal.mock.calls[0][1];
+      const emitter = jest.mocked(NativeEventEmitter).mock.results[0].value;
+      emitter.addListener.mock.calls[0][1]({ id, delta: 'first' });
+      await expect(result).rejects.toBe(failure);
+      expect(mockNativeModule.cancelLocal).toHaveBeenCalledWith(id);
+      expect(
+        emitter.addListener.mock.results[0].value.remove,
+      ).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -162,6 +261,67 @@ describe('@local-intelligence/core', () => {
       await api.initialize();
     });
 
+    it('passes the installed package directory unchanged to inference', async () => {
+      const id = api.DEFAULT_MODELS.translate;
+      const path = `/cache/${id}.model`;
+      mockNativeModule.downloadModel.mockResolvedValueOnce(
+        JSON.stringify({ path, format: 'onnx' }),
+      );
+      mockNativeModule.getModelStatus.mockResolvedValueOnce(
+        JSON.stringify({ state: 'ready', sizeBytes: 127000000, path }),
+      );
+      const modelPath = await api.downloadModel(id);
+      expect(mockNativeModule.downloadModel).toHaveBeenCalledWith(
+        'opus-mt-en-es-int8',
+      );
+      expect(modelPath).toBe(path);
+      expect(await api.getModelStatus(id)).toMatchObject({
+        state: 'ready',
+        path: modelPath,
+      });
+      mockNativeModule.executeLocal.mockResolvedValueOnce('"Hola"');
+      const input = {
+        op: 'translate',
+        modelPath,
+        text: 'Hello',
+        source: 'en',
+        target: 'es',
+      } as const;
+      await expect(api.executeLocal(input)).resolves.toEqual('Hola');
+      expect(mockNativeModule.executeLocal).toHaveBeenCalledWith(
+        JSON.stringify(input),
+        '',
+      );
+    });
+
+    it('preserves per-file checksums and totals a manifest without a top-level size', async () => {
+      const files = {
+        'det.onnx': { size_bytes: 4096, sha256: 'a'.repeat(64) },
+        'rec.onnx': { size_bytes: 8192, sha256: 'b'.repeat(64) },
+        'LICENSE.txt': { size_bytes: 150, sha256: 'c'.repeat(64) },
+        'NOTICE.txt': { size_bytes: 50, sha256: 'd'.repeat(64) },
+      };
+      const modelId = api.DEFAULT_MODELS.ocr;
+      const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        Response.json({
+          model_id: modelId,
+          format: 'onnx',
+          license: 'Apache-2.0',
+          files,
+        }),
+      );
+      try {
+        expect(await api.getModelMetadata(modelId)).toMatchObject({
+          id: modelId,
+          license: 'Apache-2.0',
+          size_bytes: 12488,
+          files,
+        });
+      } finally {
+        fetch.mockRestore();
+      }
+    });
+
     it('should download model and return path', async () => {
       mockNativeModule.downloadModel.mockResolvedValue(
         JSON.stringify({
@@ -213,16 +373,53 @@ describe('@local-intelligence/core', () => {
       ]);
     });
 
+    it('coalesces first use and reuses a complete model offline', async () => {
+      const path = '/cache/chat.model';
+      mockNativeModule.getModelStatus
+        .mockResolvedValueOnce('{"state":"not_downloaded"}')
+        .mockResolvedValueOnce('{"state":"downloading","progress":0.1}')
+        .mockResolvedValueOnce(JSON.stringify({ state: 'ready', path }));
+      mockNativeModule.downloadModel.mockResolvedValueOnce(
+        JSON.stringify({ path }),
+      );
+      expect(
+        await Promise.all([
+          api.prepareDefaultModel('chat'),
+          api.prepareDefaultModel('chat'),
+        ]),
+      ).toEqual([path, path]);
+      expect(await api.prepareDefaultModel('chat')).toBe(path);
+      expect(mockNativeModule.downloadModel).toHaveBeenCalledTimes(1);
+      expect(mockNativeModule.downloadModel).toHaveBeenCalledWith(
+        api.DEFAULT_MODELS.chat,
+      );
+      expect(mockNativeModule.getModelStatus).toHaveBeenCalledTimes(3);
+    });
+
+    it('propagates cache and verification errors without a fallback', async () => {
+      mockNativeModule.getModelStatus
+        .mockResolvedValueOnce('{"state":"error","message":"cache failure"}')
+        .mockResolvedValueOnce('{"state":"not_downloaded"}');
+      mockNativeModule.downloadModel.mockRejectedValueOnce(
+        new Error('checksum failure'),
+      );
+      await expect(api.prepareDefaultModel('ocr')).rejects.toThrow(
+        'cache failure',
+      );
+      await expect(api.prepareDefaultModel('ocr')).rejects.toThrow(
+        'checksum failure',
+      );
+      expect(mockNativeModule.downloadModel).toHaveBeenCalledTimes(1);
+    });
+
     it('surfaces a native load failure without waiting for the timeout', async () => {
       const native = {
-        getModelStatus: jest
-          .fn()
-          .mockResolvedValue(
-            JSON.stringify({
-              isModelReady: false,
-              error: 'Invalid ONNX graph',
-            }),
-          ),
+        getModelStatus: jest.fn().mockResolvedValue(
+          JSON.stringify({
+            isModelReady: false,
+            error: 'Invalid ONNX graph',
+          }),
+        ),
         notifyModelDownloaded: jest.fn(),
       };
       const feature = features.createFeatureModel('bert-small-pii', native);

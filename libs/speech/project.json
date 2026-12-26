@@ -1,0 +1,23 @@
+{
+  "name": "speech",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/speech/src",
+  "projectType": "library",
+  "tags": ["scope:speech", "type:lib"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run build",
+        "cwd": "libs/speech"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run typecheck",
+        "cwd": "libs/speech"
+      }
+    }
+  }
+}

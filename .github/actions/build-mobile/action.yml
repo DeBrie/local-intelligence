@@ -1,0 +1,29 @@
+name: Build Local Intelligence mobile libraries
+description: Compile the release artifacts bundled by the core npm package
+inputs:
+  platform:
+    description: ios, android or all
+    required: true
+runs:
+  using: composite
+  steps:
+    - if: inputs.platform != 'android'
+      shell: bash
+      run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+    - if: inputs.platform != 'ios'
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - if: inputs.platform != 'ios'
+      uses: android-actions/setup-android@v3
+    - if: inputs.platform != 'ios'
+      shell: bash
+      run: |
+        rustup target add aarch64-linux-android x86_64-linux-android armv7-linux-androideabi i686-linux-android
+        sdkmanager 'ndk;27.1.12297006'
+        echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+    - shell: bash
+      env:
+        PLATFORM: ${{ inputs.platform }}
+      run: rust/mobile/build.sh "$PLATFORM"

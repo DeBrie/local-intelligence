@@ -19,6 +19,8 @@ export interface BatchSentimentResult {
 }
 
 export interface SentimentConfig {
+  /** ONNX Runtime intra-op threads (1–256). Omit to use automatic threading. */
+  intraOpNumThreads?: number;
   minConfidence?: number;
   defaultLabel?: SentimentLabel;
   enableCaching?: boolean;

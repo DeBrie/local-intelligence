@@ -29,6 +29,7 @@ export interface ModelStatusDownloading {
 export interface ModelStatusReady {
   state: 'ready';
   sizeBytes: number;
+  /** Installed model file or directory, suitable for modelPath. */
   path: string;
 }
 
@@ -58,6 +59,9 @@ export interface ModelMetadata {
   version: string;
   format: 'tflite' | 'coreml' | 'onnx' | 'pte';
   size_bytes: number;
+  license?: string;
+  sha256?: string;
+  files?: Record<string, { size_bytes: number; sha256: string }>;
   min_sdk_version?: string;
   checksum?: string;
   checksum_algorithm?: 'sha256' | 'md5';

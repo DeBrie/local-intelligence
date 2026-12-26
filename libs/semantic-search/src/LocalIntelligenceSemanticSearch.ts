@@ -35,6 +35,12 @@ export const defaultDimensions = Platform.OS === 'ios' ? 512 : 384;
 
 const DEFAULT_MODEL_ID = 'minilm-l6-v2';
 
+export function getEmbeddingModelId(): string {
+  return Platform.OS === 'ios'
+    ? 'NLEmbedding.en'
+    : currentConfig.modelId ?? DEFAULT_MODEL_ID;
+}
+
 export async function initialize(
   config: SemanticSearchConfig = {},
 ): Promise<boolean> {

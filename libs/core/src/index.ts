@@ -1,5 +1,9 @@
 export {
+  DEFAULT_MODELS,
+  prepareDefaultModel,
   initialize,
+  executeLocal,
+  streamLocal,
   getDeviceCapabilities,
   getModelStatus,
   downloadModel,
@@ -44,4 +48,11 @@ export type {
   DownloadOptions,
   ModelDownloadedCallback,
 } from './LocalIntelligenceCore';
-export { createFeatureModel } from './featureModel';
+export { createFeatureModel, validateIntraOpNumThreads } from './featureModel';
+export * from './vectorIndex';
+export type {
+  KokoroVoice,
+  ModelLocation,
+  Request as LocalRequest,
+  Responses as LocalResponses,
+} from './sdkTypes';

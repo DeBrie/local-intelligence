@@ -41,6 +41,12 @@ SST-2 has two outputs. The scores are positive and negative probabilities and `n
 
 The hosted graph requires `model.onnx.data` alongside it. See the [repair procedure](../../README.md#sentiment-model-repair) if the server returns HTTP 404.
 
+### ONNX Runtime threading
+
+Android and iOS select the intra-op thread count automatically. To set a fixed count for this model, call `await initialize({ intraOpNumThreads: 2 })`. Use an integer from 1 to 256. The setting applies to each new session, including reloads. Once the model is ready, `(await getModelStatus()).intraOpNumThreads` reports the override or `undefined` for automatic mode.
+
+Repeated initialization keeps the existing configuration. To change the count, call `destroy()` first, then initialize again. Omit `intraOpNumThreads` to return to automatic mode.
+
 ## API
 
 | Function                     | Description                |

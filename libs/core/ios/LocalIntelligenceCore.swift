@@ -8,8 +8,27 @@ class LocalIntelligenceCore: RCTEventEmitter {
     
     private var config: CoreConfig?
     private let cacheLock = NSLock()
+    private let retrievalQueue = DispatchQueue(label: "com.localintelligence.retrieval", qos: .userInitiated)
+    private lazy var retrieval = MobileRetrieval()
     private var activeDownloads: [String: Task<Void, Never>] = [:]
     private var progress: [String: Double] = [:]
+    private let kokoroModels: Set<String> = ["kokoro-82m-v1-int8", "kokoro-82m-v1-uint8"]
+    private let kokoroFiles = [
+        "tokenizer.json", "af_heart.bin", "af_bella.bin", "am_michael.bin", "am_fenrir.bin",
+        "LICENSE.txt", "NOTICE.txt"
+    ]
+    // Rust resolves these files relative to the directory passed as modelPath.
+    private let directoryModels = [
+        "smollm2-135m-instruct-int8": ["model_quantized.onnx", "tokenizer.json"],
+        "mobilenet-v2-12": ["mobilenet.onnx", "imagenet.txt"],
+        "yolox": ["yolox.onnx", "coco.txt"],
+        "pp-ocrv4": ["det.onnx", "rec.onnx"],
+        "wav2vec2-base-960h-int8": ["model_quantized.onnx", "vocab.json"],
+        "opus-mt-en-es-int8": [
+            "encoder_model_quantized.onnx", "decoder_model_quantized.onnx",
+            "config.json", "source.spm", "target.spm", "vocab.json"
+        ]
+    ].mapValues { $0 + ["LICENSE.txt", "NOTICE.txt"] }
     private let tokenizerModels: Set<String> = ["bert-small-pii", "distilbert-sst2", "minilm-l6-v2"]
     private var hasListeners = false
     
@@ -22,7 +41,7 @@ class LocalIntelligenceCore: RCTEventEmitter {
     }
     
     override func supportedEvents() -> [String]! {
-        return ["LocalIntelligenceDownloadProgress", "LocalIntelligenceModelDownloaded"]
+        return ["LocalIntelligenceDownloadProgress", "LocalIntelligenceModelDownloaded", "LocalIntelligenceDelta"]
     }
     
     override func startObserving() {
@@ -52,6 +71,76 @@ class LocalIntelligenceCore: RCTEventEmitter {
         }
     }
     
+    private final class Stream: MobileDeltaListener, @unchecked Sendable {
+        private let send: (String) -> Bool
+        init(_ send: @escaping (String) -> Bool) { self.send = send }
+        func onDelta(delta: String) -> Bool { send(delta) }
+    }
+
+    private let streamLock = NSLock()
+    private var streams = Set<String>()
+
+    @objc(cancelLocal:)
+    func cancelLocal(_ id: String) {
+        streamLock.lock()
+        streams.remove(id)
+        streamLock.unlock()
+    }
+
+    @objc(executeLocal:streamId:withResolver:withRejecter:)
+    func runLocal(_ request: String, streamId id: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        var listener: Stream?
+        if !id.isEmpty {
+            streamLock.lock()
+            streams.insert(id)
+            streamLock.unlock()
+            listener = Stream { [weak self] delta in
+                guard let self else { return false }
+                self.streamLock.lock()
+                let active = self.streams.contains(id)
+                self.streamLock.unlock()
+                if active {
+                    self.sendEvent(withName: "LocalIntelligenceDelta", body: ["id": id, "delta": delta])
+                }
+                return active
+            }
+        }
+        DispatchQueue.global(qos: .userInitiated).async { [self, listener] in
+            defer { cancelLocal(id) }
+            do {
+                resolve(try executeLocal(request: request, listener: listener))
+            } catch MobileError.Failure(let detail) {
+                reject("LOCAL_ERROR", detail, nil)
+            } catch {
+                reject("LOCAL_ERROR", error.localizedDescription, error)
+            }
+        }
+    }
+
+    @objc(executeRetrieval:withResolver:withRejecter:)
+    func executeRetrieval(_ request: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        retrievalQueue.async { [self] in
+            // Reopen existing op-sqlite indexes in Library or the configured app group.
+            let directory: URL?
+            if let group = Bundle.main.object(forInfoDictionaryKey: "OPSQLite_AppGroup") as? String {
+                directory = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+            } else {
+                directory = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first
+            }
+            guard let directory = directory else {
+                reject("RETRIEVAL_ERROR", "Database directory unavailable. Check the app group configuration.", nil)
+                return
+            }
+            do {
+                resolve(try retrieval.executeRetrieval(request: request, databaseDirectory: directory.path))
+            } catch MobileError.Failure(let detail) {
+                reject("RETRIEVAL_ERROR", detail, nil)
+            } catch {
+                reject("RETRIEVAL_ERROR", error.localizedDescription, error)
+            }
+        }
+    }
+
     @objc(getDeviceCapabilities:withRejecter:)
     func getDeviceCapabilities(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
         let capabilities = DeviceCapabilities(
@@ -82,8 +171,13 @@ class LocalIntelligenceCore: RCTEventEmitter {
         if activeDownloads[modelId] != nil {
             status = ModelStatus(state: "downloading", progress: progress[modelId] ?? 0, sizeBytes: nil, path: nil, message: nil)
         } else if let path = getModelPath(modelId: modelId) {
-            let weights = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("model.onnx.data")
-            let size = getFileSize(path: path) + getFileSize(path: weights.path)
+            let files = directoryModels[modelId]
+            let url = URL(fileURLWithPath: path)
+            let directory = files == nil ? url.deletingLastPathComponent() : url
+            let extras = files ?? (kokoroModels.contains(modelId) ? kokoroFiles : ["model.onnx.data"])
+            let size = extras.reduce(files == nil ? getFileSize(path: path) : 0) {
+                $0 + getFileSize(path: directory.appendingPathComponent($1).path)
+            }
             status = ModelStatus(state: "ready", progress: nil, sizeBytes: size, path: path, message: nil)
         } else {
             status = ModelStatus(state: "not_downloaded", progress: nil, sizeBytes: nil, path: nil, message: nil)
@@ -137,25 +231,40 @@ class LocalIntelligenceCore: RCTEventEmitter {
                     throw DownloadError("Unsupported iOS model format. Semantic search uses NLEmbedding.")
                 }
                 let model = staging.appendingPathComponent("\(modelId).onnx")
-                let delegate = DownloadDelegate(core: self, modelId: modelId)
-                try await fetch(remote, "model.onnx", to: model, delegate: delegate)
-                let size = getFileSize(path: model.path)
-                let expected = metadata["size_bytes"] as? Int64 ?? 0
-                guard size >= 1024, expected == 0 || size == expected else {
-                    throw DownloadError("Invalid model size: \(size) (expected \(expected))")
+                if kokoroModels.contains(modelId) || directoryModels[modelId] != nil {
+                    let assets = try packageManifest(modelId, metadata)
+                    let total = assets.reduce(Int64(0)) { $0 + $1.size }
+                    var completed: Int64 = 0
+                    for asset in assets {
+                        let file = asset.name == "model.onnx" ? model : staging.appendingPathComponent(asset.name)
+                        let delegate = DownloadDelegate(core: self, modelId: modelId, offset: completed, packageSize: total)
+                        try await fetch(remote, asset.name, to: file, delegate: delegate)
+                        guard getFileSize(path: file.path) == asset.size, sha256Hash(fileAt: file) == asset.sha else {
+                            throw DownloadError("Size or checksum verification failed for \(asset.name)")
+                        }
+                        completed += asset.size
+                    }
+                } else {
+                    let delegate = DownloadDelegate(core: self, modelId: modelId)
+                    try await fetch(remote, "model.onnx", to: model, delegate: delegate)
+                    let size = getFileSize(path: model.path)
+                    let expected = metadata["size_bytes"] as? Int64 ?? 0
+                    guard size >= 1024, expected == 0 || size == expected else {
+                        throw DownloadError("Invalid model size: \(size) (expected \(expected))")
+                    }
+                    let checksum = metadata["sha256"] as? String ??
+                        ((metadata["checksum_algorithm"] as? String == "sha256") ? metadata["checksum"] as? String : nil)
+                    if let checksum = checksum, sha256Hash(fileAt: model) != checksum.lowercased() {
+                        throw DownloadError("Checksum verification failed")
+                    }
+                    // ONNX resolves external tensors relative to the graph, by this exact name.
+                    if try usesExternalWeights(model) {
+                        try await fetch(remote, "model.onnx.data", to: staging.appendingPathComponent("model.onnx.data"), delegate: delegate)
+                    }
+                    try await fetch(remote, "vocab.txt", to: staging.appendingPathComponent("\(modelId).vocab.txt"),
+                                    optional: !tokenizerModels.contains(modelId))
                 }
-                let checksum = metadata["sha256"] as? String ??
-                    ((metadata["checksum_algorithm"] as? String == "sha256") ? metadata["checksum"] as? String : nil)
-                if let checksum = checksum, sha256Hash(fileAt: model) != checksum.lowercased() {
-                    throw DownloadError("Checksum verification failed")
-                }
-                // ONNX resolves external tensors relative to the graph, by this exact name.
-                if try usesExternalWeights(model) {
-                    try await fetch(remote, "model.onnx.data", to: staging.appendingPathComponent("model.onnx.data"), delegate: delegate)
-                }
-                try await fetch(remote, "vocab.txt", to: staging.appendingPathComponent("\(modelId).vocab.txt"),
-                                optional: !tokenizerModels.contains(modelId))
-                let path = dest.appendingPathComponent(model.lastPathComponent).path
+                let path = directoryModels[modelId] != nil ? dest.path : dest.appendingPathComponent(model.lastPathComponent).path
                 let result = try JSONSerialization.data(withJSONObject: ["path": path, "format": format])
                 try install(staging, at: dest, modelId: modelId)
                 if hasListeners {
@@ -176,6 +285,49 @@ class LocalIntelligenceCore: RCTEventEmitter {
 
     private func validId(_ id: String) -> Bool {
         id.range(of: "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$", options: .regularExpression) != nil
+    }
+
+    private struct ModelAsset {
+        let name: String
+        let size: Int64
+        let sha: String
+    }
+
+    // Use fixed filenames only. A manifest cannot redirect writes outside staging.
+    private func packageManifest(_ modelId: String, _ metadata: [String: Any]) throws -> [ModelAsset] {
+        guard (metadata["format"] as? String ?? "onnx") == "onnx",
+              let files = metadata["files"] as? [String: Any] else {
+            throw DownloadError("Invalid ONNX manifest")
+        }
+        let names: [String]
+        if kokoroModels.contains(modelId) {
+            names = ["model.onnx"] + kokoroFiles
+        } else {
+            let ids = ["id", "model_id"].compactMap { metadata[$0] }
+            guard !ids.isEmpty, ids.allSatisfy({ $0 as? String == modelId }),
+                  metadata["format"] as? String == "onnx", metadata["license"] as? String == "Apache-2.0",
+                  let required = directoryModels[modelId], Set(required) == Set(files.keys) else {
+                throw DownloadError("Invalid package manifest for \(modelId)")
+            }
+            names = required
+        }
+        return try names.map { name in
+            // Kokoro declares its graph checksum at the top level.
+            let graph = name == "model.onnx"
+            let entry = graph ? metadata : (files[name] as? [String: Any] ?? [:])
+            guard let size = entry["size_bytes"] as? Int64,
+                  size >= (name.hasSuffix(".onnx") ? 1024 : 1), size <= Int64(UInt32.max),
+                  let sha = entry["sha256"] as? String, sha.utf8.count == 64, sha.allSatisfy({ $0.isHexDigit }) else {
+                throw DownloadError("Missing or invalid size or SHA-256 for \(name)")
+            }
+            if graph, let copy = files[name] {
+                guard let declared = copy as? [String: Any], declared["size_bytes"] as? Int64 == size,
+                      (declared["sha256"] as? String)?.lowercased() == sha.lowercased() else {
+                    throw DownloadError("Conflicting graph metadata")
+                }
+            }
+            return ModelAsset(name: name, size: size, sha: sha.lowercased())
+        }
     }
 
     private func usesExternalWeights(_ file: URL) throws -> Bool {
@@ -324,7 +476,7 @@ class LocalIntelligenceCore: RCTEventEmitter {
     }
     
     private func sha256Hash(fileAt url: URL) -> String? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
+        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe), data.count <= Int(UInt32.max) else { return nil }
         var hash = [UInt8](repeating: 0, count: Int(CC_SHA256_DIGEST_LENGTH))
         data.withUnsafeBytes {
             _ = CC_SHA256($0.baseAddress, CC_LONG(data.count), &hash)
@@ -356,6 +508,22 @@ class LocalIntelligenceCore: RCTEventEmitter {
         guard let cacheDir = getCacheDirectory() else { return nil }
         
         let root = URL(fileURLWithPath: cacheDir)
+        if kokoroModels.contains(modelId) || directoryModels[modelId] != nil {
+            // Validate presence and sizes without rehashing a large graph on each status call.
+            let dir = root.appendingPathComponent("\(modelId).model")
+            let graph = dir.appendingPathComponent("\(modelId).onnx")
+            let meta = dir.appendingPathComponent("\(modelId).metadata.json")
+            guard let data = try? Data(contentsOf: meta),
+                  let metadata = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let manifest = try? packageManifest(modelId, metadata) else { return nil }
+            for asset in manifest {
+                let file = asset.name == "model.onnx" ? graph : dir.appendingPathComponent(asset.name)
+                guard let attributes = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                      attributes.isRegularFile == true, let size = attributes.fileSize,
+                      Int64(size) == asset.size else { return nil }
+            }
+            return directoryModels[modelId] != nil ? dir.path : graph.path
+        }
         for dir in [root.appendingPathComponent("\(modelId).model"), root] {
             for ext in ["onnx", "mlmodel"] {
                 let file = dir.appendingPathComponent("\(modelId).\(ext)")
@@ -501,15 +669,21 @@ final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unchecked S
     weak var core: LocalIntelligenceCore?
     let modelId: String
 
-    init(core: LocalIntelligenceCore, modelId: String) {
+    let offset: Int64
+    let packageSize: Int64?
+
+    init(core: LocalIntelligenceCore, modelId: String, offset: Int64 = 0, packageSize: Int64? = nil) {
         self.core = core
         self.modelId = modelId
+        self.offset = offset
+        self.packageSize = packageSize
     }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {}
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        core?.sendDownloadProgress(modelId: modelId, bytesDownloaded: totalBytesWritten, totalBytes: totalBytesExpectedToWrite)
+        core?.sendDownloadProgress(modelId: modelId, bytesDownloaded: offset + totalBytesWritten,
+                                   totalBytes: packageSize ?? totalBytesExpectedToWrite)
     }
     
 }

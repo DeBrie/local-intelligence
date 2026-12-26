@@ -53,6 +53,31 @@ describe('@local-intelligence/pii', () => {
   });
 
   describe('initialize', () => {
+    it('can restore automatic threading after an explicit override', async () => {
+      mockNativeModule.initialize.mockResolvedValue(true);
+      await initialize({ intraOpNumThreads: 2 });
+      expect(
+        JSON.parse(mockNativeModule.initialize.mock.calls[0][0])
+          .intraOpNumThreads,
+      ).toBe(2);
+      cleanup();
+      await initialize();
+      expect(
+        JSON.parse(mockNativeModule.initialize.mock.calls[1][0]),
+      ).not.toHaveProperty('intraOpNumThreads');
+    });
+
+    it.each([0, -1, 1.5, 257, NaN, Infinity, null, true, '2'])(
+      'rejects invalid thread count %p before calling native code',
+      async (value) => {
+        await expect(
+          initialize({ intraOpNumThreads: value as number }),
+        ).rejects.toThrow('intraOpNumThreads');
+        expect(mockNativeModule.initialize).not.toHaveBeenCalled();
+        expect(isReady()).toBe(false);
+      },
+    );
+
     it('should initialize with default config', async () => {
       mockNativeModule.initialize.mockResolvedValue(true);
 

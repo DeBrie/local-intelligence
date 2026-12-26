@@ -1,3 +1,4 @@
+import type { ModelLocation, Request, Responses } from './sdkTypes';
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import type {
   CoreConfig,
@@ -9,6 +10,7 @@ import type {
 } from './types';
 import {
   InitializationError,
+  LocalIntelligenceError,
   ModelDownloadError,
   NetworkError,
 } from './errors';
@@ -32,7 +34,39 @@ const LocalIntelligenceCoreModule = NativeModule
       },
     );
 
+/** Shared Rust SQLite transport, independent of model download initialization. */
+export async function executeRetrieval<T>(request: object): Promise<T> {
+  const response = await LocalIntelligenceCoreModule.executeRetrieval(
+    JSON.stringify(request),
+  );
+  return JSON.parse(response);
+}
+
 const DEFAULT_CDN_BASE_URL = 'https://cdn.localintelligence.dev/models';
+
+/** Model IDs used for local inference when a modelRoot is supplied. */
+export const DEFAULT_MODELS = {
+  chat: 'smollm2-135m-instruct-int8',
+  'vision.classify': 'mobilenet-v2-12',
+  'vision.detect': 'yolox',
+  ocr: 'pp-ocrv4',
+  transcribe: 'wav2vec2-base-960h-int8',
+  translate: 'opus-mt-en-es-int8',
+  speech: 'kokoro-82m-v1-int8',
+} as const satisfies Partial<Record<Request['op'], string>>;
+
+/** Reuse the installed model, or join a shared first-use download. */
+export async function prepareDefaultModel(
+  op: keyof typeof DEFAULT_MODELS,
+): Promise<string> {
+  const id = DEFAULT_MODELS[op];
+  await initialize();
+  const status = await getModelStatus(id);
+  if (status.state === 'ready') return status.path;
+  if (status.state === 'error')
+    throw new ModelDownloadError(id, new Error(status.message));
+  return downloadModel(id);
+}
 
 let isInitialized = false;
 let currentConfig: CoreConfig = {};
@@ -43,6 +77,65 @@ function getEventEmitter(): NativeEventEmitter {
     eventEmitter = new NativeEventEmitter(NativeModules.LocalIntelligenceCore);
   }
   return eventEmitter;
+}
+
+/** Local paths are supplied by the app. No network or download initialization. */
+export async function executeLocal<R extends Request>(
+  request: R,
+): Promise<Responses[R['op']]> {
+  return JSON.parse(
+    await LocalIntelligenceCoreModule.executeLocal(JSON.stringify(request), ''),
+  );
+}
+
+let streamId = 0;
+
+/** React Native delivers fragments asynchronously. Returning false requests cancellation. */
+export async function streamLocal<
+  R extends Extract<Request, { op: 'chat' | 'rag.answer' }> & ModelLocation,
+>(
+  request: R,
+  onDelta: (delta: string) => boolean,
+  signal?: AbortSignal,
+): Promise<Responses[R['op']]> {
+  const cancelled = () =>
+    new LocalIntelligenceError('Generation cancelled', 'CANCELLED');
+  if (signal?.aborted) throw cancelled();
+  const id = String(++streamId);
+  let stopped = false;
+  let failure: unknown;
+  const stop = (error: unknown) => {
+    if (stopped) return;
+    stopped = true;
+    failure = error;
+    LocalIntelligenceCoreModule.cancelLocal(id);
+  };
+  const abort = () => stop(cancelled());
+  const subscription = getEventEmitter().addListener(
+    'LocalIntelligenceDelta',
+    (event: { id: string; delta: string }) => {
+      if (event.id !== id || stopped) return;
+      try {
+        if (!onDelta(event.delta)) abort();
+      } catch (error) {
+        stop(error);
+      }
+    },
+  );
+  signal?.addEventListener('abort', abort);
+  try {
+    const raw = await LocalIntelligenceCoreModule.executeLocal(
+      JSON.stringify(request),
+      id,
+    );
+    if (stopped) throw failure;
+    return JSON.parse(raw);
+  } catch (error) {
+    throw stopped ? failure : error;
+  } finally {
+    signal?.removeEventListener('abort', abort);
+    subscription.remove();
+  }
 }
 
 let initializing: Promise<void> | undefined;
@@ -113,6 +206,7 @@ export interface DownloadOptions {
   retryDelayMs?: number;
 }
 
+/** Returns the installed file or directory to pass as modelPath. */
 export async function downloadModel(
   modelId: string,
   optionsOrCallback?: DownloadOptions | DownloadProgressCallback,
@@ -352,12 +446,20 @@ export async function getModelMetadata(
         response.status,
       );
     }
-    const metadata = await response.json();
+    const metadata = (await response.json()) as ModelMetadata & {
+      model_id?: string;
+    };
     return {
       ...metadata,
       id: metadata.id ?? metadata.model_id ?? modelId,
       name: metadata.name ?? modelId,
       version: metadata.version ?? 'unversioned',
+      size_bytes:
+        metadata.size_bytes ??
+        Object.values(metadata.files ?? {}).reduce(
+          (total, file) => total + file.size_bytes,
+          0,
+        ),
       format:
         metadata.format ?? (modelId === 'minilm-l6-v2' ? 'tflite' : undefined),
     };

@@ -94,10 +94,6 @@
     "apps/*",
     "libs/*"
   ],
-  "op-sqlite": {
-    "sqliteVec": true,
-    "fts5": true
-  },
   "overrides": {
     "@jest/reporters": {
       "glob": "^14.0.9"

@@ -1,521 +1,236 @@
 import Foundation
-import NaturalLanguage
 import React
-import onnxruntime_objc
-import UIKit
+import local_intelligence_core
 
 @objc(LocalIntelligenceSentiment)
 class LocalIntelligenceSentiment: RCTEventEmitter {
-    
-    private static let MODEL_ID = "distilbert-sst2"
-    private static let SENTIMENT_LABELS = ["negative", "positive"]
+
+    private let model = LocalBertModel(id: "distilbert-sst2")
     private static let MAX_TEXT_LENGTH = 10000 // Characters
     private static let MAX_BATCH_SIZE = 100
-    
+
     private var isInitialized = false
     private var config = SentimentConfig()
     private var stats = SentimentStats()
     private var cache: [String: CachedResult] = [:]
-    
-    // Thread-safe access queues
-    private let statsQueue = DispatchQueue(label: "com.localintelligence.sentiment.stats", attributes: .concurrent)
-    private let cacheQueue = DispatchQueue(label: "com.localintelligence.sentiment.cache", attributes: .concurrent)
-    
-    // ONNX Runtime for DistilBERT-SST2 model
-    private var ortSession: ORTSession?
-    private var ortEnv: ORTEnv?
-    private var tokenizer: WordPieceTokenizer?
-    private var isModelReady = false
-    private var isModelLoading = false
-    private var loadError: String?
-    private let modelLock = NSLock()
-    private var memoryWarningObserver: NSObjectProtocol?
-    private var lastAccessTime: Date = Date()
-    
+
     struct SentimentConfig {
         var minConfidence: Double = 0.5
         var defaultLabel: String = "neutral"
         var enableCaching: Bool = true
         var maxCacheSize: Int = 100
     }
-    
+
     struct CachedResult {
         let result: SentimentResult
         let timestamp: Date
     }
-    
+
     struct SentimentStats {
         var totalAnalyzed: Int = 0
         var byLabel: [String: Int] = ["positive": 0, "negative": 0, "neutral": 0]
         var totalConfidence: Double = 0
         var totalProcessingTimeMs: Double = 0
     }
-    
+
     struct SentimentResult: Codable {
         let text: String
         let label: String
         let confidence: Double
         let scores: Scores
         let processingTimeMs: Double
-        
+
         struct Scores: Codable {
             let positive: Double
             let negative: Double
             let neutral: Double
         }
     }
-    
+
     struct BatchResult: Codable {
         let results: [SentimentResult]
         let totalProcessingTimeMs: Double
         let averageConfidence: Double
     }
-    
-    override init() {
-        super.init()
-        setupMemoryWarningObserver()
-    }
-    
-    deinit {
-        if let observer = memoryWarningObserver {
-            NotificationCenter.default.removeObserver(observer)
-        }
-    }
-    
-    private func setupMemoryWarningObserver() {
-        memoryWarningObserver = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleMemoryWarning()
-        }
-    }
-    
-    private func handleMemoryWarning() {
-        let timeSinceLastAccess = Date().timeIntervalSince(lastAccessTime)
-        if timeSinceLastAccess > 30 {
-            unloadModelInternal()
-        }
-    }
-    
-    private func unloadModelInternal() {
-        modelLock.lock()
-        defer { modelLock.unlock() }
-        ortSession = nil
-        tokenizer = nil
-        isModelReady = false
-    }
-    
+
     @objc override static func requiresMainQueueSetup() -> Bool {
         return false
     }
-    
+
     override func supportedEvents() -> [String]! {
         return ["onSentimentAnalysis", "onModelReady"]
     }
-    
+
     @objc(initialize:withResolver:withRejecter:)
     func initialize(_ configJson: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        do {
-            if let data = configJson.data(using: .utf8),
-               let configDict = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
-                
-                if let minConf = configDict["minConfidence"] as? Double {
-                    config.minConfidence = minConf
-                }
-                if let defaultLbl = configDict["defaultLabel"] as? String {
-                    config.defaultLabel = defaultLbl
-                }
-                if let caching = configDict["enableCaching"] as? Bool {
-                    config.enableCaching = caching
-                }
-                if let maxCache = configDict["maxCacheSize"] as? Int {
-                    config.maxCacheSize = maxCache
-                }
-            }
-            
-            cacheQueue.sync(flags: .barrier) { self.cache.removeAll() }
-            isInitialized = true
-            resolve(true)
-        } catch {
-            reject("INIT_ERROR", "Failed to initialize sentiment module", error)
-        }
-    }
-    
-    @objc(analyze:withResolver:withRejecter:)
-    func analyze(_ text: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        guard isInitialized else {
-            reject("NOT_INITIALIZED", "Sentiment module not initialized", nil)
-            return
-        }
-        
-        // Input validation
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            reject("INVALID_INPUT", "Text cannot be empty", nil)
-            return
-        }
-        
-        guard text.count <= LocalIntelligenceSentiment.MAX_TEXT_LENGTH else {
-            reject("INVALID_INPUT", "Text exceeds maximum length of \(LocalIntelligenceSentiment.MAX_TEXT_LENGTH) characters", nil)
-            return
-        }
-        
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self else { return }
-            
-            // Check cache (thread-safe read)
-            if self.config.enableCaching {
-                let cached = self.cacheQueue.sync { self.cache[text] }
-                if let cached = cached {
-                    do {
-                        let jsonData = try JSONEncoder().encode(cached.result)
-                        let jsonString = String(data: jsonData, encoding: .utf8) ?? "{}"
-                        resolve(jsonString)
-                        return
-                    } catch {
-                        // Continue with analysis if cache read fails
+        model.queue.async { [self] in
+            do {
+                if let data = configJson.data(using: .utf8),
+                   let configDict = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
+
+                    try model.configureThreads(configDict["intraOpNumThreads"])
+                    if let minConf = configDict["minConfidence"] as? Double {
+                        config.minConfidence = minConf
+                    }
+                    if let defaultLbl = configDict["defaultLabel"] as? String {
+                        config.defaultLabel = defaultLbl
+                    }
+                    if let caching = configDict["enableCaching"] as? Bool {
+                        config.enableCaching = caching
+                    }
+                    if let maxCache = configDict["maxCacheSize"] as? Int {
+                        config.maxCacheSize = maxCache
                     }
                 }
+
+                cache.removeAll()
+                isInitialized = true
+                resolve(true)
+            } catch {
+                reject("INIT_ERROR", "Failed to initialize sentiment module", error)
             }
-            
+        }
+    }
+
+    @objc(analyze:withResolver:withRejecter:)
+    func analyze(_ text: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        process([text], batch: false, resolve: resolve, reject: reject)
+    }
+
+    @objc(analyzeBatch:withResolver:withRejecter:)
+    func analyzeBatch(_ texts: [String], resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        process(texts, batch: true, resolve: resolve, reject: reject)
+    }
+
+    private func process(_ texts: [String], batch: Bool,
+                         resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        model.queue.async { [self] in
+            guard isInitialized else {
+                reject("NOT_INITIALIZED", "Sentiment module not initialized", nil)
+                return
+            }
+            guard !texts.isEmpty else {
+                reject("INVALID_INPUT", "Batch cannot be empty", nil)
+                return
+            }
+            guard texts.count <= Self.MAX_BATCH_SIZE else {
+                reject("INVALID_INPUT", "Batch exceeds maximum size of \(Self.MAX_BATCH_SIZE) items", nil)
+                return
+            }
+            for (index, text) in texts.enumerated() {
+                let name = batch ? "Text at index \(index)" : "Text"
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    reject("INVALID_INPUT", "\(name) cannot be empty", nil)
+                    return
+                }
+                guard text.count <= Self.MAX_TEXT_LENGTH else {
+                    reject("INVALID_INPUT", "\(name) exceeds maximum length of \(Self.MAX_TEXT_LENGTH) characters", nil)
+                    return
+                }
+            }
+            guard let session = model.currentSession() else {
+                reject("MODEL_NOT_READY", "Model not loaded. Call downloadModel() and wait for it to complete before analyzing.", nil)
+                return
+            }
             do {
-                let startTime = CFAbsoluteTimeGetCurrent()
-                let result = try self.analyzeSentiment(text: text, startTime: startTime)
-                
-                // Update stats (thread-safe write)
-                self.statsQueue.async(flags: .barrier) {
-                    self.stats.totalAnalyzed += 1
-                    self.stats.byLabel[result.label, default: 0] += 1
-                    self.stats.totalConfidence += result.confidence
-                    self.stats.totalProcessingTimeMs += result.processingTimeMs
+                let encoder = JSONEncoder()
+                if !batch, config.enableCaching, let cached = cache[texts[0]] {
+                    resolve(String(decoding: try encoder.encode(cached.result), as: UTF8.self))
+                    return
                 }
-                
-                // Cache result (thread-safe write)
-                if self.config.enableCaching {
-                    self.cacheResult(text: text, result: result)
+                let batchStart = CFAbsoluteTimeGetCurrent()
+                let results = try texts.map { text -> SentimentResult in
+                    let start = CFAbsoluteTimeGetCurrent()
+                    let scores = try session.sentiment(text: text, threshold: config.minConfidence)
+                    return SentimentResult(
+                        text: text,
+                        label: scores.label == "neutral" ? config.defaultLabel : scores.label,
+                        confidence: scores.confidence,
+                        scores: .init(positive: scores.positive, negative: scores.negative, neutral: 0),
+                        processingTimeMs: (CFAbsoluteTimeGetCurrent() - start) * 1000
+                    )
                 }
-                
-                let jsonData = try JSONEncoder().encode(result)
-                let jsonString = String(decoding: jsonData, as: UTF8.self)
-                self.sendEvent(withName: "onSentimentAnalysis", body: ["result": jsonString])
-                resolve(jsonString)
+                for result in results {
+                    stats.totalAnalyzed += 1
+                    stats.byLabel[result.label, default: 0] += 1
+                    stats.totalConfidence += result.confidence
+                    stats.totalProcessingTimeMs += result.processingTimeMs
+                }
+                if batch {
+                    let output = BatchResult(
+                        results: results,
+                        totalProcessingTimeMs: (CFAbsoluteTimeGetCurrent() - batchStart) * 1000,
+                        averageConfidence: results.reduce(0) { $0 + $1.confidence } / Double(results.count)
+                    )
+                    resolve(String(decoding: try encoder.encode(output), as: UTF8.self))
+                } else {
+                    let result = results[0]
+                    if config.enableCaching && config.maxCacheSize > 0 {
+                        if cache.count >= config.maxCacheSize,
+                           let oldest = cache.min(by: { $0.value.timestamp < $1.value.timestamp }) {
+                            cache.removeValue(forKey: oldest.key)
+                        }
+                        cache[result.text] = CachedResult(result: result, timestamp: Date())
+                    }
+                    let json = String(decoding: try encoder.encode(result), as: UTF8.self)
+                    sendEvent(withName: "onSentimentAnalysis", body: ["result": json])
+                    resolve(json)
+                }
             } catch {
                 reject("MODEL_NOT_READY", error.localizedDescription, error)
             }
         }
     }
-    
-    @objc(analyzeBatch:withResolver:withRejecter:)
-    func analyzeBatch(_ texts: [String], resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        guard isInitialized else {
-            reject("NOT_INITIALIZED", "Sentiment module not initialized", nil)
-            return
-        }
-        
-        // Input validation
-        guard !texts.isEmpty else {
-            reject("INVALID_INPUT", "Batch cannot be empty", nil)
-            return
-        }
-        
-        guard texts.count <= LocalIntelligenceSentiment.MAX_BATCH_SIZE else {
-            reject("INVALID_INPUT", "Batch exceeds maximum size of \(LocalIntelligenceSentiment.MAX_BATCH_SIZE) items", nil)
-            return
-        }
-        
-        for (index, text) in texts.enumerated() {
-            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                reject("INVALID_INPUT", "Text at index \(index) cannot be empty", nil)
-                return
-            }
-            guard text.count <= LocalIntelligenceSentiment.MAX_TEXT_LENGTH else {
-                reject("INVALID_INPUT", "Text at index \(index) exceeds maximum length of \(LocalIntelligenceSentiment.MAX_TEXT_LENGTH) characters", nil)
-                return
-            }
-        }
-        
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self else { return }
-            
-            let batchStartTime = CFAbsoluteTimeGetCurrent()
-            var results: [SentimentResult] = []
-            var totalConfidence: Double = 0
-            
-            for text in texts {
-                do {
-                    let startTime = CFAbsoluteTimeGetCurrent()
-                    let result = try self.analyzeSentiment(text: text, startTime: startTime)
-                    results.append(result)
-                    totalConfidence += result.confidence
-                    
-                    // Update stats (thread-safe write)
-                    self.statsQueue.async(flags: .barrier) {
-                        self.stats.totalAnalyzed += 1
-                        self.stats.byLabel[result.label, default: 0] += 1
-                        self.stats.totalConfidence += result.confidence
-                        self.stats.totalProcessingTimeMs += result.processingTimeMs
-                    }
-                } catch {
-                    reject("MODEL_NOT_READY", error.localizedDescription, error)
-                    return
-                }
-            }
-            
-            let totalTime = (CFAbsoluteTimeGetCurrent() - batchStartTime) * 1000
-            let avgConfidence = results.isEmpty ? 0 : totalConfidence / Double(results.count)
-            
-            let batchResult = BatchResult(
-                results: results,
-                totalProcessingTimeMs: totalTime,
-                averageConfidence: avgConfidence
-            )
-            
-            do {
-                let jsonData = try JSONEncoder().encode(batchResult)
-                let jsonString = String(data: jsonData, encoding: .utf8) ?? "{}"
-                resolve(jsonString)
-            } catch {
-                reject("ENCODE_ERROR", "Failed to encode batch result", error)
-            }
-        }
-    }
-    
+
     @objc(getStats:withRejecter:)
     func getStats(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        // Thread-safe read of stats
-        let statsSnapshot = statsQueue.sync { self.stats }
-        let avgConfidence = statsSnapshot.totalAnalyzed > 0 ? statsSnapshot.totalConfidence / Double(statsSnapshot.totalAnalyzed) : 0
-        let avgTime = statsSnapshot.totalAnalyzed > 0 ? statsSnapshot.totalProcessingTimeMs / Double(statsSnapshot.totalAnalyzed) : 0
-        
-        let statsDict: [String: Any] = [
-            "totalAnalyzed": statsSnapshot.totalAnalyzed,
-            "byLabel": statsSnapshot.byLabel,
-            "averageConfidence": avgConfidence,
-            "averageProcessingTimeMs": avgTime
-        ]
-        
-        do {
-            let jsonData = try JSONSerialization.data(withJSONObject: statsDict)
-            let jsonString = String(data: jsonData, encoding: .utf8) ?? "{}"
-            resolve(jsonString)
-        } catch {
-            reject("ENCODE_ERROR", "Failed to encode stats", error)
+        model.queue.async { [self] in
+            let count = Double(max(1, stats.totalAnalyzed))
+            let output: [String: Any] = [
+                "totalAnalyzed": stats.totalAnalyzed,
+                "byLabel": stats.byLabel,
+                "averageConfidence": stats.totalConfidence / count,
+                "averageProcessingTimeMs": stats.totalProcessingTimeMs / count
+            ]
+            do {
+                resolve(String(decoding: try JSONSerialization.data(withJSONObject: output), as: UTF8.self))
+            } catch {
+                reject("ENCODE_ERROR", "Failed to encode stats", error)
+            }
         }
     }
-    
+
     @objc(resetStats:withRejecter:)
     func resetStats(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        statsQueue.async(flags: .barrier) {
-            self.stats = SentimentStats()
+        model.queue.async { [self] in
+            stats = SentimentStats()
+            resolve(true)
         }
-        resolve(true)
     }
-    
+
     @objc(clearCache:withRejecter:)
     func clearCache(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        cacheQueue.async(flags: .barrier) {
-            self.cache.removeAll()
+        model.queue.async { [self] in
+            cache.removeAll()
+            resolve(true)
         }
-        resolve(true)
     }
-    
-    private func analyzeSentiment(text: String, startTime: CFAbsoluteTime) throws -> SentimentResult {
-        lastAccessTime = Date()
-        
-        guard isModelReady else {
-            throw NSError(domain: "LocalIntelligenceSentiment", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Model not loaded. Call downloadModel() and wait for it to complete before analyzing."
-            ])
-        }
-        
-        guard let result = analyzeWithONNX(text: text, startTime: startTime) else {
-            throw NSError(domain: "LocalIntelligenceSentiment", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "ONNX inference failed. The model may be corrupted or incompatible."
-            ])
-        }
-        
-        return result
-    }
-    
-    private func analyzeWithONNX(text: String, startTime: CFAbsoluteTime) -> SentimentResult? {
-        modelLock.lock()
-        guard let session = ortSession,
-              let tok = tokenizer,
-              isModelReady else {
-            modelLock.unlock()
-            return nil
-        }
-        modelLock.unlock()
-        
-        do {
-            let maxLength = 512
-            let tokenized = tok.tokenize(text: text, maxLength: maxLength)
-            
-            // Create input tensors - must keep arrays alive during Data creation
-            let inputIds: [Int64] = tokenized.inputIds.map { Int64($0) }
-            let attentionMask: [Int64] = tokenized.attentionMask.map { Int64($0) }
-            
-            let inputIdsData = inputIds.withUnsafeBufferPointer { buffer in
-                Data(buffer: buffer)
-            }
-            let attentionMaskData = attentionMask.withUnsafeBufferPointer { buffer in
-                Data(buffer: buffer)
-            }
-            
-            let inputShape: [NSNumber] = [1, NSNumber(value: maxLength)]
-            
-            let inputIdsTensor = try ORTValue(tensorData: NSMutableData(data: inputIdsData),
-                                               elementType: .int64,
-                                               shape: inputShape)
-            let attentionMaskTensor = try ORTValue(tensorData: NSMutableData(data: attentionMaskData),
-                                                    elementType: .int64,
-                                                    shape: inputShape)
-            
-            // Run inference
-            let outputs = try session.run(withInputs: [
-                "input_ids": inputIdsTensor,
-                "attention_mask": attentionMaskTensor
-            ], outputNames: ["logits"], runOptions: nil)
-            
-            guard let logitsValue = outputs["logits"] else { return nil }
-            
-            // Get logits data
-            let logitsData = try logitsValue.tensorData() as Data
-            var logits = [Float](repeating: 0, count: 2)
-            logitsData.withUnsafeBytes { rawBuffer in
-                let floatBuffer = rawBuffer.bindMemory(to: Float.self)
-                for i in 0..<min(2, floatBuffer.count) {
-                    logits[i] = floatBuffer[i]
-                }
-            }
-            
-            // Apply softmax
-            let probs = softmax(logits)
-            let negativeProb = Double(probs[0])
-            let positiveProb = Double(probs[1])
-            
-            let confidence = max(positiveProb, negativeProb)
-            let label = confidence < config.minConfidence ? config.defaultLabel
-                : (positiveProb > negativeProb ? "positive" : "negative")
 
-            let processingTime = (CFAbsoluteTimeGetCurrent() - startTime) * 1000
-            
-            return SentimentResult(
-                text: text,
-                label: label,
-                confidence: confidence,
-                scores: SentimentResult.Scores(
-                    positive: positiveProb,
-                    negative: negativeProb,
-                    neutral: 0
-                ),
-                processingTimeMs: processingTime
-            )
-        } catch {
-            return nil
-        }
-    }
-    
-    private func softmax(_ logits: [Float]) -> [Float] {
-        let maxLogit = logits.max() ?? 0
-        let expValues = logits.map { exp($0 - maxLogit) }
-        let sumExp = expValues.reduce(0, +)
-        return expValues.map { $0 / sumExp }
-    }
-    
-    private func cacheResult(text: String, result: SentimentResult) {
-        cacheQueue.async(flags: .barrier) {
-            guard self.config.maxCacheSize > 0 else { return }
-            // Evict oldest entries if cache is full
-            if self.cache.count >= self.config.maxCacheSize {
-                let sortedKeys = self.cache.sorted { $0.value.timestamp < $1.value.timestamp }
-                let keysToRemove = sortedKeys.prefix(self.cache.count - self.config.maxCacheSize + 1)
-                for (key, _) in keysToRemove {
-                    self.cache.removeValue(forKey: key)
-                }
-            }
-            
-            self.cache[text] = CachedResult(result: result, timestamp: Date())
-        }
-    }
-    
-    // MARK: - ONNX Model Support
-    
     @objc(notifyModelDownloaded:withPath:)
     func notifyModelDownloaded(_ modelId: String, path: String) {
-        
-        if modelId == LocalIntelligenceSentiment.MODEL_ID {
-            let modelFile = URL(fileURLWithPath: path)
-            let vocabFile = modelFile.deletingLastPathComponent().appendingPathComponent("\(LocalIntelligenceSentiment.MODEL_ID).vocab.txt")
-            
-            modelLock.lock()
-            isModelReady = false
-            isModelLoading = true
-            loadError = nil
-            modelLock.unlock()
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                self?.loadOnnxModel(modelFile: modelFile, vocabFile: vocabFile)
-            }
+        guard modelId == model.id else { return }
+        model.load(path: path) { [weak self] in
+            self?.cache.removeAll()
+            self?.sendEvent(withName: "onModelReady", body: ["modelId": modelId])
         }
     }
 
     @objc(getModelStatus:withRejecter:)
     func getModelStatus(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        modelLock.lock()
-        defer { modelLock.unlock() }
-        var result: [String: Any] = [
-            "status": isModelReady ? "ready" : "not_ready",
-            "modelId": LocalIntelligenceSentiment.MODEL_ID,
-            "isModelReady": isModelReady,
-            "isModelLoading": isModelLoading
-        ]
-        result["error"] = loadError
         do {
-            let jsonData = try JSONSerialization.data(withJSONObject: result)
-            resolve(String(decoding: jsonData, as: UTF8.self))
+            resolve(try model.statusJSON())
         } catch {
             reject("STATUS_ERROR", "Failed to get model status", error)
-        }
-    }
-
-    private func loadOnnxModel(modelFile: URL, vocabFile: URL) {
-        modelLock.lock()
-        defer {
-            isModelLoading = false
-            modelLock.unlock()
-        }
-        
-        do {
-            // Load tokenizer first
-            tokenizer = try WordPieceTokenizer(vocabFile: vocabFile)
-            
-            // Initialize ONNX Runtime environment
-            ortEnv = try ORTEnv(loggingLevel: .warning)
-            
-            // Create session options
-            let sessionOptions = try ORTSessionOptions()
-            try sessionOptions.setGraphOptimizationLevel(.all)
-            
-            // Create session
-            ortSession = try ORTSession(env: ortEnv!, modelPath: modelFile.path, sessionOptions: sessionOptions)
-            
-            cacheQueue.sync(flags: .barrier) { self.cache.removeAll() }
-            isModelReady = true
-            
-            // Emit model ready event
-            DispatchQueue.main.async { [weak self] in
-                self?.sendEvent(withName: "onModelReady", body: [
-                    "modelId": LocalIntelligenceSentiment.MODEL_ID
-                ])
-            }
-        } catch {
-            loadError = error.localizedDescription
-            print("[Sentiment] ERROR loading model: \(error.localizedDescription)")
-            tokenizer = nil
-            ortSession = nil
-            ortEnv = nil
-            isModelReady = false
         }
     }
 }

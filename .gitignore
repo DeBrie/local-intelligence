@@ -124,3 +124,7 @@ libs/*/lib/
 .kotlin/
 
 benchmarks/results/
+
+# Local Rust builds
+/rust/target/
+/.cargo-local/

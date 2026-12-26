@@ -12,6 +12,6 @@ Pod::Spec.new do |s|
   s.platforms    = { :ios => '15.0' }
   s.source       = { :git => package['repository']['url'], :tag => "v#{s.version}" }
   s.source_files = 'ios/**/*.{h,m,mm,swift}'
+  s.dependency 'local-intelligence-core'
   s.dependency 'React-Core'
-  s.dependency 'onnxruntime-objc', '~> 1.20.0'
 end

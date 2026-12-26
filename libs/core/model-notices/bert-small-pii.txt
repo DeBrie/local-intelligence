@@ -1,0 +1,10 @@
+BERT Small PII Detection
+Model by Gravitee.io, fine-tuned from prajjwal1/bert-small.
+Apache License 2.0. See the accompanying LICENSE.txt.
+
+https://huggingface.co/gravitee-io/bert-small-pii-detection/tree/31a8d0e7e2cbb8fc87f9bca6bf069d62c4760ad4
+
+Local Intelligence distributes a converted ONNX graph (model.onnx) with
+external weights (model.onnx.data), an unchanged WordPiece vocabulary
+and a label list grouping the BIO tags by entity type. No training examples
+are distributed.

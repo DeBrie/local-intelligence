@@ -17,6 +17,30 @@
     },
     {
       "path": "./libs/pii"
+    },
+    {
+      "path": "./libs/chat"
+    },
+    {
+      "path": "./libs/transcription"
+    },
+    {
+      "path": "./libs/ocr"
+    },
+    {
+      "path": "./libs/vision"
+    },
+    {
+      "path": "./libs/translation"
+    },
+    {
+      "path": "./libs/vector-store"
+    },
+    {
+      "path": "./libs/rag"
+    },
+    {
+      "path": "./libs/speech"
     }
   ]
 }

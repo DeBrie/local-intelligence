@@ -1,0 +1,19 @@
+PP-OCRv4, text detection and recognition
+
+Copyright in the upstream weights belongs to Baidu and/or the applicable
+PaddleOCR rights holders. Licensed under the Apache License, Version 2.0.
+See LICENSE.txt. RapidOCR distributes ONNX conversions of the official
+PaddleOCR models.
+https://github.com/PaddlePaddle/PaddleOCR
+https://github.com/RapidAI/RapidOCR/blob/7273a2a8f96ec140036b21888f7256e4d035078f/python/MODEL_LICENSES.md
+https://github.com/RapidAI/RapidOCR/blob/7273a2a8f96ec140036b21888f7256e4d035078f/python/rapidocr/default_models.yaml
+
+Local Intelligence extracted the following files from rapidocr-onnxruntime
+1.4.4 and renamed them without changing their contents.
+https://pypi.org/project/rapidocr-onnxruntime/1.4.4/
+
+ch_PP-OCRv4_det_infer.onnx -> det.onnx
+ch_PP-OCRv4_rec_infer.onnx -> rec.onnx
+
+The recognizer uses its embedded character list. No separate dictionaries,
+fonts, samples or runtime code are included.
