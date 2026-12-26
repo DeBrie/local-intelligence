@@ -10,10 +10,65 @@ permissions:
   contents: read
 
 jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            rid: linux-x64
+            suffix: so
+          - os: macos-15
+            rid: osx-arm64
+            suffix: dylib
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test the Rust SDK
+        working-directory: rust
+        run: cargo test --locked -p local-intelligence-sdk --features full -p local-intelligence-tokenizer -p local-intelligence-retrieval -p local-intelligence
+      - name: Package native library and test C++ and C# clients
+        env:
+          RID: ${{ matrix.rid }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          cargo build --manifest-path rust/sdk/Cargo.toml --locked --release --features full,ffi
+          mkdir -p package/native
+          cp rust/target/release/liblocal_intelligence_sdk.$SUFFIX package/native/
+          cp -R sdks/cpp/include package/
+          cp LICENSE rust/sdk/PHONEME-NOTICES.txt package/
+          sed 's|/../../rust/target/debug/native|/native|' sdks/cpp/CMakeLists.txt > package/CMakeLists.txt
+          c++ -std=c++17 -Ipackage/include sdks/tests/smoke.cpp -Lpackage/native -llocal_intelligence_sdk -Wl,-rpath,"$PWD/package/native" -o smoke
+          echo '{"op":"device"}' | ./smoke | grep cpuThreads
+          dotnet build sdks/tests/dotnet -c Release -p:NativeDir="$PWD/package/native"
+          echo '{"op":"device"}' | dotnet sdks/tests/dotnet/bin/Release/net10.0/Smoke.dll | grep cpuThreads
+          tar -czf "local-intelligence-cpp-$RID.tar.gz" -C package .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpp-${{ matrix.rid }}
+          path: local-intelligence-cpp-*.tar.gz
+      - name: Build Python wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          manylinux: auto
+          args: --manifest-path rust/sdk/Cargo.toml --release --locked --out wheels
+      - name: Check and import the wheel
+        run: |
+          python -m pip install twine wheels/*.whl
+          python -m twine check wheels/*.whl
+          python -c 'import json,local_intelligence_sdk as sdk; assert json.loads(sdk.execute(json.dumps(dict(op="device"))))["cpuThreads"] > 0'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-${{ matrix.rid }}
+          path: wheels/*.whl
   nuget:
-    permissions:
-      contents: read
-      actions: read
+    needs: native
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +77,6 @@ jobs:
           dotnet-version: '10.0.x'
       - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 52012742211
           pattern: cpp-*
           merge-multiple: true
       - name: Build and verify both runtimes in one package
