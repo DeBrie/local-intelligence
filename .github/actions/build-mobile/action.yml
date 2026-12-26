@@ -17,6 +17,9 @@ runs:
         java-version: '17'
     - if: inputs.platform != 'ios'
       uses: android-actions/setup-android@v3
+      with:
+        # The Android SDK repository no longer ships the legacy "tools" package.
+        packages: platform-tools
     - if: inputs.platform != 'ios'
       shell: bash
       run: |
