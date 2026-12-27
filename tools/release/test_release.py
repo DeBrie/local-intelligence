@@ -81,3 +81,26 @@ class ReleaseTests(unittest.TestCase):
             path.write_bytes(b"changed")
             with self.assertRaises(ValueError):
                 validate(root, "1.2.3")
+
+    def test_crates_dispatch_only_accepts_verified_release_source(self):
+        from crates_source import source
+        repo = {"full_name": "DeBrie/local-intelligence"}
+        release = dict(draft=False, prerelease=False, tag_name="1.2.3")
+        run = dict(event="workflow_run", path=".github/workflows/sdk-publish.yml",
+                   head_repository=repo, head_branch="main", head_sha="tested")
+        jobs = {"jobs": [{"name": "release", "conclusion": "success"}]}
+        ci = {"workflow_runs": [dict(head_repository=repo, head_sha="tested")]}
+        with patch("crates_source.check", return_value="1.2.3"), \
+                patch("crates_source.git", return_value="tested") as git, patch("crates_source.api") as api:
+            api.side_effect = [release, run, jobs, ci]
+            self.assertEqual(source("42"), "tested")
+            git.assert_any_call("rev-parse", "refs/tags/1.2.3^")
+            git.assert_any_call("merge-base", "--is-ancestor", "tested", "HEAD")
+            with self.assertRaises(ValueError):
+                source("../42")
+            for values in [[dict(release, draft=True)], [release, dict(run, event="workflow_dispatch")],
+                           [release, dict(run, head_sha="unverified")], [release, dict(run, head_branch="dev")],
+                           [release, run, {"jobs": []}], [release, run, jobs, {"workflow_runs": []}]]:
+                api.side_effect = values
+                with self.assertRaises(ValueError):
+                    source("42")

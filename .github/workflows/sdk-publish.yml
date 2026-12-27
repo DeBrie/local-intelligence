@@ -5,6 +5,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      crates_run:
+        description: 'Publish crates for this successful SDK release run ID on main. Leave blank to rehearse.'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -15,6 +20,7 @@ concurrency:
 
 jobs:
   plan:
+    if: "!inputs.crates_run"
     uses: ./.github/workflows/release.yml
     with:
       train: sdk
@@ -169,9 +175,43 @@ jobs:
           path: packs
       - run: python3 tools/release/registry.py npm sdk packs
 
-  crates:
+  # crates.io rejects workflow_run tokens. Dispatch only after the GitHub
+  # release is public, then independently verify the source before requesting OIDC.
+  dispatch-crates:
     needs: [plan, release]
     if: needs.plan.outputs.live == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run sdk-publish.yml --repo "$GITHUB_REPOSITORY" --ref main -f crates_run="$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  crates-source:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.crates_run != '' &&
+      github.repository == 'DeBrie/local-intelligence' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: source
+        run: python3 tools/release/crates_source.py "$RELEASE_RUN" >> "$GITHUB_OUTPUT"
+        env:
+          RELEASE_RUN: ${{ inputs.crates_run }}
+          GH_TOKEN: ${{ github.token }}
+
+  crates:
+    needs: crates-source
+    if: needs.crates-source.outputs.sha != ''
     environment: publish
     runs-on: ubuntu-latest
     permissions:
@@ -180,10 +220,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ needs.crates-source.outputs.sha }}
           persist-credentials: false
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1
         id: auth
-      - run: python3 tools/release/registry.py crates sdk .
+      # The source checkout can predate the dispatch commit.
+      - run: GITHUB_SHA="$(git rev-parse HEAD)" python3 tools/release/registry.py crates sdk .
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
