@@ -37,12 +37,14 @@ The [cross-platform tests](sdks/tests/README.md) run the same requests through e
 
 ## Getting started
 
+The Node.js commands below use the verified SDK 0.2.1 download. If npm lists an older version of React Native Core, use the [0.4.0 tarballs](https://github.com/DeBrie/local-intelligence/releases/tag/v0.4.0) with `npm install <tarball-url>`.
+
 ### Ask a question with one command
 
 On macOS or Linux with Node.js 22+, try a two-page agreement and get a quote from page 2. The temporary SQLite index is removed after the command finishes. No models or API keys are needed.
 
 ```sh
-npx --yes @local-intelligence/sdk@0.2.1 demo
+npx --yes https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz demo
 ```
 
 [Strict answers](rust/retrieval/README.md#strict-answers-with-verbatim-citations) use `answerMode: "strict"` to return a verbatim quote or `no_match`. Check the quote against the question. Matching terms alone cannot establish that a passage supports a conclusion.
@@ -50,7 +52,7 @@ npx --yes @local-intelligence/sdk@0.2.1 demo
 To prepare OCR, PII masking and semantic search (153 MB), run either command below. Both verify the same files. See [model setup](sdks/MODELS.md) for offline checks and individual downloads.
 
 ```sh
-npx --yes @local-intelligence/sdk@0.2.1 setup documents --root ./models
+npx --yes https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz setup documents --root ./models
 uvx --from 'local-intelligence-sdk[onnx]==0.2.1' local-intelligence setup documents --root ./models
 ```
 
@@ -62,7 +64,7 @@ On macOS arm64 or Linux x64, start in an empty project with a Python virtual env
 
 ```sh
 python3 -m pip install local-intelligence-sdk
-npm install @local-intelligence/sdk
+npm install https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 
 python3 - <<'PYTHON'
 import json
@@ -104,7 +106,7 @@ The [shared model manager](sdks/MODELS.md) can list, install and verify models, 
 Download just the English-to-Spanish model (about 116 MB).
 
 ```sh
-npx --yes @local-intelligence/sdk@0.2.1 setup translate --root ./models
+npx --yes https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz setup translate --root ./models
 ```
 
 Mobile builds include ONNX Runtime. For Python, install `python3 -m pip install 'local-intelligence-sdk[onnx]'` to discover the runtime automatically. Other desktop clients use `ORT_DYLIB_PATH` pointing to an ONNX Runtime shared library supporting API 20.

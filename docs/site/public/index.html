@@ -181,11 +181,11 @@
             </p>
             <p id="requirements"></p>
             <p class="note">
-              These examples target SDK 0.2.1 and React Native Core 0.4.0. Check
+              Node.js and React Native install from
               <a href="https://github.com/DeBrie/local-intelligence/releases"
-                >release availability</a
-              >
-              before installing.
+                >GitHub Releases</a
+              >. Python installs from PyPI. These examples use SDK 0.2.1 and
+              React Native Core 0.4.0.
             </p>
             <a
               class="external"
@@ -247,7 +247,7 @@
             </p>
             <pre
               tabindex="0"
-            ><code>npx --yes @local-intelligence/sdk@0.2.1 demo</code></pre>
+            ><code>npx --yes https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz demo</code></pre>
             <p>
               Install OCR, PII detection and embedding models into a directory
               your application controls. The installer verifies the downloaded
@@ -255,7 +255,7 @@
             </p>
             <pre
               tabindex="0"
-            ><code>npx --yes @local-intelligence/sdk@0.2.1 setup documents --root ./models</code></pre>
+            ><code>npx --yes https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz setup documents --root ./models</code></pre>
             <p>
               Keep this directory for inference. On mobile, copy it to
               persistent app storage. To verify the installed files offline, run

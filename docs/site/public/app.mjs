@@ -91,7 +91,7 @@ $('pages').addEventListener('submit', (event) => {
 
 const quickstarts = {
   node: {
-    install: 'npm install @local-intelligence/sdk@0.2.1',
+    install: 'npm install https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz',
     requirements:
       'Use Node.js 22+ on macOS or Linux. In a new project, save this example as guide.cjs and run node guide.cjs.',
     file: 'guide.cjs',
@@ -133,7 +133,7 @@ result = call(op="rag.answer", answerMode="strict",
 print(result["answer"], result["sources"])`,
   },
   mobile: {
-    install: 'npm install @local-intelligence/core@0.4.0',
+    install: 'npm install https://github.com/DeBrie/local-intelligence/releases/download/v0.4.0/local-intelligence-core-0.4.0.tgz',
     requirements:
       'Use React Native 0.76+ with the New Architecture. For iOS, run pod install in ios. Rebuild your app, then call searchGuide with an absolute SQLite path in app storage.',
     file: 'guide.ts',
