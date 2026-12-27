@@ -1,5 +1,7 @@
 export {
   DEFAULT_MODELS,
+  models,
+  verifyCachedModel,
   prepareDefaultModel,
   initialize,
   executeLocal,
@@ -52,6 +54,9 @@ export { createFeatureModel, validateIntraOpNumThreads } from './featureModel';
 export * from './vectorIndex';
 export type {
   KokoroVoice,
+  ModelInfoEntry,
+  ManagedModel,
+  ModelAction,
   ModelLocation,
   Request as LocalRequest,
   Responses as LocalResponses,

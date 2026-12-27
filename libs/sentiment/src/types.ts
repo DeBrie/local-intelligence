@@ -19,8 +19,12 @@ export interface BatchSentimentResult {
 }
 
 export interface SentimentConfig {
+  /** App-owned shared SDK model directory. Defaults to the React Native cache. */
+  modelRoot?: string;
   /** ONNX Runtime intra-op threads (1–256). Omit to use automatic threading. */
   intraOpNumThreads?: number;
+  /** Download missing weights during initialize(). Defaults to false. */
+  autoDownload?: boolean;
   minConfidence?: number;
   defaultLabel?: SentimentLabel;
   enableCaching?: boolean;

@@ -31,6 +31,25 @@ With ML types enabled, initialization starts the model download by default. To c
 
 Offsets are UTF-16 indices, with an exclusive end. The ML path rejects inputs above 510 WordPiece tokens to avoid returning a partially scanned result. Split long inputs at sentence boundaries and review results before relying on redaction. Detection can miss sensitive data. Results also include the original text.
 
+### Shared model management in source builds
+
+This checkout adds `prepareModel()` and `unloadModel()`. The published 0.3.0 API above remains available. Preparation reuses installed files, downloads missing weights and waits for the model to load. Releasing the session keeps the files on disk.
+
+```ts
+import * as pii from '@local-intelligence/pii';
+
+await pii.prepareModel();
+try {
+  const result = await pii.redact('Contact Jane at jane@example.com');
+  console.log(result.redactedText);
+} finally {
+  await pii.unloadModel();
+  pii.cleanup();
+}
+```
+
+Pass `{ autoDownload: false }` to `prepareModel` for offline-only use. Supply `modelRoot` to reuse a [verified SDK folder](https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md#pii-and-sentiment-in-react-native). The optional second argument receives download progress from 0 to 100 for the React Native cache.
+
 ### ONNX Runtime threading
 
 Android and iOS select the intra-op thread count automatically. To set a fixed count for this model, call `await initialize({ intraOpNumThreads: 2 })`. Use an integer from 1 to 256. The setting applies to each new session, including reloads. Once the model is ready, `(await getModelStatus()).intraOpNumThreads` reports the override or `undefined` for automatic mode.

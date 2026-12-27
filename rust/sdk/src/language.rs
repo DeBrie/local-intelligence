@@ -8,8 +8,10 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{collections::HashMap, fs, path::Path, sync::LazyLock, time::Duration};
 
-static EMBEDDINGS: LazyLock<SessionCache<MiniLm, Option<u32>>> = LazyLock::new(Default::default);
-static TRANSLATIONS: LazyLock<SessionCache<Marian, Option<u32>>> = LazyLock::new(Default::default);
+pub(super) static EMBEDDINGS: LazyLock<SessionCache<MiniLm, Option<u32>>> =
+    LazyLock::new(Default::default);
+pub(super) static TRANSLATIONS: LazyLock<SessionCache<Marian, Option<u32>>> =
+    LazyLock::new(Default::default);
 
 pub fn unload() -> bool {
     EMBEDDINGS.unload_if_idle(Duration::ZERO) | TRANSLATIONS.unload_if_idle(Duration::ZERO)
@@ -70,13 +72,13 @@ fn row(values: Vec<i64>) -> Result<Tensor<i64>, Error> {
     Tensor::from_array(([1usize, values.len()], values)).map_err(engine)
 }
 
-struct MiniLm {
+pub(super) struct MiniLm {
     tokenizer: WordPieceTokenizer,
     model: Session,
 }
 
 impl MiniLm {
-    fn load(dir: &Path, threads: Option<u32>) -> Result<Self, Error> {
+    pub(super) fn load(dir: &Path, threads: Option<u32>) -> Result<Self, Error> {
         Ok(Self {
             tokenizer: WordPieceTokenizer::from_file(dir.join("vocab.txt"))?,
             model: session_with_threads(&dir.join("model_quantized.onnx"), threads)?,
@@ -142,7 +144,7 @@ struct MarianConfig {
     vocab_size: usize,
 }
 
-struct Marian {
+pub(super) struct Marian {
     config: MarianConfig,
     source: SentencePieceProcessor,
     target: SentencePieceProcessor,
@@ -153,7 +155,7 @@ struct Marian {
 }
 
 impl Marian {
-    fn load(dir: &Path, threads: Option<u32>) -> Result<Self, Error> {
+    pub(super) fn load(dir: &Path, threads: Option<u32>) -> Result<Self, Error> {
         let config: MarianConfig =
             serde_json::from_slice(&fs::read(dir.join("config.json")).map_err(engine)?)
                 .map_err(engine)?;

@@ -13,6 +13,13 @@ object LocalIntelligence {
     @Throws(SdkException::class)
     fun execute(request: String): String = executeNative(request)
 
+    /** List packages, or manage one by operation or ID in an app-owned directory. */
+    @JvmStatic
+    @JvmOverloads
+    @Throws(SdkException::class, org.json.JSONException::class)
+    fun models(action: String, modelId: String = "", modelRoot: String = ""): Any =
+        execute(JSONObject().put("op", "model.$action").put("modelId", modelId).put("modelRoot", modelRoot))
+
     fun interface Listener {
         fun onDelta(delta: String): Boolean
     }

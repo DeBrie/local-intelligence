@@ -60,7 +60,7 @@ React Native feature packages use the [shared CDN defaults](../rust/sdk/src/defa
 
 ## Models and execution
 
-Initial setup can require downloads. Keep each graph, vocabulary and external weights together in a model-specific directory. The [mobile model helper](../libs/core/src/featureModel.ts) distinguishes downloaded assets from a loaded session. The shared SDK reads local files. BERT, embeddings, translation and chat each cache a session and accept one active request per engine. Switching models releases the old session. An unload request skips busy sessions. The vision and audio adapters release their sessions after inference.
+Initial setup can require downloads. Keep each graph, vocabulary and external weights together in a model-specific directory. The [mobile model helper](../libs/core/src/featureModel.ts) distinguishes downloaded assets from a loaded session. The [shared model manager](../sdks/MODELS.md) stages explicit downloads, checks sizes and SHA-256 digests, and only then exposes the completed directory. Inference reads local files. Native cache downloads from the default CDN use the same pinned checks before promotion. BERT, embeddings, translation and chat each cache a session and accept one active request per engine. Switching models releases the old session. An unload request skips busy sessions. The vision and audio adapters release their sessions after inference.
 
 The Rust inference baseline uses CPU execution. Mobile acceleration depends on the platform and engine. Check the linked [package guides](../README.md#new-react-native-packages) before selecting a model or language pack. An unsupported operation should fail locally without forwarding user data to another service.
 

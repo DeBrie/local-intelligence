@@ -6,6 +6,7 @@
 
 int main() {
     using local_intelligence::execute;
+    if (local_intelligence::models().find("pp-ocrv4") == std::string::npos) return 1;
     try {
         execute("invalid");
         return 1;

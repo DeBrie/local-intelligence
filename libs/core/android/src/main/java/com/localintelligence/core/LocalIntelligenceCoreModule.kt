@@ -252,6 +252,13 @@ class LocalIntelligenceCoreModule(reactContext: ReactApplicationContext) : React
                     }
                     fetch("$base/vocab.txt", File(dir, "$modelId.vocab.txt"), optional = modelId !in tokenizerModels)
                 }
+                // Check the staged bytes against the SDK's pinned catalog before promotion.
+                if (cfg.cdnBaseUrl.trimEnd('/') == "https://cdn.localintelligence.dev/models" &&
+                    (modelId in tokenizerModels || modelId in directoryModels || kokoro)) {
+                    executeRust(JSONObject().put("op", "model.verifyCache").put("modelId", modelId)
+                        .put("modelRoot", dir.absolutePath).toString(), null)
+                    ensureActive()
+                }
                 val dest = File(root, "$modelId.model")
                 synchronized(cacheLock) {
                     ensureActive()

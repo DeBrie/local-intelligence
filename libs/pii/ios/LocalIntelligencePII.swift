@@ -279,6 +279,13 @@ class LocalIntelligencePII: RCTEventEmitter {
         }
     }
 
+    @objc(unloadModel:withRejecter:)
+    func unloadModel(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        model.queue.async { [self] in
+            resolve(model.unload())
+        }
+    }
+
     @objc(getModelStatus:withRejecter:)
     func getModelStatus(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
         do {

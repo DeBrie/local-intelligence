@@ -33,7 +33,7 @@ The `mobile` target generates Swift and Kotlin source in `rust/target/debug/bind
 
 ## Offline models
 
-The SDK reads files supplied by the app. It never fetches a model. For the `onnx` feature, set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20. The [benchmark runner](../benchmarks/README.md) caches assets in `dist/benchmarks`. Each model has its own `<model ID>/<revision>/` directory with `vocab.txt`, `model.onnx` and `model.onnx.data`. Use a new revision or unload after replacing files in place.
+Inference reads local files. Only an explicit [model.download](../sdks/MODELS.md) request fetches a package. For the `onnx` feature, set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20. The [benchmark runner](../benchmarks/README.md) caches assets in `dist/benchmarks`. Each model has its own `<model ID>/<revision>/` directory with `vocab.txt`, `model.onnx` and `model.onnx.data`. Use a new revision or unload after replacing files in place.
 
 ```sh
 export ORT_DYLIB_PATH=/absolute/path/to/libonnxruntime.dylib
@@ -90,9 +90,9 @@ const result = JSON.parse(
 console.log(result);
 ```
 
-Swift calls `try execute(request: json)` and Kotlin calls `uniffi.local_intelligence_sdk.execute(json)`. Supply paths from trusted app configuration. A request can write or clear an index. Never forward a model response or untrusted document as a request.
+Swift calls `try execute(request: json)` and Kotlin calls `uniffi.local_intelligence_sdk.execute(json)`. Supply paths from trusted app configuration. A request can write or clear an index, download a package or delete its files. Never forward a model response or untrusted document as a request.
 
-For chat, generated RAG answers, OCR, vision, speech, transcription and translation, pass `modelRoot` to select the [installed defaults](../sdks/README.md#install-the-default-models) or pass an explicit `modelPath`. All bindings use [the same operation-to-model mapping](sdk/src/defaults.json). Supplying neither field for `rag.answer` keeps retrieval-only behaviour. The runtime never downloads files during inference.
+For embeddings, chat, generated RAG answers, OCR, vision, speech, transcription and translation, pass `modelRoot` to select the [installed defaults](../sdks/README.md#install-the-default-models) or pass an explicit `modelPath`. All bindings use [the same package inventory](sdk/src/catalog.json). Supplying neither field for `rag.answer` keeps retrieval-only behaviour. The runtime never downloads files during inference.
 
 | Operation                                                                                       | Inputs and behavior                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

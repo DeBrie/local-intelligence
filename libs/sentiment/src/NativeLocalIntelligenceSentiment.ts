@@ -14,6 +14,7 @@ export interface Spec extends TurboModule {
 
   clearCache(): Promise<boolean>;
 
+  unloadModel(): Promise<boolean>;
   getModelStatus(): Promise<string>;
   notifyModelDownloaded(modelId: string, path: string): void;
 

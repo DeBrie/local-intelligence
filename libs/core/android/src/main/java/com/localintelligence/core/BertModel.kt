@@ -83,7 +83,8 @@ class BertModel(
                 val loaded = try {
                     // The feature AAR supplies this library, only needed for inference.
                     System.loadLibrary("onnxruntime")
-                    val vocab = File(File(path).parent, "$modelId.vocab.txt")
+                    val graph = File(path)
+                    val vocab = File(graph.parent, if (graph.name == "model.onnx") "vocab.txt" else "$modelId.vocab.txt")
                     BertSession.loadWithThreads(path, vocab.absolutePath, intraOpNumThreads)
                 } catch (e: LinkageError) {
                     state.compareAndSet(request, State(error = e.message ?: "Native library unavailable"))
@@ -113,14 +114,15 @@ class BertModel(
     }
 
     @Synchronized
-    private fun unload() {
-        state.set(State())
+    fun unload(): Boolean {
+        val previous = state.getAndSet(State())
         session?.close()
         session = null
+        return previous.ready || previous.loading
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {}
-    override fun onLowMemory() = unload()
+    override fun onLowMemory() { unload() }
 
     override fun onTrimMemory(level: Int) {
         val idle = SystemClock.elapsedRealtime() - lastAccess

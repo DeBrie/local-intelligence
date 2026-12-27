@@ -23,6 +23,30 @@ public enum Client {
         return try JSONDecoder().decode(type, from: Data(result.utf8))
     }
 
+    public struct Package: Decodable, Sendable {
+        public let id, name, operation, format, platform, source: String
+        public let sizeBytes: Int
+        public let isDefault: Bool
+    }
+
+    public struct ModelStatus: Decodable, Sendable {
+        public let id, path, state: String
+        public let loaded, verified: Bool
+    }
+
+    public enum ModelAction: String, Sendable {
+        case status, download, verify, load, unload, delete
+    }
+
+    public static func models() throws -> [Package] {
+        try call(["op": "model.list"], as: [Package].self)
+    }
+
+    public static func models(_ action: ModelAction, modelId: String, modelRoot: String) throws -> ModelStatus {
+        try call(["op": "model." + action.rawValue, "modelId": modelId, "modelRoot": modelRoot],
+                 as: ModelStatus.self)
+    }
+
     public static func device() throws -> Device {
         try call(["op": "device"], as: Device.self)
     }

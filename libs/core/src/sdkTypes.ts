@@ -98,8 +98,40 @@ type AudioInput = OnnxOptions & ModelLocation & { language?: string };
 
 export type KokoroVoice = 'af_heart' | 'af_bella' | 'am_michael' | 'am_fenrir';
 
+export interface ModelInfoEntry {
+  id: string;
+  name: string;
+  operation: string;
+  sizeBytes: number;
+  format: 'onnx' | 'tflite';
+  platform: 'portable' | 'android';
+  source: 'cdn' | 'huggingface';
+  isDefault: boolean;
+}
+
+export type ModelAction =
+  | 'status'
+  | 'download'
+  | 'verify'
+  | 'load'
+  | 'unload'
+  | 'delete';
+export interface ManagedModel {
+  id: string;
+  path: string;
+  state: 'missing' | 'incomplete' | 'corrupt' | 'ready';
+  loaded: boolean;
+  verified: boolean;
+}
+
 export type Request =
-  | ({ op: 'embed'; modelPath: string; text: string } & OnnxOptions)
+  | { op: 'model.list' }
+  | {
+      op: `model.${ModelAction}` | 'model.verifyCache';
+      modelId: string;
+      modelRoot: string;
+    }
+  | ({ op: 'embed'; text: string } & ModelLocation & OnnxOptions)
   | ({
       op: 'translate';
       text: string;
@@ -145,7 +177,10 @@ export type Request =
   | ({ op: 'rag.retrieve' } & Question)
   | ({ op: 'rag.answer' } & Question & Partial<Generate>);
 
-export interface Responses {
+export interface Responses
+  extends Record<`model.${ModelAction}`, ManagedModel> {
+  'model.list': ModelInfoEntry[];
+  'model.verifyCache': boolean;
   embed: number[];
   translate: string;
   'vision.classify': ImageLabel[];

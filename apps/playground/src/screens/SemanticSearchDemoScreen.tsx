@@ -1,3 +1,4 @@
+import { Demo, s } from '../demos/ui';
 import React, { useState } from 'react';
 import {
     View,
@@ -179,19 +180,13 @@ export function SemanticSearchDemoScreen() {
     };
 
     const getSimilarityColor = (similarity: number): string => {
-        if (similarity >= 0.7) return '#4CAF50';
-        if (similarity >= 0.4) return '#FF9800';
-        return '#F44336';
+        if (similarity >= 0.7) return '#17725b';
+        if (similarity >= 0.4) return '#935400';
+        return '#b13545';
     };
 
     return (
-        <ScrollView style={styles.container}>
-            <View style={styles.header}>
-                <Text style={styles.title}>Semantic Search</Text>
-                <Text style={styles.subtitle}>
-                    Vector embeddings with NLEmbedding (iOS) / TFLite (Android)
-                </Text>
-            </View>
+        <Demo icon="search" model="Semantic search" detail="Apple NLEmbedding on iOS · MiniLM on Android">
 
             {/* Status */}
             <View style={styles.statusCard}>
@@ -200,7 +195,7 @@ export function SemanticSearchDemoScreen() {
                     <View
                         style={[
                             styles.statusBadge,
-                            { backgroundColor: isInitialized ? '#4CAF50' : '#FF9800' },
+                            { backgroundColor: isInitialized ? '#17725b' : '#935400' },
                         ]}
                     >
                         <Text style={styles.statusBadgeText}>
@@ -215,7 +210,7 @@ export function SemanticSearchDemoScreen() {
                             <View
                                 style={[
                                     styles.statusBadge,
-                                    { backgroundColor: modelStatus === 'ready' ? '#4CAF50' : '#FF9800' },
+                                    { backgroundColor: modelStatus === 'ready' ? '#17725b' : '#935400' },
                                 ]}
                             >
                                 <Text style={styles.statusBadgeText}>
@@ -321,7 +316,7 @@ export function SemanticSearchDemoScreen() {
 
             {isLoading && (
                 <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color="#2196F3" />
+                    <ActivityIndicator size="large" color="#5146cf" />
                     <Text style={styles.loadingText}>Processing...</Text>
                 </View>
             )}
@@ -376,40 +371,12 @@ export function SemanticSearchDemoScreen() {
             )}
 
             <View style={styles.footer} />
-        </ScrollView>
+        </Demo>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F5F5F5',
-    },
-    header: {
-        padding: 20,
-        backgroundColor: '#2196F3',
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: '#FFF',
-    },
-    subtitle: {
-        fontSize: 14,
-        color: 'rgba(255,255,255,0.8)',
-        marginTop: 4,
-    },
-    statusCard: {
-        backgroundColor: '#FFF',
-        margin: 16,
-        padding: 16,
-        borderRadius: 12,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-    },
+    statusCard: s.card,
     statusRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -424,7 +391,7 @@ const styles = StyleSheet.create({
     statusValue: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#2196F3',
+        color: '#5146cf',
     },
     statusBadge: {
         paddingHorizontal: 12,
@@ -436,22 +403,9 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         fontSize: 12,
     },
-    section: {
-        marginHorizontal: 16,
-        marginBottom: 16,
-    },
-    sectionTitle: {
-        fontSize: 18,
-        fontWeight: '600',
-        color: '#333',
-        marginBottom: 12,
-    },
-    documentsPreview: {
-        backgroundColor: '#FFF',
-        padding: 16,
-        borderRadius: 12,
-        marginBottom: 12,
-    },
+    section: { gap: 10 },
+    sectionTitle: s.label,
+    documentsPreview: s.card,
     documentPreview: {
         fontSize: 14,
         color: '#666',
@@ -463,62 +417,23 @@ const styles = StyleSheet.create({
         color: '#999',
         textAlign: 'center',
     },
-    sampleButton: {
-        backgroundColor: '#E3F2FD',
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 20,
-        marginRight: 8,
-    },
-    sampleButtonText: {
-        color: '#1976D2',
-        fontWeight: '500',
-    },
-    textInput: {
-        backgroundColor: '#FFF',
-        borderRadius: 12,
-        padding: 16,
-        fontSize: 16,
-        color: '#333',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-    },
-    buttonContainer: {
-        marginHorizontal: 16,
-        marginBottom: 16,
-    },
-    buttonRow: {
-        flexDirection: 'row',
-        marginHorizontal: 16,
-        marginBottom: 16,
-        gap: 12,
-    },
-    button: {
-        flex: 1,
-        paddingVertical: 14,
-        borderRadius: 12,
-        alignItems: 'center',
-    },
+    sampleButton: { ...s.chip, marginRight: 8 },
+    sampleButtonText: s.link,
+    textInput: { ...s.field, borderWidth: 1, borderColor: "#e1e3ee", backgroundColor:"#fff" },
+    buttonContainer: {gap: 10},
+    buttonRow: {flexDirection:"row", gap:10, flexWrap:"wrap"},
+    button: {...s.button, flex: 1, minWidth: 90, paddingHorizontal: 8},
     initButton: {
-        backgroundColor: '#2196F3',
+        backgroundColor: '#5146cf',
     },
     indexButton: {
-        backgroundColor: '#4CAF50',
+        backgroundColor: '#17725b',
     },
-    searchButton: {
-        backgroundColor: '#2196F3',
-    },
+    searchButton: {backgroundColor:s.button.backgroundColor},
     clearButton: {
-        backgroundColor: '#607D8B',
+        backgroundColor: '#514e71',
     },
-    buttonText: {
-        color: '#FFF',
-        fontSize: 16,
-        fontWeight: '600',
-    },
+    buttonText: {...s.buttonText, textAlign:"center"},
     loadingContainer: {
         alignItems: 'center',
         padding: 20,
@@ -534,22 +449,12 @@ const styles = StyleSheet.create({
         padding: 16,
         borderRadius: 12,
         borderLeftWidth: 4,
-        borderLeftColor: '#F44336',
+        borderLeftColor: '#b13545',
     },
     errorText: {
         color: '#C62828',
     },
-    resultCard: {
-        backgroundColor: '#FFF',
-        padding: 16,
-        borderRadius: 12,
-        marginBottom: 12,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-    },
+    resultCard: {...s.card, marginBottom: 8, gap: 6},
     resultHeader: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -558,7 +463,7 @@ const styles = StyleSheet.create({
     resultRank: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: '#2196F3',
+        color: '#5146cf',
         marginRight: 12,
     },
     similarityBadge: {

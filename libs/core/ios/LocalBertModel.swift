@@ -77,8 +77,9 @@ public final class LocalBertModel {
             lock.unlock()
             guard current else { return }
             session = nil
-            let vocab = URL(fileURLWithPath: path).deletingLastPathComponent()
-                .appendingPathComponent("\(id).vocab.txt")
+            let graph = URL(fileURLWithPath: path)
+            let vocab = graph.deletingLastPathComponent()
+                .appendingPathComponent(graph.lastPathComponent == "model.onnx" ? "vocab.txt" : "\(id).vocab.txt")
             let result = Result {
                 try BertSession.loadWithThreads(modelPath: path, vocabPath: vocab.path,
                                                 intraOpNumThreads: requestedThreads)
@@ -103,6 +104,20 @@ public final class LocalBertModel {
                 lock.unlock()
             }
         }
+    }
+
+    /// Release on the inference queue, after any in-flight use of the session.
+    public func unload() -> Bool {
+        dispatchPrecondition(condition: .onQueue(queue))
+        lock.lock()
+        defer { lock.unlock() }
+        let released = ready || loading
+        generation += 1
+        ready = false
+        loading = false
+        loadError = nil
+        session = nil
+        return released
     }
 
     public func currentSession() -> BertSession? {

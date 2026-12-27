@@ -52,6 +52,9 @@ public static class Client
         }
     }
 
+    public static JsonElement Models(string action = "list", string modelId = "", string modelRoot = "") =>
+        Call<JsonElement>(new { op = "model." + action, modelId, modelRoot });
+
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
 
     public static T? Call<T>(object request, Func<string, bool>? onDelta = null) =>

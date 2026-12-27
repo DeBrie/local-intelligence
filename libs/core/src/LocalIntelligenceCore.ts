@@ -1,4 +1,12 @@
-import type { ModelLocation, Request, Responses } from './sdkTypes';
+import { hasManagedSession, releaseSessions } from './featureSessions';
+import type {
+  ModelInfoEntry,
+  ManagedModel,
+  ModelAction,
+  ModelLocation,
+  Request,
+  Responses,
+} from './sdkTypes';
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import type {
   CoreConfig,
@@ -79,13 +87,27 @@ function getEventEmitter(): NativeEventEmitter {
   return eventEmitter;
 }
 
-/** Local paths are supplied by the app. No network or download initialization. */
+/** Supply trusted app paths. Inference is offline. Only model.download requests use the network. */
 export async function executeLocal<R extends Request>(
   request: R,
 ): Promise<Responses[R['op']]> {
-  return JSON.parse(
+  if (
+    (request.op === 'model.delete' || request.op === 'model.unload') &&
+    hasManagedSession(request.modelRoot)
+  ) {
+    // Resolve operation aliases (e.g. "pii") to the catalog ID.
+    const { id } = await executeLocal({
+      op: 'model.status',
+      modelId: request.modelId,
+      modelRoot: request.modelRoot,
+    });
+    await releaseSessions({ id, root: request.modelRoot });
+  }
+  const result = JSON.parse(
     await LocalIntelligenceCoreModule.executeLocal(JSON.stringify(request), ''),
   );
+  if (request.op === 'unload') return (await releaseSessions()) || result;
+  return result;
 }
 
 let streamId = 0;
@@ -381,12 +403,14 @@ export async function deleteModel(modelId: string): Promise<boolean> {
   validateModelId(modelId);
   ensureInitialized();
   if (downloads.has(modelId)) await cancelDownload(modelId);
+  await releaseSessions({ id: modelId });
   return LocalIntelligenceCoreModule.deleteModel(modelId);
 }
 
 export async function clearModelCache(): Promise<void> {
   ensureInitialized();
   await Promise.all([...downloads.keys()].map(cancelDownload));
+  await releaseSessions({});
   await LocalIntelligenceCoreModule.clearModelCache();
 }
 
@@ -573,4 +597,45 @@ function ensureInitialized(): void {
       '@local-intelligence/core is not initialized. Call initialize() first.',
     );
   }
+}
+
+/** Only download accesses the network. The root must be a trusted application directory. */
+export function models(action: 'list'): Promise<ModelInfoEntry[]>;
+export function models(
+  action: ModelAction,
+  modelId: string,
+  modelRoot: string,
+): Promise<ManagedModel>;
+export function models(
+  action: ModelAction | 'list',
+  modelId = '',
+  modelRoot = '',
+) {
+  if (action === 'list') return executeLocal({ op: 'model.list' });
+  return executeLocal({ op: `model.${action}` as const, modelId, modelRoot });
+}
+
+/** Verify an existing native cache entry without replacing files or using the network. */
+export async function verifyCachedModel(modelId: string): Promise<boolean> {
+  const status = await getModelStatus(modelId);
+  if (status.state !== 'ready') {
+    throw new LocalIntelligenceError(
+      'Model is not installed',
+      'MODEL_NOT_FOUND',
+    );
+  }
+  const suffix = '/' + modelId + '.model';
+  const directory = status.path.endsWith(suffix)
+    ? status.path
+    : status.path.slice(0, status.path.lastIndexOf('/'));
+  if (!directory.endsWith(suffix)) {
+    throw new Error(
+      'Verification needs a complete downloaded package. Re-download this legacy or bundled model.',
+    );
+  }
+  return executeLocal({
+    op: 'model.verifyCache',
+    modelId,
+    modelRoot: directory,
+  });
 }

@@ -6,7 +6,8 @@ import { extractText } from '@local-intelligence/ocr';
 import { demos } from './index';
 import { Samples } from './ui';
 import { ChatDemo, TranslationDemo } from './Language';
-import { OcrDemo } from './Media';
+import { Rag } from '@local-intelligence/rag';
+import { OcrDemo, TicketDemo } from './Media';
 import { VectorDemo } from './Retrieval';
 
 jest.mock('@react-navigation/elements', () => ({ useHeaderHeight: () => 56 }));
@@ -26,7 +27,7 @@ jest.mock('@local-intelligence/vision', () => ({}));
 jest.mock('@local-intelligence/speech', () => ({}));
 jest.mock('@local-intelligence/transcription', () => ({}));
 jest.mock('@local-intelligence/vector-store', () => ({}));
-jest.mock('@local-intelligence/rag', () => ({}));
+jest.mock('@local-intelligence/rag', () => ({ Rag: jest.fn() }));
 
 it.each(demos)(
   'opens $title without starting inference',
@@ -95,4 +96,34 @@ it('rejects a zero query before opening SQLite', async () => {
   );
   fireEvent.press(view.getByText('Search vectors'));
   expect(await view.findByText(/at least one above zero/)).toBeTruthy();
+});
+
+it('indexes only recognized ticket text and closes the temporary index', async () => {
+  jest
+    .mocked(extractText)
+    .mockResolvedValueOnce({ text: 'Platform 6', lines: [] });
+  const ticket = {
+    initialize: jest.fn(),
+    index: jest.fn(),
+    close: jest.fn(),
+    answer: jest.fn().mockResolvedValue({
+      answer: '[1] Platform 6',
+      sources: [{ id: 'ticket.png' }],
+    }),
+  };
+  jest.mocked(Rag).mockImplementationOnce(() => ticket as unknown as Rag);
+  const view = render(
+    <Samples.Provider value="/demo">
+      <TicketDemo />
+    </Samples.Provider>,
+  );
+  fireEvent.press(view.getByText('Read ticket'));
+  fireEvent.press(await view.findByText('Find a passage'));
+  expect(await view.findByText('[1] Platform 6')).toBeTruthy();
+  expect(Rag).toHaveBeenCalledWith({ databasePath: ':memory:' });
+  expect(ticket.index).toHaveBeenCalledWith({
+    id: 'ticket.png',
+    text: 'Platform 6',
+  });
+  expect(ticket.close).toHaveBeenCalledTimes(1);
 });

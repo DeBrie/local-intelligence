@@ -100,12 +100,14 @@ export function Input({
   onChange,
   busy,
   choices = [],
+  maxLength = 1000,
 }: {
   label: string;
   value: string;
   onChange: (text: string) => void;
   busy: boolean;
   choices?: [string, string][];
+  maxLength?: number | null;
 }) {
   return (
     <Panel title={label}>
@@ -116,7 +118,7 @@ export function Input({
         value={value}
         onChangeText={onChange}
         style={s.field}
-        maxLength={1000}
+        maxLength={maxLength ?? undefined}
       />
       {choices.length > 0 && (
         <View style={s.chips}>

@@ -1,14 +1,16 @@
 import assert = require('node:assert/strict');
 import { readFileSync } from 'node:fs';
-import { execute, stream, type Request } from '../typescript';
+import { execute, models, stream, type Request } from '../typescript';
 
 assert.ok(execute({ op: 'device' }).cpuThreads > 0);
-if (false) {
+assert.ok(models('list').some((entry) => entry.operation === 'chat'));
+function checkRequestTypes() {
   // @ts-expect-error a tokenizer always needs a vocabulary
   execute({ op: 'tokenize', text: 'Hello' });
   // @ts-expect-error a device request does not return tokens
-  execute({ op: 'device' }).inputIds;
+  void execute({ op: 'device' }).inputIds;
 }
+void checkRequestTypes;
 
 for (const line of readFileSync(0, 'utf8').trim().split('\n')) {
   const request: Request = JSON.parse(line);
@@ -16,9 +18,15 @@ for (const line of readFileSync(0, 'utf8').trim().split('\n')) {
     (request.op === 'chat' || request.op === 'rag.answer') &&
     (request.modelPath || request.modelRoot)
   ) {
-    const generation = request.modelRoot
-      ? { ...request, modelRoot: request.modelRoot, modelPath: undefined }
-      : { ...request, modelPath: request.modelPath!, modelRoot: undefined };
+    const path = request.modelPath;
+    assert.ok(path || request.modelRoot);
+    const generation = path
+      ? { ...request, modelPath: path, modelRoot: undefined }
+      : {
+          ...request,
+          modelRoot: request.modelRoot ?? '',
+          modelPath: undefined,
+        };
     let text = '';
     const result = stream(generation, (part) => {
       text += part;

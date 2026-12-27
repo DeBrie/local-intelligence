@@ -33,6 +33,8 @@ jobs:
           print(f"ORT_DYLIB_PATH={library}")
           PY
           python3 sdks/models/fetch.py --defaults
+      - name: Verify, load and release the seven default models
+        run: cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features full --lib models::tests::lifecycle -- --ignored --exact
       - name: Compare host SDKs against Rust
         run: sdks/tests/run.sh --parity --cdn-models --clients rust python typescript cpp csharp
       - uses: actions/upload-artifact@v4

@@ -19,6 +19,7 @@ mod audio;
 mod ffi;
 #[cfg(feature = "language")]
 mod language;
+pub mod models;
 #[cfg(feature = "audio")]
 mod phonemes;
 #[cfg(feature = "portable-chat")]
@@ -109,9 +110,6 @@ pub fn execute(request: String) -> Result<String, SdkError> {
 /// Resolve the same installed packages for every language binding. Inference
 /// never fetches a model or chooses an arbitrary directory from the request.
 fn resolve_default(v: &mut Value) -> Result<(), SdkError> {
-    static MODELS: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| {
-        serde_json::from_str(include_str!("defaults.json")).expect("invalid SDK model defaults")
-    });
     if v.get("modelPath").is_some() || v.get("modelRoot").is_none() {
         return Ok(());
     }
@@ -120,7 +118,7 @@ fn resolve_default(v: &mut Value) -> Result<(), SdkError> {
         Some(op) => op,
         None => return Ok(()),
     };
-    if let Some(id) = MODELS[op].as_str() {
+    if let Some(id) = models::default_directory(op) {
         let root = v["modelRoot"]
             .as_str()
             .filter(|s| !s.trim().is_empty())
@@ -140,6 +138,11 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             .ok_or_else(|| error(format!("Expected string field {key}")))
     };
     let op = string("op")?;
+    if op.starts_with("model.") {
+        return models::request(&v).map(|result| result.to_string());
+    }
+    // A streaming callback may re-enter the SDK. Never wait for its own session.
+    let _inference = models::inference_guard(op)?;
     let result = match op {
         #[cfg(feature = "language")]
         "embed" | "translate" => language::execute(op, &v)?,
@@ -313,6 +316,22 @@ mod local_intelligence_sdk {
             return Err(e);
         }
         result.map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))
+    }
+
+    #[pyo3::pyfunction]
+    #[pyo3(signature=(action, model_id="", model_root=""))]
+    fn models<'py>(
+        py: pyo3::Python<'py>,
+        action: &str,
+        model_id: &str,
+        model_root: &str,
+    ) -> pyo3::PyResult<pyo3::Bound<'py, pyo3::PyAny>> {
+        use pyo3::prelude::*;
+        let value = py
+            .detach(|| super::models::manage(action, model_id, std::path::Path::new(model_root)))
+            .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
+        py.import("json")?
+            .call_method1("loads", (value.to_string(),))
     }
 
     #[pyo3::pyfunction]

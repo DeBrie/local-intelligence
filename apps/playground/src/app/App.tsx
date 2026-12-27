@@ -53,7 +53,7 @@ export function App({ samples }: { samples?: string }) {
             <Stack.Screen
               name="CoreDemo"
               component={CoreDemoScreen}
-              options={{ title: 'Core Demo' }}
+              options={{ title: 'Device capabilities' }}
             />
             <Stack.Screen
               name="PIIDemo"

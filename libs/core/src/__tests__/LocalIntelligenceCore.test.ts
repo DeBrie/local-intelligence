@@ -57,9 +57,56 @@ describe('@local-intelligence/core', () => {
       prompt: 'Hi',
     } as const;
 
+    it('shares model operations without initializing the native download cache', async () => {
+      mockNativeModule.executeLocal
+        .mockResolvedValueOnce('[]')
+        .mockResolvedValueOnce('{"state":"missing"}');
+      await expect(api.models('list')).resolves.toEqual([]);
+      await expect(api.models('status', 'chat', '/models')).resolves.toEqual({
+        state: 'missing',
+      });
+      expect(
+        mockNativeModule.executeLocal.mock.calls.map(([request]: string[]) =>
+          JSON.parse(request),
+        ),
+      ).toEqual([
+        { op: 'model.list' },
+        { op: 'model.status', modelId: 'chat', modelRoot: '/models' },
+      ]);
+      expect(mockNativeModule.downloadModel).not.toHaveBeenCalled();
+    });
+
+    it.each(['', '/speech.onnx'])(
+      'verifies renamed files and directory packages in place %s',
+      async (suffix) => {
+        mockNativeModule.initialize.mockResolvedValueOnce(true);
+        await api.initialize();
+        mockNativeModule.getModelStatus.mockResolvedValueOnce(
+          JSON.stringify({
+            state: 'ready',
+            path: '/cache/speech.model' + suffix,
+          }),
+        );
+        mockNativeModule.executeLocal.mockResolvedValueOnce('true');
+        await expect(api.verifyCachedModel('speech')).resolves.toBe(true);
+        expect(
+          JSON.parse(mockNativeModule.executeLocal.mock.calls[0][0]),
+        ).toEqual({
+          op: 'model.verifyCache',
+          modelId: 'speech',
+          modelRoot: '/cache/speech.model',
+        });
+      },
+    );
+
     it('uses the same default model IDs as the Rust SDK', () => {
-      const defaults = resolve(__dirname, '../../../../rust/sdk/src/defaults.json');
-      expect(api.DEFAULT_MODELS).toEqual(JSON.parse(readFileSync(defaults, 'utf8')));
+      const defaults = resolve(
+        __dirname,
+        '../../../../rust/sdk/src/defaults.json',
+      );
+      expect(api.DEFAULT_MODELS).toEqual(
+        JSON.parse(readFileSync(defaults, 'utf8')),
+      );
     });
 
     it('forwards a model root for local and streaming generation', async () => {
@@ -411,6 +458,62 @@ describe('@local-intelligence/core', () => {
         'checksum failure',
       );
       expect(mockNativeModule.downloadModel).toHaveBeenCalledTimes(1);
+    });
+
+    it('coalesces first use and releases the feature before cache deletion', async () => {
+      const id = 'distilbert-sst2';
+      let ready = false;
+      const native = {
+        getModelStatus: async () => JSON.stringify({ isModelReady: ready }),
+        notifyModelDownloaded: jest.fn(() => {
+          ready = true;
+        }),
+        unloadModel: jest.fn(async () => {
+          ready = false;
+          return true;
+        }),
+      };
+      const feature = features.createFeatureModel(id, native);
+      mockNativeModule.getModelStatus.mockResolvedValue(
+        '{"state":"not_downloaded"}',
+      );
+      mockNativeModule.downloadModel.mockResolvedValue(
+        '{"path":"/cache/graph.onnx"}',
+      );
+      mockNativeModule.deleteModel.mockImplementationOnce(async () => {
+        expect(ready).toBe(false);
+        return true;
+      });
+      await feature.connect(false);
+      await expect(feature.prepare(false)).rejects.toMatchObject({
+        code: 'MODEL_NOT_FOUND',
+      });
+      expect(mockNativeModule.downloadModel).not.toHaveBeenCalled();
+      await Promise.all([feature.prepare(true), feature.prepare(true)]);
+      expect(ready).toBe(true);
+      expect(native.notifyModelDownloaded).toHaveBeenCalledTimes(1);
+      expect(mockNativeModule.downloadModel).toHaveBeenCalledTimes(1);
+      await api.deleteModel(id);
+      expect(native.unloadModel).toHaveBeenCalledTimes(1);
+      feature.disconnect();
+    });
+
+    it('keeps an SDK folder separate and rejects corrupt graphs before native loading', async () => {
+      const native = {
+        getModelStatus: jest.fn(),
+        notifyModelDownloaded: jest.fn(),
+        unloadModel: jest.fn().mockResolvedValue(false),
+      };
+      const feature = features.createFeatureModel('bert-small-pii', native);
+      mockNativeModule.executeLocal
+        .mockResolvedValueOnce('{"state":"ready"}')
+        .mockRejectedValueOnce(new Error('MODEL_INTEGRITY'));
+      await expect(feature.connect(false, '/private/models')).rejects.toThrow(
+        'MODEL_INTEGRITY',
+      );
+      expect(native.notifyModelDownloaded).not.toHaveBeenCalled();
+      expect(mockNativeModule.downloadModel).not.toHaveBeenCalled();
+      expect(mockNativeModule.getModelStatus).not.toHaveBeenCalled();
     });
 
     it('surfaces a native load failure without waiting for the timeout', async () => {

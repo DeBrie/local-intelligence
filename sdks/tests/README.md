@@ -1,6 +1,6 @@
 # SDK parity checks
 
-The same ordered requests run in Rust, Python, TypeScript for Node.js, C++, C#, Android Kotlin, Android Java, iOS Swift, and React Native on Android and iOS. The React Native tests call the public `executeLocal` and `streamLocal` methods in core. Platform-specific providers such as Foundation Models, system voices and MediaPipe use different models and are outside this comparison.
+The same ordered requests run in Rust, Python, TypeScript for Node.js, C++, C#, Android Kotlin, Android Java, iOS Swift, and React Native on Android and iOS. The React Native tests call the public `models`, `executeLocal` and `streamLocal` methods in core. Platform-specific providers such as Foundation Models, system voices and MediaPipe use different models and are outside this comparison.
 
 ## Host preparation
 
@@ -20,7 +20,7 @@ Use `python3 sdks/models/audio/fetch.py --speech uint8` and append `--speech uin
 
 ## Full CDN default check
 
-Run `python3 sdks/models/fetch.py --defaults` instead of the legacy fixture command and add `--cdn-models` to the parity command. This layout uses the ID directories in `dist/parity/defaults`. Only the test inputs and the separate ONNX embedding fixture use other hosts. The standalone SDK requests pass a common `modelRoot`. Each React Native benchmark app clears its own model cache, checks the seven default IDs, downloads them through the production installer, verifies readiness and runs inference with the returned paths. A missing download or ID mismatch fails the run. This mode includes Kokoro INT8.
+Run `python3 sdks/models/fetch.py --defaults` instead of the legacy fixture command and add `--cdn-models` to the parity command. This layout uses the ID directories in `dist/parity/defaults`. Only the test inputs and the separate ONNX embedding fixture use other hosts. The standalone SDK requests pass a common `modelRoot`. Each React Native benchmark app clears its own model cache, checks the seven default IDs, downloads them through the production installer, verifies the cached files against the SDK catalog and runs inference with the returned paths. A missing download or ID mismatch fails the run. This mode includes Kokoro INT8.
 
 ## Android preparation
 
@@ -54,12 +54,12 @@ sdks/tests/run.sh --parity --ios-app "$app"
 
 ## What counts as a pass
 
-The [runner](parity.py) checks 23 distinct operations in 29 requests per client, using fresh SQLite and WAV paths. Each result must meet the fixture expectations and the applicable Rust comparison. A successful build alone cannot pass these checks.
+The [runner](parity.py) checks 25 distinct operations in 31 requests per client, using fresh SQLite and WAV paths. Each result must meet the fixture expectations and the applicable Rust comparison. A successful build alone cannot pass these checks.
 
 - [Chat](../models/chat/README.md) must match the Rust completion and mention Paris. Each client checks that deltas reconstruct the completion and returning false cancels generation. Retrieval checks include quotes, a generated answer with sources and a no-match response after deletion.
 - [Embeddings and translation](../models/language/README.md) require 384 normalized components, a reference component, cosine similarity above 0.99 and the exact Spanish translation for the English fixture.
 - [Vision and OCR](../models/vision/README.md) check the ranked labels, scores, detected objects, normalized boxes and text. OCR needs known words, matching line count, aligned line bounds and at least 95% character similarity.
 - [Audio](../models/audio/README.md) checks English transcription, ordered word times and at least 90% word-sequence similarity for the prerecorded clip. Speech must create a non-silent mono PCM16 WAV at the expected rate (24 kHz for Kokoro, 16 kHz for MMS) with the reported duration. Each client then transcribes its own generated file and must recover the phrase “front door”. Synthesis can vary, so waveform bytes may differ.
-- Device info, UTF-16 offsets, PII spans, sentiment, model unload and vector operations have independent assertions or exact comparisons.
+- Catalog entries, model status, device info, UTF-16 offsets, PII spans, sentiment, model unload and vector operations have independent assertions or exact comparisons.
 
 The fixtures establish compatibility for these model profiles and inputs. They do not measure production accuracy, physical-device performance or support for arbitrary model architectures.

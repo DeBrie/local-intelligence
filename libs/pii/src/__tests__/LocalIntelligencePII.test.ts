@@ -34,6 +34,7 @@ jest.mock('react-native', () => ({
 import {
   initialize,
   cleanup,
+  prepareModel,
   detectEntities,
   redact,
   redactBatch,
@@ -50,6 +51,13 @@ describe('@local-intelligence/pii', () => {
   beforeEach(() => {
     cleanup();
     jest.clearAllMocks();
+  });
+
+  it('prepares regex-only checks without loading a BERT session', async () => {
+    mockNativeModule.initialize.mockResolvedValue(true);
+    await prepareModel({ enabledTypes: ['email', 'phone', 'ssn'] });
+    expect(mockNativeModule.notifyModelDownloaded).not.toHaveBeenCalled();
+    expect(isReady()).toBe(true);
   });
 
   describe('initialize', () => {

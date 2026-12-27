@@ -36,6 +36,8 @@ def cases(speech='int8'):
         items.append(dict(request=dict(op=op, **fields), expected={}))
 
     add('device')
+    add('model.list')
+    add('model.status', modelId='chat', modelRoot='uninstalled')
     add('tokenize', text='🌱 Playing', maxLength=6, vocabPath='vocab.txt')
     add('sentiment', text='I love this film!', modelRoot='benchmarks')
     add('pii', text='🌱 My name is John Smith and I live in London.', modelRoot='benchmarks')
@@ -73,7 +75,7 @@ def cases(speech='int8'):
         if profile in ('language', 'chat'):
             add('unload')
     required = set("""
-        device tokenize sentiment pii unload vector.upsert vector.search vector.get
+        device model.list model.status tokenize sentiment pii unload vector.upsert vector.search vector.get
         vector.stats vector.remove vector.clear rag.index rag.retrieve rag.answer rag.remove
         vision.detect vision.classify ocr speech transcribe embed translate chat
     """.split())
@@ -129,6 +131,12 @@ def check(op, value, expected, ref, audio, metrics):
     if op == 'device':
         metrics['device'] = value
         require(value['cpuThreads'] > 0 and value['platform'] and value['architecture'], 'no CPU details')
+    elif op == 'model.list':
+        require(value == ref and all(any(m['id'] == mid and m['isDefault'] for m in value)
+                                     for mid in DEFAULTS.values()), 'catalog differs across clients')
+    elif op == 'model.status':
+        require(value['id'] == DEFAULTS['chat'] and value['state'] == 'missing' and
+                not value['loaded'] and not value['verified'], 'unexpected model state')
     elif op == 'tokenize':
         require(value == ref and value['tokenToCharStart'][2:4] == [3, 3], 'incorrect UTF-16 offsets')
     elif op == 'sentiment':

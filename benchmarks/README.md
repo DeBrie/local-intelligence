@@ -11,6 +11,8 @@ The runner exercises the public package APIs against real models in a dedicated 
 
 The runner also checks custom redaction and UTF-16 offsets, batch redaction, rejection of overlong PII inputs, model status, SQLite vector insertion and replacement, nearest-neighbor search, and model unloading. The semantic and full suites include retrieval checks. Running retrieval alone requires no model downloads.
 
+The PII and sentiment suites verify the downloaded files, unload each model and reopen it offline. Use `--bert-root /path/on/device` with `rust` or `all` to also run both features from a [shared SDK folder](../sdks/MODELS.md#pii-and-sentiment-in-react-native) and test targeted release. Stage both complete packages first. Use `--skip-install` with an existing benchmark build and `--report` to write the results to a different file.
+
 For inference speed, memory and app size, use the [native versus Rust comparison](perf/README.md).
 
 ## Android emulator

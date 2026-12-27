@@ -61,6 +61,18 @@ async function checkRetrieval() {
   await rag.close();
 }
 
+async function checkBertModel(feature, id) {
+  await core.verifyCachedModel(id);
+  if (
+    !(await feature.unloadModel()) ||
+    (await feature.getModelStatus()).isModelReady
+  )
+    throw new Error('Failed to release ' + id);
+  await feature.prepareModel({ autoDownload: false });
+  if (!(await feature.getModelStatus()).isModelReady)
+    throw new Error('Failed to reopen ' + id + ' offline');
+}
+
 async function checkThreadOverrides() {
   // Both models are already cached and loaded with automatic threading.
   for (const native of [
@@ -137,7 +149,7 @@ async function checkChatStream(request, expected) {
 }
 
 async function run() {
-  const { suite, requests, speechModel, cdnModels } = await (
+  const { suite, requests, speechModel, cdnModels, bertRoot } = await (
     await fetch(host + '/config')
   ).json();
   if (suite === 'parity') {
@@ -154,6 +166,7 @@ async function run() {
         const status = await core.getModelStatus(id);
         if (status.state !== 'ready' || status.path !== path)
           throw new Error(`Incomplete installation of ${id}`);
+        await core.verifyCachedModel(id);
         const targets = requests.filter(
           (r) =>
             r.op === op ||
@@ -180,7 +193,13 @@ async function run() {
     const responses = [];
     for (const request of requests) {
       try {
-        const result = await core.executeLocal(request);
+        const result = request.op.startsWith('model.')
+          ? await core.models(
+              request.op.slice(6),
+              request.modelId,
+              request.modelRoot,
+            )
+          : await core.executeLocal(request);
         if (request.op === 'chat') await checkChatStream(request, result);
         responses.push(result);
       } catch (error) {
@@ -217,12 +236,10 @@ async function run() {
     )
       throw new Error('redaction mismatch');
     pii.cleanup();
-    await pii.initialize({
-      autoDownload: false,
+    await pii.prepareModel({
       enabledTypes: [...pii.DEFAULT_ENABLED_TYPES, 'ip_address', 'address'],
     });
-    await pii.downloadModel();
-    await pii.waitForModel();
+    await checkBertModel(pii, pii.PII_MODEL_ID);
     const overflow = await pii.redact('hello '.repeat(511)).then(
       () => false,
       (error) => String(error).includes('510 WordPiece'),
@@ -236,9 +253,8 @@ async function run() {
     await report({ pii: piiResults, passed: validatePIIBenchmark(piiResults) });
   }
   if (selected('sentiment')) {
-    await sentiment.initialize();
-    await sentiment.downloadModel();
-    await sentiment.waitForModel();
+    await sentiment.prepareModel();
+    await checkBertModel(sentiment, sentiment.SENTIMENT_MODEL_ID);
     const sentimentResults = await runSentimentBenchmark(sentiment.analyze);
     await report({
       sentiment: sentimentResults,
@@ -246,6 +262,29 @@ async function run() {
     });
   }
   if (selected('pii') && selected('sentiment')) await checkThreadOverrides();
+  if (bertRoot) {
+    for (const feature of [pii, sentiment]) {
+      feature.cleanup();
+      await feature.prepareModel({ modelRoot: bertRoot, autoDownload: false });
+    }
+    const matches = await pii.detectEntities('John Smith works in Seattle.');
+    const analysis = await sentiment.analyze('I loved this film!');
+    if (
+      !matches.some((m) => m.type === 'person') ||
+      analysis.label !== 'positive'
+    )
+      throw new Error('SDK folder inference failed');
+    await core.models('unload', 'pii', bertRoot);
+    if (
+      (await pii.getModelStatus()).isModelReady ||
+      !(await sentiment.getModelStatus()).isModelReady
+    )
+      throw new Error('Targeted unload did not isolate the requested model');
+    await core.executeLocal({ op: 'unload' });
+    if ((await sentiment.getModelStatus()).isModelReady)
+      throw new Error('Sentiment stayed loaded');
+    await report({ sharedBertModels: true });
+  }
   if (selected('retrieval') || selected('semantic')) {
     await checkRetrieval();
     if (!selected('semantic')) await report({ retrieval: true, passed: true });

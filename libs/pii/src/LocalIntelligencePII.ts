@@ -1,5 +1,6 @@
 import {
   createFeatureModel,
+  InitializationError,
   validateIntraOpNumThreads,
 } from '@local-intelligence/core';
 import {
@@ -47,11 +48,22 @@ function getEventEmitter(): NativeEventEmitter {
   return eventEmitter;
 }
 
-export async function initialize(config: PIIConfig = {}): Promise<boolean> {
-  if (isInitialized) {
-    return true;
-  }
+let initializing: Promise<boolean> | undefined;
+export function initialize(config: PIIConfig = {}): Promise<boolean> {
+  return start(config, config.autoDownload ?? true);
+}
 
+function start(config: PIIConfig, autoDownload: boolean): Promise<boolean> {
+  if (isInitialized) return Promise.resolve(true);
+  return (initializing ??= configure(config, autoDownload).finally(() => {
+    initializing = undefined;
+  }));
+}
+
+async function configure(
+  config: PIIConfig,
+  autoDownload: boolean,
+): Promise<boolean> {
   const nativeConfig = {
     intraOpNumThreads: validateIntraOpNumThreads(config.intraOpNumThreads),
     enabledTypes: [
@@ -88,7 +100,7 @@ export async function initialize(config: PIIConfig = {}): Promise<boolean> {
     NativeModules.LocalIntelligenceCore &&
     ML_REQUIRED_TYPES.some((type) => nativeConfig.enabledTypes.includes(type))
   ) {
-    await model.connect(config.autoDownload ?? true);
+    await model.connect(autoDownload, config.modelRoot);
   }
   currentConfig = config;
   isInitialized = true;
@@ -214,6 +226,26 @@ export async function getModelStatus(): Promise<{
 
 export const downloadModel = model.download;
 export const waitForModel = model.waitForModel;
+export const unloadModel = model.unload;
+
+/** Explicitly prepare for inference. Reuse an installation and wait for the native session. */
+export async function prepareModel(
+  config: PIIConfig = {},
+  onProgress?: (percent: number) => void,
+): Promise<void> {
+  if (!(await start(config, false)))
+    throw new InitializationError('Unable to initialize PII');
+  if (
+    config.modelRoot !== undefined &&
+    config.modelRoot !== currentConfig.modelRoot
+  )
+    throw new InitializationError(
+      'Close the existing PII configuration before changing modelRoot',
+    );
+  const types = currentConfig.enabledTypes ?? DEFAULT_ENABLED_TYPES;
+  if (!ML_REQUIRED_TYPES.some((type) => types.includes(type))) return;
+  await model.prepare(config.autoDownload ?? true, onProgress);
+}
 
 export function getConfig(): PIIConfig {
   return { ...currentConfig };

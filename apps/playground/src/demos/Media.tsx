@@ -1,4 +1,5 @@
-import React, { useContext } from 'react';
+import { Rag, type Answer } from '@local-intelligence/rag';
+import React, { useContext, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import {
   extractText,
@@ -12,7 +13,7 @@ import {
   type ImageLabel,
 } from '@local-intelligence/vision';
 import { transcribe, type Transcript } from '@local-intelligence/transcription';
-import { Action, Demo, Panel, Samples, s, useDemo } from './ui';
+import { Action, Demo, Input, Panel, Samples, s, useDemo } from './ui';
 
 function SampleImage({
   path,
@@ -213,3 +214,102 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 });
+
+export function TicketDemo() {
+  const dir = useContext(Samples);
+  const [query, setQuery] = useState('Which platform?');
+  const scan = useDemo<OcrResult>();
+  const answer = useDemo<Answer>();
+  const text = scan.result?.text ?? '';
+  return (
+    <Demo
+      icon="ocr"
+      model="Ask a ticket"
+      detail="OCR and local search · 16 MB on first use"
+    >
+      {dir && (
+        <SampleImage
+          path={dir + '/ticket.png'}
+          ratio={900 / 480}
+          boxes={scan.result?.lines.map((l) => l.bounds) ?? []}
+          description="Sample railway ticket"
+        />
+      )}
+      <Action
+        label="Read ticket"
+        busy={scan.busy}
+        error={dir ? scan.error : missing}
+        disabled={!dir || answer.busy}
+        run={() => {
+          answer.reset();
+          void scan.run(() => extractText(dir + '/ticket.png'));
+        }}
+      />
+      {scan.result && (
+        <>
+          <Panel title="Text on the ticket">
+            <Text selectable style={s.body}>
+              {text || 'No text detected.'}
+            </Text>
+          </Panel>
+          {!!text.trim() && (
+            <>
+              <Input
+                label="Search the ticket"
+                value={query}
+                onChange={(v) => {
+                  answer.reset();
+                  setQuery(v);
+                }}
+                busy={answer.busy}
+                choices={[
+                  ['Platform', 'Which platform?'],
+                  ['Departure', 'Departure time'],
+                  ['Route', 'Brighton'],
+                ]}
+              />
+              <Action
+                label="Find a passage"
+                busy={answer.busy}
+                disabled={!query.trim()}
+                error={answer.error}
+                run={() =>
+                  answer.run(async (signal) => {
+                    const ticket = new Rag({ databasePath: ':memory:' });
+                    await ticket.initialize();
+                    try {
+                      await ticket.index({
+                        id: 'ticket.png',
+                        text,
+                      });
+                      return await ticket.answer(query, { signal });
+                    } finally {
+                      await ticket.close();
+                    }
+                  })
+                }
+              />
+              {answer.result && (
+                <Panel title="Matching passage">
+                  <Text selectable style={s.body}>
+                    {answer.result.answer ??
+                      'No match. Try a word printed on the ticket.'}
+                  </Text>
+                  {answer.result.sources.map((source, i) => (
+                    <Text key={i} style={s.link}>
+                      [{i + 1}] {source.id}
+                    </Text>
+                  ))}
+                </Panel>
+              )}
+              <Text style={s.note}>
+                The search index lives in memory for this question. No chat
+                model or server is needed.
+              </Text>
+            </>
+          )}
+        </>
+      )}
+    </Demo>
+  );
+}

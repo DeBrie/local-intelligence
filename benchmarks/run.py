@@ -84,16 +84,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", choices=["all", "rust", "retrieval", "parity", *MODELS])
     parser.add_argument("--ios-app", type=Path, help="Built Playground.app for a booted iOS simulator")
+    parser.add_argument("--bert-root", help="Also test installed PII and sentiment packages in this app-readable SDK folder")
+    parser.add_argument("--report", type=Path, help="Override the default benchmark result file")
     parser.add_argument("--cached", action="store_true", help="Use existing model fixtures without downloading")
     parser.add_argument("--speech-model", choices=["kokoro-82m-v1-int8", "kokoro-82m-v1-uint8"],
                         help="Use the production CDN speech installer in the parity app")
     parser.add_argument("--cdn-models", action="store_true", help="Cold-install all portable CDN defaults")
     parser.add_argument("--requests", type=Path, help="Parity requests as UTF-8 JSONL with device paths")
     parser.add_argument("--responses", type=Path, help="Destination for ordered parity results as UTF-8 JSONL")
-    parser.add_argument("--skip-install", action="store_true", help="Use a preinstalled parity app with staged fixtures")
+    parser.add_argument("--skip-install", action="store_true", help="Use a preinstalled test app with staged fixtures")
     args = parser.parse_args()
     suite = args.suite
     config = {"suite": suite}
+    if args.bert_root:
+        if suite not in ("all", "rust"):
+            parser.error("--bert-root requires all or rust")
+        config["bertRoot"] = args.bert_root
     if suite == "parity":
         if not args.requests or not args.responses:
             parser.error("parity requires --requests and --responses")
@@ -120,8 +126,8 @@ def main():
             if not any(request["op"] == "speech" for request in requests):
                 parser.error("--speech-model requires a speech request")
             config["speechModel"] = args.speech_model
-    elif args.requests or args.responses or args.skip_install or args.speech_model or args.cdn_models:
-        parser.error("--requests, --responses and --skip-install require the parity suite")
+    elif args.requests or args.responses or (args.skip_install and not args.bert_root) or args.speech_model or args.cdn_models:
+        parser.error("Use --skip-install with parity or --bert-root. Request and response files require parity.")
     if args.ios_app:
         if not args.skip_install:
             install_ios(args.ios_app.resolve())
@@ -175,7 +181,7 @@ def main():
             server.shutdown()
             if suite != "parity":
                 prefix = "ios-" if args.ios_app else ""
-                output = ROOT / "benchmarks/results" / (prefix + suite + ".json")
+                output = args.report or ROOT / "benchmarks/results" / (prefix + suite + ".json")
                 output.parent.mkdir(exist_ok=True)
                 output.write_text(json.dumps(results, indent=2) + "\n")
             if args.ios_app:

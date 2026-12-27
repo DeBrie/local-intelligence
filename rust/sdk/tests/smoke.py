@@ -69,6 +69,12 @@ with tempfile.TemporaryDirectory() as work:
     if len(answers) > 4:
         assert answers[4]["label"] == "positive" and answers[5] is True
         assert answers[6]["label"] == "negative" and answers[7][0]["startIndex"] == 14
+    for req in [call("model.list"), call("model.status", modelRoot=work, modelId="chat")]:
+        questions.append(req)
+        answers.append(python(req))
+    assert sdk.models("list") == answers[-2]
+    assert sdk.models("status", "chat", work) == answers[-1]
+    assert answers[-1]["state"] == "missing"
     if os.environ.get("LI_CHAT_MODEL"):
         request = call("rag.answer", **shared, question="What color is the reset button?",
                        modelPath=os.environ["LI_CHAT_MODEL"], maxTokens=32)

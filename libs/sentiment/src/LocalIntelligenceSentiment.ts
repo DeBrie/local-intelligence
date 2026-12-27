@@ -1,5 +1,6 @@
 import {
   createFeatureModel,
+  InitializationError,
   validateIntraOpNumThreads,
 } from '@local-intelligence/core';
 import { NativeModules, NativeEventEmitter, Platform } from 'react-native';
@@ -30,7 +31,7 @@ const LocalIntelligenceSentimentModule = NativeModule
       },
     );
 
-const SENTIMENT_MODEL_ID = 'distilbert-sst2';
+export const SENTIMENT_MODEL_ID = 'distilbert-sst2';
 
 const model = createFeatureModel(
   SENTIMENT_MODEL_ID,
@@ -47,13 +48,25 @@ function getEventEmitter(): NativeEventEmitter {
   return eventEmitter;
 }
 
-export async function initialize(
-  config: SentimentConfig = {},
-): Promise<boolean> {
-  if (isInitialized) {
-    return true;
-  }
+let initializing: Promise<boolean> | undefined;
+export function initialize(config: SentimentConfig = {}): Promise<boolean> {
+  return start(config, config.autoDownload ?? false);
+}
 
+function start(
+  config: SentimentConfig,
+  autoDownload: boolean,
+): Promise<boolean> {
+  if (isInitialized) return Promise.resolve(true);
+  return (initializing ??= configure(config, autoDownload).finally(() => {
+    initializing = undefined;
+  }));
+}
+
+async function configure(
+  config: SentimentConfig,
+  autoDownload: boolean,
+): Promise<boolean> {
   const nativeConfig = {
     intraOpNumThreads: validateIntraOpNumThreads(config.intraOpNumThreads),
     minConfidence: config.minConfidence ?? 0.5,
@@ -66,7 +79,8 @@ export async function initialize(
     JSON.stringify(nativeConfig),
   );
   if (result) {
-    if (NativeModules.LocalIntelligenceCore) await model.connect(false);
+    if (NativeModules.LocalIntelligenceCore)
+      await model.connect(autoDownload, config.modelRoot);
     isInitialized = true;
     currentConfig = config;
   }
@@ -91,6 +105,24 @@ export async function getModelStatus(): Promise<{
 
 export const downloadModel = model.download;
 export const waitForModel = model.waitForModel;
+export const unloadModel = model.unload;
+
+/** Explicitly prepare for inference. Reuse an installation and wait for the native session. */
+export async function prepareModel(
+  config: SentimentConfig = {},
+  onProgress?: (percent: number) => void,
+): Promise<void> {
+  if (!(await start(config, false)))
+    throw new InitializationError('Unable to initialize sentiment');
+  if (
+    config.modelRoot !== undefined &&
+    config.modelRoot !== currentConfig.modelRoot
+  )
+    throw new InitializationError(
+      'Close the existing sentiment configuration before changing modelRoot',
+    );
+  await model.prepare(config.autoDownload ?? true, onProgress);
+}
 
 export async function analyze(text: string): Promise<SentimentResult> {
   if (!isInitialized) {

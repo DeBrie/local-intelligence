@@ -1,4 +1,5 @@
 import {
+  TicketDemo,
   ChatDemo,
   SpeechDemo,
   TranslationDemo,
@@ -10,6 +11,13 @@ import {
 } from './screens';
 
 export const demos = [
+  {
+    name: 'TicketDemo',
+    title: 'Ask a ticket',
+    icon: 'ocr',
+    description: 'Read a rail ticket and search the extracted text',
+    component: TicketDemo,
+  },
   {
     name: 'ChatDemo',
     title: 'Chat',

@@ -41,11 +41,30 @@ SST-2 has two outputs. The scores are positive and negative probabilities and `n
 
 The hosted graph requires `model.onnx.data` alongside it. See the [repair procedure](../../README.md#sentiment-model-repair) if the server returns HTTP 404.
 
+### Shared model management in source builds
+
+This checkout adds `prepareModel()` and `unloadModel()`. The published 0.3.0 API above remains available. Preparation reuses installed files, downloads missing weights and waits for the model to load. Releasing the session keeps the files on disk.
+
+```ts
+import * as sentiment from '@local-intelligence/sentiment';
+
+await sentiment.prepareModel();
+try {
+  const result = await sentiment.analyze('I loved this film!');
+  console.log(result.label);
+} finally {
+  await sentiment.unloadModel();
+  sentiment.cleanup();
+}
+```
+
+Pass `{ autoDownload: false }` to `prepareModel` for offline-only use. Supply `modelRoot` to reuse a [verified SDK folder](https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md#pii-and-sentiment-in-react-native). The optional second argument receives download progress from 0 to 100 for the React Native cache.
+
 ### ONNX Runtime threading
 
 Android and iOS select the intra-op thread count automatically. To set a fixed count for this model, call `await initialize({ intraOpNumThreads: 2 })`. Use an integer from 1 to 256. The setting applies to each new session, including reloads. Once the model is ready, `(await getModelStatus()).intraOpNumThreads` reports the override or `undefined` for automatic mode.
 
-Repeated initialization keeps the existing configuration. To change the count, call `destroy()` first, then initialize again. Omit `intraOpNumThreads` to return to automatic mode.
+In source builds, `cleanup()` is an alias for `destroy()`. Unloading the model clears cached predictions. Repeated initialization keeps the existing configuration. To change the count, call `destroy()` first, then initialize again. Omit `intraOpNumThreads` to return to automatic mode.
 
 ## API
 

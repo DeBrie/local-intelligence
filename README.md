@@ -10,7 +10,7 @@ Local Intelligence is a cross-platform SDK for running AI on phones, desktops an
 
 ## Choose an SDK
 
-Each language binding accepts the same [requests](rust/README.md#request-examples). Follow the guide for your platform to build from source and call the SDK in your language.
+Each language binding accepts the same [requests](rust/README.md#request-examples). Start with the [published packages](sdks/README.md#install-a-package), then follow the guide for your language.
 
 | SDK guide | Language | Integration |
 | --- | --- | --- |
@@ -31,12 +31,13 @@ The [cross-platform tests](sdks/tests/README.md) run the same requests through e
 
 Save a passage from a rail guide with Python, then open the same SQLite file from Node.js. This example retrieves a quote and its source without downloading a model or starting a server.
 
-On macOS or Linux, install Rust 1.92+, a C toolchain, Python 3.9+ and Node.js 22+. Run these commands from the repository root.
+On macOS arm64 or Linux x64, start in an empty project with a Python virtual environment and Node.js 22+. Install the two published SDKs.
 
 ```sh
-rust/sdk/build.sh python node
+python3 -m pip install local-intelligence-sdk
+npm install @local-intelligence/sdk
 
-PYTHONPATH=rust/target/debug python3 - <<'PYTHON'
+python3 - <<'PYTHON'
 import json
 from local_intelligence_sdk import execute
 
@@ -49,12 +50,12 @@ execute(json.dumps({
 PYTHON
 
 node <<'JS'
-const { execute } = require('./rust/target/debug/local_intelligence_sdk.node');
-const result = JSON.parse(execute(JSON.stringify({
+const { execute } = require('@local-intelligence/sdk');
+const result = execute({
   op: 'rag.answer',
   databasePath: 'rail-guide.sqlite',
   question: 'When do bicycles travel free?'
-})));
+});
 console.log(result.answer);
 console.log(result.sources[0].id);
 JS
@@ -69,12 +70,14 @@ The index stores document text and metadata in `rail-guide.sqlite`. To generate 
 
 ## Models
 
+The [shared model manager](sdks/MODELS.md) in this checkout can list, install and verify models, load them for use, release sessions and remove files. It is new since the initial published packages. The following installer also works with those packages.
+
 ### Translate a sentence offline
 
-Install just the English-to-Spanish model (about 116 MB) with Python and curl. The [installer](sdks/models/cdn.py) verifies the files against pinned SHA-256 checksums.
+Stay in your quickstart project and point the command below to a checkout of this repository. Install just the English-to-Spanish model (about 116 MB) with Python and curl. The [installer](sdks/models/cdn.py) verifies the files against pinned SHA-256 checksums.
 
 ```sh
-python3 sdks/models/cdn.py --output ./models --only translate
+python3 /path/to/local-intelligence/sdks/models/cdn.py --output ./models --only translate
 ```
 
 Android and iOS builds include ONNX Runtime. On macOS and Linux, set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20 before starting the process.
@@ -94,16 +97,16 @@ Send this request through any SDK. Set `modelRoot` to the directory containing t
 The default OPUS-MT model returns **¿Dónde está la estación de tren?**
 
 <details>
-<summary>Run the request with the Node.js build from the quickstart</summary>
+<summary>Run the request with the Node.js package from the quickstart</summary>
 
 ```sh
 node <<'JS'
-const { execute } = require('./rust/target/debug/local_intelligence_sdk.node');
+const { execute } = require('@local-intelligence/sdk');
 const request = {
   op: 'translate', modelRoot: './models', source: 'en', target: 'es',
   text: 'Where is the train station?'
 };
-console.log(JSON.parse(execute(JSON.stringify(request))));
+console.log(execute(request));
 JS
 ```
 
@@ -126,9 +129,12 @@ Omit `--only translate` to install all [seven default models](rust/sdk/src/defau
 <details>
 <summary>Additional models, compatibility and sentiment model repair</summary>
 
+The Playground’s [Model Management](#device-and-model-settings) screen lists CDN packages for the current platform, including PII, sentiment and the seven defaults. Android also offers MiniLM for semantic search. For other clients, see the [SDK model guide](sdks/README.md#what-runs-locally).
+
 | Model | Use | Format | Size | Source |
 | --- | --- | --- | --- | --- |
 | `bert-small-pii` | PII | ONNX | 114 MB | [Gravitee BERT Small](https://huggingface.co/gravitee-io/bert-small-pii-detection) |
+| `minilm-onnx` | cross-platform embeddings | ONNX | 23.2 MB | [MiniLM ONNX](sdks/models/language/README.md) |
 | `minilm-l6-v2` | Android semantic search | TFLite | 45 MB | [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) |
 | `distilbert-sst2` | sentiment | ONNX | 268 MB | [DistilBERT SST-2](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english) |
 | `kokoro-82m-v1-uint8` | speech synthesis | ONNX | 179.6 MB | [Kokoro alternative](sdks/models/audio/README.md) |
@@ -149,7 +155,9 @@ The output is `dist/model-repair/distilbert-sst2/latest/model.onnx.data`. The sc
 
 ## Screenshots
 
-The [Playground](apps/playground/src) is a React Native app that demonstrates the SDK on Android and iOS. These screenshots show the built-in samples running on Android. [Run the Playground](#run-the-playground) to try the same prompts, documents, images and audio on your device. The web build shows screenshot previews for chat, vision, OCR, translation, speech, transcription, vector search and RAG.
+In **Ask a ticket**, run OCR on the sample ticket, then ask which platform to use. The Playground indexes the recognized text in memory and shows a matching passage with its source. It discards the temporary index after each question.
+
+[Run the Playground](#run-the-playground) on Android or iOS to try these examples. The screenshots show the earlier Android layout.
 
 | Chat | Vision | OCR |
 | :---: | :---: | :---: |
@@ -163,18 +171,25 @@ The [Playground](apps/playground/src) is a React Native app that demonstrates th
 | :---: | :---: | :---: |
 | <img src="assets/vector-store.png" width="260" alt="Cosine similarity ranks four outings by nature, art and food preferences." /> | <img src="assets/rag.png" width="260" alt="A question about bicycles returns an excerpt from the local rail guide with its source." /> | <img src="assets/semantic-search.png" width="260" alt="A query about building mobile apps ranks a React Native document first among eight samples." /> |
 
-<details>
-<summary>PII, sentiment, device capabilities and model management</summary>
+### PII and sentiment
+
+Choose either demo under **Language**. Opening it checks local storage. The first action downloads any missing model and loads it automatically. Tap **Manage models** to verify, unload or remove the package.
+
+- In **PII Redaction**, choose **Delivery** and tap **Detect** to find the name and address in a delivery instruction. Switch to **Contact** and tap **Redact** to mask the contact details.
+- In **Sentiment Analysis**, choose a review and tap **Analyze sentiment** to see both scores. The demo displays neutral when neither score reaches 70%.
 
 | PII detection | PII redaction | Sentiment analysis |
 | :---: | :---: | :---: |
 | <img src="assets/PII-identifier.png" width="260" alt="The detector identifies a person and an address in a sample delivery instruction." /> | <img src="assets/PII-redactor.png" width="260" alt="The redactor masks a name, email address and phone number in a sample message." /> | <img src="assets/sentiment-analysis.png" width="260" alt="DistilBERT labels a product review positive and shows its confidence score." /> |
 
+### Device and model settings
+
+- Open **Device capabilities** under **Utilities** to check device RAM, hardware support and the size of the model cache.
+- Tap **Models** on the home screen to open **Model Management**. Download or verify a package, remove it from disk, or release idle SDK sessions while keeping downloads available offline.
+
 | Device capabilities | Model management |
 | :---: | :---: |
 | <img src="assets/core.png" width="260" alt="Core displays device capabilities and model cache size." /> | <img src="assets/model-management.png" width="260" alt="The model manager shows downloaded models and controls to initialize or delete them." /> |
-
-</details>
 
 ## Run the Playground
 
@@ -216,7 +231,7 @@ Choose a demo on the home screen and tap its action button. Allow network access
 - **Speech** and **Transcription** — Play or stop an announcement with an installed English voice, or transcribe a bundled WAV file and inspect word timings. The [sample files](apps/playground/SAMPLES.md) require no camera or microphone access.
 - **Vector Store** — Enter three weights for nature, art and food. The demo writes four vectors to SQLite and ranks the trips by cosine similarity.
 - **RAG** — Ask about tickets, bicycles or luggage. The demo returns quoted passages with sources from a small in-memory guide.
-- **PII Redaction** or **Sentiment Analysis** — Download the model if needed and tap **Initialize**. Select a sample, then tap **Redact** or **Analyze Sentiment**.
+- **PII Redaction** or **Sentiment Analysis** — Select a sample, then tap **Redact** or **Analyze sentiment**. The first run prepares the local model.
 - **Semantic Search** — Tap **Initialize**, **Index 8 Documents** and **Search**.
 
 </details>
@@ -295,7 +310,7 @@ if (hasUpdate) {
 }
 ```
 
-PII, sentiment and semantic search can unload idle models under memory pressure. To release the semantic search model manually, call `await unloadModel()` from [semantic search](libs/semantic-search/README.md). To release idle shared SDK sessions, call `await executeLocal({ op: 'unload' })`.
+PII, sentiment and semantic search can unload idle models under memory pressure. In this checkout, all three features expose `await unloadModel()` to release one session and keep its download. The [PII and sentiment guide](sdks/MODELS.md#pii-and-sentiment-in-react-native) covers first use and sharing SDK folders. Core’s `await executeLocal({ op: 'unload' })` releases shared SDK sessions and the two BERT feature sessions.
 
 </details>
 

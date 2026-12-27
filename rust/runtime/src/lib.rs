@@ -133,6 +133,21 @@ impl<S, Options: Copy + Eq> SessionCache<S, Options> {
         result
     }
 
+    /// Inspect or evict one directory without disturbing a different cached model.
+    pub fn session_at(&self, directory: &Path, unload: bool) -> Result<bool, Error> {
+        let mut current = self.0.try_lock().map_err(|e| match e {
+            std::sync::TryLockError::WouldBlock => Error::Busy,
+            std::sync::TryLockError::Poisoned(_) => Error::Unavailable,
+        })?;
+        let loaded = current
+            .as_ref()
+            .is_some_and(|entry| entry.directory == directory);
+        if loaded && unload {
+            *current = None;
+        }
+        Ok(loaded)
+    }
+
     /// Safe for a host memory warning. Never interrupt an active operation.
     pub fn unload_if_idle(&self, minimum: Duration) -> bool {
         let Ok(mut current) = self.0.try_lock() else {
@@ -163,6 +178,26 @@ mod tests {
             Path::new("root/bert/1.2")
         );
     }
+    #[test]
+    fn targeted_unload_only_releases_the_requested_idle_model() {
+        let cache = SessionCache::default();
+        let model = Path::new("model/v1");
+        cache
+            .run(
+                model,
+                |_| Ok(()),
+                |_| {
+                    assert!(matches!(cache.session_at(model, true), Err(Error::Busy)));
+                    Ok(())
+                },
+            )
+            .unwrap();
+        assert!(!cache.session_at(Path::new("model/v2"), true).unwrap());
+        assert!(cache.session_at(model, false).unwrap());
+        assert!(cache.session_at(model, true).unwrap());
+        assert!(!cache.session_at(model, false).unwrap());
+    }
+
     #[test]
     fn cache_tracks_session_options_at_the_same_path() {
         let cache = SessionCache::default();

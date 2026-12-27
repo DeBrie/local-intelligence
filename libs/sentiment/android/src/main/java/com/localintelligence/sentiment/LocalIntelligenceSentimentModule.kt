@@ -306,6 +306,15 @@ class LocalIntelligenceSentimentModule(reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
+    fun unloadModel(promise: Promise) {
+        scope.launch {
+            val released = model.unload()
+            cache.clear()
+            promise.resolve(released)
+        }
+    }
+
+    @ReactMethod
     fun getModelStatus(promise: Promise) {
         promise.resolve(model.status())
     }

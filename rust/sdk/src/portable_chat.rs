@@ -14,7 +14,8 @@ const VOCAB: usize = 49152;
 const LAYERS: usize = 30;
 const CONTEXT: usize = 8192;
 
-static CHAT: LazyLock<SessionCache<Model, Option<u32>>> = LazyLock::new(Default::default);
+pub(super) static CHAT: LazyLock<SessionCache<Model, Option<u32>>> =
+    LazyLock::new(Default::default);
 
 pub fn unload() -> bool {
     CHAT.unload_if_idle(Duration::ZERO)
@@ -40,13 +41,13 @@ fn engine(e: impl std::fmt::Display) -> Error {
     Error::Engine(e.to_string())
 }
 
-struct Model {
+pub(super) struct Model {
     tokenizer: Tokenizer,
     session: Session,
 }
 
 impl Model {
-    fn load(path: &Path, threads: Option<u32>) -> Result<Self, Error> {
+    pub(super) fn load(path: &Path, threads: Option<u32>) -> Result<Self, Error> {
         Ok(Self {
             tokenizer: Tokenizer::load(&path.join("tokenizer.json"))?,
             session: session_with_threads(&path.join("model_quantized.onnx"), threads)?,

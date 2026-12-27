@@ -23,6 +23,10 @@ class ReviewedModels(unittest.TestCase):
     def setUp(self):
         self.inventory = checksums('cdn.sha256')
 
+    def test_packaged_catalog_matches_reviewed_files(self):
+        import catalog
+        self.assertEqual(json.loads(catalog.CATALOG.read_text()), catalog.catalog())
+
     def test_sdk_assets_are_reviewed(self):
         assets = checksums('bert.sha256')
         manifests = [cdn.manifest_path(mid) for mid in cdn.DEFAULTS.values()]

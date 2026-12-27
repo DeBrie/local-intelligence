@@ -1,16 +1,23 @@
 # Standalone SDKs
 
-These clients run the [Rust SDK](../rust/sdk/src/lib.rs) without React Native. Build them from this checkout. The commands below start at the repository root. Generated libraries, packages and bindings are ignored by Git.
+These clients use the same [Rust runtime](../rust/sdk/src/lib.rs). Start with an installed package. The platform sections below also explain source builds from the repository root.
 
-| Client | Integration | Minimum target |
+## Install a package
+
+| Client | Install | Target |
 | --- | --- | --- |
-| [Android](#android) | Kotlin or Java via Gradle and UniFFI | API 24 |
-| [iOS](#ios) | Swift package with local XCFrameworks | iOS 15 |
-| [TypeScript](#typescript) | Node.js native addon with request and result types | Node.js on macOS or Linux |
-| [C#](#c-net) | Project reference or local NuGet package | .NET 10 |
-| [C++](#c-cmake) | CMake target with a header wrapper over the C ABI | C++17 |
-| [Python](#python) | PyO3 extension or maturin wheel | Python 3.9+ |
-| [Rust](#rust) | Cargo path dependency | Rust 1.92+ for audio |
+| [Android](#android) | `implementation("dev.localintelligence:local-intelligence:0.1.0")` from `mavenCentral()` | Kotlin and Java, API 24+ |
+| [iOS](#ios) | Swift Package Manager, [repository URL](https://github.com/DeBrie/local-intelligence.git), exact version `0.1.0`, product `LocalIntelligence` | iOS 15+ |
+| [TypeScript](#typescript) | `npm install @local-intelligence/sdk` | Node.js on macOS and Linux, arm64 and x64 |
+| [C#](#c-net) | `dotnet add package LocalIntelligence` | .NET 10 on macOS arm64 or Linux x64 |
+| [C++](#c-cmake) | Extract the [CMake archive for your platform](https://github.com/DeBrie/local-intelligence/releases/tag/0.1.0) and link `LocalIntelligence::SDK` | C++17 on macOS arm64 or Linux x64 |
+| [Python](#python) | `python3 -m pip install local-intelligence-sdk` | Python 3.9+ on macOS arm64 or Linux x64 |
+| [Rust](#rust) | `cargo add local-intelligence-sdk --features full` | Rust 1.92+ for audio |
+| [React Native](../README.md#react-native-packages) | `npm install @local-intelligence/core` and add feature packages as needed | Android and iOS |
+
+Try [indexing a passage in Python and searching it in Node.js](../README.md#getting-started). It works with the initial release and needs no model download.
+
+For **source builds**, the [model manager](MODELS.md) adds discovery, explicit installation, verification and session controls across all clients. Use the checkout installer with the initial releases.
 
 ## What runs locally
 
@@ -49,7 +56,7 @@ The installer verifies the manifest and every file against pinned SHA-256 digest
 {"op":"chat","modelRoot":"/absolute/path/to/models","prompt":"What is the capital of France?"}
 ```
 
-The SDK selects the installed model by operation. Generated `rag.answer` uses the chat default when supplied with `modelRoot`. Omit both model fields for retrieval alone. Use `modelPath` instead of `modelRoot` for custom models or the alternative speech package. Explicit paths take precedence. Inference is offline and a missing model returns an error. Portable `embed` still takes its own [ONNX MiniLM directory](models/language/README.md). PII and sentiment retain their existing `modelRoot/<id>/latest` layout.
+The SDK selects the installed model by operation. Generated `rag.answer` uses the chat default when supplied with `modelRoot`. Omit both model fields for retrieval alone. Use `modelPath` instead of `modelRoot` for custom models or the alternative speech package. Explicit paths take precedence. Inference is offline and a missing model returns an error. Portable `embed` accepts its own [ONNX MiniLM directory](models/language/README.md). In this checkout it can also resolve `minilm-onnx` from `modelRoot`. PII and sentiment retain their existing `modelRoot/<id>/latest` layout.
 
 ## Android
 

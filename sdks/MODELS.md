@@ -1,0 +1,111 @@
+# Manage models across SDKs
+
+**Available in source builds after SDK 0.1.0 and React Native 0.3.0.** The initial releases can use the [checkout installer](README.md#install-the-default-models) for the seven defaults.
+
+Use one writable, app-owned folder as `modelRoot`. Pass the same folder for installation and inference. On mobile, choose persistent app storage. Run downloads, verification, loading and inference on a worker thread. Android hosts need the `android.permission.INTERNET` permission to download models. Hosts running ONNX inference on macOS and Linux need [ONNX Runtime](README.md#what-runs-locally).
+
+## Try a translation
+
+The first download fetches the English-to-Spanish model (about 116 MB). Repeating the request verifies an existing installation locally. Run the following in a Python environment with the updated extension.
+
+```python
+import json
+from local_intelligence_sdk import execute, models
+
+root = "./models"
+print([(m["operation"], m["sizeBytes"]) for m in models("list") if m["isDefault"]])
+models("download", "translate", root)
+models("load", "translate", root)
+try:
+    result = execute(json.dumps({
+        "op": "translate", "modelRoot": root, "source": "en", "target": "es",
+        "text": "Where is the train station?"
+    }))
+    print(json.loads(result))
+finally:
+    models("unload", "translate", root)
+```
+
+Open that same folder from a second SDK to reuse the installation. In Node.js, run the following from the same directory.
+
+```ts
+import { execute, models } from '@local-intelligence/sdk';
+
+const modelRoot = './models';
+const model = models('verify', 'translate', modelRoot);
+console.log(model.id, model.verified);
+console.log(execute({ op: 'translate', modelRoot, source: 'en', target: 'es', text: 'Thank you' }));
+```
+
+## Language bindings
+
+Each helper uses the same operation names and accepts a model ID or its default operation such as `chat`, `translate` or `embed`. List the catalog to find the alternative Kokoro UINT8 package. Pass its returned `path` as `modelPath` to select it explicitly.
+
+| Client | Discover packages | Check a package in `root` |
+| --- | --- | --- |
+| Python | `models("list")` | `models("status", "chat", root)` |
+| Node.js | `models('list')` | `models('status', 'chat', root)` |
+| React Native core | `await models('list')` | `await models('status', 'chat', root)` |
+| Swift | `try Client.models()` | `try Client.models(.status, modelId: "chat", modelRoot: root)` |
+| Kotlin and Java | `LocalIntelligence.models("list")` | `LocalIntelligence.models("status", "chat", root)` |
+| C# | `Client.Models()` | `Client.Models("status", "chat", root)` |
+| C++ | `local_intelligence::models()` | `local_intelligence::models("status", "chat", root)` |
+| Rust | `models::manage("list", "", root)` | `models::manage("status", "chat", root)` with `root: &Path` |
+
+The C++ helper returns JSON text. Kotlin and Java return a `JSONArray` or `JSONObject`. All clients also accept the common JSON request through their existing execution API.
+
+```json
+{"op":"model.download","modelId":"ocr","modelRoot":"./models"}
+```
+
+## Lifecycle and errors
+
+| Action | Behaviour |
+| --- | --- |
+| `list` | Read the built-in catalog with IDs, sizes, sources, formats, supported platform and default flags. No directory required. |
+| `status` | Inspect paths and file sizes. The states are `missing`, `incomplete`, `corrupt` and `ready`. Use `verify` to detect same-size changes. |
+| `download` | Fetch only pinned HTTPS assets into a temporary directory, check size and SHA-256, then rename the completed package into place. A conflicting installation raises an error. |
+| `verify` | Check every pinned file offline. A successful response includes `verified: true`. |
+| `load` | Verify files and prepare the engine. Chat, embeddings, translation and BERT cache sessions. PII and sentiment share one slot. Audio and vision validate their graphs and release them immediately, so `loaded` stays false. |
+| `unload` | Release the selected cached session and retain files on disk. `{"op":"unload"}` releases all idle SDK sessions. |
+| `delete` | Release the selected session and remove its catalog files. Unexpected files or symlinks stop deletion. Confirm removal with the user first. |
+
+The `verified` field describes what this call checked. It is not a permanent guarantee about subsequent filesystem changes. Inference never triggers a network request through this API. Only pass trusted application requests, IDs and paths. Keep user documents and generated text in data fields.
+
+The SDK uses each language's usual error channel. Look for `MODEL_UNKNOWN` or `MODEL_INVALID` for invalid input, `MODEL_INTEGRITY` for missing or changed files, `MODEL_PATH` for unsafe entries, `MODEL_BUSY` for overlapping work, `MODEL_DOWNLOAD` for transfer failures `MODEL_IO` for filesystem failures, `MODEL_ENGINE` for engine failures and `MODEL_UNSUPPORTED` for unavailable engines. After an integrity failure, inspect the directory, then explicitly remove and reinstall the affected package if appropriate.
+
+## PII and sentiment in React Native
+
+Both feature packages expose `prepareModel()` in source builds. It configures the feature, reuses local files or installs missing ones, and waits for inference readiness. Without a folder, the features use Core’s React Native cache. To share files with the other SDKs, pass the same app-owned `modelRoot` when you first configure each feature.
+
+```ts
+import * as pii from '@local-intelligence/pii';
+import * as sentiment from '@local-intelligence/sentiment';
+
+async function run(modelRoot: string) {
+  try {
+    await pii.prepareModel({ modelRoot });
+    const masked = await pii.redact('Contact Jane at jane@example.com');
+    await pii.unloadModel();
+    await sentiment.prepareModel({ modelRoot });
+    const review = await sentiment.analyze('I loved this film!');
+    return { text: masked.redactedText, label: review.label };
+  } finally {
+    await Promise.all([pii.unloadModel(), sentiment.unloadModel()]);
+    pii.cleanup();
+    sentiment.cleanup();
+  }
+}
+```
+
+- Pass `autoDownload: false` to **each** `prepareModel` call that must work offline. Missing files raise `MODEL_NOT_FOUND`. Regex-only PII configurations need no weights.
+- The SDK checks all pinned files before opening a package from `modelRoot`. Pass the same folder string to `models('unload', 'pii', modelRoot)` or `models('delete', 'pii', modelRoot)` to release a matching feature session. Use `getModelStatus()` on the feature for its native session. Core’s `models('status', ...)` reports the standalone engine session.
+- The features retain their first configuration. Use `cleanup()` to reset it before switching folders or settings. Use `unloadModel()` to free memory. Sentiment also clears its cached results on unload.
+- The original `initialize()` behavior remains available. PII starts a download by default when configured to use ML. Sentiment waits for an explicit download unless `autoDownload: true` is set.
+
+## Compatibility
+
+- PII and sentiment use `<root>/<id>/latest`. The seven portable defaults use `<root>/<id>`. Existing inference paths and custom `modelPath` values continue to work.
+- Portable `embed` uses `<root>/minilm-onnx` from the pinned Hugging Face revision used by the parity suite. `minilm-l6-v2` is Android TFLite for React Native semantic search. It cannot be loaded by the ONNX engine.
+- React Native feature packages use the native cache to retain progress, cancellation, custom mirrors and bundled models. Use `initialize()`, `getModelStatus(id)`, `downloadModel(id)`, `verifyCachedModel(id)` and `deleteModel(id)` for that cache. The Playground lists the applicable CDN packages. The shared `models` helper operates on a caller-supplied root. PII and sentiment can use that root directly. Custom mirrors may differ from the official catalog.
+- For a model update, review the [CDN inventory](models/cdn.sha256), manifests and notices. Regenerate the packaged inventory with `python3 sdks/models/catalog.py` and run `python3 -B sdks/models/test_cdn.py`. Never bundle the weights in the SDK.

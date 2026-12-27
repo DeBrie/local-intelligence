@@ -22,7 +22,7 @@ Pod::Spec.new do |s|
   manifest = File.join(__dir__, framework, 'Info.plist')
   missing = !File.file?(manifest) || !File.file?(File.join(__dir__, bindings))
   stale = checkout && !missing && Dir.glob(
-    File.join(rust, '{Cargo.*,mobile/build.sh,{mobile,sdk,runtime,retrieval,tokenizer}/{Cargo.toml,build.rs,src/**/*.rs}}')
+    File.join(rust, '{Cargo.*,mobile/build.sh,sdk/src/*.json,{mobile,sdk,runtime,retrieval,tokenizer}/{Cargo.toml,build.rs,src/**/*.rs}}')
   ).any? { |file| File.mtime(file) > File.mtime(manifest) }
   if missing || stale
     unless checkout && system('bash', build, 'ios')

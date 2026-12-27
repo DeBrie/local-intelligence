@@ -13,7 +13,11 @@ export {
   getModelStatus,
   downloadModel,
   waitForModel,
+  prepareModel,
+  unloadModel,
   destroy,
+  destroy as cleanup,
+  SENTIMENT_MODEL_ID,
 } from './LocalIntelligenceSentiment';
 
 export { useSentiment } from './useSentiment';

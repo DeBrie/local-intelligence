@@ -8,6 +8,8 @@ import java.io.File
 class KotlinTest {
     @Test fun utf16Offsets() {
         val dir = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val status = LocalIntelligence.models("status", "chat", File(dir, "absent").path) as org.json.JSONObject
+        assertEquals("missing", status.getString("state"))
         val vocab = File.createTempFile("vocab", ".txt", dir)
         try {
             vocab.writeText("[PAD]\n[UNK]\n[CLS]\n[SEP]\nplay\n##ing")

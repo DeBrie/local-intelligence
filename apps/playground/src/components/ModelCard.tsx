@@ -1,3 +1,4 @@
+import { s } from '../demos/ui';
 import React from 'react';
 import {
     View,
@@ -52,29 +53,29 @@ function formatBytes(bytes: number): string {
 function getDownloadStatusBadge(state: DownloadState) {
     switch (state) {
         case 'ready':
-            return { text: 'Downloaded', color: '#4CAF50' };
+            return { text: 'Downloaded', color: '#17725b' };
         case 'downloading':
-            return { text: 'Downloading', color: '#2196F3' };
+            return { text: 'Downloading', color: '#5146cf' };
         case 'not_downloaded':
-            return { text: 'Not Downloaded', color: '#FF9800' };
+            return { text: 'Not Downloaded', color: '#935400' };
         case 'error':
-            return { text: 'Error', color: '#F44336' };
+            return { text: 'Error', color: '#b13545' };
         default:
-            return { text: 'Unknown', color: '#9E9E9E' };
+            return { text: 'Unknown', color: '#61647b' };
     }
 }
 
 function getActivityBadge(state: ActivityState) {
     switch (state) {
         case 'in_memory':
-            return { text: 'In Memory', color: '#4CAF50' };
+            return { text: 'In Memory', color: '#17725b' };
         case 'initialized':
-            return { text: 'Initialized', color: '#8BC34A' };
+            return { text: 'Initialized', color: '#17725b' };
         case 'unloaded':
-            return { text: 'Unloaded', color: '#FF9800' };
+            return { text: 'Unloaded', color: '#935400' };
         case 'not_initialized':
         default:
-            return { text: 'Not Initialized', color: '#9E9E9E' };
+            return { text: 'Not Initialized', color: '#61647b' };
     }
 }
 
@@ -242,17 +243,7 @@ export function ModelCard({
 }
 
 const styles = StyleSheet.create({
-    modelCard: {
-        backgroundColor: '#FFF',
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 16,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-    },
+    modelCard: { ...s.card, gap: 0 },
     modelCardCompact: {
         padding: 12,
         marginBottom: 12,
@@ -299,19 +290,19 @@ const styles = StyleSheet.create({
     },
     progressFill: {
         height: '100%',
-        backgroundColor: '#2196F3',
+        backgroundColor: '#5146cf',
         borderRadius: 4,
     },
     progressText: {
         marginLeft: 12,
         fontSize: 14,
         fontWeight: '600',
-        color: '#2196F3',
+        color: '#5146cf',
         width: 45,
         textAlign: 'right',
     },
     metadataContainer: {
-        backgroundColor: '#F5F5F5',
+        backgroundColor: '#f5f6fb',
         borderRadius: 8,
         padding: 12,
         marginBottom: 12,
@@ -334,37 +325,28 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: 8,
     },
-    actionButton: {
-        flex: 1,
-        paddingVertical: 10,
-        borderRadius: 8,
-        alignItems: 'center',
-    },
-    actionButtonText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#FFF',
-    },
+    actionButton: {...s.button,flex:1,paddingHorizontal:8,minWidth:100},
+    actionButtonText: {...s.buttonText,textAlign:"center",fontSize:14},
     downloadButton: {
-        backgroundColor: '#4CAF50',
+        backgroundColor: '#17725b',
     },
     cancelButton: {
-        backgroundColor: '#FF9800',
+        backgroundColor: '#935400',
     },
     redownloadButton: {
-        backgroundColor: '#2196F3',
+        backgroundColor: '#5146cf',
     },
     deleteButton: {
-        backgroundColor: '#F44336',
+        backgroundColor: '#b13545',
     },
     retryButton: {
-        backgroundColor: '#FF9800',
+        backgroundColor: '#935400',
     },
     initializeButton: {
-        backgroundColor: '#4CAF50',
+        backgroundColor: '#17725b',
     },
     initializingButton: {
-        backgroundColor: '#4CAF50',
+        backgroundColor: '#17725b',
         justifyContent: 'center',
     },
 });

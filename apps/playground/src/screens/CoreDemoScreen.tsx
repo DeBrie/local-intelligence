@@ -1,11 +1,12 @@
+import { Demo, s } from '../demos/ui';
 import React, { useEffect, useState } from 'react';
 import {
     View,
     Text,
     StyleSheet,
-    ScrollView,
     TouchableOpacity,
     ActivityIndicator,
+    Alert,
 } from 'react-native';
 import {
     initialize,
@@ -54,7 +55,7 @@ export function CoreDemoScreen() {
     const handleClearCache = async () => {
         try {
             await clearModelCache();
-            setCacheSize(0);
+            setCacheSize(await getCacheSize());
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to clear cache');
         }
@@ -89,7 +90,7 @@ export function CoreDemoScreen() {
     }
 
     return (
-        <ScrollView style={styles.container}>
+        <Demo icon="core" model="Device capabilities" detail="Check available hardware and local storage.">
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Initialization Status</Text>
                 <View style={styles.card}>
@@ -153,7 +154,14 @@ export function CoreDemoScreen() {
                     </View>
                     <TouchableOpacity
                         style={styles.clearButton}
-                        onPress={handleClearCache}
+                        onPress={() => Alert.alert(
+                            'Clear all downloaded models?',
+                            'You will need to download these models again before using them offline.',
+                            [
+                                { text: 'Cancel', style: 'cancel' },
+                                { text: 'Clear cache', style: 'destructive', onPress: handleClearCache },
+                            ],
+                        )}
                     >
                         <Text style={styles.clearButtonText}>Clear Cache</Text>
                     </TouchableOpacity>
@@ -165,22 +173,18 @@ export function CoreDemoScreen() {
                 <View style={styles.card}>
                     <Text style={styles.infoText}>
                         {capabilities?.hasNPU
-                            ? '✅ Neural Processing Unit detected. Models will use hardware acceleration for optimal performance.'
+                            ? 'Neural processing unit detected. Acceleration depends on the selected engine.'
                             : capabilities?.hasGPU
-                                ? '⚡ GPU acceleration available. Models will use GPU for inference.'
-                                : '💻 CPU-only mode. Models will run on CPU with multi-threading.'}
+                                ? 'GPU detected. The portable SDK uses CPU inference.'
+                                : 'Models run on the CPU.'}
                     </Text>
                 </View>
             </View>
-        </ScrollView>
+        </Demo>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#f5f5f5',
-    },
     centerContainer: {
         flex: 1,
         justifyContent: 'center',
@@ -208,25 +212,9 @@ const styles = StyleSheet.create({
         color: '#ffffff',
         fontWeight: '600',
     },
-    section: {
-        padding: 16,
-    },
-    sectionTitle: {
-        fontSize: 18,
-        fontWeight: '600',
-        color: '#1a1a2e',
-        marginBottom: 12,
-    },
-    card: {
-        backgroundColor: '#ffffff',
-        borderRadius: 12,
-        padding: 16,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-    },
+    section: { gap: 10 },
+    sectionTitle: s.label,
+    card: {...s.card, gap: 0},
     row: {
         flexDirection: 'row',
         justifyContent: 'space-between',

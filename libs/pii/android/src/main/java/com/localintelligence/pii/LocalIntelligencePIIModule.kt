@@ -330,6 +330,14 @@ class LocalIntelligencePIIModule(reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
+    fun unloadModel(promise: Promise) {
+        scope.launch {
+            val released = model.unload()
+            promise.resolve(released)
+        }
+    }
+
+    @ReactMethod
     fun getModelStatus(promise: Promise) {
         promise.resolve(model.status(loadingStatus = "downloading"))
     }

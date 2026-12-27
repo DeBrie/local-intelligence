@@ -10,6 +10,9 @@ catch (InvalidOperationException) { }
 if (Client.Call<JsonElement>(new { op = "device" }).GetProperty("cpuThreads").GetInt32() < 1)
     throw new Exception("Invalid device response");
 
+if (!Client.Models().EnumerateArray().Any(model => model.GetProperty("operation").GetString() == "ocr"))
+    throw new Exception("Missing OCR package");
+
 while (Console.ReadLine() is { } request)
 {
     using var fields = JsonDocument.Parse(request);

@@ -25,6 +25,8 @@ chat = ["local-intelligence/chat"]
 retrieval = ["dep:local-intelligence-retrieval"]
 
 [dependencies]
+sha2 = "0.10"
+tempfile = "3"
 local-intelligence-retrieval = { version = "0.1.0", path = "../retrieval", optional = true }
 local-intelligence = { version = "0.1.0", path = "../runtime" }
 local-intelligence-tokenizer = { version = "0.1.0", path = "../tokenizer", features = ["serde"] }
@@ -51,3 +53,13 @@ ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "
 # CocoaPods supplies the static ORT implementation at final link time.
 [target.'cfg(target_os = "ios")'.dependencies]
 ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "api-20"], optional = true }
+
+[dependencies.ureq]
+version = "3"
+default-features = false
+features = ["rustls-no-provider", "rustls-webpki-roots"]
+
+[dependencies.rustls]
+version = "0.23"
+default-features = false
+features = ["ring", "std", "tls12"]

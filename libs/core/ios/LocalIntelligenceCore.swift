@@ -264,6 +264,15 @@ class LocalIntelligenceCore: RCTEventEmitter {
                     try await fetch(remote, "vocab.txt", to: staging.appendingPathComponent("\(modelId).vocab.txt"),
                                     optional: !tokenizerModels.contains(modelId))
                 }
+                // Pinned SDK hashes cover the downloaded manifest and external tensors too.
+                if base.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")) == "https://cdn.localintelligence.dev/models",
+                   tokenizerModels.contains(modelId) || directoryModels[modelId] != nil || kokoroModels.contains(modelId) {
+                    let check = try JSONSerialization.data(withJSONObject: [
+                        "op": "model.verifyCache", "modelId": modelId, "modelRoot": staging.path
+                    ])
+                    _ = try executeLocal(request: String(decoding: check, as: UTF8.self), listener: nil)
+                    try Task.checkCancellation()
+                }
                 let path = directoryModels[modelId] != nil ? dest.path : dest.appendingPathComponent(model.lastPathComponent).path
                 let result = try JSONSerialization.data(withJSONObject: ["path": path, "format": format])
                 try install(staging, at: dest, modelId: modelId)

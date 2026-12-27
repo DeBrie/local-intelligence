@@ -11,7 +11,7 @@ val generated = file("../dist")
 val rust = file("../../rust")
 val prepareSdk by tasks.registering(Exec::class) {
     inputs.files(fileTree(rust) {
-        include("Cargo.*", "mobile/build.sh", "sdk/src/defaults.json")
+        include("Cargo.*", "mobile/build.sh", "sdk/src/*.json")
         for (crate in listOf("sdk", "runtime", "retrieval", "tokenizer")) {
             include("$crate/Cargo.toml", "$crate/build.rs", "$crate/src/**/*.rs")
         }

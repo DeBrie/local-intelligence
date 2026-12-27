@@ -1,5 +1,8 @@
 export type * from '../../libs/core/src/sdkTypes';
 import type {
+  ModelInfoEntry,
+  ManagedModel,
+  ModelAction,
   ModelLocation,
   Request,
   Responses,
@@ -7,7 +10,9 @@ import type {
 
 type Listener = (delta: string) => boolean;
 const target = `${process.platform}-${process.arch}`;
-if (!['linux-x64', 'linux-arm64', 'darwin-x64', 'darwin-arm64'].includes(target)) {
+if (
+  !['linux-x64', 'linux-arm64', 'darwin-x64', 'darwin-arm64'].includes(target)
+) {
   throw new Error(`@local-intelligence/sdk does not support ${target}`);
 }
 const native: {
@@ -25,4 +30,20 @@ export function stream<
   if (!native.stream)
     throw new Error('Streaming requires the chat build feature');
   return JSON.parse(native.stream(JSON.stringify(request), onDelta));
+}
+
+/** Only download accesses the network. The root must be a trusted application directory. */
+export function models(action: 'list'): ModelInfoEntry[];
+export function models(
+  action: ModelAction,
+  modelId: string,
+  modelRoot: string,
+): ManagedModel;
+export function models(
+  action: ModelAction | 'list',
+  modelId = '',
+  modelRoot = '',
+) {
+  if (action === 'list') return execute({ op: 'model.list' });
+  return execute({ op: `model.${action}` as const, modelId, modelRoot });
 }

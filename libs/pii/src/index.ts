@@ -13,6 +13,8 @@ export {
   getModelStatus,
   downloadModel,
   waitForModel,
+  prepareModel,
+  unloadModel,
   cleanup,
 } from './LocalIntelligencePII';
 

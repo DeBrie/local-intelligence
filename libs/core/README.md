@@ -58,7 +58,7 @@ const translation = await executeLocal({
 
 Core verifies each file's size and SHA-256 against the CDN manifest before installing the package. Progress covers all files, including `LICENSE.txt` and `NOTICE.txt`. A failed download leaves a previous installation available. Status checks the cached manifest and file sizes without rehashing the weights.
 
-If you manage the files yourself, pass `modelRoot` to resolve these operations from `<modelRoot>/<default model ID>/`. For example, `{ op: 'chat', prompt: 'Hello', modelRoot: '/models' }` uses `/models/smollm2-135m-instruct-int8/`. Supply only one of `modelRoot` or `modelPath`. Embedding requests still require an explicit `modelPath`.
+If you manage the files yourself, pass `modelRoot` to resolve these operations from `<modelRoot>/<default model ID>/`. For example, `{ op: 'chat', prompt: 'Hello', modelRoot: '/models' }` uses `/models/smollm2-135m-instruct-int8/`. Supply only one of `modelRoot` or `modelPath`. The shared [model manager](https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md) also supports portable embeddings under `modelRoot/minilm-onnx` in source builds. Use `verifyCachedModel(id)` to check a downloaded native package against the pinned catalog.
 
 ## Model licences
 
