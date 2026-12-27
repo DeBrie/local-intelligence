@@ -1,6 +1,18 @@
 # @local-intelligence/speech
 
-Add this package and `@local-intelligence/core` to a React Native app, install pods on iOS and rebuild.
+Read text aloud with an offline voice installed on the device. You can stop playback mid-sentence.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
+
+## Installation
+
+```sh
+npm install @local-intelligence/core @local-intelligence/speech
+```
+
+For iOS, run `pod install` in the iOS directory. Rebuild the app on each target platform.
+
+## Usage
 
 ```ts
 import { speak, stop } from '@local-intelligence/speech';

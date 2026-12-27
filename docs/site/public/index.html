@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Try private, on-device document search. Build with the Local Intelligence SDK for mobile, desktop and server apps."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Local Intelligence — On-device document search</title>
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#demo">Skip to demo</a>
+    <header class="frame bar">
+      <a href="./" class="brand"
+        ><img src="./mark.svg" width="32" height="32" alt="" />Local
+        Intelligence</a
+      >
+      <nav aria-label="Main">
+        <a href="#demo">Demo</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#guides">Guides</a>
+        <a class="external" href="https://github.com/DeBrie/local-intelligence"
+          >GitHub</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section id="demo" class="frame spread" aria-label="Document search demo">
+        <div class="search">
+          <div class="kicker"><span class="dot"></span> Interactive demo</div>
+          <h1>Search documents<br /><em>on device.</em></h1>
+          <p class="lede">
+            The Local Intelligence SDK brings search, OCR and text redaction to
+            your app. Try a word search in this tab.
+          </p>
+          <form id="search" role="search" autocomplete="off">
+            <label for="question">Search the guide</label>
+            <div class="entry">
+              <input
+                id="question"
+                type="search"
+                maxlength="240"
+                value="When do bicycles travel free?"
+                placeholder="Enter a few words"
+                spellcheck="false"
+              />
+              <button type="submit" class="primary" aria-label="Search">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="6.8" />
+                  <path d="m15 15 6 6" />
+                </svg>
+              </button>
+            </div>
+          </form>
+          <div
+            id="examples"
+            class="examples"
+            role="group"
+            aria-label="Example searches"
+          >
+            <button type="button" data-query="When do bicycles travel free?">
+              Bicycles
+            </button>
+            <button type="button" data-query="Where can I store luggage?">
+              Luggage
+            </button>
+            <button type="button" data-query="How do I request a refund?">
+              Refunds
+            </button>
+            <button type="button" data-query="Is there Wi-Fi?">Wi-Fi</button>
+          </div>
+          <div class="result" role="status" aria-atomic="true">
+            <div class="kicker" id="status"></div>
+            <blockquote id="quote"></blockquote>
+            <a href="#document" id="citation" hidden></a>
+          </div>
+          <noscript
+            >Enable JavaScript to search the sample or explore the SDK guides
+            below.</noscript
+          >
+          <details class="about">
+            <summary>How does this demo work?</summary>
+            <p>
+              This browser preview uses JavaScript to rank short pages by word
+              overlap, following the SDK’s lexical search. It returns the
+              closest matching page verbatim. Check whether it answers the
+              question. The native SDK also supports strict answers and semantic
+              search.
+            </p>
+            <p>
+              Searches and edits stay in this tab. The demo sends no text to a
+              server and writes no local storage. Use sample data and avoid
+              sensitive information.
+            </p>
+          </details>
+        </div>
+
+        <div
+          id="document"
+          class="reader"
+          tabindex="-1"
+          aria-label="Source viewer"
+          role="region"
+        >
+          <div class="tools">
+            <span class="kicker">Source document</span>
+            <button id="edit" type="button" aria-haspopup="dialog">
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path d="m3 17 1-4L15 2l3 3L7 16zM12 5l3 3" /></svg
+              >Edit pages
+            </button>
+          </div>
+          <article class="paper" aria-label="Current page">
+            <div class="paper-head">
+              <svg viewBox="0 0 36 28" aria-hidden="true" fill="currentColor">
+                <path
+                  d="M1 22 13 3h7L8 22zm10 0L23 3h7L18 22zm10 0 8-13 6 13z"
+                />
+              </svg>
+              <span id="title">Northline Rail</span>
+              <span id="number"></span>
+            </div>
+            <img
+              class="illustration"
+              src="./rail.svg"
+              width="480"
+              height="172"
+              alt=""
+            />
+            <div class="paper-body" aria-live="polite">
+              <h2 id="page-title"></h2>
+              <p id="page-text"></p>
+            </div>
+            <div class="paper-foot" aria-hidden="true">
+              <span id="doc-type">Passenger guide</span
+              ><span class="barcode"></span>
+            </div>
+          </article>
+          <div class="pages" role="group" aria-label="Browse document">
+            <button id="prev" type="button" aria-label="Previous page">
+              ←
+            </button>
+            <span id="page-count"></span>
+            <button id="next" type="button" aria-label="Next page">→</button>
+          </div>
+        </div>
+      </section>
+      <div class="band">
+        <section
+          id="quickstart"
+          class="frame tutorial"
+          aria-labelledby="install-title"
+        >
+          <div>
+            <div class="kicker">Quickstart</div>
+            <h2 id="install-title">Get a cited answer.</h2>
+            <p>
+              Index a passage and query it locally. This example needs no AI
+              model, API key or running server.
+            </p>
+            <p id="requirements"></p>
+            <p class="note">
+              These examples target SDK 0.2.1 and React Native Core 0.4.0. Check
+              <a href="https://github.com/DeBrie/local-intelligence/releases"
+                >release availability</a
+              >
+              before installing.
+            </p>
+            <a
+              class="external"
+              href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/README.md"
+              >All installation guides</a
+            >
+          </div>
+          <div class="codebox">
+            <div class="languages" role="group" aria-label="Choose platform">
+              <button type="button" aria-pressed="true" data-lang="node">
+                Node.js
+              </button>
+              <button type="button" aria-pressed="false" data-lang="python">
+                Python
+              </button>
+              <button type="button" aria-pressed="false" data-lang="mobile">
+                React Native
+              </button>
+            </div>
+            <div class="snippet">
+              <div>
+                <span class="kicker">Install</span
+                ><button type="button" data-copy="install">Copy command</button>
+              </div>
+              <pre tabindex="0"><code id="install"></code></pre>
+            </div>
+            <div class="snippet">
+              <div>
+                <span id="file" class="kicker"></span
+                ><button type="button" data-copy="example">Copy code</button>
+              </div>
+              <pre tabindex="0"><code id="example"></code></pre>
+            </div>
+            <span id="copied" role="status" class="sr"></span>
+            <noscript>See the installation guides for full examples.</noscript>
+          </div>
+        </section>
+      </div>
+      <section id="guides" class="frame tutorial" aria-labelledby="guide-title">
+        <div>
+          <div class="kicker">Guides</div>
+          <h2 id="guide-title">Work with your files.</h2>
+          <p>
+            Use the shared request format from any supported SDK. Run
+            synchronous calls on a worker thread and supply trusted local paths.
+          </p>
+          <a
+            class="external"
+            href="https://github.com/DeBrie/local-intelligence/blob/main/rust/README.md"
+            >API reference</a
+          >
+        </div>
+        <div class="guides">
+          <details>
+            <summary>Prepare models for offline use</summary>
+            <p>
+              Run a quick search with Node.js 22+ on macOS or Linux. The first
+              run downloads the CLI.
+            </p>
+            <pre
+              tabindex="0"
+            ><code>npx --yes @local-intelligence/sdk@0.2.1 demo</code></pre>
+            <p>
+              Install OCR, PII detection and embedding models into a directory
+              your application controls. The installer verifies the downloaded
+              files. Add <code>--dry-run</code> to inspect the plan first.
+            </p>
+            <pre
+              tabindex="0"
+            ><code>npx --yes @local-intelligence/sdk@0.2.1 setup documents --root ./models</code></pre>
+            <p>
+              Keep this directory for inference. On mobile, copy it to
+              persistent app storage. To verify the installed files offline, run
+              <code
+                >local-intelligence setup documents --root ./models
+                --offline</code
+              >
+              using the installed CLI. Desktop inference also needs the
+              compatible ONNX Runtime library. The Python
+              <code>onnx</code> extra installs it.
+            </p>
+            <a
+              class="external"
+              href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md"
+              >Model setup</a
+            >
+          </details>
+          <details>
+            <summary>Read a scanned PDF and review sensitive text</summary>
+            <p>
+              Use <code>document.extract</code> to read each page in memory. The
+              default PDF reader uses the text layer and falls back to OCR when
+              a page has no text. For partial text layers, set
+              <code>pdfOcr</code> to <code>"always"</code>.
+            </p>
+            <pre tabindex="0"><code>{
+  "op": "document.extract",
+  "filePath": "./contract.pdf",
+  "modelRoot": "./models",
+  "redactPII": true,
+  "piiProtection": "contract"
+}</code></pre>
+            <p>
+              The <code>contract</code> policy aims to preserve explicit
+              business dates such as “The agreement expires on 30 June 2027.”
+              Use <code>redactTerms</code> for a list of additional terms to
+              mask. Review the returned pages. Masking can miss personal data or
+              remove useful terms. It only changes extracted text, leaving the
+              original PDF and metadata intact. Use trusted files.
+            </p>
+            <a
+              class="external"
+              href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/DOCUMENTS.md"
+              >Import and masking</a
+            >
+          </details>
+          <details>
+            <summary>Save approved pages and keep citations</summary>
+            <p>
+              Pass the reviewed text in page order, including empty strings for
+              blank pages. The SDK stores this text verbatim. Choose an opaque
+              ID and protect the SQLite file and backups. The default database
+              is unencrypted.
+            </p>
+            <pre tabindex="0"><code>{
+  "op": "document.ingest",
+  "databasePath": "./agreements.sqlite",
+  "id": "ref-042",
+  "reviewedPages": [
+    "Supplier [REDACTED] provides equipment.",
+    "The agreement expires on 30 June 2027. The renewal fee is £450."
+  ]
+}</code></pre>
+            <p>
+              Replacing a document under the same ID updates all pages together.
+              Use <code>rag.remove</code> with the same path and ID to remove
+              the document from search. Old copies may remain on disk.
+            </p>
+            <a
+              class="external"
+              href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/DOCUMENTS.md"
+              >Document operations</a
+            >
+          </details>
+          <details>
+            <summary>Require evidence before answering</summary>
+            <p>
+              Use strict mode to request a supporting quote. Display its source
+              using the returned document ID and <code>metadata.page</code>.
+              Handle <code>no_match</code> explicitly when evidence is
+              insufficient.
+            </p>
+            <label for="scenario"
+              >Try a question about the approved pages</label
+            >
+            <select id="scenario"></select>
+            <pre tabindex="0"><code id="request">{
+  "op": "rag.answer",
+  "databasePath": "./agreements.sqlite",
+  "question": "When does the agreement expire?",
+  "answerMode": "strict"
+}</code></pre>
+            <p>
+              These saved results come from running the native SDK on the two
+              approved pages above. The browser only switches examples.
+            </p>
+            <output id="outcome" for="scenario"></output>
+            <p>
+              Strict mode can miss valid answers. Test near misses, unsupported
+              questions and masked text against a separate set of your own
+              documents before shipping.
+            </p>
+            <a
+              class="external"
+              href="https://github.com/DeBrie/local-intelligence/blob/main/rust/retrieval/README.md"
+              >Retrieval options</a
+            >
+          </details>
+          <details>
+            <summary>Find paraphrases with hybrid search</summary>
+            <p>
+              Combine keyword search and MiniLM embeddings. Include the same
+              <code>hybrid</code> setting when indexing and querying.
+            </p>
+            <pre tabindex="0"><code>{
+  "hybrid": {
+    "modelPath": "./models/minilm-onnx"
+  }
+}</code></pre>
+            <p>
+              Rebuild indexes when changing the embedding model. A separate
+              cross-encoder can reorder candidates at query time. Evaluate
+              whether this improves your own results.
+            </p>
+            <a
+              class="external"
+              href="https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/accuracy/README.md"
+              >Accuracy evaluations</a
+            >
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="frame bar">
+      <span class="brand"
+        ><img src="./mark.svg" width="26" height="26" alt="" />Local
+        Intelligence</span
+      >
+      <nav aria-label="Resources">
+        <a href="https://github.com/DeBrie/local-intelligence/blob/main/LICENSE"
+          >MIT licence</a
+        >
+        <a
+          href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/models/CDN-LICENSES.md"
+          >Model terms</a
+        >
+        <a href="https://github.com/DeBrie/local-intelligence/issues">Issues</a>
+      </nav>
+    </footer>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form method="dialog" id="pages" autocomplete="off">
+        <div class="tools">
+          <h2 id="editor-title">Edit document</h2>
+          <button type="button" id="close" aria-label="Close without saving">
+            ×
+          </button>
+        </div>
+        <p>
+          Enter up to 360 characters per page. Leave at least one page filled.
+          Changes stay in this tab. Use sample text only.
+        </p>
+        <label for="p1">Page 1</label
+        ><textarea
+          id="p1"
+          maxlength="360"
+          rows="3"
+          spellcheck="false"
+        ></textarea>
+        <label for="p2">Page 2</label
+        ><textarea
+          id="p2"
+          maxlength="360"
+          rows="3"
+          spellcheck="false"
+        ></textarea>
+        <label for="p3">Page 3</label
+        ><textarea
+          id="p3"
+          maxlength="360"
+          rows="3"
+          spellcheck="false"
+        ></textarea>
+        <div class="tools">
+          <button type="button" id="restore">Restore sample</button>
+          <button type="submit" class="primary" id="apply">
+            Apply changes
+          </button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

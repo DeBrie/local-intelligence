@@ -53,6 +53,19 @@ export type {
 export { createFeatureModel, validateIntraOpNumThreads } from './featureModel';
 export * from './vectorIndex';
 export type {
+  Acceleration,
+  OnnxProvider,
+  GgufAcceleration,
+  ProviderBenchmark,
+  HybridSearch,
+  RetrievalEvidence,
+  ToolRouting,
+  PiiProtection,
+  ObjectSchema,
+  OutputSchema,
+  ToolDefinition,
+  ToolCall,
+  ChatTemplate,
   KokoroVoice,
   ModelInfoEntry,
   ManagedModel,

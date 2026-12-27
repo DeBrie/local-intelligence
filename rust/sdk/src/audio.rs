@@ -20,7 +20,7 @@ const WAV: WavSpec = WavSpec {
 };
 
 pub(super) fn execute(op: &str, request: &Value) -> Result<Value> {
-    let threads = super::intra_op_num_threads(request)?;
+    let options = super::session_options(request)?;
     let field = |key: &str| {
         request[key]
             .as_str()
@@ -50,17 +50,17 @@ pub(super) fn execute(op: &str, request: &Value) -> Result<Value> {
                 if request.get("voice").is_some() {
                     return Err(error("Voice selection requires a Kokoro model"));
                 }
-                synthesize_mms(dir, text, path, threads)
+                synthesize_mms(dir, text, path, options)
             } else {
                 let voice = if request.get("voice").is_some() {
                     field("voice")?
                 } else {
                     "af_heart"
                 };
-                kokoro(dir, text, path, voice, threads)
+                kokoro(dir, text, path, voice, options)
             }
         }
-        "transcribe" => transcribe(dir, field("audioPath")?, threads),
+        "transcribe" => transcribe(dir, field("audioPath")?, options),
         _ => Err(error("Unsupported audio operation")),
     }
 }
@@ -120,7 +120,7 @@ fn kokoro(
     text: &str,
     path: &str,
     voice: &str,
-    threads: Option<u32>,
+    options: local_intelligence::onnx::SessionOptions,
 ) -> Result<Value> {
     if !VOICES.contains(&voice) {
         return Err(error(
@@ -172,7 +172,7 @@ fn kokoro(
     if style.iter().any(|v| !v.is_finite()) {
         return Err(error("Invalid Kokoro voice data"));
     }
-    let mut model = session(&graph, threads)?;
+    let mut model = session(&graph, options)?;
     let output = model
         .run(ort::inputs![
             "input_ids" => Tensor::from_array(([1,ids.len()],ids)).map_err(error)?,
@@ -188,10 +188,15 @@ fn kokoro(
     write_audio(path, shape, samples, KOKORO_RATE)
 }
 
-fn synthesize_mms(dir: &Path, text: &str, path: &str, threads: Option<u32>) -> Result<Value> {
+fn synthesize_mms(
+    dir: &Path,
+    text: &str,
+    path: &str,
+    options: local_intelligence::onnx::SessionOptions,
+) -> Result<Value> {
     let ids = encode(text, &vocabulary(dir)?)?;
     let shape = [1, ids.len()];
-    let mut model = session(&dir.join("model_quantized.onnx"), threads)?;
+    let mut model = session(&dir.join("model_quantized.onnx"), options)?;
     let output = model
         .run(ort::inputs![
             "input_ids" => Tensor::from_array((shape, ids)).map_err(error)?,
@@ -357,7 +362,11 @@ fn downsample(samples: &[f32], length: usize) -> Vec<f32> {
         .collect()
 }
 
-fn transcribe(dir: &Path, path: &str, threads: Option<u32>) -> Result<Value> {
+fn transcribe(
+    dir: &Path,
+    path: &str,
+    options: local_intelligence::onnx::SessionOptions,
+) -> Result<Value> {
     let mut reader = WavReader::open(path).map_err(error)?;
     let rate = reader.spec().sample_rate;
     let length = (u64::from(reader.duration()) * RATE as u64 / u64::from(rate.max(1))) as usize;
@@ -374,7 +383,7 @@ fn transcribe(dir: &Path, path: &str, threads: Option<u32>) -> Result<Value> {
         ));
     }
     let labels = ctc_labels(dir)?;
-    let mut model = session(&dir.join("model_quantized.onnx"), threads)?;
+    let mut model = session(&dir.join("model_quantized.onnx"), options)?;
     let mut decoder = Decoder::default();
 
     // Cap attention memory independently of recording length. Adjacent windows

@@ -64,7 +64,7 @@ jobs:
           node_modules/.bin/tsc -p sdks/typescript/tsconfig.bundle.json
           cd sdks/typescript
           cp ../../LICENSE .
-          cp ../../rust/sdk/PHONEME-NOTICES.txt dist/
+          cp ../../rust/sdk/PHONEME-NOTICES.txt ../../rust/sdk/PDF-FONT-NOTICES.txt dist/
           for platform in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
             cp "../../addons/local_intelligence_sdk.$platform.node" dist/sdks/typescript/
           done
@@ -72,6 +72,7 @@ jobs:
           npm pack --workspaces=false --ignore-scripts --pack-destination "$GITHUB_WORKSPACE"
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts "$GITHUB_WORKSPACE"/local-intelligence-sdk-*.tgz
+          python3 "$GITHUB_WORKSPACE/sdks/tests/cli.py" ./node_modules/.bin/local-intelligence
           node -e "require('node:assert').ok(require('@local-intelligence/sdk').execute({op:'device'}).cpuThreads > 0)"
       - uses: actions/upload-artifact@v4
         with:

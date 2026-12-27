@@ -1,0 +1,42 @@
+{
+  "scifact_1024": {
+    "cross_encoder": {
+      "absent": 209,
+      "abstained_absent": 150,
+      "abstained_present": 32,
+      "hit_at_5": 0.604396,
+      "mrr_at_5": 0.593407,
+      "present": 91,
+      "recall_at_1": 0.564103,
+      "recall_at_5": 0.595238
+    },
+    "decisions": {
+      "accepted": 118,
+      "below_threshold": 158,
+      "no_candidates": 24
+    },
+    "documents": 1024,
+    "minRerankScore": 0.0,
+    "queries": 300
+  },
+  "scifact_5183": {
+    "cross_encoder": {
+      "absent": 0,
+      "abstained_absent": 0,
+      "abstained_present": 70,
+      "hit_at_5": 0.573333,
+      "mrr_at_5": 0.522611,
+      "present": 300,
+      "recall_at_1": 0.465389,
+      "recall_at_5": 0.550667
+    },
+    "decisions": {
+      "accepted": 230,
+      "below_threshold": 65,
+      "no_candidates": 5
+    },
+    "documents": 5183,
+    "minRerankScore": 0.0,
+    "queries": 300
+  }
+}

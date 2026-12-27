@@ -1,6 +1,18 @@
 # @local-intelligence/chat
 
-Generate text on device with a single prompt. Add this package and `@local-intelligence/core` to a React Native app, install pods on iOS and rebuild the native app.
+Generate text from a prompt and display each fragment as it arrives. You can cancel generation at any time.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
+
+## Installation
+
+```sh
+npm install @local-intelligence/core @local-intelligence/chat
+```
+
+For iOS, run `pod install` in the iOS directory. Rebuild the app on each target platform.
+
+## Usage
 
 ```ts
 import { generate } from '@local-intelligence/chat';
@@ -16,9 +28,31 @@ Core downloads SmolLM2 135M Instruct INT8 (about 139 MB) on first use and verifi
 
 Call `controller.abort()` from a cancel handler. Cancellation rejects with code `CANCELLED`. If a shared download is underway, it continues for other callers. The promise resolves with the complete answer on success. Each call starts a new session. Keep conversation history in the app if needed.
 
+## Structured output and tools in 0.4.0
+
+```ts
+import { generateStructured, selectTool } from '@local-intelligence/chat';
+
+const parameters = {
+  type: 'object',
+  properties: { city: { type: 'string', minLength: 1, maxLength: 32 } },
+  required: ['city'],
+} as const;
+const place = await generateStructured('I live in Paris.', parameters);
+const proposed = await selectTool('Weather in Paris?', [
+  { name: 'weather', parameters },
+]);
+```
+
+Check the proposed arguments and permissions before taking action. `selectTool` can return `null`. Only use `callTool` with handlers authorized to run immediately. See [schema support and ONNX acceleration](https://github.com/DeBrie/local-intelligence/blob/main/sdks/INFERENCE.md).
+
+Pass `{ toolRouting: { modelPath: '/models/minilm', minSimilarity: 0.70, minMargin: 0.10 } }` as the third argument to `selectTool` to use [semantic routing](https://github.com/DeBrie/local-intelligence/blob/main/sdks/INFERENCE.md#semantic-tool-routing). Give every tool a description. This mode returns `null` for ambiguous or weak matches. Tools with empty parameter objects need no generator. For tools with arguments, also supply an explicit top-level `modelPath` to a local chat model. Semantic routing never downloads the default chat model. Use automatic tool choice only.
+
+For [GGUF-enabled builds](https://github.com/DeBrie/local-intelligence/blob/main/rust/mobile/README.md#optional-gguf-chat), supply an absolute `.gguf` file as `modelPath`. The SDK uses the embedded chat template unless you override `chatTemplate`. Use `ggufAcceleration: 'auto'` to try Android Vulkan or Apple Metal with CPU fallback in a GPU-enabled build. Specify `'vulkan'` or `'metal'` to require that backend.
+
 ## Platform models
 
-Pass `{ provider: 'platform' }` for the system adapter. Supplying `modelPath` alone also selects this adapter for compatibility.
+Pass `{ provider: 'platform' }` to `generate` for the system adapter. Supplying `modelPath` alone also selects this adapter for compatibility, except for `.gguf` files.
 
 - iOS requires the iOS 26 SDK and iOS 26 or newer with Apple Intelligence enabled, available and fully installed. Inference uses the on-device system language model. Unsupported devices reject with `UNSUPPORTED_PLATFORM` or `MODEL_NOT_READY`.
 - Android requires a local [MediaPipe LLM Inference](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference/android) model file suitable for the device. Supply the absolute `modelPath` in app storage. The Android adapter uses the deprecated MediaPipe LLM Inference API in tasks-genai 0.10.35. Only one request runs at a time. A second request rejects with `BUSY`.

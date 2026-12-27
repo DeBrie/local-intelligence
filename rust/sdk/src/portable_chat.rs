@@ -1,7 +1,7 @@
-//! CPU-only SmolLM2-135M-Instruct, using the same ONNX Runtime as BERT.
+//! Portable SmolLM2-135M-Instruct, using the same ONNX Runtime as BERT.
 mod tokenizer;
 use super::{error, SdkError};
-use local_intelligence::{onnx::session_with_threads, Error, SessionCache};
+use local_intelligence::{onnx::session_with_options, Error, SessionCache};
 use ort::{
     memory::Allocator,
     session::Session,
@@ -14,7 +14,7 @@ const VOCAB: usize = 49152;
 const LAYERS: usize = 30;
 const CONTEXT: usize = 8192;
 
-pub(super) static CHAT: LazyLock<SessionCache<Model, Option<u32>>> =
+pub(super) static CHAT: LazyLock<SessionCache<Model, local_intelligence::onnx::SessionOptions>> =
     LazyLock::new(Default::default);
 
 pub fn unload() -> bool {
@@ -25,14 +25,15 @@ pub fn generate(
     path: &Path,
     prompt: &str,
     max_tokens: usize,
-    threads: Option<u32>,
+    options: local_intelligence::onnx::SessionOptions,
+    decoder: Option<&mut super::structured::Decoder>,
     emit: impl FnMut(&str) -> bool,
 ) -> Result<String, SdkError> {
     if prompt.trim().is_empty() || prompt.len() > 65536 || !(1..=4096).contains(&max_tokens) {
         return Err(error("Invalid prompt or generation budget"));
     }
-    CHAT.run_with_options(path, threads, Model::load, |model| {
-        model.run(prompt, max_tokens, emit)
+    CHAT.run_with_options(path, options, Model::load, |model| {
+        model.run(prompt, max_tokens, decoder, emit)
     })
     .map_err(error)
 }
@@ -47,17 +48,40 @@ pub(super) struct Model {
 }
 
 impl Model {
-    pub(super) fn load(path: &Path, threads: Option<u32>) -> Result<Self, Error> {
+    pub(super) fn load(
+        path: &Path,
+        options: local_intelligence::onnx::SessionOptions,
+    ) -> Result<Self, Error> {
         Ok(Self {
             tokenizer: Tokenizer::load(&path.join("tokenizer.json"))?,
-            session: session_with_threads(&path.join("model_quantized.onnx"), threads)?,
+            session: session_with_options(&path.join("model_quantized.onnx"), options)?,
         })
+    }
+
+    fn choose(
+        tokenizer: &Tokenizer,
+        row: &[f32],
+        decoder: Option<&mut super::structured::Decoder>,
+    ) -> Result<usize, Error> {
+        if let Some(decoder) = decoder {
+            return Ok(decoder
+                .select(row, |i| {
+                    if i < 17 {
+                        &[][..]
+                    } else {
+                        tokenizer.pieces[i].as_slice()
+                    }
+                })?
+                .unwrap_or(0));
+        }
+        Ok((1..VOCAB).fold(0, |best, i| if row[i] > row[best] { i } else { best }))
     }
 
     fn run(
         &mut self,
         prompt: &str,
         max_tokens: usize,
+        mut decoder: Option<&mut super::structured::Decoder>,
         mut emit: impl FnMut(&str) -> bool,
     ) -> Result<String, Error> {
         let tokens = self.tokenizer.template(prompt)?;
@@ -71,7 +95,14 @@ impl Model {
         // Prefill in bounded batches to avoid allocating 8192 x 49152 logits.
         let mut token = 0;
         for batch in tokens.chunks(64) {
-            token = state.advance(&mut self.session, batch)?;
+            let last = state.length + batch.len() == tokens.len();
+            token = state.advance(&mut self.session, batch, |row| {
+                if last {
+                    Self::choose(&self.tokenizer, row, decoder.as_deref_mut())
+                } else {
+                    Ok(0)
+                }
+            })?;
         }
         let mut output = String::new();
         let mut pending = Vec::new();
@@ -89,7 +120,12 @@ impl Model {
                 pending.drain(..delta.len());
             }
             if index + 1 < max_tokens {
-                token = state.advance(&mut self.session, &[token as i64])?;
+                if decoder.as_ref().is_some_and(|d| d.complete()) {
+                    break;
+                }
+                token = state.advance(&mut self.session, &[token as i64], |row| {
+                    Self::choose(&self.tokenizer, row, decoder.as_deref_mut())
+                })?;
             }
         }
         Ok(output)
@@ -126,7 +162,12 @@ impl State {
         Ok(Self { length: 0, kv })
     }
 
-    fn advance(&mut self, model: &mut Session, ids: &[i64]) -> Result<usize, Error> {
+    fn advance(
+        &mut self,
+        model: &mut Session,
+        ids: &[i64],
+        select: impl FnOnce(&[f32]) -> Result<usize, Error>,
+    ) -> Result<usize, Error> {
         let length = self.length + ids.len();
         let mut inputs = std::mem::take(&mut self.kv);
         let positions = (self.length as i64..length as i64).collect::<Vec<_>>();
@@ -155,7 +196,7 @@ impl State {
         if row.iter().any(|x| !x.is_finite()) {
             return Err(Error::Invalid("Invalid chat logits"));
         }
-        let token = (1..VOCAB).fold(0, |best, i| if row[i] > row[best] { i } else { best });
+        let token = select(row)?;
         // Transfer ONNX handles to the next invocation without copying tensors.
         for (name, tensor) in out {
             if let Some(suffix) = name.strip_prefix("present.") {
@@ -187,14 +228,14 @@ mod tests {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/parity/chat");
         let question = "What is the capital of France?";
         let mut full = String::new();
-        let answer = generate(&dir, question, 7, Some(2), |s| {
+        let answer = generate(&dir, question, 7, Some(2).into(), None, |s| {
             full.push_str(s);
             true
         })
         .unwrap();
         assert_eq!(answer, full);
         assert!(answer.contains("Paris"), "{answer}");
-        let err = generate(&dir, question, 7, Some(2), |_| false).unwrap_err();
+        let err = generate(&dir, question, 7, Some(2).into(), None, |_| false).unwrap_err();
         assert_eq!(err.to_string(), "Generation cancelled");
         assert!(unload());
     }

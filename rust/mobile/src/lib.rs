@@ -173,6 +173,14 @@ impl MobileRetrieval {
         request: String,
         database_directory: String,
     ) -> Result<String, MobileError> {
+        #[cfg(feature = "portable")]
+        return local_intelligence_sdk::hybrid::dispatch_mobile(
+            &self.0,
+            &request,
+            &database_directory,
+        )
+        .map_err(failure);
+        #[cfg(not(feature = "portable"))]
         self.0
             .dispatch_in(&request, &database_directory)
             .map_err(failure)

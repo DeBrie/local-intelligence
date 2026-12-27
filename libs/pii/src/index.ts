@@ -2,6 +2,7 @@ export {
   initialize,
   detectEntities,
   redact,
+  redactLocal,
   redactBatch,
   addCustomPattern,
   removeCustomPattern,
@@ -37,7 +38,10 @@ export type {
   CustomPattern,
   PIIStats,
 } from './types';
-export type { PIIEventCallback } from './LocalIntelligencePII';
+export type {
+  PIIEventCallback,
+  RedactLocalOptions,
+} from './LocalIntelligencePII';
 export type {
   UseRedactorOptions,
   UseRedactorState,

@@ -15,6 +15,8 @@ The PII and sentiment suites verify the downloaded files, unload each model and 
 
 For inference speed, memory and app size, use the [native versus Rust comparison](perf/README.md).
 
+Evaluate [retrieval and PII](accuracy/README.md) or [tool selection](accuracy/tools/README.md) on public datasets. Measure sustained performance, thermal state and battery use on [Android](../sdks/tests/README.md#sustained-android-inference) and [Apple devices](energy/apple/README.md).
+
 ## Android emulator
 
 Install Node 22.13 or newer, Python 3, curl, JDK 17 and the Android SDK. Follow the [Rust and NDK setup](../rust/mobile/README.md) for a source checkout. Gradle builds the shared Rust library for Android. Set `ANDROID_HOME` and start one emulator. Set `ANDROID_SERIAL` if multiple targets are connected.

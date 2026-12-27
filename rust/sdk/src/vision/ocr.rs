@@ -101,7 +101,7 @@ pub(super) fn recognize(
     dir: &Path,
     image: &RgbImage,
     threshold: f32,
-    threads: Option<u32>,
+    options: local_intelligence::onnx::SessionOptions,
 ) -> Result<Value> {
     let (w, h) = image.dimensions();
     let scale = (736. / w.min(h) as f32)
@@ -112,12 +112,12 @@ pub(super) fn recognize(
     let resized = imageops::resize(image, dw, dh, imageops::Triangle);
     let detector = input(&resized, dw, dh, 0., normalize)?;
     let scores = infer(
-        &mut session(&dir.join("det.onnx"), threads)?,
+        &mut session(&dir.join("det.onnx"), options)?,
         detector,
         &[1, 1, dh.into(), dw.into()],
     )?;
     let boxes = regions(scores, dw as usize, dh as usize)?;
-    let mut model = session(&dir.join("rec.onnx"), threads)?;
+    let mut model = session(&dir.join("rec.onnx"), options)?;
     let dict = model
         .metadata()
         .map_err(error)?

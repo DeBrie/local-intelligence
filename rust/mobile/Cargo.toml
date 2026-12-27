@@ -9,6 +9,9 @@ publish = false
 crate-type = ["rlib", "cdylib", "staticlib"]
 
 [features]
+chat = ["portable", "local-intelligence-sdk/chat"]
+metal = ["chat", "local-intelligence-sdk/metal"]
+vulkan = ["chat", "local-intelligence-sdk/vulkan"]
 portable = ["dep:local-intelligence-sdk"]
 
 [dependencies]

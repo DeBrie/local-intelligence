@@ -9,10 +9,21 @@ license = "MIT"
 requires-python = ">=3.9"
 dynamic = ["version"]
 
+[project.optional-dependencies]
+onnx = ["onnxruntime>=1.20.1,<2"]
+
+[project.scripts]
+local-intelligence = "local_intelligence_sdk.cli:main"
+
 [project.urls]
 Homepage = "https://localintelligence.dev"
 Repository = "https://github.com/DeBrie/local-intelligence"
 
 [tool.maturin]
+python-source = "python"
+module-name = "local_intelligence_sdk.local_intelligence_sdk"
 features = ["python", "full"]
-include = [{ path = "PHONEME-NOTICES.txt", format = ["wheel", "sdist"] }]
+include = [
+    { path = "PHONEME-NOTICES.txt", format = ["wheel", "sdist"] },
+    { path = "PDF-FONT-NOTICES.txt", format = ["wheel", "sdist"] },
+]

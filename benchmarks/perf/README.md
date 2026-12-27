@@ -1,5 +1,7 @@
 # Mobile inference comparison
 
+See [GPU and ONNX provider measurements](acceleration/report.md) for GGUF Metal and Vulkan, Core ML and Android NNAPI checks. The [Apple](../energy/apple/README.md) and [Android](../../sdks/tests/README.md#sustained-android-inference) runners capture sustained latency, thermal state and battery readings.
+
 See the [three-way Android threading comparison](android-threading/report.md) and [raw data](android-threading/measurements/). The [iOS threading experiment](threading/report.md) compared three iOS builds and retested two-thread Android. The [initial migration comparison](report.md) used two intra-op threads on both platforms.
 
 Compare the pre-migration Playground from `f867be3` with the current Rust build. Both use the same [React Native workload](../performance.js). The scripts create isolated benchmark apps with their own model caches. They serve local fixtures over loopback on port 19873.

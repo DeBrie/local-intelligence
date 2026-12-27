@@ -1,6 +1,6 @@
 //! Portable sentence embeddings and translation using local ONNX models.
 use super::{error, SdkError};
-use local_intelligence::{onnx::session_with_threads, Error, SessionCache};
+use local_intelligence::{onnx::session_with_options, Error, SessionCache};
 use local_intelligence_tokenizer::WordPieceTokenizer;
 use ort::{session::Session, value::Tensor};
 use sentencepiece_rs::SentencePieceProcessor;
@@ -8,17 +8,25 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{collections::HashMap, fs, path::Path, sync::LazyLock, time::Duration};
 
-pub(super) static EMBEDDINGS: LazyLock<SessionCache<MiniLm, Option<u32>>> =
-    LazyLock::new(Default::default);
-pub(super) static TRANSLATIONS: LazyLock<SessionCache<Marian, Option<u32>>> =
-    LazyLock::new(Default::default);
+pub(super) static EMBEDDINGS: LazyLock<
+    SessionCache<MiniLm, local_intelligence::onnx::SessionOptions>,
+> = LazyLock::new(Default::default);
+pub(super) static TRANSLATIONS: LazyLock<
+    SessionCache<Marian, local_intelligence::onnx::SessionOptions>,
+> = LazyLock::new(Default::default);
 
 pub fn unload() -> bool {
-    EMBEDDINGS.unload_if_idle(Duration::ZERO) | TRANSLATIONS.unload_if_idle(Duration::ZERO)
+    #[cfg(feature = "retrieval")]
+    let released = super::hybrid::reranker::unload();
+    #[cfg(not(feature = "retrieval"))]
+    let released = false;
+    released
+        | EMBEDDINGS.unload_if_idle(Duration::ZERO)
+        | TRANSLATIONS.unload_if_idle(Duration::ZERO)
 }
 
 pub fn execute(op: &str, request: &Value) -> Result<Value, SdkError> {
-    let threads = super::intra_op_num_threads(request)?;
+    let options = super::session_options(request)?;
     let field = |key: &str| {
         request[key]
             .as_str()
@@ -35,7 +43,7 @@ pub fn execute(op: &str, request: &Value) -> Result<Value, SdkError> {
         .map_err(error)?;
     match op {
         "embed" => EMBEDDINGS
-            .run_with_options(&path, threads, MiniLm::load, |model| model.embed(text))
+            .run_with_options(&path, options, MiniLm::load, |model| model.embed(text))
             .map(|vector| json!(vector))
             .map_err(error),
         "translate" => {
@@ -54,7 +62,7 @@ pub fn execute(op: &str, request: &Value) -> Result<Value, SdkError> {
                 return Err(error("Expected maxTokens in 1..=256"));
             }
             TRANSLATIONS
-                .run_with_options(&path, threads, Marian::load, |model| {
+                .run_with_options(&path, options, Marian::load, |model| {
                     model.translate(source, target, text, limit)
                 })
                 .map(Value::String)
@@ -68,24 +76,37 @@ fn engine(e: impl std::fmt::Display) -> Error {
     Error::Engine(e.to_string())
 }
 
-fn row(values: Vec<i64>) -> Result<Tensor<i64>, Error> {
+pub(super) fn row(values: Vec<i64>) -> Result<Tensor<i64>, Error> {
     Tensor::from_array(([1usize, values.len()], values)).map_err(engine)
 }
 
 pub(super) struct MiniLm {
+    // At most the most recent 32 tool descriptions. Session eviction releases
+    // these vectors along with the exact encoder that produced them.
+    #[cfg(any(feature = "chat", feature = "portable-chat"))]
+    pub(super) tool_descriptions: Vec<(String, Vec<f32>)>,
+    #[cfg(feature = "retrieval")]
+    pub(super) fingerprint: Option<String>,
     tokenizer: WordPieceTokenizer,
     model: Session,
 }
 
 impl MiniLm {
-    pub(super) fn load(dir: &Path, threads: Option<u32>) -> Result<Self, Error> {
+    pub(super) fn load(
+        dir: &Path,
+        options: local_intelligence::onnx::SessionOptions,
+    ) -> Result<Self, Error> {
         Ok(Self {
+            #[cfg(feature = "retrieval")]
+            fingerprint: None,
+            #[cfg(any(feature = "chat", feature = "portable-chat"))]
+            tool_descriptions: Vec::new(),
             tokenizer: WordPieceTokenizer::from_file(dir.join("vocab.txt"))?,
-            model: session_with_threads(&dir.join("model_quantized.onnx"), threads)?,
+            model: session_with_options(&dir.join("model_quantized.onnx"), options)?,
         })
     }
 
-    fn embed(&mut self, text: &str) -> Result<Vec<f32>, Error> {
+    pub(super) fn embed(&mut self, text: &str) -> Result<Vec<f32>, Error> {
         let tokens = self.tokenizer.tokenize_strict(text, 256)?;
         // A single unpadded sentence keeps mean pooling independent of padding.
         let count = tokens.token_count as usize;
@@ -155,7 +176,10 @@ pub(super) struct Marian {
 }
 
 impl Marian {
-    pub(super) fn load(dir: &Path, threads: Option<u32>) -> Result<Self, Error> {
+    pub(super) fn load(
+        dir: &Path,
+        options: local_intelligence::onnx::SessionOptions,
+    ) -> Result<Self, Error> {
         let config: MarianConfig =
             serde_json::from_slice(&fs::read(dir.join("config.json")).map_err(engine)?)
                 .map_err(engine)?;
@@ -183,8 +207,8 @@ impl Marian {
             pieces,
             source: SentencePieceProcessor::open(dir.join("source.spm")).map_err(engine)?,
             target: SentencePieceProcessor::open(dir.join("target.spm")).map_err(engine)?,
-            encoder: session_with_threads(&dir.join("encoder_model_quantized.onnx"), threads)?,
-            decoder: session_with_threads(&dir.join("decoder_model_quantized.onnx"), threads)?,
+            encoder: session_with_options(&dir.join("encoder_model_quantized.onnx"), options)?,
+            decoder: session_with_options(&dir.join("decoder_model_quantized.onnx"), options)?,
         })
     }
 

@@ -20,7 +20,9 @@ object ParityFixture {
 
     @JvmStatic
     fun run(language: String, client: Client) {
-        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "parity")
+        val token = InstrumentationRegistry.getArguments().getString("fixture")
+        require(token == null || token.matches(Regex("hardware-[0-9a-f]{32}")))
+        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, token ?: "parity")
         val requests = File(dir, "$language.jsonl")
         assumeTrue("No $language parity fixture installed", requests.isFile)
         val output = File(dir, "$language.out")

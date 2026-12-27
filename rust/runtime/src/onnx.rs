@@ -1,4 +1,4 @@
-//! CPU inference for the repository's DistilBERT SST-2 and BERT PII exports.
+//! ONNX inference for the repository's DistilBERT SST-2 and BERT PII exports.
 use super::Error;
 use local_intelligence_tokenizer::{Tokenized, WordPieceTokenizer};
 use ort::{session::Session, value::Tensor};
@@ -77,6 +77,11 @@ fn best(scores: &[f32]) -> Result<(usize, f32), Error> {
     ))
 }
 
+mod providers;
+pub use providers::{
+    open as open_session, open_with_profile, providers, Acceleration, SessionOptions,
+};
+
 /// Open a CPU model with the same ORT library and thread policy as BERT.
 pub fn session(model: &Path) -> Result<Session, Error> {
     session_with_threads(model, None)
@@ -86,28 +91,11 @@ pub fn session_with_threads(
     model: &Path,
     intra_op_num_threads: Option<u32>,
 ) -> Result<Session, Error> {
-    open_session(model, resolve_threads(intra_op_num_threads)?)
+    session_with_options(model, intra_op_num_threads.into())
 }
 
-fn open_session(model: &Path, threads: Option<usize>) -> Result<Session, Error> {
-    #[cfg(not(target_os = "ios"))]
-    {
-        // Explicit initialization returns a recoverable error for missing libraries.
-        let library = std::env::var_os("ORT_DYLIB_PATH").unwrap_or_else(|| {
-            format!(
-                "{}onnxruntime{}",
-                std::env::consts::DLL_PREFIX,
-                std::env::consts::DLL_SUFFIX
-            )
-            .into()
-        });
-        ort::init_from(library).map_err(engine)?.commit();
-    }
-    let mut builder = Session::builder().map_err(engine)?;
-    if let Some(count) = threads {
-        builder = builder.with_intra_threads(count).map_err(engine)?;
-    }
-    builder.commit_from_file(model).map_err(engine)
+pub fn session_with_options(model: &Path, options: SessionOptions) -> Result<Session, Error> {
+    open_session(model, options).map(|(session, _)| session)
 }
 
 impl Bert {
@@ -120,10 +108,14 @@ impl Bert {
         directory: &Path,
         intra_op_num_threads: Option<u32>,
     ) -> Result<Self, Error> {
-        Self::load_files_with_threads(
+        Self::load_with_options(directory, intra_op_num_threads.into())
+    }
+
+    pub fn load_with_options(directory: &Path, options: SessionOptions) -> Result<Self, Error> {
+        Self::load_files_with_options(
             &directory.join("model.onnx"),
             &directory.join("vocab.txt"),
-            intra_op_num_threads,
+            options,
         )
     }
 
@@ -137,14 +129,22 @@ impl Bert {
         vocab: &Path,
         intra_op_num_threads: Option<u32>,
     ) -> Result<Self, Error> {
-        let threads = resolve_threads(intra_op_num_threads)?;
+        Self::load_files_with_options(model, vocab, intra_op_num_threads.into())
+    }
+
+    pub fn load_files_with_options(
+        model: &Path,
+        vocab: &Path,
+        options: SessionOptions,
+    ) -> Result<Self, Error> {
+        resolve_threads(options.threads)?;
         for path in [model, &model.with_file_name("model.onnx.data"), vocab] {
             if !path.is_file() {
                 return Err(Error::MissingAsset(path.to_owned()));
             }
         }
         let tokenizer = WordPieceTokenizer::from_file(vocab)?;
-        let session = open_session(model, threads)?;
+        let session = session_with_options(model, options)?;
         Ok(Self { tokenizer, session })
     }
 

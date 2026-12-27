@@ -1,0 +1,75 @@
+{
+  "device": {
+    "architecture": "aarch64",
+    "cpuThreads": 4,
+    "gguf": true,
+    "ggufMetal": false,
+    "platform": "android",
+    "simd": true
+  },
+  "providers": [
+    "nnapi",
+    "cpu"
+  ],
+  "embed": {
+    "recommended": "cpu",
+    "results": [
+      {
+        "cosine": 1,
+        "kernels": {
+          "CPUExecutionProvider": 192
+        },
+        "loadMs": 173.233583,
+        "medianMs": 1.3684999999999998,
+        "provider": "cpu",
+        "status": "ok"
+      },
+      {
+        "cosine": 1,
+        "kernels": {
+          "CPUExecutionProvider": 282,
+          "NnapiExecutionProvider": 24
+        },
+        "loadMs": 123.798042,
+        "medianMs": 5.733375,
+        "provider": "nnapi",
+        "status": "ok"
+      }
+    ]
+  },
+  "vision.classify": {
+    "recommended": "cpu",
+    "results": [
+      {
+        "cosine": 1,
+        "kernels": {
+          "CPUExecutionProvider": 59
+        },
+        "loadMs": 14.6525,
+        "medianMs": 8.721333,
+        "provider": "cpu",
+        "status": "ok"
+      },
+      {
+        "cosine": 1,
+        "kernels": {
+          "CPUExecutionProvider": 59
+        },
+        "loadMs": 9.983792,
+        "medianMs": 8.113,
+        "provider": "nnapi",
+        "status": "ok"
+      }
+    ]
+  },
+  "scannedPdf": true,
+  "neuralReranker": true,
+  "gguf": {
+    "fallbackReason": "metal-unavailable",
+    "offloadedLayers": 0,
+    "provider": "cpu"
+  },
+  "structured": {
+    "city": "Paris"
+  }
+}

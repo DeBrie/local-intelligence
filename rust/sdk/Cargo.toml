@@ -1,6 +1,6 @@
 [package]
 name = "local-intelligence-sdk"
-version = "0.1.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 description = "On-device inference, tokenization and retrieval with Local Intelligence"
@@ -15,21 +15,32 @@ ffi = []
 python = ["dep:pyo3", "dep:pyo3-build-config"]
 node = ["dep:napi", "dep:napi-derive", "dep:napi-build"]
 mobile = ["dep:uniffi"]
-onnx = ["local-intelligence/onnx", "dep:ort"]
+onnx = ["local-intelligence/onnx", "dep:ort", "dep:regex"]
 vision = ["onnx", "dep:image"]
 language = ["onnx", "dep:sentencepiece-rs"]
 audio = ["onnx", "dep:hound", "dep:loqui-g2p"]
-portable-chat = ["onnx", "dep:regex"]
-full = ["vision", "language", "audio", "retrieval", "portable-chat"]
-chat = ["local-intelligence/chat"]
+portable-chat = ["onnx", "structured"]
+structured = ["dep:regex", "dep:regex-automata"]
+documents = ["dep:hayro", "retrieval", "vision", "dep:regex", "dep:lopdf", "dep:roxmltree", "dep:zip", "dep:scraper", "dep:ego-tree"]
+full = ["vision", "language", "audio", "retrieval", "portable-chat", "documents"]
+chat = ["local-intelligence/chat", "structured"]
+metal = ["chat", "local-intelligence/metal"]
+vulkan = ["chat", "local-intelligence/vulkan"]
 retrieval = ["dep:local-intelligence-retrieval"]
 
 [dependencies]
+hayro = { version = "0.10", default-features = false, features = ["embed-fonts"], optional = true }
+regex-automata = { version = "0.4", optional = true }
+lopdf = { version = "0.48", default-features = false, optional = true }
+roxmltree = { version = "0.21", optional = true }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"], optional = true }
+ego-tree = { version = "0.10", optional = true }
+scraper = { version = "0.25", default-features = false, optional = true }
 sha2 = "0.10"
 tempfile = "3"
-local-intelligence-retrieval = { version = "0.1.0", path = "../retrieval", optional = true }
-local-intelligence = { version = "0.1.0", path = "../runtime" }
-local-intelligence-tokenizer = { version = "0.1.0", path = "../tokenizer", features = ["serde"] }
+local-intelligence-retrieval = { version = "0.2.1", path = "../retrieval", optional = true }
+local-intelligence = { version = "0.2.1", path = "../runtime" }
+local-intelligence-tokenizer = { version = "0.2.1", path = "../tokenizer", features = ["serde"] }
 serde_json = "1"
 regex = { version = "1", optional = true }
 serde = { version = "1", features = ["derive"] }

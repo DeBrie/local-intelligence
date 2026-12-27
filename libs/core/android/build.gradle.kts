@@ -17,8 +17,9 @@ val rust = file("../../../rust")
 val mobileBuild = rust.resolve("mobile/build.sh")
 if (mobileBuild.isFile) {
     val prepareMobile by tasks.registering(Exec::class) {
+        inputs.property("gguf", providers.environmentVariable("LI_MOBILE_GGUF").orElse("0"))
         inputs.files(fileTree(rust) {
-            include("Cargo.toml", "Cargo.lock", "mobile/build.sh", "sdk/src/*.json")
+            include("Cargo.toml", "Cargo.lock", "mobile/build.sh", "mobile/vulkan.sh", "runtime/src/*.c", "sdk/src/*.json")
             for (crate in listOf("mobile", "sdk", "runtime", "retrieval", "tokenizer")) {
                 include("$crate/Cargo.toml", "$crate/build.rs", "$crate/src/**/*.rs")
             }

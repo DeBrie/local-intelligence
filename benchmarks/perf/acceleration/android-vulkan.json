@@ -1,0 +1,218 @@
+[
+  {
+    "config": {
+      "workload": "gguf",
+      "policy": "vulkan",
+      "durationSeconds": 12,
+      "baselineSeconds": 3,
+      "emulator": true,
+      "weightSha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d"
+    },
+    "device": {
+      "architecture": "aarch64",
+      "cpuThreads": 4,
+      "gguf": true,
+      "ggufMetal": false,
+      "ggufVulkan": true,
+      "platform": "android",
+      "simd": true
+    },
+    "androidApi": 36,
+    "deviceModel": "sdk_gphone64_arm64",
+    "emulator": true,
+    "stopReason": "complete",
+    "probeMs": 3290.626126,
+    "placement": {
+      "offloadedLayers": 31,
+      "provider": "vulkan"
+    },
+    "warmup": {
+      "latencyMs": 1026.850376,
+      "firstDeltaMs": 560.571959,
+      "outputBytes": 189
+    },
+    "model": "SmolLM2 135M",
+    "loadMs": 12193.950089,
+    "summary": {
+      "requests": 20,
+      "requestsPerSec": 1.6401576071761794,
+      "latencyMs": {
+        "median": 557.693667,
+        "p95": 856.429208
+      },
+      "firstDeltaMs": {
+        "median": 58.4020835,
+        "p95": 72.504667
+      },
+      "peakThermalStatus": 0,
+      "peakBatteryC": 25,
+      "firstFifthMedianMs": 557.693667,
+      "lastFifthMedianMs": 520.8433130000001,
+      "energyUnavailable": "emulator"
+    },
+    "outputByteLengths": [
+      189
+    ]
+  },
+  {
+    "config": {
+      "workload": "gguf",
+      "policy": "cpu",
+      "durationSeconds": 12,
+      "baselineSeconds": 3,
+      "emulator": true,
+      "weightSha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d"
+    },
+    "device": {
+      "architecture": "aarch64",
+      "cpuThreads": 4,
+      "gguf": true,
+      "ggufMetal": false,
+      "ggufVulkan": true,
+      "platform": "android",
+      "simd": true
+    },
+    "androidApi": 36,
+    "deviceModel": "sdk_gphone64_arm64",
+    "emulator": true,
+    "stopReason": "complete",
+    "probeMs": 370.822917,
+    "placement": {
+      "offloadedLayers": 0,
+      "provider": "cpu"
+    },
+    "warmup": {
+      "latencyMs": 4579.89996,
+      "firstDeltaMs": 1156.656333,
+      "outputBytes": 189
+    },
+    "model": "SmolLM2 135M",
+    "loadMs": 12521.971547,
+    "summary": {
+      "requests": 5,
+      "requestsPerSec": 0.39929814416467785,
+      "latencyMs": {
+        "median": 2601.747626,
+        "p95": 3451.557835
+      },
+      "firstDeltaMs": {
+        "median": 224.904042,
+        "p95": 433.47325
+      },
+      "peakThermalStatus": 0,
+      "peakBatteryC": 25,
+      "energyUnavailable": "emulator"
+    },
+    "outputByteLengths": [
+      189
+    ]
+  },
+  {
+    "config": {
+      "workload": "gguf",
+      "policy": "vulkan",
+      "durationSeconds": 30,
+      "baselineSeconds": 3,
+      "emulator": true,
+      "weightSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    },
+    "device": {
+      "architecture": "aarch64",
+      "cpuThreads": 4,
+      "gguf": true,
+      "ggufMetal": false,
+      "ggufVulkan": true,
+      "platform": "android",
+      "simd": true
+    },
+    "androidApi": 36,
+    "deviceModel": "sdk_gphone64_arm64",
+    "emulator": true,
+    "stopReason": "complete",
+    "probeMs": 2397.171376,
+    "placement": {
+      "offloadedLayers": 25,
+      "provider": "vulkan"
+    },
+    "warmup": {
+      "latencyMs": 1041.916417,
+      "firstDeltaMs": 244.598125,
+      "outputBytes": 64
+    },
+    "model": "Qwen2.5 0.5B",
+    "loadMs": 30574.403056,
+    "summary": {
+      "requests": 27,
+      "requestsPerSec": 0.8830916486103382,
+      "latencyMs": {
+        "median": 1067.445542,
+        "p95": 1432.706209
+      },
+      "firstDeltaMs": {
+        "median": 98.54075,
+        "p95": 199.413584
+      },
+      "peakThermalStatus": 0,
+      "peakBatteryC": 25,
+      "firstFifthMedianMs": 1097.208292,
+      "lastFifthMedianMs": 1041.054501,
+      "energyUnavailable": "emulator"
+    },
+    "outputByteLengths": [
+      64
+    ]
+  },
+  {
+    "config": {
+      "workload": "gguf",
+      "policy": "cpu",
+      "durationSeconds": 30,
+      "baselineSeconds": 3,
+      "emulator": true,
+      "weightSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    },
+    "device": {
+      "architecture": "aarch64",
+      "cpuThreads": 4,
+      "gguf": true,
+      "ggufMetal": false,
+      "ggufVulkan": true,
+      "platform": "android",
+      "simd": true
+    },
+    "androidApi": 36,
+    "deviceModel": "sdk_gphone64_arm64",
+    "emulator": true,
+    "stopReason": "complete",
+    "probeMs": 539.226833,
+    "placement": {
+      "offloadedLayers": 0,
+      "provider": "cpu"
+    },
+    "warmup": {
+      "latencyMs": 17233.80855,
+      "firstDeltaMs": 2677.745293,
+      "outputBytes": 64
+    },
+    "model": "Qwen2.5 0.5B",
+    "loadMs": 33688.812516,
+    "summary": {
+      "requests": 4,
+      "requestsPerSec": 0.11873377840493071,
+      "latencyMs": {
+        "median": 7693.055858,
+        "p95": 12902.232965
+      },
+      "firstDeltaMs": {
+        "median": 751.000646,
+        "p95": 913.292626
+      },
+      "peakThermalStatus": 0,
+      "peakBatteryC": 25,
+      "energyUnavailable": "emulator"
+    },
+    "outputByteLengths": [
+      64
+    ]
+  }
+]

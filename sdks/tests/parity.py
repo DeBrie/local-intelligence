@@ -36,11 +36,28 @@ def cases(speech='int8'):
         items.append(dict(request=dict(op=op, **fields), expected={}))
 
     add('device')
+    add('acceleration.providers')
+    add('acceleration.probe', acceleration='cpu', modelPath='language/minilm/model_quantized.onnx')
+    add('document.extract', filePath='vocab.txt', redactPII=False)
+    hybrid = dict(modelPath='language/minilm', rerank=True)
+    add('document.ingest', id='rail', tableName='rail', hybrid=hybrid,
+        reviewedPages=['The ticket office closes at six.', 'Bicycles travel free on weekend trains.'])
+    add('rag.retrieve', tableName='rail', hybrid=hybrid,
+        question='Can I bring my bike at no charge on Saturdays?')
+    items[-1]['expected']['page'] = 2
+    add('rag.retrieve', tableName='rail', hybrid=hybrid, question='Do children travel free?')
+    items[-1]['expected']['noMatch'] = True
     add('model.list')
+    add('model.prepare', profile='documents', mode='plan')
     add('model.status', modelId='chat', modelRoot='uninstalled')
     add('tokenize', text='🌱 Playing', maxLength=6, vocabPath='vocab.txt')
     add('sentiment', text='I love this film!', modelRoot='benchmarks')
     add('pii', text='🌱 My name is John Smith and I live in London.', modelRoot='benchmarks')
+    add('pii.redact', text='🌱 https://example.test/ABC {"employee_id":"AB-0789"}',
+        minConfidence=1.0, modelRoot='benchmarks')
+    add('pii.redact', text='The service agreement expires on 30 June 2027. Case ZX-42.',
+        piiProtection='contract', redactTerms=['ZX-42'], modelRoot='benchmarks')
+    items[-1]['expected']['contract'] = True
     add('unload')
     add('vector.upsert', **index, entries=[dict(id='note', embedding=[0, 1], text='Green')])
     add('vector.search', **index, embedding=[0, 1])
@@ -49,6 +66,10 @@ def cases(speech='int8'):
     add('vector.remove', **index, id='note')
     add('vector.clear', **index)
     add('rag.index', id='guide', text='The reset button is green.')
+    add('rag.answer', answerMode='strict', question='What is the reset button?')
+    items[-1]['expected'] = dict(status='ok', reason='supported')
+    add('rag.answer', answerMode='strict', question='What is the reset button price?')
+    items[-1]['expected'] = dict(status='no_match', reason='insufficient_evidence')
     add('rag.retrieve', question='What color is the reset button?')
     add('rag.answer', question='What color is the reset button?')
     items[-1]["expected"]["status"] = "ok"
@@ -74,8 +95,24 @@ def cases(speech='int8'):
             items[-1]['expected'] = dict(contains='FRONT DOOR', minSegments=3, maxEnd=5, synthesized=True)
         if profile in ('language', 'chat'):
             add('unload')
+    country = dict(type='object', properties={'country': dict(type='string', enum=['France','Germany','Italy'])},
+                   required=['country'])
+    add('chat.structured', modelPath='chat', schema=country,
+        prompt='Paris is in France. What country is Paris in?', maxTokens=32)
+    add('chat.tools', modelPath='chat', toolChoice='required', prompt='Look up the weather in Paris.',
+        tools=[dict(name='weather', parameters=dict(type='object', properties={
+            'city': dict(type='string', enum=['Paris'])}, required=['city']))], maxTokens=32)
+    prompt = 'When is the next train?'
+    for ambiguous in (False, True):
+        # The second catalog deliberately ties. Never pick a handler by its array position.
+        options = [("train", prompt), ("refund", prompt if ambiguous else "I want a refund")]
+        add("chat.tools", prompt=prompt, toolRouting={"modelPath": "language/minilm"},
+            tools=[dict(name=name, description=description, parameters=dict(type="object", properties={}))
+                   for name, description in options])
+        items[-1]["expected"]["routed"] = None if ambiguous else dict(name="train", arguments={})
     required = set("""
-        device model.list model.status tokenize sentiment pii unload vector.upsert vector.search vector.get
+        acceleration.providers acceleration.probe document.extract document.ingest chat.structured chat.tools
+        device model.list model.prepare model.status tokenize sentiment pii pii.redact unload vector.upsert vector.search vector.get
         vector.stats vector.remove vector.clear rag.index rag.retrieve rag.answer rag.remove
         vision.detect vision.classify ocr speech transcribe embed translate chat
     """.split())
@@ -89,18 +126,23 @@ def requests(items, base, run, work, defaults=False):
     result = []
     for case in items:
         req = case['request'].copy()
-        if defaults and 'modelPath' in req and (req['op'] in DEFAULTS or req['op'] == 'rag.answer'):
+        if defaults and 'modelPath' in req and (req['op'] in DEFAULTS or req['op'] in ('rag.answer', 'chat.structured', 'chat.tools')):
             del req['modelPath']
             req['modelRoot'] = 'defaults'
         for key in ('modelPath', 'audioPath', 'imagePath', 'vocabPath', 'modelRoot'):
             if key in req:
                 req[key] = str(base / req[key])
+        for group in ('hybrid', 'toolRouting'):
+            if group in req:
+                req[group] = dict(req[group], modelPath=str(base / req[group]['modelPath']))
+        if 'filePath' in req:
+            req['filePath'] = str((ROOT / 'rust/tokenizer/fixtures' if base == DATA else base) / req['filePath'])
         if base == DATA:
-            if req['op'] in ('pii', 'sentiment'):
+            if req['op'] in ('pii', 'pii.redact', 'sentiment'):
                 req['modelRoot'] = str(ROOT / 'dist/benchmarks')
             if 'vocabPath' in req:
                 req['vocabPath'] = str(ROOT / 'rust/tokenizer/fixtures/vocab.txt')
-        if req['op'].startswith(('rag.', 'vector.')):
+        if req['op'].startswith(('rag.', 'vector.')) or req['op'] == 'document.ingest':
             req['databasePath'] = str(work / (run + '.db'))
         if case['expected'].get('synthesized'):
             req['audioPath'] = str(work / (run + '.wav'))
@@ -131,9 +173,32 @@ def check(op, value, expected, ref, audio, metrics):
     if op == 'device':
         metrics['device'] = value
         require(value['cpuThreads'] > 0 and value['platform'] and value['architecture'], 'no CPU details')
+    elif op == 'acceleration.providers':
+        require(isinstance(value, list) and value[-1] == 'cpu', 'missing CPU fallback')
+    elif op == 'acceleration.probe':
+        require(value == {'provider': 'cpu'}, 'CPU probe failed')
+    elif op == 'document.extract':
+        require(value == ref and value['pages'][0].startswith('[PAD]') and not value['redactions'], 'bad text extraction')
+    elif op == 'document.ingest':
+        require(value == dict(id='rail', pages=2, chunks=2, redactions=0), 'wrong document import')
+    elif op == 'chat.structured':
+        require(value == ref and value['country'] in ('France','Germany','Italy'), 'invalid structured result')
+    elif op == 'chat.tools':
+        want = expected.get('routed', dict(name='weather', arguments={'city':'Paris'}))
+        require(value == want, 'wrong tool choice or arguments')
+    elif op == 'pii.redact' and expected.get('contract'):
+        require(value == ref and '30 June 2027' in value['redactedText'] and
+                'ZX-42' not in value['redactedText'] and '[REDACTED]' in value['redactedText'],
+                'contract masking removed the expiry or exposed a private term')
+    elif op == 'pii.redact':
+        require(value == {'redactedText': '🌱 [REDACTED] {"employee_id":"[REDACTED]"}', 'redactions': 2},
+                'incorrect safe redaction')
     elif op == 'model.list':
         require(value == ref and all(any(m['id'] == mid and m['isDefault'] for m in value)
                                      for mid in DEFAULTS.values()), 'catalog differs across clients')
+    elif op == 'model.prepare':
+        require(value == ref and [m['operation'] for m in value] == ['ocr', 'pii', 'embed'],
+                'document profile differs across clients')
     elif op == 'model.status':
         require(value['id'] == DEFAULTS['chat'] and value['state'] == 'missing' and
                 not value['loaded'] and not value['verified'], 'unexpected model state')
@@ -150,10 +215,17 @@ def check(op, value, expected, ref, audio, metrics):
         require(value['totalEntries'] == 1 and value['embeddingDimensions'] == 2, 'wrong index stats')
     elif op == 'vector.search':
         require(value[0]['id'] == 'note' and value[0]['similarity'] > .99, 'wrong neighbor')
+    elif op == 'rag.retrieve' and expected.get('noMatch'):
+        require(value == [], 'unrelated hybrid query matched')
+    elif op == 'rag.retrieve' and expected.get('page'):
+        require(len(value) == 1 and value[0]['id'] == 'rail' and value[0]['metadata']['page'] == expected['page']
+                and value[0]['text'] == ref[0]['text'], 'missing hybrid page evidence')
     elif op == 'rag.retrieve':
         require(value[0]['id'] == 'guide' and value == ref, 'wrong passage')
     elif op == 'rag.answer':
         require(value == ref and value['status'] == expected['status'], 'wrong answer status')
+        if 'reason' in expected:
+            require(value['grounding']['reason'] == expected['reason'], 'wrong strict answer reason')
         if expected.get('generated'):
             require('green' in value['answer'].lower() and value['sources'][0]['id'] == 'guide', 'empty generated answer')
         elif value['status'] == 'ok':

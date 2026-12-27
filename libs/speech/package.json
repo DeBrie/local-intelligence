@@ -1,7 +1,7 @@
 {
   "name": "@local-intelligence/speech",
-  "version": "0.3.0",
-  "description": "Synthesize speech on device for React Native",
+  "version": "0.4.0",
+  "description": "Read text aloud offline using installed iOS and Android voices",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
   "types": "lib/typescript/index.d.ts",
@@ -45,7 +45,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@local-intelligence/core": "^0.3.0",
+    "@local-intelligence/core": "^0.4.0",
     "react": ">=18.0.0",
     "react-native": ">=0.76.0"
   },

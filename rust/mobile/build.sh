@@ -21,6 +21,13 @@ case "${2:-}" in
     ;;
   *) echo "Unknown mobile library: $2" >&2; exit 2 ;;
 esac
+# Host-generated bindings have the same surface with and without GGUF.
+# Keep the llama.cpp compiler out of host binding and default release builds.
+gguf=${LI_MOBILE_GGUF:-0}
+case "$gguf" in
+  0|1|metal|vulkan) ;;
+  *) echo "LI_MOBILE_GGUF must be 0, 1, metal or vulkan" >&2; exit 2 ;;
+esac
 name=${pkg//-/_}
 case "$(uname -s)" in
   Darwin) host=darwin-x86_64; suffix=dylib ;;
@@ -38,18 +45,40 @@ cargo build --locked --target-dir "$bindings" -p local-intelligence-tokenizer --
 if [[ "$platform" == android || "$platform" == all ]]; then
   ndk="${ANDROID_NDK_HOME:-${ANDROID_HOME:-$HOME/Library/Android/sdk}/ndk/27.1.12297006}"
   bin="$ndk/toolchains/llvm/prebuilt/$host/bin"
+  if [[ "$gguf" == vulkan ]]; then
+    source ./vulkan.sh
+    prepare_android_vulkan "$ndk" "$host"
+  fi
   build_android() {
     local target=$1 abi=$2 clang=${3:-$1}
     local key upper
+    local -a android_build=("${build[@]}")
+    # GGUF models are restricted to 64-bit address spaces. The 32-bit
+    # artifacts retain all portable operations and report gguf=false.
+    if [[ "$gguf" != 0 && ( "$abi" == arm64-v8a || "$abi" == x86_64 ) ]]; then
+      if [[ "$gguf" == vulkan ]]; then
+        android_build+=(--features vulkan)
+      else
+        android_build+=(--features chat)
+      fi
+    fi
     key=${target//-/_}
     upper=$(echo "$key" | tr '[:lower:]' '[:upper:]')
-    env "CARGO_TARGET_${upper}_LINKER=$bin/${clang}24-clang" \
+    env ANDROID_NDK="$ndk" ANDROID_API_LEVEL=24 "CXX_$key=$bin/${clang}24-clang++" \
+      "CARGO_TARGET_${upper}_LINKER=$bin/${clang}24-clang" \
       "CC_$key=$bin/${clang}24-clang" "AR_$key=$bin/llvm-ar" \
       "CARGO_TARGET_${upper}_RUSTFLAGS=-C link-arg=-Wl,-z,max-page-size=16384" \
-      cargo rustc --locked "${build[@]}" --release --lib --crate-type cdylib --target "$target"
+      cargo rustc --locked "${android_build[@]}" --release --lib --crate-type cdylib --target "$target"
     mkdir -p "$out/android/$abi"
     "$bin/llvm-strip" --strip-unneeded "$CARGO_TARGET_DIR/$target/release/lib$name.so" \
       -o "$out/android/$abi/lib$name.so"
+    if [[ "$gguf" == vulkan ]]; then
+      # Guard against new direct loader imports when updating llama.cpp.
+      if "$bin/llvm-readelf" -d "$out/android/$abi/lib$name.so" | grep 'NEEDED.*libvulkan.so'; then
+        echo "Vulkan must be loaded on demand for Android CPU fallback" >&2
+        return 1
+      fi
+    fi
   }
   build_android aarch64-linux-android arm64-v8a
   build_android x86_64-linux-android x86_64
@@ -59,9 +88,31 @@ fi
 
 if [[ "$platform" == ios || "$platform" == all ]]; then
   export IPHONEOS_DEPLOYMENT_TARGET=15.0
-  for target in aarch64-apple-ios-sim aarch64-apple-ios x86_64-apple-ios; do
+  if [[ "$gguf" != 0 ]]; then
+    build+=(--features chat)
+  fi
+  build_ios() (
+    local target=$1 sdk=$2 arch=$3
+    if [[ "$gguf" != 0 ]]; then
+      # cmake-rs sets the system but cannot infer simulator vs device from
+      # arm64 alone. Match the sysroot used by bindgen to the native archive.
+      local sysroot
+      sysroot=$(xcrun --sdk "$sdk" --show-sdk-path)
+      export CMAKE_OSX_SYSROOT="$sysroot" CMAKE_OSX_ARCHITECTURES="$arch"
+      export CMAKE_OSX_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" GGML_METAL=OFF
+      # Embed the shaders in the device archive. Simulator slices, like
+      # Android, retain the CPU build even in a combined Metal package.
+      if [[ "$gguf" == metal && "$sdk" == iphoneos ]]; then
+        build+=(--features metal)
+        export GGML_METAL=ON GGML_METAL_EMBED_LIBRARY=ON GGML_METAL_TARGET_OS=ios
+      fi
+      export "BINDGEN_EXTRA_CLANG_ARGS_${target//-/_}=-isysroot \"$sysroot\""
+    fi
     cargo rustc --locked "${build[@]}" --release --lib --crate-type staticlib --target "$target"
-  done
+  )
+  build_ios aarch64-apple-ios-sim iphonesimulator arm64
+  build_ios aarch64-apple-ios iphoneos arm64
+  build_ios x86_64-apple-ios iphonesimulator x86_64
   mkdir -p "$out/ios"
   stage=$(mktemp -d "$out/ios/stage.XXXXXXXX")
   trap 'rm -rf "$stage"' EXIT
@@ -75,4 +126,5 @@ if [[ "$platform" == ios || "$platform" == all ]]; then
     -library "$stage/lib$name.a" -headers "$stage/include" \
     -output "$stage/$framework.xcframework"
   ditto "$stage/$framework.xcframework" "$out/ios/$framework.xcframework"
+  echo "$gguf" > "$out/ios/gguf-mode"
 fi

@@ -24,7 +24,10 @@ Pod::Spec.new do |s|
   stale = checkout && !missing && Dir.glob(
     File.join(rust, '{Cargo.*,mobile/build.sh,sdk/src/*.json,{mobile,sdk,runtime,retrieval,tokenizer}/{Cargo.toml,build.rs,src/**/*.rs}}')
   ).any? { |file| File.mtime(file) > File.mtime(manifest) }
-  if missing || stale
+  mode = File.join(__dir__, 'dist/mobile/ios/gguf-mode')
+  built_gguf = File.file?(mode) ? File.read(mode).strip : '0'
+  changed_gguf = checkout && built_gguf != ENV.fetch('LI_MOBILE_GGUF', '0')
+  if missing || stale || changed_gguf
     unless checkout && system('bash', build, 'ios')
       raise 'Missing Local Intelligence Rust artifacts. Run rust/mobile/build.sh ios in the source checkout or reinstall @local-intelligence/core.'
     end
@@ -41,6 +44,7 @@ Pod::Spec.new do |s|
   s.vendored_frameworks = framework, runtime
   s.preserve_paths = "dist/ort/#{runtime_version}/LICENSE"
   s.weak_frameworks = 'CoreML'
+  s.frameworks = 'Accelerate', 'Metal', 'MetalKit'
   s.libraries = 'c++'
   install_modules_dependencies(s)
 end

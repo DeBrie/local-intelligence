@@ -1,4 +1,4 @@
-//! Shared, explicit model lifecycle. Only model.download performs network I/O.
+//! Shared model lifecycle. Only explicit downloads perform network I/O.
 //! Catalog identifiers and file names are compiled into the SDK, never supplied by a server.
 use super::{error, SdkError};
 use serde::Deserialize;
@@ -268,7 +268,7 @@ impl Model {
             ($cache:expr, $load:expr) => {{
                 if action == "load" {
                     $cache
-                        .run_with_options(&_dir, None, $load, |_| Ok(true))
+                        .run_with_options(&_dir, Default::default(), $load, |_| Ok(true))
                         .map_err(engine_error)
                 } else {
                     $cache
@@ -282,7 +282,7 @@ impl Model {
             #[cfg(feature = "onnx")]
             "sentiment" | "pii" => cached!(
                 super::SESSIONS,
-                local_intelligence::onnx::Bert::load_with_threads
+                local_intelligence::onnx::Bert::load_with_options
             ),
             #[cfg(feature = "portable-chat")]
             "chat" => cached!(
@@ -293,11 +293,12 @@ impl Model {
             "translate" => cached!(super::language::TRANSLATIONS, super::language::Marian::load),
             #[cfg(feature = "language")]
             "embed" => cached!(super::language::EMBEDDINGS, super::language::MiniLm::load),
+            #[cfg(feature = "vision")]
+            "vision.classify" => cached!(super::vision::CLASSIFIER, super::vision::load_classifier),
             _ if action != "load" => Ok(false),
             // These engines deliberately release their sessions after every call.
             #[cfg(any(feature = "vision", feature = "audio"))]
-            op if (cfg!(feature = "vision")
-                && matches!(op, "ocr" | "vision.classify" | "vision.detect"))
+            op if (cfg!(feature = "vision") && matches!(op, "ocr" | "vision.detect"))
                 || (cfg!(feature = "audio") && matches!(op, "speech" | "transcribe")) =>
             {
                 for file in self.files.keys().filter(|name| name.ends_with(".onnx")) {
@@ -311,9 +312,44 @@ impl Model {
     }
 }
 
+// The same pinned packages and paths apply to every binding. Network access
+// requires an explicit mode, even when the target directory is empty.
+fn prepare(v: &Value) -> Result<Value> {
+    let mode = field(v, "mode")?;
+    if !matches!(mode, "plan" | "verify" | "download") {
+        return Err(error("MODEL_INVALID: expected plan, verify or download"));
+    }
+    let profile = field(v, "profile")?;
+    let ids = match profile {
+        "documents" => vec!["ocr", "pii", "embed"],
+        "defaults" => DEFAULTS
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect(),
+        id => vec![id],
+    };
+    let packages = ids.into_iter().map(lookup).collect::<Result<Vec<_>>>()?;
+    if mode == "plan" {
+        return Ok(Value::Array(packages.iter().map(|m| m.info()).collect()));
+    }
+    let root = Path::new(field(v, "modelRoot")?);
+    // Keep earlier verified packages if a later transfer fails. Rerunning
+    // verifies existing files offline and resumes at the missing package.
+    let mut results = Vec::new();
+    for package in packages {
+        results.push(manage(mode, &package.id, root)?);
+    }
+    Ok(Value::Array(results))
+}
+
 /// Process the same model request as the other SDK bindings.
 pub fn request(v: &Value) -> Result<Value> {
     let op = field(v, "op")?;
+    if op == "model.prepare" {
+        return prepare(v);
+    }
     if op == "model.list" {
         return Ok(Value::Array(CATALOG.iter().map(Model::info).collect()));
     }
@@ -398,6 +434,33 @@ mod tests {
     }
 
     #[test]
+    fn setup_plans_are_portable_and_verify_never_downloads() {
+        let root = tempfile::tempdir().unwrap();
+        let mut req = json!({"op":"model.prepare","mode":"plan","profile":"documents"});
+        let plan = request(&req).unwrap();
+        let ops: Vec<_> = plan
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| &p["operation"])
+            .collect();
+        assert_eq!(json!(ops), json!(["ocr", "pii", "embed"]));
+        req["profile"] = json!("defaults");
+        assert_eq!(request(&req).unwrap().as_array().unwrap().len(), 7);
+        req["profile"] = json!("chat");
+        assert_eq!(request(&req).unwrap()[0]["id"], DEFAULTS["chat"]);
+        req["profile"] = json!("bad-profile");
+        assert!(request(&req).is_err());
+        req["profile"] = json!("documents");
+        req["modelRoot"] = json!(root.path());
+        for mode in [json!("verify"), json!(""), json!(null), json!("delete")] {
+            req["mode"] = mode;
+            assert!(request(&req).is_err());
+        }
+        assert_eq!(root.path().read_dir().unwrap().count(), 0);
+    }
+
+    #[test]
     fn model_errors_keep_their_codes_across_json_dispatch() {
         let temp = tempfile::tempdir().unwrap();
         for (op, id, code) in [
@@ -468,7 +531,7 @@ mod tests {
             assert_eq!(loaded["verified"], true);
             assert_eq!(
                 loaded["loaded"],
-                matches!(model.as_str(), "chat" | "translate")
+                matches!(model.as_str(), "chat" | "translate" | "vision.classify")
             );
             assert_eq!(manage("unload", model, &dir).unwrap()["loaded"], false);
         }

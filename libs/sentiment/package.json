@@ -1,7 +1,7 @@
 {
   "name": "@local-intelligence/sentiment",
-  "version": "0.3.0",
-  "description": "On-device sentiment analysis for React Native with DistilBERT SST-2 and batch processing",
+  "version": "0.4.0",
+  "description": "Analyze sentiment on device with DistilBERT SST-2 for individual texts or batches",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
   "types": "lib/typescript/index.d.ts",
@@ -50,7 +50,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@local-intelligence/core": "^0.3.0",
+    "@local-intelligence/core": "^0.4.0",
     "react": ">=18.0.0",
     "react-native": ">=0.76.0"
   },

@@ -128,3 +128,7 @@ benchmarks/results/
 # Local Rust builds
 /rust/target/
 /.cargo-local/
+
+# Local Python runs and optional model setup
+__pycache__/
+/models/

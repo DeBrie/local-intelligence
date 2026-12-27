@@ -1,4 +1,4 @@
-use crate::{validate_table, Error, Result};
+use crate::{validate_table, Error, Hybrid, Result};
 use rusqlite::{params, params_from_iter, Connection};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -8,16 +8,16 @@ use std::path::Path;
 /// A compact offline index for text. Sparse term vectors avoid downloading an
 /// embedding model. Each document's passages and postings change atomically.
 pub struct Rag {
-    db: Connection,
-    table: String,
+    pub(crate) db: Connection,
+    pub(crate) table: String,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Passage {
     pub id: String,
     pub chunk: usize,
     pub text: String,
-    #[serde(skip_serializing_if = "Value::is_null")]
+    #[serde(default, skip_serializing_if = "Value::is_null")]
     pub metadata: Value,
     pub similarity: f64,
 }
@@ -47,7 +47,7 @@ impl Default for RetrievalOptions {
     }
 }
 
-fn terms(text: &str) -> BTreeMap<String, f64> {
+pub(crate) fn terms(text: &str) -> BTreeMap<String, f64> {
     let mut counts = BTreeMap::<String, f64>::new();
     for token in text.to_lowercase().split(|c: char| !c.is_alphanumeric()) {
         if matches!(
@@ -111,6 +111,7 @@ fn chunks(mut text: &str, size: usize) -> impl Iterator<Item = &str> {
 impl Rag {
     pub fn open(path: impl AsRef<Path>, table: &str) -> Result<Self> {
         validate_table(table)?;
+        crate::vector::register_vec()?;
         let mut db = Connection::open(path)?;
         let tx = db.transaction()?;
         tx.execute_batch(&format!(
@@ -138,15 +139,78 @@ impl Rag {
         metadata: Value,
         chunk_size: usize,
     ) -> Result<usize> {
-        if id.trim().is_empty() || text.trim().is_empty() || chunk_size == 0 {
+        self.index_parts(id, [(text, metadata)], chunk_size, None)
+    }
+
+    /// Keep a whole document under one ID. Blanks retain their page numbers,
+    /// but contribute no chunks. Replacements never leave stale pages behind.
+    pub fn index_pages(&mut self, id: &str, pages: &[String], chunk_size: usize) -> Result<usize> {
+        self.index_pages_with(id, pages, chunk_size, None)
+    }
+
+    pub fn index_pages_with(
+        &mut self,
+        id: &str,
+        pages: &[String],
+        chunk_size: usize,
+        hybrid: Option<&mut Hybrid<'_>>,
+    ) -> Result<usize> {
+        self.index_parts(
+            id,
+            pages
+                .iter()
+                .enumerate()
+                .map(|(i, page)| (page.as_str(), serde_json::json!({"page": i+1}))),
+            chunk_size,
+            hybrid,
+        )
+    }
+
+    pub(crate) fn index_parts<'a>(
+        &mut self,
+        id: &str,
+        parts: impl IntoIterator<Item = (&'a str, Value)>,
+        chunk_size: usize,
+        mut hybrid: Option<&mut Hybrid<'_>>,
+    ) -> Result<usize> {
+        if id.trim().is_empty() || chunk_size == 0 {
             return Err(Error::Invalid(
                 "Expected nonempty document id, text and positive chunkSize",
             ));
         }
+        // Keep hybrid chunks below MiniLM’s 254 content-token budget even
+        // for dense punctuation or text without whitespace.
+        let chunk_size = if hybrid.is_some() {
+            chunk_size.min(240)
+        } else {
+            chunk_size
+        };
+        let parts: Vec<_> = parts
+            .into_iter()
+            .map(|(text, meta)| (text, (!meta.is_null()).then(|| meta.to_string())))
+            .collect();
+        let passages = || {
+            parts
+                .iter()
+                .flat_map(|(text, meta)| chunks(text, chunk_size).map(move |chunk| (chunk, meta)))
+        };
+        if passages().next().is_none() {
+            return Err(Error::Invalid(
+                "Expected nonempty document id, text and positive chunkSize",
+            ));
+        }
+        // Do the expensive inference outside the SQLite write transaction.
+        let embeddings = hybrid
+            .as_mut()
+            .map(|engine| {
+                passages()
+                    .map(|(text, _)| engine.vector(text))
+                    .collect::<Result<Vec<_>>>()
+            })
+            .transpose()?;
         let t = &self.table;
         let tx = self.db.transaction()?;
         delete(&tx, t, id)?;
-        let metadata = (!metadata.is_null()).then(|| metadata.to_string());
         let mut count = 0;
         {
             let mut add = tx.prepare(&format!(
@@ -155,10 +219,22 @@ impl Rag {
             let mut posting = tx.prepare(&format!(
                 "INSERT INTO {t}_terms(doc_id,chunk,term,weight) VALUES(?,?,?,?)"
             ))?;
-            for chunk in chunks(text, chunk_size) {
+            let mut dense = if let (Some(engine), Some(vectors)) = (hybrid, embeddings) {
+                let width = vectors[0].len();
+                if vectors.iter().any(|v| v.len() != width) {
+                    return Err(Error::Invalid("Inconsistent hybrid embedding dimensions"));
+                }
+                Some((engine.writer(&tx, t, width)?, vectors))
+            } else {
+                None
+            };
+            for (chunk, metadata) in passages() {
                 add.execute(params![id, count, chunk, metadata])?;
                 for (term, weight) in terms(chunk) {
                     posting.execute(params![id, count, term, weight])?;
+                }
+                if let Some((writer, vectors)) = &mut dense {
+                    writer.insert(id, count, chunk, &vectors[count])?;
                 }
                 count += 1;
             }
@@ -203,7 +279,7 @@ impl Rag {
             "WITH query(term, weight) AS (VALUES {placeholders})
              SELECT d.doc_id, d.chunk, d.text, d.metadata, SUM(q.weight * p.weight) AS score
              FROM query q JOIN {t}_terms p ON p.term=q.term
-             JOIN {t} d ON p.doc_id=d.doc_id AND p.chunk=d.chunk
+             JOIN main.{t} d ON p.doc_id=d.doc_id AND p.chunk=d.chunk
              GROUP BY d.doc_id,d.chunk HAVING score>=?
              ORDER BY score DESC,d.doc_id,d.chunk LIMIT ?"
         ))?;
@@ -235,14 +311,7 @@ impl Rag {
     /// The no-model fallback returns verbatim evidence. For model generation use
     /// answer_with and pass the supplied context to the application's local model.
     pub fn answer(&self, question: &str, options: RetrievalOptions) -> Result<Answer> {
-        self.answer_with(question, options, |_, sources| {
-            Ok(sources
-                .iter()
-                .enumerate()
-                .map(|(i, s)| format!("[{}] {}", i + 1, s.text))
-                .collect::<Vec<_>>()
-                .join("\n"))
-        })
+        Ok(Answer::extracts(self.retrieve(question, options)?))
     }
 
     pub fn answer_with(
@@ -271,4 +340,23 @@ impl Rag {
 fn delete(db: &Connection, table: &str, id: &str) -> Result<bool> {
     db.execute(&format!("DELETE FROM {table}_terms WHERE doc_id=?"), [id])?;
     Ok(db.execute(&format!("DELETE FROM {table} WHERE doc_id=?"), [id])? > 0)
+}
+
+impl Answer {
+    /// Format passages in their final order, numbering citations from one.
+    pub fn extracts(sources: Vec<Passage>) -> Self {
+        let answer = (!sources.is_empty()).then(|| {
+            sources
+                .iter()
+                .enumerate()
+                .map(|(i, s)| format!("[{}] {}", i + 1, s.text))
+                .collect::<Vec<_>>()
+                .join("\n")
+        });
+        Self {
+            status: if answer.is_some() { "ok" } else { "no_match" },
+            answer,
+            sources,
+        }
+    }
 }

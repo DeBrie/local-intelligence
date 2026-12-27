@@ -9,9 +9,14 @@ plugins {
 
 val generated = file("../dist")
 val rust = file("../../rust")
+val prepareNotices by tasks.registering(Sync::class) {
+    from(rust.resolve("sdk")) { include("PHONEME-NOTICES.txt", "PDF-FONT-NOTICES.txt") }
+    into(layout.buildDirectory.dir("generated/sdkNotices"))
+}
 val prepareSdk by tasks.registering(Exec::class) {
+    inputs.property("gguf", providers.environmentVariable("LI_MOBILE_GGUF").orElse("0"))
     inputs.files(fileTree(rust) {
-        include("Cargo.*", "mobile/build.sh", "sdk/src/*.json")
+        include("Cargo.*", "mobile/build.sh", "mobile/vulkan.sh", "runtime/src/*.c", "sdk/src/*.json")
         for (crate in listOf("sdk", "runtime", "retrieval", "tokenizer")) {
             include("$crate/Cargo.toml", "$crate/build.rs", "$crate/src/**/*.rs")
         }
@@ -20,7 +25,7 @@ val prepareSdk by tasks.registering(Exec::class) {
     outputs.dir(generated.resolve("android"))
     commandLine("bash", rust.resolve("mobile/build.sh"), "android", "sdk")
 }
-tasks.named("preBuild").configure { dependsOn(prepareSdk) }
+tasks.named("preBuild").configure { dependsOn(prepareSdk, prepareNotices) }
 
 android {
     namespace = "com.localintelligence"
@@ -31,6 +36,7 @@ android {
         consumerProguardFiles("consumer-rules.pro")
     }
     sourceSets["main"].apply {
+        assets.srcDir(prepareNotices)
         java.srcDir(generated.resolve("host/uniffi"))
         jniLibs.srcDir(generated.resolve("android"))
     }
@@ -56,7 +62,7 @@ dependencies {
 val sdkPublication = publishing.publications.register<MavenPublication>("sdk") {
     groupId = "dev.localintelligence"
     artifactId = "local-intelligence"
-    version = "0.1.0"
+    version = "0.2.1"
     afterEvaluate { from(components["release"]) }
     pom {
         name.set("Local Intelligence")

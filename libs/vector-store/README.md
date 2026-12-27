@@ -1,6 +1,10 @@
 # @local-intelligence/vector-store
 
-Store and search precomputed embeddings on the device. Only `@local-intelligence/core` is required from the Local Intelligence suite.
+Save precomputed embeddings with text and metadata in SQLite. Search by cosine similarity and reopen the same index across app launches.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
+
+## Installation
 
 ```bash
 npm install @local-intelligence/core @local-intelligence/vector-store
@@ -9,6 +13,8 @@ npm install @local-intelligence/core @local-intelligence/vector-store
 Core includes the Rust storage engine and SQLite. Run `pod install` in the iOS folder and rebuild the native app. When upgrading, remove any manual SQLite driver configuration used solely for Local Intelligence.
 
 Keep the same `databasePath` to reopen an existing index. Relative names resolve under the app’s databases directory on Android and Library on iOS, or the configured iOS app group container. Absolute paths are accepted. Use `:memory:` for an isolated index that disappears on `close()`.
+
+## Usage
 
 ```typescript
 import { VectorStore } from '@local-intelligence/vector-store';

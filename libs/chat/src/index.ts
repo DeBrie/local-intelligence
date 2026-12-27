@@ -1,4 +1,11 @@
 import {
+  type Acceleration,
+  type GgufAcceleration,
+  type ChatTemplate,
+  type ToolCall,
+  type ToolRouting,
+  type ToolDefinition,
+  type ObjectSchema,
   executeLocal,
   initialize,
   LocalIntelligenceError,
@@ -27,6 +34,10 @@ interface Chat extends TurboModule {
 export interface ChatOptions {
   /** Existing MediaPipe paths select the platform adapter by default. */
   modelPath?: string;
+  acceleration?: Acceleration;
+  ggufAcceleration?: GgufAcceleration;
+  chatTemplate?: ChatTemplate;
+  maxTokens?: number;
   provider?: 'platform' | 'sdk';
   onDelta?: (delta: string) => void;
   signal?: AbortSignal;
@@ -54,16 +65,32 @@ async function prepareChat(signal?: AbortSignal): Promise<string> {
 /** Generate text locally. The first call downloads the default model if needed. */
 export async function generate(
   prompt: string,
-  { modelPath = '', provider, onDelta, signal }: ChatOptions = {},
+  {
+    modelPath = '',
+    provider,
+    onDelta,
+    signal,
+    acceleration,
+    ggufAcceleration,
+    chatTemplate,
+    maxTokens,
+  }: ChatOptions = {},
 ): Promise<string> {
   if (!prompt.trim()) throw new TypeError('Expected a non-empty prompt');
   if (signal?.aborted) throw cancelled();
-  if ((provider ?? (modelPath ? 'platform' : 'sdk')) === 'sdk') {
+  if (
+    (provider ??
+      (modelPath && !/\.gguf$/i.test(modelPath) ? 'platform' : 'sdk')) === 'sdk'
+  ) {
     if (modelPath && !modelPath.startsWith('/'))
       throw new TypeError('Expected an absolute local model path');
     const request = {
       op: 'chat',
       prompt,
+      acceleration,
+      ggufAcceleration,
+      chatTemplate,
+      maxTokens,
       modelPath: modelPath || (await prepareChat(signal)),
     } as const;
     if (signal?.aborted) throw cancelled();
@@ -128,4 +155,108 @@ export async function generate(
     signal?.removeEventListener('abort', cancel);
     subscription?.remove();
   }
+}
+
+/** These operations return a complete JSON value only after decoding succeeds. */
+export type StructuredOptions = Pick<
+  ChatOptions,
+  | 'modelPath'
+  | 'maxTokens'
+  | 'acceleration'
+  | 'chatTemplate'
+  | 'ggufAcceleration'
+>;
+
+async function structuredRequest(prompt: string, options: StructuredOptions) {
+  if (!prompt.trim()) throw new TypeError('Expected a non-empty prompt');
+  const { modelPath, maxTokens, acceleration, chatTemplate, ggufAcceleration } =
+    options;
+  if (modelPath && !modelPath.startsWith('/'))
+    throw new TypeError('Expected an absolute local model path');
+  return {
+    prompt,
+    maxTokens,
+    acceleration,
+    ggufAcceleration,
+    chatTemplate,
+    modelPath: modelPath || (await prepareDefaultModel('chat')),
+  };
+}
+
+export async function generateStructured(
+  prompt: string,
+  schema: ObjectSchema,
+  options: StructuredOptions = {},
+) {
+  return executeLocal({
+    op: 'chat.structured',
+    schema,
+    ...(await structuredRequest(prompt, options)),
+  });
+}
+
+export type ToolOptions = StructuredOptions &
+  (
+    | { toolRouting?: never; toolChoice?: string }
+    | { toolRouting: ToolRouting; toolChoice?: 'auto' }
+  );
+
+/** Returns a proposal only. The caller decides whether to execute it. */
+export async function selectTool(
+  prompt: string,
+  tools: readonly ToolDefinition[],
+  options: ToolOptions = {},
+): Promise<ToolCall | null> {
+  if (options.toolRouting !== undefined) {
+    if (!prompt.trim()) throw new TypeError('Expected a non-empty prompt');
+    if (!options.toolRouting?.modelPath?.startsWith('/'))
+      throw new TypeError('Expected an absolute local encoder path');
+    if (options.toolChoice !== undefined && options.toolChoice !== 'auto')
+      throw new TypeError('Semantic routing requires automatic tool choice');
+    if (options.modelPath && !options.modelPath.startsWith('/'))
+      throw new TypeError('Expected an absolute local model path');
+    // Keep semantic routing offline. Only a selected tool with fields needs
+    // the caller-provided generator, and nothing is downloaded on abstention.
+    return executeLocal({
+      op: 'chat.tools',
+      tools,
+      prompt,
+      toolChoice: options.toolChoice,
+      toolRouting: options.toolRouting,
+      modelPath: options.modelPath,
+      maxTokens: options.maxTokens,
+      acceleration: options.acceleration,
+      ggufAcceleration: options.ggufAcceleration,
+      chatTemplate: options.chatTemplate,
+    });
+  }
+  return executeLocal({
+    op: 'chat.tools',
+    tools,
+    toolChoice: options.toolChoice,
+    ...(await structuredRequest(prompt, options)),
+  });
+}
+
+/** Only pass handlers that the application authorizes for this request. */
+export async function callTool<T>(
+  prompt: string,
+  tools: readonly (ToolDefinition & {
+    run: (args: Record<string, unknown>) => T | Promise<T>;
+  })[],
+  options: ToolOptions = {},
+) {
+  const call = await selectTool(
+    prompt,
+    tools.map(({ name, description, parameters }) => ({
+      name,
+      description,
+      parameters,
+    })),
+    options,
+  );
+  if (!call) return null;
+  const tool = tools.find((t) => t.name === call.name);
+  if (!tool) throw new Error('Unregistered tool');
+  return { call, result: await tool.run(call.arguments) };
 }

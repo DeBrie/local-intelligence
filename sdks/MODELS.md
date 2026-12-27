@@ -1,6 +1,26 @@
 # Manage models across SDKs
 
-**Available in source builds after SDK 0.1.0 and React Native 0.3.0.** The initial releases can use the [checkout installer](README.md#install-the-default-models) for the seven defaults.
+## One-command setup
+
+Choose Node.js 22+ or Python with uv on a [supported desktop](README.md). These commands fetch the CLI and prepare the same document profile. Use one of them.
+
+```sh
+npx --yes @local-intelligence/sdk@0.2.1 setup documents --root ./models
+uvx --from 'local-intelligence-sdk[onnx]==0.2.1' local-intelligence setup documents --root ./models
+```
+
+To keep the CLI and Python bindings in your own environment, install `python3 -m pip install 'local-intelligence-sdk[onnx]==0.2.1'`. This extra installs ONNX Runtime. The Python package finds the library unless you set `ORT_DYLIB_PATH` yourself. For Node projects use `npm install @local-intelligence/sdk@0.2.1` and run `./node_modules/.bin/local-intelligence`. Node inference still needs a compatible runtime library. Setup and the model-free demo work without one.
+
+- `local-intelligence demo` runs a strict query against two temporary pages and prints the supporting quote.
+- `local-intelligence list` shows installed SDK catalog entries, operations and sizes.
+- `local-intelligence setup documents --dry-run` lists the pinned OCR, PII and MiniLM packages (153 MB total). Use `defaults` for all seven defaults, or an operation such as `translate` for just one.
+- `local-intelligence setup documents --offline --root ./models` checks the existing files without network access. Use an installed CLI offline since a package runner may need network access first.
+
+All bindings accept the same request. Use `mode` of `plan` for metadata without a directory, `verify` to check local files, or `download` to install missing packages. The last two modes return an array of model status objects. Installation is atomic per package. A retry rechecks earlier packages and will not replace a conflicting directory.
+
+```json
+{"op":"model.prepare","profile":"documents","mode":"download","modelRoot":"./models"}
+```
 
 Use one writable, app-owned folder as `modelRoot`. Pass the same folder for installation and inference. On mobile, choose persistent app storage. Run downloads, verification, loading and inference on a worker thread. Android hosts need the `android.permission.INTERNET` permission to download models. Hosts running ONNX inference on macOS and Linux need [ONNX Runtime](README.md#what-runs-locally).
 
@@ -66,7 +86,7 @@ The C++ helper returns JSON text. Kotlin and Java return a `JSONArray` or `JSONO
 | `status` | Inspect paths and file sizes. The states are `missing`, `incomplete`, `corrupt` and `ready`. Use `verify` to detect same-size changes. |
 | `download` | Fetch only pinned HTTPS assets into a temporary directory, check size and SHA-256, then rename the completed package into place. A conflicting installation raises an error. |
 | `verify` | Check every pinned file offline. A successful response includes `verified: true`. |
-| `load` | Verify files and prepare the engine. Chat, embeddings, translation and BERT cache sessions. PII and sentiment share one slot. Audio and vision validate their graphs and release them immediately, so `loaded` stays false. |
+| `load` | Verify files and prepare the engine. Chat, embeddings, translation, MobileNet classification and BERT cache sessions. PII and sentiment share one slot. Audio, OCR and object detection validate their graphs and release them immediately, so `loaded` stays false. |
 | `unload` | Release the selected cached session and retain files on disk. `{"op":"unload"}` releases all idle SDK sessions. |
 | `delete` | Release the selected session and remove its catalog files. Unexpected files or symlinks stop deletion. Confirm removal with the user first. |
 
@@ -76,7 +96,7 @@ The SDK uses each language's usual error channel. Look for `MODEL_UNKNOWN` or `M
 
 ## PII and sentiment in React Native
 
-Both feature packages expose `prepareModel()` in source builds. It configures the feature, reuses local files or installs missing ones, and waits for inference readiness. Without a folder, the features use Core’s React Native cache. To share files with the other SDKs, pass the same app-owned `modelRoot` when you first configure each feature.
+Both feature packages expose `prepareModel()` in React Native 0.4.0. It configures the feature, reuses local files or installs missing ones, and waits for inference readiness. Without a folder, the features use Core’s React Native cache. To share files with the other SDKs, pass the same app-owned `modelRoot` when you first configure each feature.
 
 ```ts
 import * as pii from '@local-intelligence/pii';

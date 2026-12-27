@@ -1,0 +1,61 @@
+{
+  "dataset": "Banking77",
+  "testSha256": "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d",
+  "method": "embed",
+  "model": "minilm",
+  "weightSha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+  "correct": 231,
+  "count": 240,
+  "accuracy": 0.9625,
+  "macroF1": 0.9623966832796719,
+  "confusion": {
+    "activate_my_card": {
+      "activate_my_card": 39,
+      "cancel_transfer": 0,
+      "change_pin": 0,
+      "lost_or_stolen_card": 1,
+      "request_refund": 0,
+      "terminate_account": 0
+    },
+    "cancel_transfer": {
+      "activate_my_card": 0,
+      "cancel_transfer": 38,
+      "change_pin": 0,
+      "lost_or_stolen_card": 1,
+      "request_refund": 1,
+      "terminate_account": 0
+    },
+    "change_pin": {
+      "activate_my_card": 0,
+      "cancel_transfer": 0,
+      "change_pin": 40,
+      "lost_or_stolen_card": 0,
+      "request_refund": 0,
+      "terminate_account": 0
+    },
+    "lost_or_stolen_card": {
+      "activate_my_card": 0,
+      "cancel_transfer": 0,
+      "change_pin": 0,
+      "lost_or_stolen_card": 40,
+      "request_refund": 0,
+      "terminate_account": 0
+    },
+    "request_refund": {
+      "activate_my_card": 0,
+      "cancel_transfer": 6,
+      "change_pin": 0,
+      "lost_or_stolen_card": 0,
+      "request_refund": 34,
+      "terminate_account": 0
+    },
+    "terminate_account": {
+      "activate_my_card": 0,
+      "cancel_transfer": 0,
+      "change_pin": 0,
+      "lost_or_stolen_card": 0,
+      "request_refund": 0,
+      "terminate_account": 40
+    }
+  }
+}

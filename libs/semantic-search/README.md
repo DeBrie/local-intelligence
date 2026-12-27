@@ -1,6 +1,8 @@
 # @local-intelligence/semantic-search
 
-On-device semantic search and text embeddings for React Native. Build vector search without cloud dependencies.
+Find related text even when the words differ. The app generates embeddings on the device and stores the search index in SQLite.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
 
 ## Installation
 

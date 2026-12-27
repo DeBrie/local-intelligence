@@ -43,7 +43,7 @@ jobs:
           mkdir -p package/native
           cp rust/target/release/liblocal_intelligence_sdk.$SUFFIX package/native/
           cp -R sdks/cpp/include package/
-          cp LICENSE rust/sdk/PHONEME-NOTICES.txt package/
+          cp LICENSE rust/sdk/PHONEME-NOTICES.txt rust/sdk/PDF-FONT-NOTICES.txt package/
           sed 's|/../../rust/target/debug/native|/native|' sdks/cpp/CMakeLists.txt > package/CMakeLists.txt
           c++ -std=c++17 -Ipackage/include sdks/tests/smoke.cpp -Lpackage/native -llocal_intelligence_sdk -Wl,-rpath,"$PWD/package/native" -o smoke
           echo '{"op":"device"}' | ./smoke | grep cpuThreads
@@ -63,6 +63,7 @@ jobs:
         run: |
           python -m pip install twine wheels/*.whl
           python -m twine check wheels/*.whl
+          python sdks/tests/cli.py
           python -c 'import json,local_intelligence_sdk as sdk; assert json.loads(sdk.execute(json.dumps(dict(op="device"))))["cpuThreads"] > 0'
       - uses: actions/upload-artifact@v4
         with:

@@ -32,6 +32,12 @@ jobs:
           python3 tools/release/versions.py rn
           python3 -m unittest discover -s tools/release
 
+      - name: Check device measurements and accuracy scoring without models
+        run: |
+          python3 -m unittest discover -s sdks/tests -p test_measurement.py
+          python3 -m unittest discover -s benchmarks/accuracy
+          python3 -m unittest discover -s benchmarks/accuracy/tools
+
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
@@ -75,7 +81,11 @@ jobs:
           python3 -B sdks/models/audio/test_fetch.py
           python3 -B sdks/models/vision/test_fetch.py
       - name: Compare Python, Node, TypeScript, C++ and C# SDKs
-        run: sdks/tests/run.sh
+        run: |
+          sdks/tests/run.sh
+          python3 sdks/tests/cli.py node sdks/typescript/cli.cjs
+          cargo build --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features full --example parity
+          PARITY=rust/target/debug/examples/parity node --test docs/site/*.test.mjs
 
   build-ios:
     runs-on: macos-26-intel
@@ -133,6 +143,15 @@ jobs:
       - uses: ./.github/actions/build-mobile
         with:
           platform: android
+
+      - name: Test Vulkan loader fallback with NDK headers
+        run: |
+          include="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include"
+          mkdir "$RUNNER_TEMP/vk-headers"
+          ln -s "$include/vulkan" "$include/vk_video" "$RUNNER_TEMP/vk-headers/"
+          cc -std=c11 -Wall -Werror -pthread -I"$RUNNER_TEMP/vk-headers" \
+            rust/mobile/tests/vulkan-loader.c -ldl -o "$RUNNER_TEMP/vulkan-loader-test"
+          "$RUNNER_TEMP/vulkan-loader-test"
 
       - name: Build standalone Android SDK and Java and Kotlin tests
         run: apps/playground/android/gradlew -p sdks/android assembleRelease assembleDebugAndroidTest

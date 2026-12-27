@@ -1,0 +1,155 @@
+{
+  "device": "Apple M4",
+  "gguf": {
+    "qwen2.5-0.5b-instruct-q4_k_m.gguf": {
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "runs": [
+        [
+          {
+            "offloadedLayers": 0,
+            "provider": "cpu",
+            "medianMs": 524.182791,
+            "outputBytes": 64
+          },
+          {
+            "offloadedLayers": 25,
+            "provider": "metal",
+            "medianMs": 411.220375,
+            "outputBytes": 64
+          }
+        ],
+        [
+          {
+            "offloadedLayers": 0,
+            "provider": "cpu",
+            "medianMs": 532.725,
+            "outputBytes": 64
+          },
+          {
+            "offloadedLayers": 25,
+            "provider": "metal",
+            "medianMs": 404.402084,
+            "outputBytes": 64
+          }
+        ],
+        [
+          {
+            "offloadedLayers": 0,
+            "provider": "cpu",
+            "medianMs": 501.118167,
+            "outputBytes": 64
+          },
+          {
+            "offloadedLayers": 25,
+            "provider": "metal",
+            "medianMs": 417.456167,
+            "outputBytes": 64
+          }
+        ]
+      ]
+    },
+    "smollm2-135m-instruct-q4_k_m.gguf": {
+      "sha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+      "runs": [
+        [
+          {
+            "offloadedLayers": 0,
+            "provider": "cpu",
+            "medianMs": 186.638125,
+            "outputBytes": 186
+          },
+          {
+            "offloadedLayers": 31,
+            "provider": "metal",
+            "medianMs": 197.957959,
+            "outputBytes": 189
+          }
+        ],
+        [
+          {
+            "offloadedLayers": 0,
+            "provider": "cpu",
+            "medianMs": 208.531916,
+            "outputBytes": 186
+          },
+          {
+            "offloadedLayers": 31,
+            "provider": "metal",
+            "medianMs": 208.468208,
+            "outputBytes": 189
+          }
+        ],
+        [
+          {
+            "offloadedLayers": 0,
+            "provider": "cpu",
+            "medianMs": 193.013167,
+            "outputBytes": 186
+          },
+          {
+            "offloadedLayers": 31,
+            "provider": "metal",
+            "medianMs": 205.822958,
+            "outputBytes": 189
+          }
+        ]
+      ]
+    }
+  },
+  "onnx": {
+    "embed": {
+      "recommended": "cpu",
+      "results": [
+        {
+          "cosine": 1.0,
+          "kernels": {
+            "CPUExecutionProvider": 192
+          },
+          "loadMs": 77.303208,
+          "medianMs": 1.545542,
+          "provider": "cpu",
+          "status": "ok"
+        },
+        {
+          "cosine": 0.9902773838527523,
+          "kernels": {
+            "CPUExecutionProvider": 157,
+            "CoreMLExecutionProvider": 49
+          },
+          "loadMs": 626.77125,
+          "medianMs": 7.2075000000000005,
+          "provider": "coreml",
+          "status": "ok"
+        }
+      ],
+      "sha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+    },
+    "vision.classify": {
+      "recommended": "coreml",
+      "results": [
+        {
+          "cosine": 1.0,
+          "kernels": {
+            "CPUExecutionProvider": 59
+          },
+          "loadMs": 9.275500000000001,
+          "medianMs": 7.732875,
+          "provider": "cpu",
+          "status": "ok"
+        },
+        {
+          "cosine": 0.9999923666057138,
+          "kernels": {
+            "CPUExecutionProvider": 5,
+            "CoreMLExecutionProvider": 1
+          },
+          "loadMs": 360.633667,
+          "medianMs": 0.789291,
+          "provider": "coreml",
+          "status": "ok"
+        }
+      ],
+      "sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5"
+    }
+  }
+}

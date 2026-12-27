@@ -145,3 +145,110 @@ it('flushes the final fragment if native completion overtakes an event', async (
   await generate('hi', { modelPath: '/model', onDelta });
   expect(onDelta.mock.calls).toEqual([['hi'], [' there']]);
 });
+
+it('routes GGUF directly to the shared runtime with its template', async () => {
+  jest.mocked(executeLocal).mockResolvedValueOnce('Paris');
+  await generate('capital?', {
+    modelPath: '/models/qwen.gguf',
+    chatTemplate: 'chatml',
+    ggufAcceleration: 'auto',
+    maxTokens: 12,
+  });
+  expect(executeLocal).toHaveBeenCalledWith(
+    expect.objectContaining({
+      op: 'chat',
+      modelPath: '/models/qwen.gguf',
+      chatTemplate: 'chatml',
+      ggufAcceleration: 'auto',
+      maxTokens: 12,
+    }),
+  );
+  expect(mockNative.generate).not.toHaveBeenCalled();
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
+});
+
+it('generates structured output and only invokes the selected registered tool', async () => {
+  const { generateStructured, callTool } = await import('../index');
+  const parameters = {
+    type: 'object',
+    properties: { city: { type: 'string', minLength: 1 } },
+    required: ['city'],
+  } as const;
+  const args = { city: 'Paris' };
+  jest.mocked(executeLocal).mockResolvedValueOnce(args);
+  await expect(
+    generateStructured('extract', parameters, { acceleration: 'auto' }),
+  ).resolves.toEqual(args);
+  expect(executeLocal).toHaveBeenCalledWith(
+    expect.objectContaining({
+      op: 'chat.structured',
+      schema: parameters,
+      acceleration: 'auto',
+    }),
+  );
+  const run = jest.fn().mockResolvedValue(17);
+  const unused = jest.fn();
+  const tools = [
+    { name: 'weather', parameters, run },
+    { name: 'maps', parameters, run: unused },
+  ];
+  const call = { name: 'weather', arguments: args };
+  jest.mocked(executeLocal).mockResolvedValueOnce(call);
+  await expect(callTool('temperature?', tools)).resolves.toEqual({
+    call,
+    result: 17,
+  });
+  expect(run).toHaveBeenCalledWith(args);
+  expect(unused).not.toHaveBeenCalled();
+  const request = jest.mocked(executeLocal).mock.calls.at(-1)?.[0];
+  expect(request?.op).toBe('chat.tools');
+  if (request?.op === 'chat.tools')
+    expect(request.tools[0]).not.toHaveProperty('run');
+  jest
+    .mocked(executeLocal)
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce({ ...call, name: 'unregistered' });
+  await expect(callTool('other', tools)).resolves.toBeNull();
+  await expect(callTool('other', tools)).rejects.toThrow('Unregistered tool');
+  expect(run).toHaveBeenCalledTimes(1);
+});
+
+it('routes without downloading a chat model and never calls a handler on abstention', async () => {
+  const { callTool } = await import('../index');
+  const run = jest.fn().mockResolvedValue('found');
+  const tools = [
+    {
+      name: 'hours',
+      description: 'When is the store open?',
+      parameters: { type: 'object', properties: {} },
+      run,
+    },
+  ] as const;
+  const toolRouting = {
+    modelPath: '/models/minilm',
+    minSimilarity: 0.7,
+    minMargin: 0.1,
+  };
+  const call = { name: 'hours', arguments: {} };
+  jest
+    .mocked(executeLocal)
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(call);
+  await expect(
+    callTool('How do I return my order?', tools, { toolRouting }),
+  ).resolves.toBeNull();
+  expect(run).not.toHaveBeenCalled();
+  await expect(
+    callTool('Opening hours', tools, { toolRouting }),
+  ).resolves.toEqual({ call, result: 'found' });
+  expect(run).toHaveBeenCalledTimes(1);
+  expect(executeLocal).toHaveBeenCalledWith(
+    expect.objectContaining({ op: 'chat.tools', toolRouting }),
+  );
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
+  await expect(
+    callTool('Opening hours', tools, {
+      toolRouting: { modelPath: 'relative' },
+    }),
+  ).rejects.toThrow('encoder path');
+});

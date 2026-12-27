@@ -54,12 +54,52 @@ sdks/tests/run.sh --parity --ios-app "$app"
 
 ## What counts as a pass
 
-The [runner](parity.py) checks 25 distinct operations in 31 requests per client, using fresh SQLite and WAV paths. Each result must meet the fixture expectations and the applicable Rust comparison. A successful build alone cannot pass these checks.
+The [runner](parity.py) checks 33 distinct operations in 46 requests per client, using fresh SQLite and WAV paths. Each result must meet the fixture expectations and the applicable Rust comparison. A successful build alone cannot pass these checks.
 
+- Provider discovery must include CPU. The CPU probe opens MiniLM. Text extraction and two-page hybrid ingestion must recover the right page for a paraphrase and reject the unrelated fare question. Structured generation checks an enum and a named tool with typed arguments. Semantic routing must pick a matching description and abstain on identical descriptions. The redaction check requires only masked text and a count.
 - [Chat](../models/chat/README.md) must match the Rust completion and mention Paris. Each client checks that deltas reconstruct the completion and returning false cancels generation. Retrieval checks include quotes, a generated answer with sources and a no-match response after deletion.
 - [Embeddings and translation](../models/language/README.md) require 384 normalized components, a reference component, cosine similarity above 0.99 and the exact Spanish translation for the English fixture.
 - [Vision and OCR](../models/vision/README.md) check the ranked labels, scores, detected objects, normalized boxes and text. OCR needs known words, matching line count, aligned line bounds and at least 95% character similarity.
 - [Audio](../models/audio/README.md) checks English transcription, ordered word times and at least 90% word-sequence similarity for the prerecorded clip. Speech must create a non-silent mono PCM16 WAV at the expected rate (24 kHz for Kokoro, 16 kHz for MMS) with the reported duration. Each client then transcribes its own generated file and must recover the phrase “front door”. Synthesis can vary, so waveform bytes may differ.
-- Catalog entries, model status, device info, UTF-16 offsets, PII spans, sentiment, model unload and vector operations have independent assertions or exact comparisons.
+- Document profile planning, contract-date preservation, custom redaction terms, strict quotes, abstention, catalog entries, model status, device info, UTF-16 offsets, PII spans, sentiment, model unload and vector operations have independent assertions or exact comparisons.
 
 The fixtures establish compatibility for these model profiles and inputs. They do not measure production accuracy, physical-device performance or support for arbitrary model architectures.
+
+## Android hardware checks
+
+After installing the debug Android test APK above, select a test phone or emulator explicitly. Prepare the local fixtures from the host setup. The runner stages them in a unique app-private directory and removes that directory when it exits. No live model download is needed.
+
+```sh
+python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL"
+```
+
+For the full check, build the test APK with `LI_MOBILE_GGUF=1` on a 64-bit target and add `--gguf /path/to/instruct.gguf --reranker /path/to/ms-marco`. See [GGUF builds](../../rust/mobile/README.md#optional-gguf-chat) and [cross-encoder fixtures](../../rust/retrieval/README.md#optional-neural-reranking).
+
+The test compares CPU and available ONNX providers, classifies the sample image, creates and reads a scanned PDF, masks a synthetic contact and retrieves a cited passage. The optional fixtures exercise GGUF structured generation and neural reranking. Use physical-device reports when choosing an Android acceleration policy. Emulators can exercise NNAPI without physical NPU hardware.
+
+## Sustained Android inference
+
+Use the [Vulkan setup](../../rust/mobile/README.md#vulkan-on-android) for a 64-bit Android test phone. The standalone SDK test APK is sufficient. The following commands build from source and install only on the selected development device. Use an absolute path to a trusted instruction model. MiniLM uses the fixture under `dist/parity/language/minilm`.
+
+```sh
+export LI_MOBILE_GGUF=vulkan
+export PATH="$ANDROID_HOME/cmake/3.22.1/bin:$ANDROID_HOME/platform-tools:$PATH"
+apps/playground/android/gradlew -p sdks/android assembleDebugAndroidTest
+adb -s "$ANDROID_SERIAL" install -r sdks/android/build/outputs/apk/androidTest/debug/local-intelligence-debug-androidTest.apk
+python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --workload gguf \
+  --gguf "$LI_CHAT_MODEL" --policy vulkan --seconds 180 --baseline-seconds 60 --output vulkan.json
+python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --workload gguf \
+  --gguf "$LI_CHAT_MODEL" --policy cpu --seconds 180 --baseline-seconds 60 --output cpu.json
+python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --workload embed \
+  --policy auto --seconds 180 --baseline-seconds 60 --output minilm.json
+```
+
+For battery measurements, connect through wireless debugging and unplug the device before starting. Keep brightness, screen state, power mode and background apps stable. Let the phone cool between runs. Alternate provider order and repeat at least three times before making a device recommendation. CPU remains the default SDK policy. This test defaults to `auto` and records any fallback. Required providers must match the probe. For NNAPI, use the separate integration test above to check how many kernels were actually delegated.
+
+Each report includes the model digest, device and policy, an idle baseline, provider probe time, a separate warmup, and a timed loop with monotonic timestamps. The final request may finish after the target duration. The GGUF workload streams a fixed counting prompt with a 64-token cap, verifies every stream against the completed message and records output bytes. First delta measures time to the first nonempty text fragment. Output lengths can differ between providers. The embedding workload checks a normalized 384-element vector. Compare median and p95 request latency, throughput and the first and last fifth medians when there are at least ten calls.
+
+[PowerManager](https://developer.android.com/reference/android/os/PowerManager) thermal status is available on API 29+. The test samples between calls about once per second and checks thermal status during generation. It stops at severe thermal status, 10% remaining charge or 50,000 calls. A stopped run returns a partial report and fails the command. An in-flight synchronous call can delay detection. Battery temperature describes the battery cell.
+
+[BatteryManager](https://developer.android.com/reference/android/os/BatteryManager) reports remaining energy in nWh or charge in µAh. The script prefers energy, otherwise multiplying charge loss by median voltage. It suppresses power estimates for emulators, stopped runs, phases under 30 seconds, charging, and unreliable or unchanged counters. A delta requires a common source and stable screen and power-saving states. These are whole-device estimates. Gauge resolution, delayed readings and other processes can dominate small changes. Inspect raw samples before interpreting a delta.
+
+Use the [Apple harness](../../benchmarks/energy/apple/README.md) for a physical iPhone, iPad or Mac. See [accuracy evaluation](../../benchmarks/accuracy/README.md) and [tool routing](../../benchmarks/accuracy/tools/README.md) for task quality.

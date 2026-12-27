@@ -6,6 +6,9 @@ public enum Client {
         public let platform, architecture: String
         public let cpuThreads: Int
         public let simd: Bool
+        public let gguf: Bool?
+        public let ggufMetal: Bool?
+        public let ggufVulkan: Bool?
     }
 
     public struct Tokens: Decodable, Sendable {

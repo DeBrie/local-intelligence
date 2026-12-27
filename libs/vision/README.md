@@ -1,6 +1,18 @@
 # @local-intelligence/vision
 
-Add this package and `@local-intelligence/core` to a React Native app, install pods on iOS and rebuild.
+Classify a photo or find individual objects in it. Use the bounding boxes to highlight detected objects in the image.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
+
+## Installation
+
+```sh
+npm install @local-intelligence/core @local-intelligence/vision
+```
+
+For iOS, run `pod install` in the iOS directory. Rebuild the app on each target platform.
+
+## Usage
 
 ```ts
 import { classifyImage, detectObjects } from '@local-intelligence/vision';

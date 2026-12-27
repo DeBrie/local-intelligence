@@ -1,0 +1,184 @@
+{
+  "nemotron_pii": {
+    "all_types_utf16_micro": {
+      "f1": 0.795588,
+      "fn": 24584,
+      "fp": 2341,
+      "precision": 0.957233,
+      "recall": 0.680648,
+      "tp": 52397
+    },
+    "annotations": 6263,
+    "documents": 1000,
+    "exact_by_type": {
+      "age": {
+        "f1": 0.839695,
+        "fn": 7,
+        "fp": 14,
+        "precision": 0.797101,
+        "recall": 0.887097,
+        "tp": 55
+      },
+      "coordinate": {
+        "f1": 0.158416,
+        "fn": 29,
+        "fp": 56,
+        "precision": 0.125,
+        "recall": 0.216216,
+        "tp": 8
+      },
+      "credit_card": {
+        "f1": 0.787879,
+        "fn": 6,
+        "fp": 57,
+        "precision": 0.672414,
+        "recall": 0.95122,
+        "tp": 117
+      },
+      "email_address": {
+        "f1": 0.766571,
+        "fn": 67,
+        "fp": 95,
+        "precision": 0.736842,
+        "recall": 0.798799,
+        "tp": 266
+      },
+      "ip_address": {
+        "f1": 0.511364,
+        "fn": 24,
+        "fp": 62,
+        "precision": 0.420561,
+        "recall": 0.652174,
+        "tp": 45
+      },
+      "mac_address": {
+        "f1": 0.333333,
+        "fn": 14,
+        "fp": 26,
+        "precision": 0.277778,
+        "recall": 0.416667,
+        "tp": 10
+      },
+      "password": {
+        "f1": 0.533333,
+        "fn": 24,
+        "fp": 11,
+        "precision": 0.645161,
+        "recall": 0.454545,
+        "tp": 20
+      },
+      "phone_number": {
+        "f1": 0.824561,
+        "fn": 9,
+        "fp": 71,
+        "precision": 0.725869,
+        "recall": 0.954315,
+        "tp": 188
+      },
+      "url": {
+        "f1": 0.113537,
+        "fn": 104,
+        "fp": 99,
+        "precision": 0.116071,
+        "recall": 0.111111,
+        "tp": 13
+      },
+      "us_license_plate": {
+        "f1": 0.518519,
+        "fn": 19,
+        "fp": 7,
+        "precision": 0.666667,
+        "recall": 0.424242,
+        "tp": 14
+      },
+      "us_ssn": {
+        "f1": 0.754237,
+        "fn": 0,
+        "fp": 58,
+        "precision": 0.605442,
+        "recall": 1.0,
+        "tp": 89
+      }
+    },
+    "exact_mapped_micro": {
+      "f1": 0.657633,
+      "fn": 303,
+      "fp": 556,
+      "precision": 0.597393,
+      "recall": 0.731383,
+      "tp": 825
+    }
+  },
+  "scifact_1024": {
+    "documents": 1024,
+    "modes": {
+      "cross_encoder": {
+        "absent": 209,
+        "abstained_absent": 21,
+        "abstained_present": 3,
+        "hit_at_5": 0.835165,
+        "mrr_at_5": 0.789744,
+        "present": 91,
+        "recall_at_1": 0.739927,
+        "recall_at_5": 0.831502
+      },
+      "hybrid": {
+        "absent": 209,
+        "abstained_absent": 21,
+        "abstained_present": 3,
+        "hit_at_5": 0.868132,
+        "mrr_at_5": 0.788645,
+        "present": 91,
+        "recall_at_1": 0.734432,
+        "recall_at_5": 0.857143
+      },
+      "lexical": {
+        "absent": 209,
+        "abstained_absent": 0,
+        "abstained_present": 0,
+        "hit_at_5": 0.703297,
+        "mrr_at_5": 0.575824,
+        "present": 91,
+        "recall_at_1": 0.498168,
+        "recall_at_5": 0.694139
+      }
+    },
+    "queries": 300
+  },
+  "scifact_5183": {
+    "documents": 5183,
+    "modes": {
+      "cross_encoder": {
+        "absent": 0,
+        "abstained_absent": 0,
+        "abstained_present": 5,
+        "hit_at_5": 0.73,
+        "mrr_at_5": 0.6165,
+        "present": 300,
+        "recall_at_1": 0.526056,
+        "recall_at_5": 0.704333
+      },
+      "hybrid": {
+        "absent": 0,
+        "abstained_absent": 0,
+        "abstained_present": 5,
+        "hit_at_5": 0.72,
+        "mrr_at_5": 0.641611,
+        "present": 300,
+        "recall_at_1": 0.568167,
+        "recall_at_5": 0.692667
+      },
+      "lexical": {
+        "absent": 0,
+        "abstained_absent": 0,
+        "abstained_present": 0,
+        "hit_at_5": 0.476667,
+        "mrr_at_5": 0.367778,
+        "present": 300,
+        "recall_at_1": 0.299167,
+        "recall_at_5": 0.468722
+      }
+    },
+    "queries": 300
+  }
+}

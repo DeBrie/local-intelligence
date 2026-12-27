@@ -1,8 +1,12 @@
 # @local-intelligence/core
 
-Core module for on-device AI in React Native. Provides model management, hardware detection, and shared utilities for all @local-intelligence packages.
+Local Intelligence runs AI on phones, desktops and servers using a shared Rust runtime. This package connects React Native apps on iOS and Android to that runtime. Use it to download models, check device capabilities and run tasks such as chat, translation and document search offline.
+
+For Node.js, install [`@local-intelligence/sdk`](https://www.npmjs.com/package/@local-intelligence/sdk). For native Android, iOS, Python, .NET, C++ or Rust, [choose an SDK](https://github.com/DeBrie/local-intelligence#choose-an-sdk).
 
 ## Installation
+
+Use React Native 0.76 or later with the New Architecture enabled.
 
 ```bash
 npm install @local-intelligence/core
@@ -58,7 +62,7 @@ const translation = await executeLocal({
 
 Core verifies each file's size and SHA-256 against the CDN manifest before installing the package. Progress covers all files, including `LICENSE.txt` and `NOTICE.txt`. A failed download leaves a previous installation available. Status checks the cached manifest and file sizes without rehashing the weights.
 
-If you manage the files yourself, pass `modelRoot` to resolve these operations from `<modelRoot>/<default model ID>/`. For example, `{ op: 'chat', prompt: 'Hello', modelRoot: '/models' }` uses `/models/smollm2-135m-instruct-int8/`. Supply only one of `modelRoot` or `modelPath`. The shared [model manager](https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md) also supports portable embeddings under `modelRoot/minilm-onnx` in source builds. Use `verifyCachedModel(id)` to check a downloaded native package against the pinned catalog.
+If you manage the files yourself, pass `modelRoot` to resolve these operations from `<modelRoot>/<default model ID>/`. For example, `{ op: 'chat', prompt: 'Hello', modelRoot: '/models' }` uses `/models/smollm2-135m-instruct-int8/`. Supply only one of `modelRoot` or `modelPath`. The shared [model manager](https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md) also supports portable embeddings under `modelRoot/minilm-onnx` in 0.4.0. Use `verifyCachedModel(id)` to check a downloaded native package against the pinned catalog.
 
 ## Model licences
 

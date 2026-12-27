@@ -91,6 +91,21 @@ pub struct VectorStore {
     cosine: bool,
 }
 
+pub(crate) fn register_vec() -> Result<()> {
+    // SAFETY: sqlite-vec exposes the SQLite extension entrypoint as an untyped
+    // C function. Its actual signature is RawAutoExtension. Registration is
+    // idempotent and only affects connections to our bundled SQLite.
+    unsafe {
+        auto_extension::register_auto_extension(std::mem::transmute::<
+            *const (),
+            auto_extension::RawAutoExtension,
+        >(
+            sqlite_vec::sqlite3_vec_init as *const ()
+        ))?;
+    }
+    Ok(())
+}
+
 impl VectorStore {
     pub fn open(path: impl AsRef<Path>, config: IndexConfig) -> Result<Self> {
         let t = &config.table_name;
@@ -105,17 +120,7 @@ impl VectorStore {
                 "Expected a model identity and 1–8192 dimensions",
             ));
         }
-        // SAFETY: sqlite-vec exposes the SQLite extension entrypoint as an untyped
-        // C function. Its actual signature is RawAutoExtension. Registration is
-        // idempotent and only affects connections to our bundled SQLite.
-        unsafe {
-            auto_extension::register_auto_extension(std::mem::transmute::<
-                *const (),
-                auto_extension::RawAutoExtension,
-            >(
-                sqlite_vec::sqlite3_vec_init as *const ()
-            ))?;
-        }
+        register_vec()?;
         let mut db = Connection::open(path)?;
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let had_vec_table: bool = tx.query_row(

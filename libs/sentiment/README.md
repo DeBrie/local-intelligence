@@ -1,6 +1,8 @@
 # @local-intelligence/sentiment
 
-On-device sentiment analysis for React Native using DistilBERT-SST2 ONNX model. Privacy-first, no cloud dependencies.
+Analyze a single review or a batch of messages on the device. DistilBERT SST-2 returns positive and negative scores for each text.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
 
 ## Installation
 
@@ -39,11 +41,11 @@ destroy();
 
 SST-2 has two outputs. The scores are positive and negative probabilities and `neutral` is zero. When the highest probability is below `minConfidence`, the returned label is `defaultLabel` (neutral by default). Confidence still reports the highest binary probability.
 
-The hosted graph requires `model.onnx.data` alongside it. See the [repair procedure](../../README.md#sentiment-model-repair) if the server returns HTTP 404.
+The hosted graph requires `model.onnx.data` alongside it. See the [repair procedure](https://github.com/DeBrie/local-intelligence#sentiment-model-repair) if the server returns HTTP 404.
 
-### Shared model management in source builds
+### Shared model management in 0.4.0
 
-This checkout adds `prepareModel()` and `unloadModel()`. The published 0.3.0 API above remains available. Preparation reuses installed files, downloads missing weights and waits for the model to load. Releasing the session keeps the files on disk.
+Version 0.4.0 adds `prepareModel()` and `unloadModel()`. The published 0.3.0 API above remains available. Preparation reuses installed files, downloads missing weights and waits for the model to load. Releasing the session keeps the files on disk.
 
 ```ts
 import * as sentiment from '@local-intelligence/sentiment';
@@ -64,7 +66,7 @@ Pass `{ autoDownload: false }` to `prepareModel` for offline-only use. Supply `m
 
 Android and iOS select the intra-op thread count automatically. To set a fixed count for this model, call `await initialize({ intraOpNumThreads: 2 })`. Use an integer from 1 to 256. The setting applies to each new session, including reloads. Once the model is ready, `(await getModelStatus()).intraOpNumThreads` reports the override or `undefined` for automatic mode.
 
-In source builds, `cleanup()` is an alias for `destroy()`. Unloading the model clears cached predictions. Repeated initialization keeps the existing configuration. To change the count, call `destroy()` first, then initialize again. Omit `intraOpNumThreads` to return to automatic mode.
+In 0.4.0, `cleanup()` is an alias for `destroy()`. Unloading the model clears cached predictions. Repeated initialization keeps the existing configuration. To change the count, call `destroy()` first, then initialize again. Omit `intraOpNumThreads` to return to automatic mode.
 
 ## API
 

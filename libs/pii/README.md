@@ -1,6 +1,8 @@
 # @local-intelligence/pii
 
-On-device PII (Personally Identifiable Information) detection for React Native. Identify and redact sensitive data without sending it to the cloud.
+Find and mask personally identifiable information (PII) in text before you save or share it. Detection runs on the device.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
 
 ## Installation
 
@@ -31,9 +33,9 @@ With ML types enabled, initialization starts the model download by default. To c
 
 Offsets are UTF-16 indices, with an exclusive end. The ML path rejects inputs above 510 WordPiece tokens to avoid returning a partially scanned result. Split long inputs at sentence boundaries and review results before relying on redaction. Detection can miss sensitive data. Results also include the original text.
 
-### Shared model management in source builds
+### Shared model management in 0.4.0
 
-This checkout adds `prepareModel()` and `unloadModel()`. The published 0.3.0 API above remains available. Preparation reuses installed files, downloads missing weights and waits for the model to load. Releasing the session keeps the files on disk.
+Version 0.4.0 adds `prepareModel()` and `unloadModel()`. The published 0.3.0 API above remains available. Preparation reuses installed files, downloads missing weights and waits for the model to load. Releasing the session keeps the files on disk.
 
 ```ts
 import * as pii from '@local-intelligence/pii';
@@ -73,6 +75,24 @@ Repeated initialization keeps the existing configuration. To change the count, c
 | -------- | --------------- |
 | iOS      | 15.0            |
 | Android  | API 24          |
+
+## Mask text without returning the original
+
+The source build exposes a one-shot SDK helper for an installed BERT model. It runs independently of the stateful React Native redactor, uses no custom patterns or native redaction events, and returns only `redactedText` and a count of masked regions.
+
+```ts
+import { redactLocal } from '@local-intelligence/pii';
+
+const { redactedText, redactions } = await redactLocal(message, {
+  modelRoot: '/models',
+  piiProtection: 'enhanced',
+  redactTerms: ['Zeta+616'],
+});
+```
+
+The default `enhanced` policy combines the model with rules for common identifiers and labeled birth dates. Use `standard` to skip those rules. For human review of contracts, use `contract` to keep explicitly labeled dates such as “Agreement expires on 30 June 2027”. This can reveal sensitive dates in mislabeled documents. Optional `redactTerms` takes 1–64 case-insensitive literal terms, up to 128 UTF-8 bytes each, and overrides the date exception.
+
+Use the [shared SDK model layout](https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md). See [PII protection](https://github.com/DeBrie/local-intelligence/blob/main/sdks/DOCUMENTS.md#protect-a-text-string) for limitations. Review the masked text before sharing it. A scan failure rejects the call.
 
 ## License
 

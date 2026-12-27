@@ -1,7 +1,19 @@
 {
   "name": "@local-intelligence/sdk",
-  "version": "0.1.0",
-  "description": "Typed Node.js client for the local Rust runtime",
+  "version": "0.2.1",
+  "description": "Run local AI in Node.js with TypeScript support for chat, OCR, speech, embeddings and document search",
+  "keywords": [
+    "local-ai",
+    "nodejs",
+    "typescript",
+    "rust",
+    "offline",
+    "onnx",
+    "embeddings",
+    "rag",
+    "ocr",
+    "speech"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,10 +32,15 @@
     "x64"
   ],
   "main": "./dist/sdks/typescript/index.js",
+  "bin": {
+    "local-intelligence": "cli.cjs"
+  },
   "types": "./dist/sdks/typescript/index.d.ts",
   "files": [
+    "cli.cjs",
     "dist/libs/core/src/sdkTypes.*",
     "dist/PHONEME-NOTICES.txt",
+    "dist/PDF-FONT-NOTICES.txt",
     "dist/sdks/typescript/index.*",
     "dist/sdks/typescript/local_intelligence_sdk.*.node"
   ],

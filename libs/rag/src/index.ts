@@ -1,5 +1,10 @@
 import {
   LocalIntelligenceError,
+  type HybridSearch,
+  type LocalResponses,
+  type Acceleration,
+  type GgufAcceleration,
+  type ChatTemplate,
   RetrievalIndex,
 } from '@local-intelligence/core';
 
@@ -11,6 +16,7 @@ export interface Document {
 
 export interface Passage extends Document {
   chunk: number;
+  rerankScore?: number;
   similarity: number;
 }
 
@@ -23,12 +29,22 @@ export interface RetrievalOptions {
 }
 
 export interface GenerationOptions {
+  provider?: 'platform' | 'sdk';
+  chatTemplate?: ChatTemplate;
+  acceleration?: Acceleration;
+  ggufAcceleration?: GgufAcceleration;
   modelPath?: string;
   onDelta?: (delta: string) => void;
   signal?: AbortSignal;
 }
 
-export interface RagOptions {
+export interface RagOptions
+  extends Pick<
+    GenerationOptions,
+    'provider' | 'chatTemplate' | 'acceleration' | 'ggufAcceleration'
+  > {
+  /** Use the same portable MiniLM directory for every insert and query. */
+  hybrid?: HybridSearch;
   databasePath: string;
   tableName?: string;
   chunkSize?: number;
@@ -37,16 +53,21 @@ export interface RagOptions {
   modelPath?: string;
 }
 
-export type Answer =
-  | { status: 'no_match'; answer: null; sources: [] }
-  | { status: 'ok'; answer: string; sources: Passage[] };
+export type Answer = Pick<
+  LocalResponses['rag.answer'],
+  'grounding' | 'evidence'
+> &
+  (
+    | { status: 'no_match'; answer: null; sources: [] }
+    | { status: 'ok'; answer: string; sources: Passage[] }
+  );
 
 function checkSignal(signal?: AbortSignal) {
   if (signal?.aborted)
     throw new LocalIntelligenceError('Generation cancelled', 'CANCELLED');
 }
 
-/** Local sparse retrieval with optional streaming generation and source references. */
+/** Local lexical or hybrid retrieval with optional streaming generation and source references. */
 export class Rag extends RetrievalIndex {
   private readonly size: number;
 
@@ -56,6 +77,15 @@ export class Rag extends RetrievalIndex {
       databasePath: options.databasePath,
       tableName: options.tableName,
     });
+    if (
+      options.hybrid?.minRerankScore !== undefined &&
+      (!options.hybrid.rerankerPath ||
+        !Number.isFinite(options.hybrid.minRerankScore))
+    ) {
+      throw new Error(
+        'Expected a finite minRerankScore and a local rerankerPath',
+      );
+    }
     this.size = options.chunkSize ?? 800;
     if (!Number.isSafeInteger(this.size) || this.size < 1)
       throw new Error('Invalid chunk size');
@@ -70,6 +100,11 @@ export class Rag extends RetrievalIndex {
       text,
       metadata,
       chunkSize: this.size,
+      hybrid: this.options.hybrid && {
+        modelPath: this.options.hybrid.modelPath,
+        rerank: this.options.hybrid.rerank,
+      },
+      acceleration: this.options.acceleration,
     });
   }
 
@@ -87,12 +122,12 @@ export class Rag extends RetrievalIndex {
   private async query<T>(
     op: 'rag.retrieve' | 'rag.answer',
     question: string,
-    options: RetrievalOptions,
+    options: RetrievalOptions & { answerMode?: 'strict' },
   ): Promise<T> {
     const {
       signal,
       limit = 3,
-      minSimilarity = 0,
+      minSimilarity = this.options.hybrid ? 0.45 : 0,
       maxContextChars = 4096,
     } = options;
     checkSignal(signal);
@@ -110,6 +145,9 @@ export class Rag extends RetrievalIndex {
       throw new Error('Invalid retrieval options');
     const result = await this.execute<T>(op, {
       question,
+      answerMode: options.answerMode,
+      hybrid: this.options.hybrid,
+      acceleration: this.options.acceleration,
       limit,
       minSimilarity,
       maxContextChars,
@@ -120,15 +158,24 @@ export class Rag extends RetrievalIndex {
 
   async answer(
     question: string,
-    options: RetrievalOptions & Pick<GenerationOptions, 'onDelta'> = {},
+    options: RetrievalOptions &
+      Pick<GenerationOptions, 'onDelta'> & {
+        /** Only emit matching source quotes. Never call the configured generator. */
+        answerMode?: 'strict';
+      } = {},
   ): Promise<Answer> {
     const { signal, onDelta } = options;
     const result = await this.query<Answer>('rag.answer', question, options);
     checkSignal(signal);
     if (result.status === 'no_match') return result;
-    const { answer: context, sources } = result;
+    const { answer: context } = result;
     const generate = this.options.generate;
-    if (!generate) {
+    if (
+      options.answerMode === 'strict' &&
+      result.grounding?.reason !== 'supported'
+    )
+      throw new Error('Strict answers require a matching native Core build');
+    if (!generate || options.answerMode === 'strict') {
       onDelta?.(context);
       checkSignal(signal);
       return result;
@@ -143,6 +190,10 @@ export class Rag extends RetrievalIndex {
     ].join('\n');
     const answer = await generate(prompt, {
       modelPath: this.options.modelPath,
+      provider: this.options.provider,
+      ggufAcceleration: this.options.ggufAcceleration,
+      chatTemplate: this.options.chatTemplate,
+      acceleration: this.options.acceleration,
       signal,
       onDelta: onDelta
         ? (delta) => {
@@ -151,6 +202,6 @@ export class Rag extends RetrievalIndex {
         : undefined,
     });
     checkSignal(signal);
-    return { status: 'ok', answer, sources };
+    return { ...result, answer };
   }
 }

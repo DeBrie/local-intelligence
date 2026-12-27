@@ -1,0 +1,32 @@
+# Documentation and browser demo
+
+Publish only the `public/` directory, with its files at the same relative URLs. It builds without package installs, bundling or an API server. The host must serve `.mjs` as JavaScript. From the repository root, preview over HTTP with Python 3.
+
+```sh
+python3 -m http.server 8020 --directory docs/site/public --bind 127.0.0.1
+```
+
+Open [the local preview](http://127.0.0.1:8020/). The [Pages workflow](../../.github/workflows/docs-site.yml) uploads this directory on changes to main. Check that the release versions in the quickstart and model setup commands match the package registries when publishing a new SDK.
+
+## How the demo works
+
+The editable guide lives in JavaScript memory. No analytics, service workers, external assets or uploads are needed. After loading, the page can search while disconnected. Reloading the site requires the host. Use sample data only.
+
+For three short pages (at most 360 UTF-16 units each), each page fits a single SDK chunk. [The browser scorer](public/search.mjs) follows [the Rust lexical scorer](../../rust/retrieval/src/rag.rs), normalizes term counts, ranks by cosine similarity, and returns the first matching page in a tie. Missing shared terms return no match. The browser does not run ONNX, SQLite, strict grounding, PII masking or PDF extraction. The guides show how to use those features in the native SDKs.
+
+## Verification
+
+Run the static checks and search tests with Node.js 22+.
+
+```sh
+node --test docs/site/*.test.mjs
+```
+
+Set `PARITY` to run the native comparison too. This test indexes the sample and edited pages through the SDK in a temporary SQLite database, then checks the page, quote and score for each query. It also runs the reviewed-page and strict query examples in the guides. No model files are needed.
+
+```sh
+cargo build --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features full --example parity
+PARITY=rust/target/debug/examples/parity node --test docs/site/*.test.mjs
+```
+
+For browser checks, try all four suggestions, including Wi-Fi (no match). Browse away and follow the citation back. Edit a page, search for your new terms, restore the sample, and switch between each quickstart. Check keyboard navigation, narrow layouts and offline searches after loading.

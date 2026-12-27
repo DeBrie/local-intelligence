@@ -1,0 +1,446 @@
+{
+  "enhanced": {
+    "original": {
+      "all_types_utf16_micro": {
+        "f1": 0.862189,
+        "fn": 16742,
+        "fp": 2515,
+        "precision": 0.959923,
+        "recall": 0.782518,
+        "tp": 60239
+      },
+      "annotations": 6263,
+      "documents": 1000,
+      "exact_by_type": {
+        "age": {
+          "f1": 0.839695,
+          "fn": 7,
+          "fp": 14,
+          "precision": 0.797101,
+          "recall": 0.887097,
+          "tp": 55
+        },
+        "coordinate": {
+          "f1": 0.578313,
+          "fn": 13,
+          "fp": 22,
+          "precision": 0.521739,
+          "recall": 0.648649,
+          "tp": 24
+        },
+        "credit_card": {
+          "f1": 0.829787,
+          "fn": 6,
+          "fp": 42,
+          "precision": 0.735849,
+          "recall": 0.95122,
+          "tp": 117
+        },
+        "email_address": {
+          "f1": 0.871111,
+          "fn": 39,
+          "fp": 48,
+          "precision": 0.859649,
+          "recall": 0.882883,
+          "tp": 294
+        },
+        "ip_address": {
+          "f1": 0.732394,
+          "fn": 17,
+          "fp": 21,
+          "precision": 0.712329,
+          "recall": 0.753623,
+          "tp": 52
+        },
+        "mac_address": {
+          "f1": 0.958333,
+          "fn": 1,
+          "fp": 1,
+          "precision": 0.958333,
+          "recall": 0.958333,
+          "tp": 23
+        },
+        "password": {
+          "f1": 0.452174,
+          "fn": 18,
+          "fp": 45,
+          "precision": 0.366197,
+          "recall": 0.590909,
+          "tp": 26
+        },
+        "phone_number": {
+          "f1": 0.693285,
+          "fn": 6,
+          "fp": 163,
+          "precision": 0.539548,
+          "recall": 0.969543,
+          "tp": 191
+        },
+        "url": {
+          "f1": 0.941176,
+          "fn": 5,
+          "fp": 9,
+          "precision": 0.92562,
+          "recall": 0.957265,
+          "tp": 112
+        },
+        "us_license_plate": {
+          "f1": 0.571429,
+          "fn": 17,
+          "fp": 7,
+          "precision": 0.695652,
+          "recall": 0.484848,
+          "tp": 16
+        },
+        "us_ssn": {
+          "f1": 0.872549,
+          "fn": 0,
+          "fp": 26,
+          "precision": 0.773913,
+          "recall": 1.0,
+          "tp": 89
+        }
+      },
+      "exact_mapped_micro": {
+        "f1": 0.791287,
+        "fn": 129,
+        "fp": 398,
+        "precision": 0.715104,
+        "recall": 0.885638,
+        "tp": 999
+      }
+    },
+    "second": {
+      "all_types_utf16_micro": {
+        "f1": 0.863902,
+        "fn": 16685,
+        "fp": 2265,
+        "precision": 0.963707,
+        "recall": 0.782829,
+        "tp": 60144
+      },
+      "annotations": 6175,
+      "documents": 1000,
+      "exact_by_type": {
+        "age": {
+          "f1": 0.867257,
+          "fn": 7,
+          "fp": 8,
+          "precision": 0.859649,
+          "recall": 0.875,
+          "tp": 49
+        },
+        "coordinate": {
+          "f1": 0.7,
+          "fn": 9,
+          "fp": 15,
+          "precision": 0.651163,
+          "recall": 0.756757,
+          "tp": 28
+        },
+        "credit_card": {
+          "f1": 0.84585,
+          "fn": 7,
+          "fp": 32,
+          "precision": 0.769784,
+          "recall": 0.938596,
+          "tp": 107
+        },
+        "email_address": {
+          "f1": 0.883156,
+          "fn": 30,
+          "fp": 47,
+          "precision": 0.860947,
+          "recall": 0.906542,
+          "tp": 291
+        },
+        "ip_address": {
+          "f1": 0.753086,
+          "fn": 17,
+          "fp": 23,
+          "precision": 0.72619,
+          "recall": 0.782051,
+          "tp": 61
+        },
+        "mac_address": {
+          "f1": 0.914286,
+          "fn": 1,
+          "fp": 2,
+          "precision": 0.888889,
+          "recall": 0.941176,
+          "tp": 16
+        },
+        "password": {
+          "f1": 0.363636,
+          "fn": 22,
+          "fp": 62,
+          "precision": 0.27907,
+          "recall": 0.521739,
+          "tp": 24
+        },
+        "phone_number": {
+          "f1": 0.647273,
+          "fn": 6,
+          "fp": 188,
+          "precision": 0.486339,
+          "recall": 0.967391,
+          "tp": 178
+        },
+        "url": {
+          "f1": 0.956229,
+          "fn": 5,
+          "fp": 8,
+          "precision": 0.946667,
+          "recall": 0.965986,
+          "tp": 142
+        },
+        "us_license_plate": {
+          "f1": 0.5,
+          "fn": 21,
+          "fp": 9,
+          "precision": 0.625,
+          "recall": 0.416667,
+          "tp": 15
+        },
+        "us_ssn": {
+          "f1": 0.8125,
+          "fn": 3,
+          "fp": 33,
+          "precision": 0.702703,
+          "recall": 0.962963,
+          "tp": 78
+        }
+      },
+      "exact_mapped_micro": {
+        "f1": 0.780892,
+        "fn": 128,
+        "fp": 427,
+        "precision": 0.698446,
+        "recall": 0.885407,
+        "tp": 989
+      }
+    }
+  },
+  "standard": {
+    "original": {
+      "all_types_utf16_micro": {
+        "f1": 0.795588,
+        "fn": 24584,
+        "fp": 2341,
+        "precision": 0.957233,
+        "recall": 0.680648,
+        "tp": 52397
+      },
+      "annotations": 6263,
+      "documents": 1000,
+      "exact_by_type": {
+        "age": {
+          "f1": 0.839695,
+          "fn": 7,
+          "fp": 14,
+          "precision": 0.797101,
+          "recall": 0.887097,
+          "tp": 55
+        },
+        "coordinate": {
+          "f1": 0.158416,
+          "fn": 29,
+          "fp": 56,
+          "precision": 0.125,
+          "recall": 0.216216,
+          "tp": 8
+        },
+        "credit_card": {
+          "f1": 0.787879,
+          "fn": 6,
+          "fp": 57,
+          "precision": 0.672414,
+          "recall": 0.95122,
+          "tp": 117
+        },
+        "email_address": {
+          "f1": 0.766571,
+          "fn": 67,
+          "fp": 95,
+          "precision": 0.736842,
+          "recall": 0.798799,
+          "tp": 266
+        },
+        "ip_address": {
+          "f1": 0.511364,
+          "fn": 24,
+          "fp": 62,
+          "precision": 0.420561,
+          "recall": 0.652174,
+          "tp": 45
+        },
+        "mac_address": {
+          "f1": 0.333333,
+          "fn": 14,
+          "fp": 26,
+          "precision": 0.277778,
+          "recall": 0.416667,
+          "tp": 10
+        },
+        "password": {
+          "f1": 0.533333,
+          "fn": 24,
+          "fp": 11,
+          "precision": 0.645161,
+          "recall": 0.454545,
+          "tp": 20
+        },
+        "phone_number": {
+          "f1": 0.824561,
+          "fn": 9,
+          "fp": 71,
+          "precision": 0.725869,
+          "recall": 0.954315,
+          "tp": 188
+        },
+        "url": {
+          "f1": 0.113537,
+          "fn": 104,
+          "fp": 99,
+          "precision": 0.116071,
+          "recall": 0.111111,
+          "tp": 13
+        },
+        "us_license_plate": {
+          "f1": 0.518519,
+          "fn": 19,
+          "fp": 7,
+          "precision": 0.666667,
+          "recall": 0.424242,
+          "tp": 14
+        },
+        "us_ssn": {
+          "f1": 0.754237,
+          "fn": 0,
+          "fp": 58,
+          "precision": 0.605442,
+          "recall": 1.0,
+          "tp": 89
+        }
+      },
+      "exact_mapped_micro": {
+        "f1": 0.657633,
+        "fn": 303,
+        "fp": 556,
+        "precision": 0.597393,
+        "recall": 0.731383,
+        "tp": 825
+      }
+    },
+    "second": {
+      "all_types_utf16_micro": {
+        "f1": 0.784396,
+        "fn": 25957,
+        "fp": 2009,
+        "precision": 0.962009,
+        "recall": 0.662146,
+        "tp": 50872
+      },
+      "annotations": 6175,
+      "documents": 1000,
+      "exact_by_type": {
+        "age": {
+          "f1": 0.867257,
+          "fn": 7,
+          "fp": 8,
+          "precision": 0.859649,
+          "recall": 0.875,
+          "tp": 49
+        },
+        "coordinate": {
+          "f1": 0.171429,
+          "fn": 28,
+          "fp": 59,
+          "precision": 0.132353,
+          "recall": 0.243243,
+          "tp": 9
+        },
+        "credit_card": {
+          "f1": 0.813433,
+          "fn": 5,
+          "fp": 45,
+          "precision": 0.707792,
+          "recall": 0.95614,
+          "tp": 109
+        },
+        "email_address": {
+          "f1": 0.767204,
+          "fn": 59,
+          "fp": 100,
+          "precision": 0.723757,
+          "recall": 0.816199,
+          "tp": 262
+        },
+        "ip_address": {
+          "f1": 0.580645,
+          "fn": 24,
+          "fp": 54,
+          "precision": 0.5,
+          "recall": 0.692308,
+          "tp": 54
+        },
+        "mac_address": {
+          "f1": 0.2,
+          "fn": 13,
+          "fp": 19,
+          "precision": 0.173913,
+          "recall": 0.235294,
+          "tp": 4
+        },
+        "password": {
+          "f1": 0.574713,
+          "fn": 21,
+          "fp": 16,
+          "precision": 0.609756,
+          "recall": 0.543478,
+          "tp": 25
+        },
+        "phone_number": {
+          "f1": 0.836105,
+          "fn": 8,
+          "fp": 61,
+          "precision": 0.742616,
+          "recall": 0.956522,
+          "tp": 176
+        },
+        "url": {
+          "f1": 0.15894,
+          "fn": 123,
+          "fp": 131,
+          "precision": 0.154839,
+          "recall": 0.163265,
+          "tp": 24
+        },
+        "us_license_plate": {
+          "f1": 0.459016,
+          "fn": 22,
+          "fp": 11,
+          "precision": 0.56,
+          "recall": 0.388889,
+          "tp": 14
+        },
+        "us_ssn": {
+          "f1": 0.716279,
+          "fn": 4,
+          "fp": 57,
+          "precision": 0.574627,
+          "recall": 0.950617,
+          "tp": 77
+        }
+      },
+      "exact_mapped_micro": {
+        "f1": 0.64732,
+        "fn": 314,
+        "fp": 561,
+        "precision": 0.58871,
+        "recall": 0.71889,
+        "tp": 803
+      }
+    }
+  }
+}

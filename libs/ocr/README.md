@@ -1,6 +1,18 @@
 # @local-intelligence/ocr
 
-Add this package and `@local-intelligence/core` to a React Native app, install pods on iOS and rebuild.
+Read text from a local JPEG or PNG and get the position of each line so you can highlight it in the image.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
+
+## Installation
+
+```sh
+npm install @local-intelligence/core @local-intelligence/ocr
+```
+
+For iOS, run `pod install` in the iOS directory. Rebuild the app on each target platform.
+
+## Usage
 
 ```ts
 import { extractText } from '@local-intelligence/ocr';

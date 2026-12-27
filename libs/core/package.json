@@ -1,7 +1,7 @@
 {
   "name": "@local-intelligence/core",
-  "version": "0.3.0",
-  "description": "Core native engine for local-intelligence - JSI/TurboModule runtime, model management, and hardware detection",
+  "version": "0.4.0",
+  "description": "React Native bridge to the cross-platform Local Intelligence SDK for on-device AI and retrieval",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
   "types": "lib/typescript/index.d.ts",
@@ -15,6 +15,7 @@
     "model-notices",
     "local-intelligence-core.podspec",
     "dist/mobile/PHONEME-NOTICES.txt",
+    "dist/mobile/PDF-FONT-NOTICES.txt",
     "dist/mobile/host/local_intelligence_mobile.swift",
     "dist/mobile/host/uniffi",
     "dist/mobile/android",

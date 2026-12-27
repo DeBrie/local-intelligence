@@ -4,6 +4,7 @@ import {
   temporaryDatabase,
 } from '@local-intelligence/core/__tests__/sqlite';
 import { Rag, type GenerationOptions } from '../index';
+import { NativeModules } from 'react-native';
 
 jest.mock('react-native', () => ({
   NativeModules: {
@@ -48,7 +49,8 @@ it('streams grounded responses, skips the generator on no match, and propagates 
   const generate = jest.fn(
     async (prompt: string, options: GenerationOptions) => {
       expect(prompt).toContain('[1] ' + manual.text);
-      expect(options.modelPath).toBe('/files/model');
+      expect(options.modelPath).toBe('/files/model.gguf');
+      expect(options.ggufAcceleration).toBe('auto');
       options.onDelta?.('Press ');
       options.onDelta?.('reset');
       return 'Press reset';
@@ -57,7 +59,8 @@ it('streams grounded responses, skips the generator on no match, and propagates 
   const rag = new Rag({
     databasePath: ':memory:',
     generate,
-    modelPath: '/files/model',
+    modelPath: '/files/model.gguf',
+    ggufAcceleration: 'auto',
   });
   try {
     await rag.initialize();
@@ -140,5 +143,151 @@ it('reuses old postings and rolls back an interrupted replacement', async () => 
   } finally {
     await rag.close();
     cleanup();
+  }
+});
+
+it('forwards MiniLM configuration on both indexing and retrieval', async () => {
+  const hybrid = { modelPath: '/models/minilm', rerank: false };
+  const rag = new Rag({
+    databasePath: ':memory:',
+    hybrid,
+    acceleration: 'auto',
+  });
+  await rag.initialize();
+  try {
+    // The test driver has only the storage crate, so hybrid calls must
+    // explicitly fail here instead of silently performing lexical search.
+    await expect(rag.index(manual)).rejects.toThrow(/hybrid/i);
+    await expect(rag.retrieve('manual')).rejects.toThrow(/hybrid/i);
+  } finally {
+    await rag.close();
+  }
+});
+
+it('sends the cross-encoder path only for queries', async () => {
+  const hybrid = {
+    modelPath: '/models/minilm',
+    rerankerPath: '/models/ms-marco',
+    minRerankScore: 0,
+  };
+  const rag = new Rag({ databasePath: ':memory:', hybrid });
+  await rag.initialize();
+  const native = jest.spyOn(
+    NativeModules.LocalIntelligenceCore,
+    'executeRetrieval',
+  );
+  try {
+    native.mockResolvedValueOnce('{"chunks":1}').mockResolvedValueOnce('[]');
+    await rag.index(manual);
+    await rag.retrieve('reset');
+    const [index, query] = native.mock.calls.map(([line]) =>
+      JSON.parse(String(line)),
+    );
+    expect(index.hybrid).toEqual({ modelPath: hybrid.modelPath });
+    expect(query.hybrid).toEqual(hybrid);
+  } finally {
+    native.mockRestore();
+    await rag.close();
+  }
+});
+
+it('preserves evidence across generation and skips rejected passages', async () => {
+  const hybrid = {
+    modelPath: '/minilm',
+    rerankerPath: '/ms-marco',
+    minRerankScore: 0,
+  };
+  const generate = jest.fn().mockResolvedValue('Grounded answer');
+  const rag = new Rag({ databasePath: ':memory:', hybrid, generate });
+  await rag.initialize();
+  const native = jest.spyOn(
+    NativeModules.LocalIntelligenceCore,
+    'executeRetrieval',
+  );
+  const evidence = {
+    reason: 'below_threshold',
+    minRerankScore: 0,
+    bestRerankScore: -0.2,
+  };
+  const rejection = { status: 'no_match', answer: null, sources: [], evidence };
+  const accepted = { ...evidence, bestRerankScore: 1, reason: 'accepted' };
+  const onDelta = jest.fn();
+  try {
+    native
+      .mockResolvedValueOnce(JSON.stringify(rejection))
+      .mockResolvedValueOnce(
+        JSON.stringify({
+          status: 'ok',
+          answer: 'Context',
+          sources: [manual],
+          evidence: accepted,
+        }),
+      );
+    await expect(rag.answer('Unrelated?', { onDelta })).resolves.toEqual(
+      rejection,
+    );
+    expect(generate).not.toHaveBeenCalled();
+    expect(onDelta).not.toHaveBeenCalled();
+    await expect(rag.answer('Reset?')).resolves.toMatchObject({
+      answer: 'Grounded answer',
+      evidence: accepted,
+    });
+    expect(generate).toHaveBeenCalledTimes(1);
+  } finally {
+    native.mockRestore();
+    await rag.close();
+  }
+  expect(
+    () =>
+      new Rag({
+        databasePath: ':memory:',
+        hybrid: { ...hybrid, minRerankScore: NaN },
+      }),
+  ).toThrow('minRerankScore');
+});
+
+it('strict answers stream only supported quotes and bypass generation', async () => {
+  const generate = jest.fn().mockResolvedValue('Unverified');
+  const onDelta = jest.fn();
+  const rag = new Rag({ databasePath: ':memory:', generate });
+  const strict = { answerMode: 'strict' as const, onDelta };
+  await rag.initialize();
+  try {
+    await rag.index({
+      id: 'terms',
+      text: 'The agreement expires on [REDACTED]. The renewal fee is £450.',
+      metadata: { page: 2 },
+    });
+    await expect(
+      rag.answer('When does the agreement expire?', strict),
+    ).resolves.toMatchObject({
+      status: 'no_match',
+      grounding: { reason: 'masked' },
+    });
+    await expect(
+      rag.answer('Early termination fee?', strict),
+    ).resolves.toMatchObject({
+      status: 'no_match',
+      grounding: { reason: 'insufficient_evidence' },
+    });
+    expect(onDelta).not.toHaveBeenCalled();
+    const result = await rag.answer('How much is the renewal fee?', strict);
+    expect(result).toMatchObject({
+      status: 'ok',
+      grounding: { reason: 'supported' },
+      answer: '[1] The renewal fee is £450.',
+      sources: [
+        {
+          id: 'terms',
+          metadata: { page: 2 },
+          text: 'The renewal fee is £450.',
+        },
+      ],
+    });
+    expect(onDelta).toHaveBeenCalledTimes(1);
+    expect(onDelta).toHaveBeenCalledWith(result.answer);
+    expect(generate).not.toHaveBeenCalled();
+  } finally {
+    await rag.close();
   }
 });

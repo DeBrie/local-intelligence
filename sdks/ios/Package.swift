@@ -15,8 +15,12 @@ let package = Package(
             exclude: ["build.sh", "dist/LICENSE", "dist/local_intelligence_sdkFFI.xcframework",
                       "dist/onnxruntime.xcframework", "Tests"],
             sources: ["Sources", "dist/Bindings"],
-            linkerSettings: [.linkedLibrary("c++"), .linkedFramework("CoreML")]
+            linkerSettings: [
+                .linkedLibrary("c++"), .linkedFramework("CoreML"), .linkedFramework("Accelerate"),
+                .linkedFramework("Metal"), .linkedFramework("MetalKit")
+            ]
         ),
-        .testTarget(name: "LocalIntelligenceTests", dependencies: ["LocalIntelligence"], path: "Tests")
+        .testTarget(name: "LocalIntelligenceTests", dependencies: ["LocalIntelligence"],
+                    path: "Tests", resources: [.copy("EnergyFixture")])
     ]
 )

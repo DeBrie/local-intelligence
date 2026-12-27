@@ -4,20 +4,13 @@ These clients use the same [Rust runtime](../rust/sdk/src/lib.rs). Start with an
 
 ## Install a package
 
-| Client | Install | Target |
-| --- | --- | --- |
-| [Android](#android) | `implementation("dev.localintelligence:local-intelligence:0.1.0")` from `mavenCentral()` | Kotlin and Java, API 24+ |
-| [iOS](#ios) | Swift Package Manager, [repository URL](https://github.com/DeBrie/local-intelligence.git), exact version `0.1.0`, product `LocalIntelligence` | iOS 15+ |
-| [TypeScript](#typescript) | `npm install @local-intelligence/sdk` | Node.js on macOS and Linux, arm64 and x64 |
-| [C#](#c-net) | `dotnet add package LocalIntelligence` | .NET 10 on macOS arm64 or Linux x64 |
-| [C++](#c-cmake) | Extract the [CMake archive for your platform](https://github.com/DeBrie/local-intelligence/releases/tag/0.1.0) and link `LocalIntelligence::SDK` | C++17 on macOS arm64 or Linux x64 |
-| [Python](#python) | `python3 -m pip install local-intelligence-sdk` | Python 3.9+ on macOS arm64 or Linux x64 |
-| [Rust](#rust) | `cargo add local-intelligence-sdk --features full` | Rust 1.92+ for audio |
-| [React Native](../README.md#react-native-packages) | `npm install @local-intelligence/core` and add feature packages as needed | Android and iOS |
+[Python](#python) · [Node.js](#typescript) · [React Native](../README.md#react-native-packages) · [Android](#android) · [iOS](#ios) · [C#](#c-net) · [Rust](#rust) · [C++](#c-cmake)
+
+The [installation table](../README.md#install) lists the commands side by side. Each guide below starts with the published package. Expand the source instructions only if you want to build from a checkout.
 
 Try [indexing a passage in Python and searching it in Node.js](../README.md#getting-started). It works with the initial release and needs no model download.
 
-For **source builds**, the [model manager](MODELS.md) adds discovery, explicit installation, verification and session controls across all clients. Use the checkout installer with the initial releases.
+In SDK 0.2.1, the [model manager](MODELS.md) adds discovery, explicit installation, verification and session controls across all clients. Use the checkout installer with the initial releases.
 
 ## What runs locally
 
@@ -28,6 +21,12 @@ Use the [shared request reference](../rust/README.md#request-examples) for every
 | Operation | Local model and result |
 | --- | --- |
 | `chat`, generated `rag.answer` | [SmolLM2](models/chat/README.md) with streaming and cancellation |
+| `pii`, `pii.redact` | [Detect spans or return only masked text and a count](DOCUMENTS.md#protect-a-text-string) |
+| `chat.structured`, `chat.tools` | [Constrained JSON, tool proposals and optional MiniLM routing](INFERENCE.md) |
+| `document.extract`, `document.ingest` | [Offline extraction, masking and page citations](DOCUMENTS.md) |
+| `rag.index`, `rag.retrieve`, `rag.answer` | Lexical retrieval or [hybrid search with MiniLM](../rust/retrieval/README.md#hybrid-search-with-the-sdk) |
+| `gguf.probe` | [Check GGUF placement and Metal fallback](../rust/mobile/README.md#metal-on-apple-devices) |
+| `acceleration.providers`, `acceleration.probe`, `acceleration.benchmark` | [Discover providers and test a local ONNX graph](INFERENCE.md#select-an-onnx-provider) |
 | `embed` | [MiniLM](models/language/README.md) returns 384 normalized components |
 | `translate` | [Marian](models/language/README.md#translation) with a compatible language pair, tested with English to Spanish |
 | `ocr` | [PP-OCR](models/vision/README.md) returns text and line bounds for upright images |
@@ -60,6 +59,29 @@ The SDK selects the installed model by operation. Generated `rag.answer` uses th
 
 ## Android
 
+For Kotlin or Java on Android API 24+, use [Maven Central](https://central.sonatype.com/artifact/dev.localintelligence/local-intelligence/0.2.1). Ensure `mavenCentral()` is in the dependency repositories in `settings.gradle.kts` or `settings.gradle`. Add the dependency to the app module and sync Gradle.
+
+**Kotlin DSL** in `app/build.gradle.kts`
+
+```kotlin
+dependencies {
+    implementation("dev.localintelligence:local-intelligence:0.2.1")
+}
+```
+
+**Groovy DSL** in `app/build.gradle`
+
+```groovy
+dependencies {
+    implementation 'dev.localintelligence:local-intelligence:0.2.1'
+}
+```
+
+Gradle resolves JNA, ONNX Runtime and the Kotlin standard library from the published dependency metadata.
+
+<details>
+<summary>Build from source</summary>
+
 Install JDK 17, Android SDK 35 and the [NDK and Rust targets](../rust/mobile/README.md#android). The Gradle library builds the four Android ABIs and generates Kotlin bindings. The command uses the existing Gradle wrapper only.
 
 ```sh
@@ -76,6 +98,8 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.20")
 }
 ```
+
+</details>
 
 In Kotlin, use the JSON object overload or pass a JSON string to get a raw response.
 
@@ -110,7 +134,32 @@ Use `LocalIntelligence.stream(json, listener)` in Kotlin or Java for chat and ge
 
 ## iOS
 
+For iOS 15+, open **File → Add Package Dependencies** in Xcode. Paste the following repository URL, choose **Exact Version** `0.2.1` and add the `LocalIntelligence` product to your app target.
+
+```text
+https://github.com/DeBrie/local-intelligence.git
+```
+
+For a Swift package, add this entry to the package’s `dependencies` array in `Package.swift`.
+
+```swift
+.package(url: "https://github.com/DeBrie/local-intelligence.git", exact: "0.2.1")
+```
+
+Add the product to your target’s `dependencies` array.
+
+```swift
+.product(name: "LocalIntelligence", package: "local-intelligence")
+```
+
+Use the [SDK release tag](https://github.com/DeBrie/local-intelligence/releases/tag/0.2.1). It includes the Swift package manifest and pins both binary frameworks.
+
+<details>
+<summary>Build from source</summary>
+
 Install Xcode and the [iOS Rust targets](../rust/mobile/README.md#ios), then run `sdks/ios/build.sh`. The script prepares the Rust library, Swift bindings and checksum-verified ONNX Runtime 1.20.0. The first build needs network access for ONNX Runtime. Add `sdks/ios` as a local package in Xcode and link the LocalIntelligence product. Rebuild after Rust changes.
+
+</details>
 
 ```swift
 import LocalIntelligence
@@ -129,7 +178,28 @@ Use `Client.device()` and `Client.tokenize(vocabPath:text:maxLength:)` for typed
 
 ## Python
 
+The [PyPI package](https://pypi.org/project/local-intelligence-sdk/) provides wheels for CPython 3.9+ on macOS arm64 and Linux x64. Choose one command in your project or virtual environment.
+
+```sh
+python3 -m pip install local-intelligence-sdk
+```
+
+```sh
+uv add local-intelligence-sdk
+```
+
+```sh
+poetry add local-intelligence-sdk
+```
+
+Import `local_intelligence_sdk` with underscores. For the embedding example, set [`ORT_DYLIB_PATH`](#what-runs-locally) and point `modelPath` at the [MiniLM ONNX files](models/language/README.md).
+
+<details>
+<summary>Build from source</summary>
+
 Use Python 3.9 or later and maturin. From the repository root, run `(cd rust/sdk && maturin build --locked --out ../../sdks/dist/packages)`. Install the wheel for your platform with pip and set `ORT_DYLIB_PATH` before running inference.
+
+</details>
 
 ```python
 import json
@@ -143,7 +213,32 @@ Use `stream(request_json, callback)` with chat or generated RAG. Return a boolea
 
 ## TypeScript
 
+For JavaScript or TypeScript running in Node.js, install [`@local-intelligence/sdk`](https://www.npmjs.com/package/@local-intelligence/sdk) with one of these commands. The native addon supports macOS and Linux (glibc) on x64 and arm64.
+
+```sh
+npm install @local-intelligence/sdk
+```
+
+```sh
+pnpm add @local-intelligence/sdk
+```
+
+```sh
+yarn add @local-intelligence/sdk
+```
+
+```sh
+bun add @local-intelligence/sdk
+```
+
+For a mobile app, use [React Native core](../README.md#react-native-packages).
+
+<details>
+<summary>Build from source</summary>
+
 Use a Node.js process on the build host's OS and architecture. Run `npm ci` at the root and `(cd sdks/typescript && npm pack)`. Install the resulting tarball into the consuming app. For development, `npm --prefix sdks/typescript run build` prepares the local module.
+
+</details>
 
 ```ts
 import { execute } from '@local-intelligence/sdk';
@@ -158,7 +253,24 @@ The `op` selects the response type. Use `stream(request, onDelta)` with a local 
 
 ## C# (.NET)
 
+The [NuGet package](https://www.nuget.org/packages/LocalIntelligence/) targets .NET 10 on macOS arm64 and Linux x64. Run the .NET CLI in the directory containing your project file.
+
+```sh
+dotnet add package LocalIntelligence
+```
+
+Alternatively, add a reference inside an `ItemGroup` in your `.csproj` and run `dotnet restore`.
+
+```xml
+<PackageReference Include="LocalIntelligence" Version="0.2.1" />
+```
+
+<details>
+<summary>Build from source</summary>
+
 Run `rust/sdk/build.sh ffi`. Reference [LocalIntelligence.csproj](csharp/LocalIntelligence.csproj) or run `dotnet pack sdks/csharp -o sdks/dist/packages` to build a local NuGet package for the build host. The project copies the native library to the output directory. Set `-p:NativeDir=/absolute/path` for another library location.
+
+</details>
 
 ```csharp
 using LocalIntelligence;
@@ -172,12 +284,26 @@ Use `Client.Execute(json)` for raw JSON. Both methods accept an optional `Func<s
 
 ## C++ (CMake)
 
+Download the C++17 archive for [Apple Silicon macOS](https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-cpp-osx-arm64.tar.gz) or [Linux x64](https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-cpp-linux-x64.tar.gz). Extract it into `vendor/local-intelligence` in your project. The archive includes the headers, CMake project and shared library.
+
+After defining your executable in `CMakeLists.txt`, replace `my_app` with your target name.
+
+```cmake
+add_subdirectory(vendor/local-intelligence)
+target_link_libraries(my_app PRIVATE LocalIntelligence::SDK)
+```
+
+<details>
+<summary>Build from source</summary>
+
 Run `rust/sdk/build.sh ffi`, then add the [CMake project](cpp/CMakeLists.txt) to your build.
 
 ```cmake
 add_subdirectory(path/to/local-intelligence/sdks/cpp local-intelligence)
 target_link_libraries(my_app PRIVATE LocalIntelligence::SDK)
 ```
+
+</details>
 
 ```cpp
 #include <iostream>
@@ -190,9 +316,26 @@ int main() {
 
 Pass a UTF-8 JSON string and optionally a callback accepting `std::string_view`. Copy fragments you need after the callback returns. Request failures throw `std::runtime_error`. The wrapper frees success and error messages. If calling the [C ABI](cpp/include/local_intelligence.h) directly, release each output with `li_free`.
 
-For deployment, ship the library in `rust/target/debug/native` with the app and configure its library search path. Set `LI_NATIVE_DIR` in CMake to link an alternate build. The host scripts produce development binaries for macOS or Linux. On macOS, use Xcode with `xcrun tapi` to generate the linker stub.
+For deployment, ship the library from the archive’s `native/` directory (or `rust/target/debug/native` for source builds) with the app and configure its library search path. Set `LI_NATIVE_DIR` in CMake to link an alternate build. The host scripts produce development binaries for macOS or Linux. On macOS, use Xcode with `xcrun tapi` to generate the linker stub.
 
 ## Rust
+
+Add the [SDK crate](https://crates.io/crates/local-intelligence-sdk) with the `full` feature for all portable engines, including the retrieval example below. Audio requires Rust 1.92+.
+
+```sh
+cargo add local-intelligence-sdk --features full
+```
+
+Alternatively, add this entry to `Cargo.toml` under `[dependencies]`.
+
+```toml
+local-intelligence-sdk = { version = "0.2.1", features = ["full"] }
+```
+
+For retrieval alone, replace `full` with `retrieval`.
+
+<details>
+<summary>Build from source</summary>
 
 Use the [SDK crate](../rust/sdk/Cargo.toml) directly. Adjust the path relative to your Cargo manifest. By default the crate provides device information and tokenization. Select `full` for parity, or choose individual features from the manifest.
 
@@ -200,6 +343,8 @@ Use the [SDK crate](../rust/sdk/Cargo.toml) directly. Adjust the path relative t
 [dependencies]
 local-intelligence-sdk = { path = "../local-intelligence/rust/sdk", features = ["full"] }
 ```
+
+</details>
 
 ```rust
 use local_intelligence_sdk::retrieval::{Rag, RetrievalOptions};

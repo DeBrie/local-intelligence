@@ -1,0 +1,305 @@
+[
+  {
+    "callsPerSecond": 1.877819408726783,
+    "completed": 113,
+    "environment": "macOS-host",
+    "hardware": "Apple M4",
+    "loadSeconds": 60.1761806672439,
+    "maxTokens": 64,
+    "os": "Version 26.6.1 (Build 25G76)",
+    "p50Ms": 527.6683336123824,
+    "p95Ms": 578.8450418040156,
+    "placement": {
+      "offloadedLayers": 0,
+      "provider": "cpu"
+    },
+    "policy": "cpu",
+    "probeMs": 5388.786791823804,
+    "status": "complete",
+    "warmup": {
+      "latencyMs": 524.4801659137011,
+      "outputBytes": 64
+    },
+    "workload": "GGUF chat, serial",
+    "phases": [
+      {
+        "name": "baseline",
+        "sampleCount": 31,
+        "durationSeconds": 30.005001542158425,
+        "readingChanges": [
+          {
+            "seconds": 3.917142748832703e-06,
+            "reading": {
+              "batteryPercent": 59,
+              "batteryState": "unplugged",
+              "currentMilliamps": -2703,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 3015,
+              "thermal": "nominal",
+              "voltageMillivolts": 11516
+            }
+          }
+        ]
+      },
+      {
+        "name": "load",
+        "sampleCount": 57,
+        "durationSeconds": 60.1761806672439,
+        "readingChanges": [
+          {
+            "seconds": 1.2526288628578186e-07,
+            "reading": {
+              "batteryPercent": 59,
+              "batteryState": "unplugged",
+              "currentMilliamps": -1084,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 3008,
+              "thermal": "nominal",
+              "voltageMillivolts": 11642
+            }
+          },
+          {
+            "seconds": 16.91011429205537,
+            "reading": {
+              "batteryPercent": 58,
+              "batteryState": "unplugged",
+              "currentMilliamps": -3132,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2960,
+              "thermal": "nominal",
+              "voltageMillivolts": 11452
+            }
+          }
+        ]
+      }
+    ],
+    "model": "Qwen2.5 0.5B Instruct Q4_K_M",
+    "weightSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "firstFifthMedianMs": 513.2278958335519,
+    "lastFifthMedianMs": 528.5789787303656,
+    "outputByteLengths": [
+      64
+    ]
+  },
+  {
+    "callsPerSecond": 2.396714975927496,
+    "completed": 144,
+    "environment": "macOS-host",
+    "hardware": "Apple M4",
+    "loadSeconds": 60.082238166127354,
+    "maxTokens": 64,
+    "os": "Version 26.6.1 (Build 25G76)",
+    "p50Ms": 401.0430839844048,
+    "p95Ms": 491.65066611021757,
+    "placement": {
+      "offloadedLayers": 25,
+      "provider": "metal"
+    },
+    "policy": "metal",
+    "probeMs": 243.70329221710563,
+    "status": "complete",
+    "warmup": {
+      "latencyMs": 438.1032921373844,
+      "outputBytes": 64
+    },
+    "workload": "GGUF chat, serial",
+    "phases": [
+      {
+        "name": "baseline",
+        "sampleCount": 31,
+        "durationSeconds": 30.002541791647673,
+        "readingChanges": [
+          {
+            "seconds": 3.70759516954422e-06,
+            "reading": {
+              "batteryPercent": 58,
+              "batteryState": "unplugged",
+              "currentMilliamps": -3132,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2960,
+              "thermal": "nominal",
+              "voltageMillivolts": 11452
+            }
+          },
+          {
+            "seconds": 16.056228708010167,
+            "reading": {
+              "batteryPercent": 58,
+              "batteryState": "unplugged",
+              "currentMilliamps": -791,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2931,
+              "thermal": "nominal",
+              "voltageMillivolts": 11612
+            }
+          }
+        ]
+      },
+      {
+        "name": "load",
+        "sampleCount": 51,
+        "durationSeconds": 60.082238166127354,
+        "readingChanges": [
+          {
+            "seconds": 4.0978193283081055e-08,
+            "reading": {
+              "batteryPercent": 58,
+              "batteryState": "unplugged",
+              "currentMilliamps": -791,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2931,
+              "thermal": "nominal",
+              "voltageMillivolts": 11612
+            }
+          },
+          {
+            "seconds": 14.516472625080496,
+            "reading": {
+              "batteryPercent": 57,
+              "batteryState": "unplugged",
+              "currentMilliamps": -2710,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2913,
+              "thermal": "nominal",
+              "voltageMillivolts": 11472
+            }
+          }
+        ]
+      }
+    ],
+    "model": "Qwen2.5 0.5B Instruct Q4_K_M",
+    "weightSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "firstFifthMedianMs": 409.66191701591015,
+    "lastFifthMedianMs": 399.9093745369464,
+    "outputByteLengths": [
+      64
+    ]
+  },
+  {
+    "baselineSystemWatts": 11.712781046157088,
+    "callsPerSecond": 436.77895965182614,
+    "coldMs": 125.0910828821361,
+    "completed": 39311,
+    "environment": "macOS-host",
+    "hardware": "Apple M4",
+    "loadSeconds": 90.00204595783725,
+    "loadSystemWatts": 22.433933901699103,
+    "loadSystemWh": 0.5608610972321683,
+    "os": "Version 26.6.1 (Build 25G76)",
+    "p50Ms": 2.15420825406909,
+    "p95Ms": 2.3673330433666706,
+    "phases": [
+      {
+        "name": "baseline",
+        "requestedSeconds": 65,
+        "sampleCount": 66,
+        "durationSeconds": 65.00194008415565,
+        "readingChanges": [
+          {
+            "completed": 0,
+            "reading": {
+              "batteryPercent": 57,
+              "batteryState": "unplugged",
+              "currentMilliamps": -1486,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2881,
+              "thermal": "nominal",
+              "voltageMillivolts": 11563
+            },
+            "seconds": 4.666857421398163e-06
+          },
+          {
+            "completed": 0,
+            "reading": {
+              "batteryPercent": 57,
+              "batteryState": "unplugged",
+              "currentMilliamps": -562,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2886,
+              "thermal": "nominal",
+              "voltageMillivolts": 11631
+            },
+            "seconds": 32.104627083987
+          }
+        ]
+      },
+      {
+        "name": "load",
+        "requestedSeconds": 90,
+        "sampleCount": 91,
+        "durationSeconds": 90.00204595783725,
+        "readingChanges": [
+          {
+            "completed": 0,
+            "reading": {
+              "batteryPercent": 57,
+              "batteryState": "unplugged",
+              "currentMilliamps": -562,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2886,
+              "thermal": "nominal",
+              "voltageMillivolts": 11631
+            },
+            "seconds": 8.288770914077759e-08
+          },
+          {
+            "completed": 1748,
+            "reading": {
+              "batteryPercent": 56,
+              "batteryState": "unplugged",
+              "currentMilliamps": -1947,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2881,
+              "thermal": "nominal",
+              "voltageMillivolts": 11531
+            },
+            "seconds": 4.007039458025247
+          },
+          {
+            "completed": 27994,
+            "reading": {
+              "batteryPercent": 56,
+              "batteryState": "unplugged",
+              "currentMilliamps": -2121,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2818,
+              "thermal": "nominal",
+              "voltageMillivolts": 11480
+            },
+            "seconds": 64.0697704157792
+          },
+          {
+            "completed": 29673,
+            "reading": {
+              "batteryPercent": 55,
+              "batteryState": "unplugged",
+              "currentMilliamps": -2136,
+              "externalPower": false,
+              "lowPowerMode": false,
+              "rawCapacity": 2815,
+              "thermal": "nominal",
+              "voltageMillivolts": 11485
+            },
+            "seconds": 68.07386916596442
+          }
+        ]
+      }
+    ],
+    "status": "complete",
+    "workload": "MiniLM embed CPU, 2 intra-op threads, serial",
+    "model": "all-MiniLM-L6-v2",
+    "weightSha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+  }
+]

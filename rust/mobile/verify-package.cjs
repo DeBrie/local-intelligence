@@ -27,7 +27,9 @@ for (const file of required) {
 }
 
 // Ship a readable copy alongside the notices embedded in the native library.
-fs.copyFileSync(
-  path.resolve(__dirname, '../sdk/PHONEME-NOTICES.txt'),
-  path.join(root, 'PHONEME-NOTICES.txt'),
-);
+for (const notice of ['PHONEME-NOTICES.txt', 'PDF-FONT-NOTICES.txt']) {
+  fs.copyFileSync(
+    path.resolve(__dirname, '../sdk', notice),
+    path.join(root, notice),
+  );
+}

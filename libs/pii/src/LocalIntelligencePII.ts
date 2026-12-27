@@ -1,5 +1,7 @@
 import {
   createFeatureModel,
+  executeLocal,
+  type LocalRequest,
   InitializationError,
   validateIntraOpNumThreads,
 } from '@local-intelligence/core';
@@ -116,6 +118,18 @@ export async function detectEntities(text: string): Promise<PIIEntity[]> {
 
   const resultJson = await LocalIntelligencePIIModule.detectEntities(text);
   return JSON.parse(resultJson) as PIIEntity[];
+}
+
+export type RedactLocalOptions = Omit<
+  Extract<LocalRequest, { op: 'pii' | 'pii.redact' }>,
+  'op' | 'text'
+>;
+
+/** One offline SDK call. Returns only masked text and a count, with no redaction event. */
+export async function redactLocal(text: string, options: RedactLocalOptions) {
+  if (!options?.modelRoot?.startsWith('/'))
+    throw new TypeError('Expected an absolute local model root');
+  return executeLocal({ ...options, op: 'pii.redact', text });
 }
 
 export async function redact(text: string): Promise<RedactionResult> {

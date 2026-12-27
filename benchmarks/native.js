@@ -170,7 +170,9 @@ async function run() {
         const targets = requests.filter(
           (r) =>
             r.op === op ||
-            (op === 'chat' && r.op === 'rag.answer' && r.modelRoot),
+            (op === 'chat' &&
+              ['rag.answer', 'chat.structured', 'chat.tools'].includes(r.op) &&
+              r.modelRoot),
         );
         if (!targets.length) throw new Error(`No requests for ${id}`);
         for (const request of targets) {

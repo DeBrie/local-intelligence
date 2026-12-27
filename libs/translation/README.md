@@ -1,6 +1,18 @@
 # @local-intelligence/translation
 
-Add this package and `@local-intelligence/core` to a React Native app, install pods on iOS and rebuild.
+Translate text offline once the language pair is installed. English to Spanish works with the default model.
+
+**React Native for iOS and Android** · [Node.js SDK](https://www.npmjs.com/package/@local-intelligence/sdk) · [All Local Intelligence SDKs](https://github.com/DeBrie/local-intelligence#choose-an-sdk)
+
+## Installation
+
+```sh
+npm install @local-intelligence/core @local-intelligence/translation
+```
+
+For iOS, run `pod install` in the iOS directory. Rebuild the app on each target platform.
+
+## Usage
 
 ```ts
 import { prepareTranslation, translate } from '@local-intelligence/translation';

@@ -3,6 +3,9 @@ export interface Device {
   architecture: string;
   cpuThreads: number;
   simd: boolean;
+  gguf?: boolean;
+  ggufMetal?: boolean;
+  ggufVulkan?: boolean;
 }
 
 export interface Tokens {
@@ -22,7 +25,12 @@ export interface Sentiment {
   truncated: boolean;
 }
 
+/** Contract preserves explicitly labeled business dates for local review. */
+export type PiiProtection = 'standard' | 'enhanced' | 'contract';
+
 export interface Entity {
+  /** Present for rule-augmented scans. Rule confidence is not a probability. */
+  source?: 'model' | 'rule' | 'mixed';
   type: string;
   startIndex: number;
   endIndex: number;
@@ -57,13 +65,118 @@ export interface Match {
 
 export interface Passage extends Match {
   chunk: number;
+  rerankScore?: number;
 }
 
-export type Answer =
+export interface RetrievalEvidence {
+  minRerankScore: number;
+  bestRerankScore: number | null;
+  reason:
+    | 'accepted'
+    | 'no_candidates'
+    | 'below_threshold'
+    | 'context_too_small';
+}
+
+export type Answer = {
+  evidence?: RetrievalEvidence;
+  /** Present on strict answers, independently of any neural score cutoff. */
+  grounding?: {
+    reason:
+      | 'supported'
+      | 'insufficient_evidence'
+      | 'masked'
+      | 'context_too_small';
+  };
+} & (
   | { status: 'ok'; answer: string; sources: Passage[] }
-  | { status: 'no_match'; answer: null; sources: [] };
+  | { status: 'no_match'; answer: null; sources: [] }
+);
+
+export type OnnxProvider = 'cpu' | 'coreml' | 'nnapi' | 'cuda' | 'directml';
+export type Acceleration = 'auto' | OnnxProvider;
+export type GgufAcceleration = 'cpu' | 'auto' | 'metal' | 'vulkan';
+export type ProviderBenchmark = {
+  recommended: OnnxProvider;
+  results: ({ provider: OnnxProvider } & (
+    | { status: 'failed' }
+    | {
+        status: 'ok';
+        loadMs: number;
+        medianMs: number;
+        cosine: number;
+        kernels: Record<string, number>;
+      }
+  ))[];
+};
+type HybridIndex = {
+  modelPath: string;
+  rerank?: boolean;
+  rerankerPath?: never;
+  minRerankScore?: never;
+};
+export type HybridSearch =
+  | HybridIndex
+  | {
+      modelPath: string;
+      rerank?: true;
+      /** Local cross-encoder directory used only when querying. */
+      rerankerPath: string;
+      /** Keep only complete passages passing this raw cross-encoder logit. */
+      minRerankScore?: number;
+    };
+export type ChatTemplate =
+  | 'chatml'
+  | 'llama2'
+  | 'llama3'
+  | 'gemma'
+  | 'phi3'
+  | 'mistral-v1'
+  | 'mistral-v3'
+  | 'mistral-v3-tekken'
+  | 'mistral-v7'
+  | 'mistral-v7-tekken';
+
+export interface ObjectSchema {
+  type: 'object';
+  description?: string;
+  properties: Record<string, OutputSchema>;
+  required?: readonly string[];
+  additionalProperties?: false;
+}
+export type OutputSchema =
+  | ObjectSchema
+  | { type: 'array'; items: OutputSchema; description?: string }
+  | {
+      type: 'string';
+      minLength?: number;
+      maxLength?: number;
+      enum?: readonly string[];
+      description?: string;
+    }
+  | {
+      type: 'integer' | 'number' | 'boolean' | 'null';
+      enum?: readonly (number | boolean | null)[];
+      description?: string;
+    };
+export type ToolDefinition = {
+  name: string;
+  description?: string;
+  parameters: ObjectSchema;
+};
+export interface ToolRouting {
+  /** Local MiniLM encoder directory. */
+  modelPath: string;
+  /** Minimum cosine similarity, defaults to 0.45. */
+  minSimilarity?: number;
+  /** Minimum lead over the next tool, defaults to 0.05. Ties abstain. */
+  minMargin?: number;
+}
+export type ToolCall = { name: string; arguments: Record<string, unknown> };
 
 type OnnxOptions = {
+  /** CPU by default. Auto tries supported providers, then CPU on session startup failure. */
+  acceleration?: Acceleration;
   /** ONNX Runtime intra-op thread count (1–256). Automatic by default on mobile. */
   intraOpNumThreads?: number;
 };
@@ -77,12 +190,33 @@ type Inference = OnnxOptions & {
 
 type Search = { limit?: number; minSimilarity?: number };
 type Question = Database &
-  Search & { question: string; maxContextChars?: number };
+  OnnxOptions & { hybrid?: HybridSearch } & Search & {
+    question: string;
+    maxContextChars?: number;
+  };
 export type ModelLocation =
   | { modelPath: string; modelRoot?: never }
   | { modelRoot: string; modelPath?: never };
 type Generate = OnnxOptions & ModelLocation & { maxTokens?: number };
 
+type ChatGeneration = Generate & {
+  chatTemplate?: ChatTemplate;
+  ggufAcceleration?: GgufAcceleration;
+};
+type DocumentFile = { filePath: string; pdfOcr?: 'auto' | 'always' } & (
+  | {
+      redactPII: true;
+      piiProtection?: PiiProtection;
+      modelRoot: string;
+      redactTerms?: readonly string[];
+    }
+  | {
+      redactPII: false;
+      piiProtection?: never;
+      modelRoot?: string;
+      redactTerms?: never;
+    }
+);
 export type Bounds = { x: number; y: number; width: number; height: number };
 export type ImageLabel = { label: string; confidence: number };
 export type TextLine = { text: string; bounds: Bounds };
@@ -126,6 +260,13 @@ export interface ManagedModel {
 
 export type Request =
   | { op: 'model.list' }
+  | { op: 'model.prepare'; profile: string; mode: 'plan' }
+  | {
+      op: 'model.prepare';
+      profile: string;
+      mode: 'verify' | 'download';
+      modelRoot: string;
+    }
   | {
       op: `model.${ModelAction}` | 'model.verifyCache';
       modelId: string;
@@ -150,8 +291,59 @@ export type Request =
   | ({ op: 'transcribe'; audioPath: string } & AudioInput)
   | { op: 'device' | 'unload' }
   | { op: 'tokenize'; vocabPath: string; text: string; maxLength?: number }
-  | ({ op: 'sentiment' | 'pii' } & Inference)
-  | ({ op: 'chat'; prompt: string } & Generate)
+  | ({ op: 'sentiment' } & Inference)
+  | ({
+      op: 'pii' | 'pii.redact';
+      piiProtection?: PiiProtection;
+      redactTerms?: readonly string[];
+    } & Inference)
+  | ({ op: 'chat'; prompt: string } & ChatGeneration)
+  | ({
+      op: 'chat.structured';
+      prompt: string;
+      schema: ObjectSchema;
+    } & ChatGeneration)
+  | ({
+      op: 'chat.tools';
+      prompt: string;
+      tools: readonly ToolDefinition[];
+    } & (
+      | (ChatGeneration & { toolChoice?: string; toolRouting?: never })
+      | (Partial<ChatGeneration> & {
+          toolChoice?: 'auto';
+          toolRouting: ToolRouting;
+        })
+    ))
+  | { op: 'gguf.probe'; modelPath: string; ggufAcceleration?: GgufAcceleration }
+  | {
+      op: 'acceleration.benchmark';
+      modelPath: string;
+      workload: 'embed' | 'vision.classify';
+      scratchPath: string;
+      intraOpNumThreads?: number;
+    }
+  | { op: 'acceleration.providers' }
+  | ({ op: 'acceleration.probe'; modelPath: string } & OnnxOptions)
+  | ({ op: 'document.extract' } & DocumentFile & OnnxOptions)
+  | ({
+      op: 'document.ingest';
+      id: string;
+      chunkSize?: number;
+      hybrid?: HybridIndex;
+    } & Database &
+      OnnxOptions &
+      (
+        | (DocumentFile & { reviewedPages?: never })
+        | {
+            reviewedPages: string[];
+            filePath?: never;
+            redactPII?: never;
+            piiProtection?: never;
+            redactTerms?: never;
+            pdfOcr?: never;
+            modelRoot?: never;
+          }
+      ))
   | ({
       op: 'vector.upsert';
       entries: Entry[];
@@ -172,14 +364,18 @@ export type Request =
       text: string;
       metadata?: unknown;
       chunkSize?: number;
-    } & Database)
+      hybrid?: HybridIndex;
+    } & Database &
+      OnnxOptions)
   | ({ op: 'rag.remove'; id: string } & Database)
   | ({ op: 'rag.retrieve' } & Question)
-  | ({ op: 'rag.answer' } & Question & Partial<Generate>);
+  | ({ op: 'rag.answer'; answerMode?: 'strict' } & Question &
+      Partial<ChatGeneration>);
 
 export interface Responses
   extends Record<`model.${ModelAction}`, ManagedModel> {
   'model.list': ModelInfoEntry[];
+  'model.prepare': ModelInfoEntry[] | ManagedModel[];
   'model.verifyCache': boolean;
   embed: number[];
   translate: string;
@@ -193,7 +389,29 @@ export interface Responses
   tokenize: Tokens;
   sentiment: Sentiment;
   pii: Entity[];
+  'pii.redact': { redactedText: string; redactions: number };
   chat: string;
+  'chat.structured': Record<string, unknown>;
+  'chat.tools': ToolCall | null;
+  'gguf.probe': {
+    provider: 'cpu' | 'metal' | 'vulkan';
+    offloadedLayers: number;
+    fallbackReason?:
+      | 'metal-unavailable'
+      | 'metal-load-failed'
+      | 'vulkan-unavailable'
+      | 'vulkan-load-failed';
+  };
+  'acceleration.benchmark': ProviderBenchmark;
+  'acceleration.providers': OnnxProvider[];
+  'acceleration.probe': { provider: OnnxProvider };
+  'document.extract': { pages: string[]; redactions: number };
+  'document.ingest': {
+    id: string;
+    pages: number;
+    chunks: number;
+    redactions: number;
+  };
   'vector.upsert': { added: number; skipped: number };
   'vector.get':
     | (Omit<Entry, 'embedding'> & { embedding?: number[]; createdAt?: number })

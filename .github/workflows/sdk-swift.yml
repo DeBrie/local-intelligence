@@ -24,9 +24,9 @@ jobs:
         run: |
           mkdir -p swift/Sources/LocalIntelligence swift/Tests
           cp sdks/ios/Sources/Client.swift sdks/ios/dist/Bindings/local_intelligence_sdk.swift swift/Sources/LocalIntelligence/
-          cp sdks/ios/Tests/ClientTests.swift swift/Tests/
+          cp -R sdks/ios/Tests/{ClientTests.swift,EnergyBenchmark.swift,EnergyTests.swift,EnergyFixture} swift/Tests/
           cp sdks/ios/dist/LICENSE swift/ONNX-LICENSE.txt
-          cp LICENSE rust/sdk/PHONEME-NOTICES.txt swift/
+          cp LICENSE rust/sdk/PHONEME-NOTICES.txt rust/sdk/PDF-FONT-NOTICES.txt swift/
           cd sdks/ios/dist
           zip -qrX ../../../local_intelligence_sdkFFI.xcframework.zip local_intelligence_sdkFFI.xcframework
           zip -qrX ../../../onnxruntime.xcframework.zip onnxruntime.xcframework LICENSE
@@ -61,7 +61,7 @@ jobs:
           path.write_text(text)
           PY
           swift package --package-path swift dump-package
-          tar -czf swift-package.tar.gz -C swift Package.swift Sources Tests ONNX-LICENSE.txt PHONEME-NOTICES.txt LICENSE
+          tar -czf swift-package.tar.gz -C swift Package.swift Sources Tests ONNX-LICENSE.txt PHONEME-NOTICES.txt PDF-FONT-NOTICES.txt LICENSE
       - uses: actions/upload-artifact@v4
         with:
           name: swift

@@ -2,10 +2,22 @@
 mod ocr;
 use super::{error, session, SdkError};
 use image::{imageops, DynamicImage, ImageDecoder, ImageReader, Limits, RgbImage};
+use local_intelligence::{onnx::SessionOptions, SessionCache};
 use ort::{session::Session, value::Tensor};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::path::Path;
+use std::{path::Path, sync::LazyLock};
+
+// Compiling an accelerated graph can cost hundreds of warm inferences.
+// Keep exactly one session, keyed by directory, provider policy and threads.
+pub(super) static CLASSIFIER: LazyLock<SessionCache<Session, SessionOptions>> =
+    LazyLock::new(Default::default);
+pub(super) fn load_classifier(
+    dir: &Path,
+    options: SessionOptions,
+) -> std::result::Result<Session, local_intelligence::Error> {
+    local_intelligence::onnx::session_with_options(&dir.join("mobilenet.onnx"), options)
+}
 
 type Result<T> = std::result::Result<T, SdkError>;
 
@@ -19,7 +31,7 @@ struct Request<'a> {
 }
 
 pub fn execute(op: &str, request: &Value) -> Result<Value> {
-    let threads = super::intra_op_num_threads(request)?;
+    let options = super::session_options(request)?;
     let r = Request::deserialize(request).map_err(error)?;
     if r.model_path.trim().is_empty() || r.image_path.trim().is_empty() {
         return Err(error("Expected modelPath and imagePath"));
@@ -38,18 +50,27 @@ pub fn execute(op: &str, request: &Value) -> Result<Value> {
             &image,
             r.min_confidence.unwrap_or(0.),
             r.limit.unwrap_or(5),
-            threads,
+            options,
         ),
         "vision.detect" => detect(
             dir,
             &image,
             r.min_confidence.unwrap_or(0.35),
             r.limit.unwrap_or(100),
-            threads,
+            options,
         ),
-        "ocr" => ocr::recognize(dir, &image, r.min_confidence.unwrap_or(0.5), threads),
+        "ocr" => ocr::recognize(dir, &image, r.min_confidence.unwrap_or(0.5), options),
         _ => Err(error("Unknown vision operation")),
     }
+}
+
+#[cfg(feature = "documents")]
+pub(super) fn recognize_page(
+    dir: &Path,
+    image: &RgbImage,
+    options: local_intelligence::onnx::SessionOptions,
+) -> Result<Value> {
+    ocr::recognize(dir, image, 0.5, options)
 }
 
 fn read_image(path: &str) -> Result<RgbImage> {
@@ -131,7 +152,7 @@ fn classify(
     image: &RgbImage,
     threshold: f32,
     limit: usize,
-    threads: Option<u32>,
+    options: local_intelligence::onnx::SessionOptions,
 ) -> Result<Value> {
     let labels = labels(&dir.join("imagenet.txt"), 1000)?;
     let (w, h) = image.dimensions();
@@ -145,11 +166,12 @@ fn classify(
             (b as f32 / 255. - 0.406) / 0.225,
         ]
     })?;
-    let mut scores = infer(
-        &mut session(&dir.join("mobilenet.onnx"), threads)?,
-        pixels,
-        &[1, 1000],
-    )?;
+    let dir = dir.canonicalize().map_err(error)?;
+    let mut scores = CLASSIFIER
+        .run_with_options(&dir, options, load_classifier, |model| {
+            Ok(infer(model, pixels, &[1, 1000]))
+        })
+        .map_err(error)??;
     let (_, maximum) = best(&scores);
     for score in &mut scores {
         *score = (*score - maximum).exp();
@@ -201,7 +223,7 @@ fn detect(
     image: &RgbImage,
     threshold: f32,
     limit: usize,
-    threads: Option<u32>,
+    options: local_intelligence::onnx::SessionOptions,
 ) -> Result<Value> {
     let labels = labels(&dir.join("coco.txt"), 80)?;
     let (w, h) = image.dimensions();
@@ -213,7 +235,7 @@ fn detect(
     let rgb = imageops::resize(image, w, h, imageops::Triangle);
     let pixels = input(&rgb, 640, 640, 114., |p| p.map(f32::from))?;
     let predictions = infer(
-        &mut session(&dir.join("yolox.onnx"), threads)?,
+        &mut session(&dir.join("yolox.onnx"), options)?,
         pixels,
         &[1, 8400, 85],
     )?;
@@ -321,6 +343,10 @@ mod tests {
         let classes = request("vision.classify", "dog.jpg");
         assert_eq!(classes[0]["label"], "Samoyed");
         assert!(classes[0]["confidence"].as_f64().unwrap() > 0.7);
+        assert!(CLASSIFIER
+            .session_at(&path.canonicalize().unwrap(), false)
+            .unwrap());
+        assert_eq!(request("vision.classify", "dog.jpg"), classes);
         let objects = request("vision.detect", "dog.jpg");
         assert_eq!(objects[0]["labels"][0]["label"], "dog");
         assert!(objects[0]["bounds"]["width"].as_f64().unwrap() > 0.7);

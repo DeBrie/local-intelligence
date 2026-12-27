@@ -5,7 +5,7 @@ version=$(python3 tools/release/versions.py "$1")
 if [[ "$1" == sdk ]]; then
   git config user.name 'github-actions[bot]'
   git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-  git add Package.swift Sources Tests ONNX-LICENSE.txt PHONEME-NOTICES.txt LICENSE sdks/SHA256SUMS
+  git add Package.swift Sources Tests ONNX-LICENSE.txt PHONEME-NOTICES.txt PDF-FONT-NOTICES.txt LICENSE sdks/SHA256SUMS
   git commit -m "release: pin SwiftPM binaries and SDK checksums for $version"
   tag=$version
   files=(assets-out/* sdks/SHA256SUMS)
