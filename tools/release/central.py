@@ -61,7 +61,7 @@ def publish():
     root = Path("staging") / relative
     files = validate(root, version)
     token = os.environ.pop("CENTRAL_TOKEN")
-    if not token:
+    if not all(token.strip().partition(":")[::2]):
         raise ValueError("Missing CENTRAL_TOKEN")
     # Verify an existing release rather than uploading a duplicate on a retry.
     def visible():
@@ -86,7 +86,8 @@ def publish():
         data = (f'--{boundary}\r\nContent-Disposition: form-data; name="bundle"; filename="bundle.zip"\r\n'
                 'Content-Type: application/zip\r\n\r\n').encode() + bundle.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
         auth = base64.b64encode(token.strip().encode()).decode()
-        print(f"::add-mask::{auth}", flush=True)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::add-mask::{auth}", flush=True)
         deployment = post(auth, f"/upload?publishingType=AUTOMATIC&name=local-intelligence-{version}", data,
                           f"multipart/form-data; boundary={boundary}")
         print(f"Central deployment {deployment}", flush=True)

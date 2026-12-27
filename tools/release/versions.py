@@ -6,7 +6,6 @@ import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-SDK = Path("rust/sdk/Cargo.toml")
 NODE = Path("sdks/typescript/package.json")
 NUGET = Path("sdks/csharp/LocalIntelligence.csproj")
 ANDROID = Path("sdks/android/build.gradle.kts")

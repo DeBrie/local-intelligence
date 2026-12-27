@@ -52,3 +52,32 @@ class ReleaseTests(unittest.TestCase):
                 get(url)
         with self.assertRaises(RuntimeError):
             wait_for(lambda: False, attempts=1)
+
+    def test_npm_owner_setup_only_creates_missing_bindings(self):
+        from npm_trust import configure
+        name = "@local-intelligence/sdk"
+        valid = ('{"type":"github","repository":"DeBrie/local-intelligence",'
+                 '"environment":"publish","file":"sdk-publish.yml","permissions":["createPackage"]}')
+        with patch("subprocess.run") as run, patch("subprocess.check_output") as read, patch("builtins.print"):
+            read.side_effect = ["", valid, valid, valid.replace("publish.yml", "other.yml")]
+            self.assertTrue(configure(name, "sdk-publish.yml", True))
+            self.assertTrue(configure(name, "sdk-publish.yml", True))
+            with self.assertRaises(ValueError):
+                configure(name, "sdk-publish.yml", True)
+            run.assert_called_once()
+            self.assertIn("--allow-publish", run.call_args.args[0])
+
+    def test_central_staging_digest_mismatch_stops_signing(self):
+        import hashlib
+        from central import validate
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for ext in (".aar", "-sources.jar", "-javadoc.jar", ".module", ".pom"):
+                path = root / ("local-intelligence-1.2.3" + ext)
+                path.write_bytes(b"test")
+                for alg in ("md5", "sha1", "sha256", "sha512"):
+                    Path(f"{path}.{alg}").write_text(hashlib.new(alg, b"test").hexdigest())
+            self.assertEqual(len(validate(root, "1.2.3")), 25)
+            path.write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                validate(root, "1.2.3")
