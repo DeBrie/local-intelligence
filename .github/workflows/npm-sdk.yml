@@ -1,5 +1,6 @@
 name: Build Node SDK for npm
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: ['npm-release/**']
@@ -13,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, macos-15-intel]
+        runner: [ubuntu-22.04, ubuntu-24.04-arm, macos-15, macos-26-intel]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -40,4 +41,40 @@ jobs:
         with:
           name: node-${{ matrix.runner }}
           path: local_intelligence_sdk.*.node
+          if-no-files-found: error
+
+  package:
+    needs: addon
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: node-*
+          merge-multiple: true
+          path: addons
+      - name: Assemble and test the four-platform tarball
+        run: |
+          npm ci --ignore-scripts
+          node_modules/.bin/tsc -p sdks/typescript/tsconfig.bundle.json
+          cd sdks/typescript
+          cp ../../LICENSE .
+          cp ../../rust/sdk/PHONEME-NOTICES.txt dist/
+          for platform in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
+            cp "../../addons/local_intelligence_sdk.$platform.node" dist/sdks/typescript/
+          done
+          # The development prepack script replaces the host binary with a debug build.
+          npm pack --workspaces=false --ignore-scripts --pack-destination "$GITHUB_WORKSPACE"
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts "$GITHUB_WORKSPACE"/local-intelligence-sdk-*.tgz
+          node -e "require('node:assert').ok(require('@local-intelligence/sdk').execute({op:'device'}).cpuThreads > 0)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-npm
+          path: local-intelligence-sdk-*.tgz
           if-no-files-found: error

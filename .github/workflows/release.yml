@@ -1,60 +1,42 @@
-name: Release
-
+name: Plan a versioned release
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
-      dry-run:
-        description: 'Dry run (no actual publish)'
-        required: false
-        default: false
-        type: boolean
+      train: {type: string, required: true}
+    outputs:
+      version: {value: "${{ jobs.plan.outputs.version }}"}
+      build: {value: "${{ jobs.plan.outputs.build }}"}
+      live: {value: "${{ jobs.plan.outputs.live }}"}
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
-  release:
-    runs-on: macos-latest
+  plan:
+    # Never use a PR head, an untested newer main, or another repository's CI.
+    if: >-
+      github.repository == 'DeBrie/local-intelligence' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      build: ${{ steps.plan.outputs.build }}
+      live: ${{ steps.plan.outputs.live }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'npm'
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Configure Git
+          persist-credentials: false
+      - id: plan
+        env:
+          TRAIN: ${{ inputs.train }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-      - uses: ./.github/actions/build-mobile
-        with:
-          platform: all
-
-      - name: Build packages
-        run: npx nx run-many --target=build --all
-
-      - name: Version and changelog (dry-run)
-        if: ${{ inputs.dry-run == true }}
-        run: npx nx release --skip-publish --dry-run
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Version and changelog
-        if: ${{ inputs.dry-run != true }}
-        run: npx nx release --skip-publish
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish to npm (OIDC Trusted Publisher)
-        if: ${{ inputs.dry-run != true }}
-        run: npx nx release publish --access public
+          python3 tools/release/plan.py >> "$GITHUB_OUTPUT"

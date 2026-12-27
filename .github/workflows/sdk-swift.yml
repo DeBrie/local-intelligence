@@ -4,6 +4,7 @@ on:
   push:
     branches: ['sdk-release/**']
     paths: ['sdks/ios/**', 'rust/**', '.github/workflows/sdk-swift.yml']
+  workflow_call:
   workflow_dispatch:
 
 permissions:

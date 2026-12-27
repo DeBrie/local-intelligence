@@ -26,6 +26,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify release versions and publishing guards
+        run: |
+          python3 tools/release/versions.py sdk
+          python3 tools/release/versions.py rn
+          python3 -m unittest discover -s tools/release
+
       - name: Audit dependencies
         run: npm audit --audit-level=high
 

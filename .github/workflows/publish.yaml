@@ -1,76 +1,93 @@
-name: Publish to npm
-
+name: Publish React Native to npm
 on:
-  release:
-    types: [published]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: 'Dry run (skip actual publish)'
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
-  id-token: write
+
+concurrency:
+  group: rn-release-${{ github.event_name }}
+  cancel-in-progress: false
 
 jobs:
-  publish:
-    runs-on: macos-latest
-    environment: publish
-    env:
-      PACKAGES: core pii sentiment semantic-search chat transcription ocr vision translation vector-store rag speech
-
+  plan:
+    uses: ./.github/workflows/release.yml
+    with:
+      train: rn
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: macos-15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
         with:
-          node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Install dependencies
-        run: npm ci
-
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
       - uses: ./.github/actions/build-mobile
         with:
           platform: all
-
-      - name: Build packages
-        run: npx nx run-many --target=build --projects="${PACKAGES// /,}"
-
-      - name: Check release tag against package versions
-        if: github.event_name == 'release'
+      - name: Build, test and pack the fixed version group
         run: |
-          for pkg in $PACKAGES; do
-            version=$(node -p "require('./libs/$pkg/package.json').version")
-            test "$GITHUB_REF_NAME" = "v$version"
+          cargo build --locked --manifest-path rust/Cargo.toml -p local-intelligence-retrieval --example retrieve
+          LI_RETRIEVE_BIN="$PWD/rust/target/debug/examples/retrieve" npx jest --runInBand --projects libs/*/jest.config.js
+          mkdir packs
+          for package in libs/*/package.json; do
+            (
+              cd "$(dirname "$package")"
+              cp ../../LICENSE .
+              npm run build
+              npm pack --workspaces=false --pack-destination "$GITHUB_WORKSPACE/packs"
+            )
           done
-
-      - name: Set up npm for trusted publishing
-        uses: actions/setup-node@v6
+          python3 tools/release/registry.py check-npm rn packs
+      - uses: actions/upload-artifact@v4
         with:
-          node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
+          name: rn-tarballs
+          path: packs/*.tgz
+          if-no-files-found: error
+  publish:
+    needs: [plan, release]
+    if: needs.plan.outputs.live == 'true'
+    environment: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
           package-manager-cache: false
-
-      - name: Publish packages in dependency order
-        if: inputs.dry_run != true
-        run: |
-          for pkg in $PACKAGES; do
-            (cd "libs/$pkg" && npm publish --access public --provenance)
-          done
-
-      - name: Dry run - Show what would be published
-        if: inputs.dry_run == true
-        run: |
-          echo "=== DRY RUN - Would publish these packages ==="
-          for pkg in $PACKAGES; do
-            echo "--- libs/$pkg ---"
-            cd libs/$pkg
-            npm pack --dry-run
-            cd ../..
-          done
+      - uses: actions/download-artifact@v4
+        with:
+          name: rn-tarballs
+          path: packs
+      - run: python3 tools/release/registry.py npm rn packs
+  release:
+    needs: [plan, build]
+    if: needs.plan.outputs.live == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rn-tarballs
+          path: packs
+      - run: tools/release/github.sh rn
+        env:
+          GH_TOKEN: ${{ github.token }}

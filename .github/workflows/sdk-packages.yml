@@ -4,6 +4,7 @@ on:
   push:
     branches: ['sdk-release/**']
     paths: ['sdks/cpp/**', 'sdks/csharp/**', 'rust/**', 'sdks/tests/**']
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -69,7 +70,7 @@ jobs:
           path: wheels/*.whl
   nuget:
     needs: native
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -89,7 +90,8 @@ jobs:
           unzip -Z1 packages/*.nupkg | grep '^runtimes/osx-arm64/native/liblocal_intelligence_sdk.dylib$'
           dotnet new console -o consumer --no-restore
           cp sdks/tests/dotnet/Program.cs consumer/
-          dotnet add consumer package LocalIntelligence --version 0.1.0 --source "$PWD/packages"
+          version=$(python3 tools/release/versions.py sdk)
+          dotnet add consumer package LocalIntelligence --version "$version" --source "$PWD/packages"
           echo '{"op":"device"}' | dotnet run --no-restore --project consumer | grep cpuThreads
       - uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,54 @@
+import os
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import versions
+from plan import plan
+from registry import get, wait_for
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_skip_released_versions_and_separate_tags(self):
+        for train in ("rn", "sdk"):
+            self.assertEqual(plan(train, "0.3.0", ["0.3.0", "v0.3.0"], False), (False, False))
+            self.assertEqual(plan(train, "1.0.0", [], True), (True, False))
+        self.assertEqual(plan("rn", "0.3.0", ["v0.2.0"], False), (False, False))
+        self.assertEqual(plan("rn", "0.3.1", ["0.4.0", "v0.3.0"], False), (True, True))
+        self.assertEqual(plan("sdk", "0.1.1", ["v0.3.0", "0.1.0"], False), (True, True))
+
+    def test_bump_requires_all_manifests_to_agree(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for path in [*versions.LIBS, versions.LOCK, versions.NODE, versions.NUGET,
+                         versions.ANDROID, Path("rust/Cargo.lock"),
+                         *(Path("rust", crate, "Cargo.toml") for crate in versions.CRATES)]:
+                (folder / path.parent).mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, folder / path)
+            previous = Path.cwd()
+            try:
+                os.chdir(folder)
+                for train in ("rn", "sdk"):
+                    major, minor, patch_number = versions.semver(versions.check(train))
+                    new = f"{major}.{minor}.{patch_number + 1}"
+                    versions.bump(train, new)
+                    self.assertEqual(versions.check(train), new)
+                    with self.assertRaises(ValueError):
+                        versions.bump(train, new)
+                versions.NODE.write_text('{"version":"0.0.0"}')
+                with self.assertRaises(ValueError):
+                    versions.check("sdk")
+            finally:
+                os.chdir(previous)
+
+    def test_fail_closed_on_registry_errors(self):
+        url = "https://example.invalid"
+        with patch("urllib.request.urlopen", side_effect=HTTPError(url, 404, "", {}, None)):
+            self.assertIsNone(get(url))
+        with patch("urllib.request.urlopen", side_effect=HTTPError(url, 403, "", {}, None)):
+            with self.assertRaises(HTTPError):
+                get(url)
+        with self.assertRaises(RuntimeError):
+            wait_for(lambda: False, attempts=1)

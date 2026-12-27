@@ -1,0 +1,152 @@
+"""Public registry checks. Treat only a genuine 404 as an unpublished version."""
+import base64
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.error
+import urllib.request
+import zipfile
+from pathlib import Path
+
+from versions import CRATES, LIBS, check
+
+
+def get(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "LocalIntelligence-release (github.com/DeBrie/local-intelligence)"})
+    try:
+        with urllib.request.urlopen(request, timeout=90) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+
+
+def wait_for(check_public, attempts=40):
+    for attempt in range(attempts):
+        if check_public():
+            return
+        if attempt + 1 < attempts:
+            time.sleep(15)
+    raise RuntimeError("The published version did not appear on the public registry")
+
+
+def same(actual, expected, name):
+    if actual != expected:
+        raise ValueError(f"{name} does not match the verified release")
+
+
+def npm(train, directory, publish):
+    version = check(train)
+    names = ["sdk"] if train == "sdk" else ["core"] + [
+        p.parent.name for p in LIBS if p.parent.name != "core"]
+    packages = [directory / f"local-intelligence-{name}-{version}.tgz" for name in names]
+    same(set(directory.glob("*.tgz")), set(packages), "npm package set")
+    # Validate the entire set before publishing core.
+    for name, path in zip(names, packages):
+        with tarfile.open(path) as archive:
+            pkg = json.load(archive.extractfile("package/package.json"))
+            same((pkg["name"], pkg["version"]), ("@local-intelligence/" + name, version), path)
+            for key in ("main", "types", "module", "react-native"):
+                if key in pkg:
+                    archive.getmember("package/" + pkg[key].removeprefix("./"))
+            if name == "sdk":
+                for target in ("linux-arm64", "linux-x64", "darwin-arm64", "darwin-x64"):
+                    archive.getmember(f"package/dist/sdks/typescript/local_intelligence_sdk.{target}.node")
+    if not publish:
+        return
+    for name, path in zip(names, packages):
+        url = f"https://registry.npmjs.org/@local-intelligence%2f{name}"
+        integrity = "sha512-" + base64.b64encode(hashlib.sha512(path.read_bytes()).digest()).decode()
+
+        def visible():
+            metadata = json.loads(get(url) or b"{}")
+            entry = metadata.get("versions", {}).get(version)
+            if not entry:
+                return False
+            same(entry["dist"]["integrity"], integrity, name)
+            same(metadata["dist-tags"]["latest"], version, f"{name} latest")
+            return True
+
+        if not visible():
+            subprocess.run(["npm", "publish", str(path.resolve()), "--ignore-scripts", "--access",
+                            "public", "--provenance", "--registry=https://registry.npmjs.org/"], check=True)
+            wait_for(visible)
+        print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+
+
+def crates(version):
+    for folder in CRATES:
+        name = "local-intelligence" + ("" if folder == "runtime" else "-" + folder)
+        url = f"https://index.crates.io/lo/ca/{name}"
+
+        def visible():
+            versions = (get(url) or b"").splitlines()
+            data = next((v for v in map(json.loads, versions) if v["vers"] == version), None)
+            if not data:
+                return False
+            same(data["yanked"], False, name)
+            body = get(f"https://static.crates.io/crates/{name}/{name}-{version}.crate")
+            if body is None:
+                return False
+            same(hashlib.sha256(body).hexdigest(), data["cksum"], name)
+            with tarfile.open(fileobj=io.BytesIO(body), mode="r:gz") as package:
+                info = json.load(package.extractfile(f"{name}-{version}/.cargo_vcs_info.json"))
+                same(info["git"]["sha1"], os.environ["GITHUB_SHA"], name)
+            return True
+
+        if not visible():
+            subprocess.run(["cargo", "publish", "--locked", "--registry", "crates-io",
+                            "--manifest-path", "rust/Cargo.toml", "-p", name], check=True)
+            wait_for(visible)
+        print(f"Verified {name}@{version}", flush=True)
+
+
+def python_files(directory, version):
+    wheels = sorted(directory.glob(f"local_intelligence_sdk-{version}-*.whl"))
+    same(len(wheels), 2, "Python wheel count")
+    for marker in ("macosx", "manylinux"):
+        same(sum(marker in path.name for path in wheels), 1, marker)
+    return wheels
+
+
+def pypi(directory, version):
+    response = get(f"https://pypi.org/pypi/local-intelligence-sdk/{version}/json")
+    if not response:
+        return False
+    public = {file["filename"]: file for file in json.loads(response)["urls"]}
+    for file in python_files(directory, version):
+        if file.name not in public:
+            return False
+        same(public[file.name]["yanked"], False, file.name)
+        same(public[file.name]["digests"]["sha256"], hashlib.sha256(file.read_bytes()).hexdigest(), file.name)
+    return True
+
+
+def nuget(directory, version):
+    body = get(f"https://api.nuget.org/v3-flatcontainer/localintelligence/{version}/localintelligence.{version}.nupkg")
+    if not body:
+        return False
+    # NuGet adds a repository signature after validation.
+    with zipfile.ZipFile(directory / f"LocalIntelligence.{version}.nupkg") as expected, zipfile.ZipFile(io.BytesIO(body)) as actual:
+        same(set(actual.namelist()) - {".signature.p7s"}, set(expected.namelist()), "NuGet files")
+        for file in expected.namelist():
+            same(actual.read(file), expected.read(file), file)
+    return True
+
+
+if __name__ == "__main__":
+    action, train, directory = sys.argv[1:]
+    version = check(train)
+    if action in ("npm", "check-npm"):
+        npm(train, Path(directory), action == "npm")
+    elif action == "crates":
+        crates(version)
+    else:
+        verify = {"nuget": nuget, "pypi": pypi}[action]
+        wait_for(lambda: verify(Path(directory), version), attempts=80)
