@@ -17,10 +17,10 @@ jobs:
         runner: [ubuntu-22.04, ubuntu-24.04-arm, macos-15, macos-26-intel]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
       - name: Build and verify the native addon
         run: |
           cargo build --locked --release --manifest-path rust/sdk/Cargo.toml --features full,node
@@ -37,7 +37,7 @@ jobs:
           call('rag.index', {databasePath, id: 'check', text: 'The reset button is green.'});
           assert.match(call('rag.answer', {databasePath, question:'What color is the reset button?'}).answer, /green/);
           JS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: node-${{ matrix.runner }}
           path: local_intelligence_sdk.*.node
@@ -47,13 +47,13 @@ jobs:
     needs: addon
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
-      - uses: actions/download-artifact@v4
+          node-version: 24
+      - uses: actions/download-artifact@v8
         with:
           pattern: node-*
           merge-multiple: true
@@ -74,7 +74,7 @@ jobs:
           npm install --ignore-scripts "$GITHUB_WORKSPACE"/local-intelligence-sdk-*.tgz
           python3 "$GITHUB_WORKSPACE/sdks/tests/cli.py" ./node_modules/.bin/local-intelligence
           node -e "require('node:assert').ok(require('@local-intelligence/sdk').execute({op:'device'}).cpuThreads > 0)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdk-npm
           path: local-intelligence-sdk-*.tgz

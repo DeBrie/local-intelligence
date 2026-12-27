@@ -14,8 +14,8 @@ jobs:
   swift:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
@@ -62,7 +62,7 @@ jobs:
           PY
           swift package --package-path swift dump-package
           tar -czf swift-package.tar.gz -C swift Package.swift Sources Tests ONNX-LICENSE.txt PHONEME-NOTICES.txt PDF-FONT-NOTICES.txt LICENSE
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: swift
           path: |

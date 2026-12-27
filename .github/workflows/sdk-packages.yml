@@ -24,11 +24,11 @@ jobs:
             suffix: dylib
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
       - name: Test the Rust SDK
@@ -50,7 +50,7 @@ jobs:
           dotnet build sdks/tests/dotnet -c Release -p:NativeDir="$PWD/package/native"
           echo '{"op":"device"}' | dotnet sdks/tests/dotnet/bin/Release/net10.0/Smoke.dll | grep cpuThreads
           tar -czf "local-intelligence-cpp-$RID.tar.gz" -C package .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cpp-${{ matrix.rid }}
           path: local-intelligence-cpp-*.tar.gz
@@ -65,7 +65,7 @@ jobs:
           python -m twine check wheels/*.whl
           python sdks/tests/cli.py
           python -c 'import json,local_intelligence_sdk as sdk; assert json.loads(sdk.execute(json.dumps(dict(op="device"))))["cpuThreads"] > 0'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: python-${{ matrix.rid }}
           path: wheels/*.whl
@@ -73,11 +73,11 @@ jobs:
     needs: native
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: cpp-*
           merge-multiple: true
@@ -94,7 +94,7 @@ jobs:
           version=$(python3 tools/release/versions.py sdk)
           dotnet add consumer package LocalIntelligence --version "$version" --source "$PWD/packages"
           echo '{"op":"device"}' | dotnet run --no-restore --project consumer | grep cpuThreads
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nuget
           path: packages/*.nupkg
