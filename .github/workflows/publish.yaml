@@ -41,11 +41,13 @@ jobs:
           cargo build --locked --manifest-path rust/Cargo.toml -p local-intelligence-retrieval --example retrieve
           LI_RETRIEVE_BIN="$PWD/rust/target/debug/examples/retrieve" npx jest --runInBand --projects libs/*/jest.config.js
           mkdir packs
+          # Feature packages need core's generated TypeScript declarations.
+          npm run build --workspace @local-intelligence/core
           for package in libs/*/package.json; do
             (
               cd "$(dirname "$package")"
               cp ../../LICENSE .
-              npm run build
+              if [[ "$package" != libs/core/package.json ]]; then npm run build; fi
               npm pack --workspaces=false --pack-destination "$GITHUB_WORKSPACE/packs"
             )
           done
