@@ -252,3 +252,45 @@ it('routes without downloading a chat model and never calls a handler on abstent
     }),
   ).rejects.toThrow('encoder path');
 });
+
+it('routes GGUF adapters through the SDK without a download', async () => {
+  const params = {
+    modelPath: '/models/base.gguf',
+    adapterPath: '/models/style.gguf',
+    adapterScale: 0.4,
+  };
+  await generate('hello', params);
+  expect(executeLocal).toHaveBeenCalledWith(expect.objectContaining(params));
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
+  await expect(
+    generate('hello', { ...params, provider: 'platform' }),
+  ).rejects.toThrow('GGUF');
+});
+
+it('streams an image reply, flushes the final part and respects cancellation', async () => {
+  const { describeImage } = await import('../index');
+  const onDelta = jest.fn();
+  const options = {
+    modelPath: '/model.gguf',
+    projectorPath: '/mmproj.gguf',
+    onDelta,
+  };
+  jest.mocked(streamLocal).mockImplementationOnce(async (_, emit) => {
+    emit('Do');
+    return 'Dog.';
+  });
+  await expect(
+    describeImage('/frame.jpg', 'Which animal?', options),
+  ).resolves.toBe('Dog.');
+  expect(onDelta.mock.calls).toEqual([['Do'], ['g.']]);
+  const stop = new AbortController();
+  stop.abort();
+  await expect(
+    describeImage('/frame.jpg', 'Describe', {
+      ...options,
+      signal: stop.signal,
+    }),
+  ).rejects.toMatchObject({ code: 'CANCELLED' });
+  expect(streamLocal).toHaveBeenCalledTimes(1);
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
+});

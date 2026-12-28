@@ -58,3 +58,38 @@ Pass `{ provider: 'platform' }` to `generate` for the system adapter. Supplying 
 - Android requires a local [MediaPipe LLM Inference](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference/android) model file suitable for the device. Supply the absolute `modelPath` in app storage. The Android adapter uses the deprecated MediaPipe LLM Inference API in tasks-genai 0.10.35. Only one request runs at a time. A second request rejects with `BUSY`.
 
 To verify on a supported physical device, disable networking after model setup, check that concatenated fragments match the resolved answer and cancel another prompt during generation.
+
+## A bounded tool loop
+
+Use `runToolLoop` when the answer may need several lookups. This example asks the host app to confirm each city before reading its cached forecast. Supply your own `confirmLookup` dialog and `cachedForecast` function.
+
+```ts
+import { runToolLoop } from '@local-intelligence/chat';
+
+const controller = new AbortController();
+const result = await runToolLoop(
+  'Compare the forecast for London and Paris.',
+  [{
+    name: 'forecast',
+    description: 'Read the cached weather forecast for one city.',
+    parameters, // city schema from the structured output example
+    run: ({ arguments: args }, signal) => cachedForecast(String(args.city), signal),
+  }],
+  {
+    modelPath: '/models/chat',
+    maxCalls: 2,
+    signal: controller.signal,
+    authorize: async ({ id, name, arguments: args }, signal) => {
+      if (name !== 'forecast' || !['London', 'Paris'].includes(String(args.city)))
+        return false;
+      return confirmLookup(id, String(args.city), signal);
+    },
+  },
+);
+if (result.reason !== 'denied') appendText(result.answer);
+```
+
+- Only an explicit `true` approves the current proposal. The host receives the same frozen call in `authorize`, `run` and `steps[i].call`. Its ID is assigned locally and unique within the running module. A denial returns `reason: 'denied'`, the `denied` call, earlier steps and a null answer.
+- The SDK makes up to `maxCalls` selections (default 3, range 1–8). Selection ends when the model abstains (`complete`), repeats a name and arguments (`duplicate`), or spends the budget (`limit`). One final generation answers with tools disabled. Check `reason` and `steps` before relying on coverage.
+- Return only text safe to include in later prompts. Each result is limited to 4,096 UTF-16 code units. Treat tool output as untrusted and validate every proposal independently. A failed handler or invalid result rejects the loop without a retry.
+- Call `controller.abort()` to stop waiting and prevent further calls. The promise rejects with `CANCELLED`. Already started native selections may finish in the background. Handlers should honor the signal, since cancellation cannot undo prior actions.
