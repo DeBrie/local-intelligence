@@ -23,6 +23,15 @@ def _configure_runtime():
 
 
 _configure_runtime()
+from . import local_intelligence_sdk as _native  # noqa: E402
 from .local_intelligence_sdk import execute, models, stream  # noqa: E402
 
 __all__ = ["execute", "models", "stream"]
+
+if hasattr(_native, "PcmTranscriber"):
+    PcmTranscriber = _native.PcmTranscriber
+    __all__.append("PcmTranscriber")
+
+if hasattr(_native, "VoiceSession"):
+    VoiceSession = _native.VoiceSession
+    __all__.append("VoiceSession")
