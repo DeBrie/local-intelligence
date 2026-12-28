@@ -2,7 +2,11 @@
 
 These clients use the same [Rust runtime](../rust/sdk/src/lib.rs). Start with an installed package. The platform sections below also explain source builds from the repository root.
 
+See [Flutter and Dart](flutter/README.md) for native FFI and [the browser SDK](web/README.md) for offline search, chat, vision and speech. The [action parsers](ACTIONS.md), [local server](SERVER.md), [vision-language and image generation adapters](VISUAL.md) and [fleet manager](../tools/fleet/README.md) are optional source features.
+
 ## Install a package
+
+If your registry still serves an earlier version, use the [verified GitHub release downloads](RELEASE-DOWNLOADS.md).
 
 [Python](#python) · [Node.js](#typescript) · [React Native](../README.md#react-native-packages) · [Android](#android) · [iOS](#ios) · [C#](#c-net) · [Rust](#rust) · [C++](#c-cmake)
 
@@ -14,6 +18,8 @@ In SDK 0.2.1, the [model manager](MODELS.md) adds discovery, explicit installati
 
 ## What runs locally
 
+The table describes this checkout. Build the client and native library from the same source revision for `vision.embed`, `model.compatibility`, `chat.completion`, `document.fields`, `voice.turn`, encrypted storage and the backup, statistics and clearing operations. These additions are outside SDK 0.2.1 and React Native 0.4.0.
+
 See the [CDN model licence audit](models/CDN-LICENSES.md) for the exact checkpoints, commercial use and redistribution requirements. The installer includes the licence and notices with every CDN package.
 
 Use the [shared request reference](../rust/README.md#request-examples) for every client. The build scripts and Python wheel enable the Rust `full` feature. React Native exposes the same operations through `executeLocal` and `streamLocal` in core. Its platform-specific packages remain available separately.
@@ -21,15 +27,21 @@ Use the [shared request reference](../rust/README.md#request-examples) for every
 | Operation | Local model and result |
 | --- | --- |
 | `chat`, generated `rag.answer` | [SmolLM2](models/chat/README.md) with streaming and cancellation |
+| `chat.completion` | Portable multi-turn messages with token counts and stop reason. See [server compatibility](SERVER.md) |
+| `rag.backup`, `vector.backup`, `rag.stats`, `rag.clear` | [Encrypted snapshots, key rotation and lifecycle](../rust/retrieval/README.md#encrypted-indexes) |
+| `voice.turn` | [Transcription, chat and synthesis](models/audio/README.md) |
 | `pii`, `pii.redact` | [Detect spans or return only masked text and a count](DOCUMENTS.md#protect-a-text-string) |
 | `chat.structured`, `chat.tools` | [Constrained JSON, tool proposals and optional MiniLM routing](INFERENCE.md) |
-| `document.extract`, `document.ingest` | [Offline extraction, masking and page citations](DOCUMENTS.md) |
+| `document.extract`, `document.fields`, `document.ingest` | [Offline extraction, masking and page citations](DOCUMENTS.md) |
 | `rag.index`, `rag.retrieve`, `rag.answer` | Lexical retrieval or [hybrid search with MiniLM](../rust/retrieval/README.md#hybrid-search-with-the-sdk) |
 | `gguf.probe` | [Check GGUF placement and Metal fallback](../rust/mobile/README.md#metal-on-apple-devices) |
+| `vision.chat` | [Local photo questions](VISUAL.md#ask-about-an-image-with-the-native-sdk) in the optional `vlm` build |
+| `model.compatibility` | [Inspect backends and filter the catalog before installing](MODELS.md#check-compatibility-before-installing) |
 | `acceleration.providers`, `acceleration.probe`, `acceleration.benchmark` | [Discover providers and test a local ONNX graph](INFERENCE.md#select-an-onnx-provider) |
 | `embed` | [MiniLM](models/language/README.md) returns 384 normalized components |
 | `translate` | [Marian](models/language/README.md#translation) with a compatible language pair, tested with English to Spanish |
 | `ocr` | [PP-OCR](models/vision/README.md) returns text and line bounds for upright images |
+| `vision.embed` | [CLIP image and text search](VISUAL.md#search-images-by-text-or-another-image) returns 512 normalized components for a photo or a phrase |
 | `vision.classify`, `vision.detect` | [MobileNet and YOLOX](models/vision/README.md) return labels, scores and object bounds |
 | `speech` | [Kokoro INT8 or UINT8](models/audio/README.md) with four US English voices under Apache 2.0. MMS-TTS English is **non-commercial evaluation only (CC BY-NC 4.0)** |
 | `transcribe` | [English Wav2Vec2](models/audio/README.md) reads mono 16 or 24 kHz PCM16 WAV and returns text and word times |

@@ -30,3 +30,5 @@ PARITY=rust/target/debug/examples/parity node --test docs/site/*.test.mjs
 ```
 
 For browser checks, try all four suggestions, including Wi-Fi (no match). Browse away and follow the citation back. Edit a page, search for your new terms, restore the sample, and switch between each quickstart. Check keyboard navigation, narrow layouts and offline searches after loading.
+
+For an automated deployed check, install `playwright-core` locally and run `node docs/site/smoke.cjs` with Chrome available. Pass a preview URL as the first argument to test another build. The test switches the isolated browser context offline after loading, then checks all four queries, citations, edits and reset at two viewport widths.

@@ -4,7 +4,7 @@ Local Intelligence is a cross-platform SDK for running AI on phones, desktops an
 
 - **Text** — Stream chat responses, translate text, [detect and redact personal information (PII)](#pii-and-sentiment) and analyse sentiment.
 - **Images and audio** — Read text in images, classify photos, locate objects, transcribe speech and synthesise voices.
-- **Search and retrieval** — Generate embeddings, search vectors in SQLite and answer questions with citations from local documents.
+- **Search and retrieval** — [Find images by text or another photo](sdks/VISUAL.md#search-images-by-text-or-another-image), search vectors in SQLite and answer questions with citations from local documents.
 
 [Interactive demo and guides](https://debrie.github.io/local-intelligence/) · [Install](#install) · [Try it locally](#getting-started) · [Explore models](#models) · [See the Playground](#screenshots) · [Read the API reference](rust/README.md#request-examples)
 
@@ -14,7 +14,15 @@ Evaluate [retrieval and PII](benchmarks/accuracy/README.md) or [tool selection](
 
 <a id="choose-an-sdk"></a>
 
+## Additional capabilities in the source checkout
+
+Use [encrypted indexes](rust/retrieval/README.md#encrypted-indexes), [field-level citations](sdks/DOCUMENTS.md#extract-labeled-fields-with-citations), [device-aware model setup](sdks/MODELS.md#choose-a-chat-model-for-the-device) and [streaming transcription](sdks/models/audio/README.md#incremental-transcription). Build the [Flutter mobile archive](sdks/flutter/README.md) or [browser package](sdks/web/README.md) for local inference. Check the installed native backends with [doctor](sdks/MODELS.md#check-compatibility-before-installing).
+
+For optional services, see the [local OpenAI-compatible server](sdks/SERVER.md) and [self-hosted fleet manager](tools/fleet/README.md). See [vision and image generation](sdks/VISUAL.md) for native photo questions and Python image generation, and [LoRA](sdks/INFERENCE.md#apply-a-local-lora-adapter) for local adapters. See the [capability review](docs/capabilities.md) for measured results, platform limits and the RunAnywhere comparison.
+
 ## Install
+
+If your registry still serves an earlier version, use the [verified GitHub release downloads](sdks/RELEASE-DOWNLOADS.md).
 
 Choose your language and use **one** of the commands or setup options in its row. Follow the language link for platform requirements and a working example.
 
@@ -143,7 +151,7 @@ JS
 
 ### Available models
 
-Use `setup defaults` instead of `setup translate` to install all [seven default models](rust/sdk/src/defaults.json) (about 511 MB). The runtime selects an ONNX model by operation. Pass `modelPath` to choose a specific model instead. For embeddings, supply a separate [ONNX MiniLM directory](sdks/models/language/README.md).
+Use `setup defaults` instead of `setup translate` to install all [seven default models](rust/sdk/src/defaults.json) (about 511 MB). The runtime selects an ONNX model by operation. Pass `modelPath` to choose a specific model instead. For text embeddings, supply a separate [ONNX MiniLM directory](sdks/models/language/README.md).
 
 | Model | Use | Operation | Size | Source |
 | --- | --- | --- | --- | --- |
@@ -157,13 +165,16 @@ Use `setup defaults` instead of `setup translate` to install all [seven default 
 
 ### Additional models
 
+With a CLI built from this checkout, run `local-intelligence hf Xenova/all-MiniLM-L6-v2` to list files in a public Hugging Face repository. Add `onnx/model_quantized.onnx vocab.txt` to download the MiniLM embedding model. Pass the returned `modelPath` to `embed`. See [direct Hugging Face downloads](sdks/MODELS.md#download-from-hugging-face) for revision pinning and offline verification.
+
 The Playground’s [Model Management](#device-and-model-settings) screen lists CDN packages for the current platform, including PII, sentiment and the seven defaults. Android also offers MiniLM for semantic search. For other clients, see the [SDK model guide](sdks/README.md#what-runs-locally).
 
 | Model | Use | Format | Size | Source |
 | --- | --- | --- | --- | --- |
 | `bert-small-pii` | PII | ONNX | 114 MB | [Gravitee BERT Small](https://huggingface.co/gravitee-io/bert-small-pii-detection) |
 | `distilbert-sst2` | sentiment | ONNX | 268 MB | [DistilBERT SST-2](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english) |
-| `minilm-onnx` | cross-platform embeddings | ONNX | 23.2 MB | [MiniLM ONNX](sdks/models/language/README.md) |
+| `clip-vit-base-patch32-int8` | image and text search (source build) | ONNX | 155.8 MB | [CLIP ViT-B/32](sdks/VISUAL.md#search-images-by-text-or-another-image) |
+| `minilm-onnx` | cross-platform text embeddings | ONNX | 23.2 MB | [MiniLM ONNX](sdks/models/language/README.md) |
 | `minilm-l6-v2` | Android semantic search | TFLite | 45 MB | [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) |
 | `kokoro-82m-v1-uint8` | speech synthesis | ONNX | 179.6 MB | [Kokoro alternative](sdks/models/audio/README.md) |
 
@@ -193,6 +204,8 @@ Choose either demo under **Language**. Opening it checks local storage. The firs
 ### Chat and images
 
 In **Chat**, tap **Generate reply** to watch the answer appear and **Stop** to interrupt it. Try **Vision** to locate the dog in a photo or **OCR** to read the lines on a train ticket.
+
+In [**Image Search**](apps/playground/SAMPLES.md#image-search), try “a pet with fur” on six sample photos or choose up to 24 of your own. Tap a photo to search for similar images. CLIP downloads 156 MB on first use and runs locally.
 
 | [Chat](libs/chat/README.md) | [Vision](libs/vision/README.md) | [OCR](libs/ocr/README.md) |
 | :---: | :---: | :---: |
@@ -256,7 +269,7 @@ npx nx run @local-intelligence/playground:run-ios
 
 Choose a [demo](#screenshots) on the home screen. For a first run without a model download, try **Vector Store**, **RAG** or **Speech** with an installed voice. Other demos may need network access to download a model before they can run offline.
 
-The web build shows previews of chat, vision, OCR, translation, speech, transcription, vector search and RAG. Use the [mobile app](apps/playground/src) to run those demos on device.
+The web build shows previews of chat, vision, image search, OCR, translation, speech, transcription, vector search and RAG. Use the [mobile app](apps/playground/src) to run those demos on device.
 
 <a id="packages"></a>
 
@@ -320,7 +333,7 @@ Call `await translateToSpanish('Open the door')` from an async handler. For othe
 | [`@local-intelligence/chat`](libs/chat/README.md) | Streaming SmolLM2 with cancellation |
 | [`@local-intelligence/transcription`](libs/transcription/README.md) | English Wav2Vec2 transcription with word timestamps |
 | [`@local-intelligence/ocr`](libs/ocr/README.md) | PP-OCRv4 text and line bounds from images or rasterized pages |
-| [`@local-intelligence/vision`](libs/vision/README.md) | MobileNet classification and YOLOX object detection |
+| [`@local-intelligence/vision`](libs/vision/README.md) | CLIP image embeddings in source builds, MobileNet classification and YOLOX object detection |
 | [`@local-intelligence/translation`](libs/translation/README.md) | English to Spanish with OPUS-MT, platform packs for other pairs |
 | [`@local-intelligence/vector-store`](libs/vector-store/README.md) | Persistent cosine search over precomputed vectors with optional sqlite-vec acceleration |
 | [`@local-intelligence/rag`](libs/rag/README.md) | Local passage retrieval with sources and an optional streaming generator |
