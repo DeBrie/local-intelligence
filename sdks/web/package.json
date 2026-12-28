@@ -1,0 +1,33 @@
+{
+  "name": "@local-intelligence/web",
+  "type": "module",
+  "version": "0.2.0",
+  "description": "Local browser chat, retrieval, vision and voice inference",
+  "license": "MIT",
+  "exports": {
+    "types": "./index.d.ts",
+    "default": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "runtime.mjs",
+    "wordpiece.mjs",
+    "chat.mjs",
+    "voice.mjs",
+    "vision.mjs",
+    "index.d.ts"
+  ],
+  "peerDependencies": {
+    "onnxruntime-web": "^1.23.2"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1",
+    "onnxruntime-web": "1.23.2"
+  },
+  "scripts": {
+    "test": "node --test web.test.mjs",
+    "test:browser": "node browser.test.cjs",
+    "test:package": "node verify-package.cjs"
+  },
+  "types": "./index.d.ts"
+}
