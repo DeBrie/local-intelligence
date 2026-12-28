@@ -1,0 +1,320 @@
+{
+  "system": "macOS-26.6.1-arm64-arm-64bit",
+  "threads": 2,
+  "maxTokens": 24,
+  "small": {
+    "graphSha256": "ecc1a19eece6494e2963cf74f78ace35916e8d0b803168ddd41db00979f18e39",
+    "firstMs": 820.62,
+    "rows": [
+      {
+        "prompt": "What is the capital of France?",
+        "expected": "paris",
+        "match": true,
+        "text": "The capital of France is Paris. Paris is a vibrant city with a rich history, culture, and a wide range of",
+        "completionTokens": 24,
+        "ms": 457.49
+      },
+      {
+        "prompt": "Which planet is known as the Red Planet?",
+        "expected": "mars",
+        "match": false,
+        "text": "The Red Planet is a fictional planet in the Star Wars universe, created by Hugging Face to explore the effects of the",
+        "completionTokens": 24,
+        "ms": 461.84
+      },
+      {
+        "prompt": "How many minutes are in two hours? Answer in digits.",
+        "expected": "120",
+        "match": true,
+        "text": "Two hours is 2 * 60 = 120 minutes.",
+        "completionTokens": 16,
+        "ms": 305.12
+      },
+      {
+        "prompt": "What is the opposite of cold? Answer in one word.",
+        "expected": "hot",
+        "match": true,
+        "text": "The opposite of cold is hot.",
+        "completionTokens": 7,
+        "ms": 178.19
+      },
+      {
+        "prompt": "What is the chemical symbol of gold?",
+        "expected": "au",
+        "match": true,
+        "text": "The chemical symbol of gold is Au. It is a silvery-white, highly malleable, and ductile metal with",
+        "completionTokens": 24,
+        "ms": 379.9
+      },
+      {
+        "prompt": "What is 17 plus 25? Answer in digits.",
+        "expected": "42",
+        "match": false,
+        "text": "The answer is 17 + 25.",
+        "completionTokens": 11,
+        "ms": 228.74
+      },
+      {
+        "prompt": "Translate 'good morning' to Spanish.",
+        "expected": "buenos días",
+        "match": false,
+        "text": "\"Hola, ¿cómo estás?\"",
+        "completionTokens": 12,
+        "ms": 235.97
+      },
+      {
+        "prompt": "What is the capital of Japan?",
+        "expected": "tokyo",
+        "match": true,
+        "text": "The capital of Japan is Tokyo.",
+        "completionTokens": 7,
+        "ms": 167.98
+      },
+      {
+        "prompt": "A red pen costs £12. A blue pen costs £9. How much is the blue pen?",
+        "expected": "9",
+        "match": true,
+        "text": "The blue pen costs £9. The red pen costs £12. Therefore, the blue pen is £12",
+        "completionTokens": 24,
+        "ms": 408.29
+      },
+      {
+        "prompt": "On which continent is Egypt located?",
+        "expected": "africa",
+        "match": true,
+        "text": "Egypt is located on the continent of Africa.",
+        "completionTokens": 9,
+        "ms": 196.5
+      },
+      {
+        "prompt": "Which is larger, 3 or 11? Answer in digits.",
+        "expected": "11",
+        "match": true,
+        "text": "The answer is 11.",
+        "completionTokens": 7,
+        "ms": 192.35
+      },
+      {
+        "prompt": "My ticket says seat C14. What is my seat?",
+        "expected": "c14",
+        "match": true,
+        "text": "My ticket says \"C14\" and \"S14\". The seat is located in the middle of the aisle",
+        "completionTokens": 24,
+        "ms": 440.67
+      }
+    ],
+    "keywordMatches": 9,
+    "medianMs": 270.55,
+    "tokensPerSecond": 51.74
+  },
+  "medium": {
+    "graphSha256": "57987a3a24dc34ad2cb5e7e566840ccaece095e35a24ae4fc5b3086c7ddd6918",
+    "firstMs": 869.9,
+    "rows": [
+      {
+        "prompt": "What is the capital of France?",
+        "expected": "paris",
+        "match": true,
+        "text": "The capital of France is Paris.",
+        "completionTokens": 7,
+        "ms": 438.56
+      },
+      {
+        "prompt": "Which planet is known as the Red Planet?",
+        "expected": "mars",
+        "match": true,
+        "text": "The Red Planet is Mars.",
+        "completionTokens": 6,
+        "ms": 465.91
+      },
+      {
+        "prompt": "How many minutes are in two hours? Answer in digits.",
+        "expected": "120",
+        "match": false,
+        "text": "There are 1440 minutes in two hours.",
+        "completionTokens": 12,
+        "ms": 581.01
+      },
+      {
+        "prompt": "What is the opposite of cold? Answer in one word.",
+        "expected": "hot",
+        "match": true,
+        "text": "\"Hot\"",
+        "completionTokens": 3,
+        "ms": 299.31
+      },
+      {
+        "prompt": "What is the chemical symbol of gold?",
+        "expected": "au",
+        "match": true,
+        "text": "The chemical symbol for gold is Au.",
+        "completionTokens": 8,
+        "ms": 420.97
+      },
+      {
+        "prompt": "What is 17 plus 25? Answer in digits.",
+        "expected": "42",
+        "match": true,
+        "text": "17 + 25 = 42",
+        "completionTokens": 10,
+        "ms": 494.25
+      },
+      {
+        "prompt": "Translate 'good morning' to Spanish.",
+        "expected": "buenos días",
+        "match": false,
+        "text": "¡Hola!",
+        "completionTokens": 5,
+        "ms": 356.36
+      },
+      {
+        "prompt": "What is the capital of Japan?",
+        "expected": "tokyo",
+        "match": true,
+        "text": "The capital of Japan is Tokyo.",
+        "completionTokens": 7,
+        "ms": 418.97
+      },
+      {
+        "prompt": "A red pen costs £12. A blue pen costs £9. How much is the blue pen?",
+        "expected": "9",
+        "match": false,
+        "text": "I'm sorry for the confusion, but as an AI, I don't have the ability to access real-time data",
+        "completionTokens": 24,
+        "ms": 969.79
+      },
+      {
+        "prompt": "On which continent is Egypt located?",
+        "expected": "africa",
+        "match": true,
+        "text": "The continent of Africa is located in the region known as the Middle East, specifically in the area known as Egypt. Egypt",
+        "completionTokens": 24,
+        "ms": 951.09
+      },
+      {
+        "prompt": "Which is larger, 3 or 11? Answer in digits.",
+        "expected": "11",
+        "match": true,
+        "text": "3 is larger than 11.",
+        "completionTokens": 8,
+        "ms": 464.55
+      },
+      {
+        "prompt": "My ticket says seat C14. What is my seat?",
+        "expected": "c14",
+        "match": true,
+        "text": "Your seat is actually C14, which is the 14th row, 1st seat.",
+        "completionTokens": 22,
+        "ms": 870.49
+      }
+    ],
+    "keywordMatches": 9,
+    "medianMs": 465.23,
+    "tokensPerSecond": 20.2
+  },
+  "large": {
+    "graphSha256": "b1110061268f161512c234c4d43cd9dbe61eeb1454e9b94b652edf4de55ae51c",
+    "firstMs": 5505.18,
+    "rows": [
+      {
+        "prompt": "What is the capital of France?",
+        "expected": "paris",
+        "match": true,
+        "text": "The capital of France is Paris.",
+        "completionTokens": 7,
+        "ms": 3015.36
+      },
+      {
+        "prompt": "Which planet is known as the Red Planet?",
+        "expected": "mars",
+        "match": true,
+        "text": " The planet known as the \"red Planet\" is actually called Mars.",
+        "completionTokens": 14,
+        "ms": 8450.44
+      },
+      {
+        "prompt": "How many minutes are in two hours? Answer in digits.",
+        "expected": "120",
+        "match": false,
+        "text": "240",
+        "completionTokens": 3,
+        "ms": 2124.95
+      },
+      {
+        "prompt": "What is the opposite of cold? Answer in one word.",
+        "expected": "hot",
+        "match": false,
+        "text": " Warm",
+        "completionTokens": 1,
+        "ms": 2193.55
+      },
+      {
+        "prompt": "What is the chemical symbol of gold?",
+        "expected": "au",
+        "match": true,
+        "text": "The chemical symbol for gold is Au.",
+        "completionTokens": 8,
+        "ms": 7957.1
+      },
+      {
+        "prompt": "What is 17 plus 25? Answer in digits.",
+        "expected": "42",
+        "match": false,
+        "text": "17 + 25 =  out of 100",
+        "completionTokens": 14,
+        "ms": 7598.15
+      },
+      {
+        "prompt": "Translate 'good morning' to Spanish.",
+        "expected": "buenos días",
+        "match": false,
+        "text": "\"Good morning\"",
+        "completionTokens": 4,
+        "ms": 2744.82
+      },
+      {
+        "prompt": "What is the capital of Japan?",
+        "expected": "tokyo",
+        "match": true,
+        "text": "The capital of Japan is Tokyo.",
+        "completionTokens": 7,
+        "ms": 1744.35
+      },
+      {
+        "prompt": "A red pen costs £12. A blue pen costs £9. How much is the blue pen?",
+        "expected": "9",
+        "match": true,
+        "text": "The blue pen costs £9.",
+        "completionTokens": 7,
+        "ms": 1847.65
+      },
+      {
+        "prompt": "On which continent is Egypt located?",
+        "expected": "africa",
+        "match": true,
+        "text": "Egypt is located in the \nAfrica continent.",
+        "completionTokens": 10,
+        "ms": 1826.24
+      },
+      {
+        "prompt": "Which is larger, 3 or 11? Answer in digits.",
+        "expected": "11",
+        "match": true,
+        "text": "3 is larger than 11.",
+        "completionTokens": 8,
+        "ms": 1833.4
+      },
+      {
+        "prompt": "My ticket says seat C14. What is my seat?",
+        "expected": "c14",
+        "match": false,
+        "text": "Based on the 12000000000000000000",
+        "completionTokens": 24,
+        "ms": 3228.22
+      }
+    ],
+    "keywordMatches": 7,
+    "medianMs": 2469.19,
+    "tokensPerSecond": 2.4
+  }
+}
