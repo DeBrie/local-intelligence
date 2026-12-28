@@ -47,3 +47,23 @@ it('passes the contract preset and literal protection terms to the shared SDK', 
     text,
   });
 });
+
+it('forwards business retention only when explicitly requested', async () => {
+  const text = 'Delivery window: 08:30. Badge: X-411';
+  const options = {
+    modelRoot: '/models',
+    piiProtection: 'business',
+    redactFields: ['Badge'],
+  } as const;
+  const masked = {
+    redactedText: 'Delivery window: 08:30. Badge: [REDACTED]',
+    redactions: 1,
+  };
+  jest.mocked(executeLocal).mockResolvedValueOnce(masked);
+  await expect(redactLocal(text, options)).resolves.toEqual(masked);
+  expect(executeLocal).toHaveBeenLastCalledWith({
+    ...options,
+    op: 'pii.redact',
+    text,
+  });
+});

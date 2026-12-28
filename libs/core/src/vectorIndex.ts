@@ -1,7 +1,8 @@
+import type { DatabasePath } from './sdkTypes';
 import { executeRetrieval } from './LocalIntelligenceCore';
 
 export interface VectorIndexOptions {
-  databasePath: string;
+  databasePath: DatabasePath;
   tableName?: string;
   embeddingDimensions: number;
   modelId: string;
@@ -44,7 +45,7 @@ export abstract class RetrievalIndex {
   protected constructor(
     private readonly openRequest:
       | ({ op: 'vector.open' } & VectorIndexOptions)
-      | { op: 'rag.open'; databasePath: string; tableName?: string },
+      | { op: 'rag.open'; databasePath: DatabasePath; tableName?: string },
   ) {
     const { tableName } = openRequest;
     if (tableName != null && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(tableName))

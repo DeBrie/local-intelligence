@@ -55,6 +55,9 @@ export * from './vectorIndex';
 export type {
   Acceleration,
   OnnxProvider,
+  OnnxOptions,
+  DatabasePath,
+  EncryptedDatabase,
   GgufAcceleration,
   ProviderBenchmark,
   HybridSearch,

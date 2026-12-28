@@ -5,6 +5,23 @@ import { execute, models, stream, type Request } from '../typescript';
 assert.ok(execute({ op: 'device' }).cpuThreads > 0);
 assert.ok(models('list').some((entry) => entry.operation === 'chat'));
 function checkRequestTypes() {
+  const hub = {
+    op: 'model.huggingface',
+    repoId: 'Xenova/all-MiniLM-L6-v2',
+    files: ['onnx/model_quantized.onnx', 'vocab.txt'],
+  } as const;
+  const plan = execute({ ...hub, mode: 'plan' });
+  const pkg = execute({
+    ...hub,
+    mode: 'download',
+    revision: plan.revision,
+    modelRoot: '/models',
+    maxDownloadBytes: plan.sizeBytes,
+  });
+  if (pkg.verified)
+    execute({ op: 'embed', modelPath: pkg.modelPath, text: 'Hi' });
+  // @ts-expect-error offline verification needs a pinned commit
+  execute({ ...hub, mode: 'verify', modelRoot: '/models' });
   // @ts-expect-error a tokenizer always needs a vocabulary
   execute({ op: 'tokenize', text: 'Hello' });
   // @ts-expect-error a device request does not return tokens
@@ -15,6 +32,14 @@ function checkRequestTypes() {
     modelPath: '/models/minilm/model_quantized.onnx',
     scratchPath: '/cache',
   });
+  const imageModel = { op: 'vision.embed', modelRoot: '/models' } as const;
+  const image: number[] = execute({ ...imageModel, imagePath: '/dog.jpg' });
+  const phrase: number[] = execute({ ...imageModel, text: 'a dog' });
+  assert.equal(image.length, phrase.length);
+  // @ts-expect-error a CLIP request needs exactly one input
+  execute(imageModel);
+  // @ts-expect-error an image and a query are separate requests
+  execute({ ...imageModel, imagePath: '/dog.jpg', text: 'a dog' });
   const embedding = { modelPath: '/models/minilm' };
   const query = {
     ...embedding,
@@ -64,20 +89,52 @@ function checkRequestTypes() {
     pdfOcr: 'always',
     redactPII: true,
     redactTerms: ['Alex'],
+    redactFields: ['Case ID'],
     piiProtection: 'enhanced',
   });
   // @ts-expect-error a masking policy cannot be silently disabled
   execute({ ...file, redactPII: false, redactTerms: ['Alex'] });
+  // @ts-expect-error field redaction requires enabled masking
+  execute({ ...file, redactPII: false, redactFields: ['Case ID'] });
   // @ts-expect-error protection cannot be requested when masking is disabled
   execute({ ...file, redactPII: false, piiProtection: 'enhanced' });
+  const fields = { op: 'document.fields', fields: ['Total'] } as const;
+  const source = { reviewedPages: ['Total: £25'] };
+  const amount = execute({ ...fields, ...source }).fields[0];
+  if (amount.status === 'found') {
+    amount.value.toUpperCase();
+    void amount.citations[0].page;
+  }
+  // @ts-expect-error approved pages cannot be combined with a raw file
+  execute({ ...file, ...fields, ...source, redactPII: false });
   const personal = {
     text: 'test',
+    redactFields: ['Reference'],
     modelRoot: '/models',
     piiProtection: 'enhanced',
   } as const;
   void execute({ ...personal, op: 'pii' })[0]?.source;
   void execute({ ...personal, op: 'pii.redact' }).redactedText;
   const modelPath = '/models/weights.gguf';
+  const raw = {
+    op: 'chat.completion',
+    modelRoot: '/models',
+    prompt: 'The capital of France is',
+  } as const;
+  void stream(raw, () => true).text;
+  // @ts-expect-error a completion accepts one raw prompt or a conversation
+  execute({ ...raw, messages: [] });
+  const clip = { audioPath: '/local/input.wav', modelRoot: '/models' };
+  void stream({ op: 'transcribe', ...clip, windowSeconds: 2 }, () => true)
+    .segments;
+  const turn = {
+    op: 'voice.turn',
+    ...clip,
+    outputPath: '/local/reply.wav',
+  } as const;
+  void stream(turn, () => true).reply;
+  // @ts-expect-error a turn has a single source
+  execute({ ...turn, transcript: 'Hello' });
   void execute({ op: 'gguf.probe', modelPath, ggufAcceleration: 'auto' })
     .offloadedLayers;
   void execute({ op: 'gguf.probe', modelPath, ggufAcceleration: 'vulkan' })
@@ -90,7 +147,9 @@ void checkRequestTypes;
 for (const line of readFileSync(0, 'utf8').trim().split('\n')) {
   const request: Request = JSON.parse(line);
   if (
-    (request.op === 'chat' || request.op === 'rag.answer') &&
+    (request.op === 'chat' ||
+      request.op === 'chat.completion' ||
+      request.op === 'rag.answer') &&
     (request.modelPath || request.modelRoot)
   ) {
     const path = request.modelPath;
@@ -108,7 +167,14 @@ for (const line of readFileSync(0, 'utf8').trim().split('\n')) {
       return true;
     });
     assert.ok(text.length > 0);
-    assert.equal(typeof result === 'string' ? result : result.answer, text);
+    assert.equal(
+      typeof result === 'string'
+        ? result
+        : 'text' in result
+          ? result.text
+          : result.answer,
+      text,
+    );
     assert.throws(() => stream(generation, () => false), /cancelled/);
     console.log(JSON.stringify(result));
   } else {

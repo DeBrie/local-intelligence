@@ -26,8 +26,13 @@ Pod::Spec.new do |s|
   ).any? { |file| File.mtime(file) > File.mtime(manifest) }
   mode = File.join(__dir__, 'dist/mobile/ios/gguf-mode')
   built_gguf = File.file?(mode) ? File.read(mode).strip : '0'
-  changed_gguf = checkout && built_gguf != ENV.fetch('LI_MOBILE_GGUF', '0')
-  if missing || stale || changed_gguf
+  vlm_mode = File.join(__dir__, 'dist/mobile/ios/vlm-mode')
+  built_vlm = File.file?(vlm_mode) ? File.read(vlm_mode).strip : '0'
+  vlm = ENV.fetch('LI_MOBILE_VLM', '0')
+  gguf = ENV.fetch('LI_MOBILE_GGUF', '0')
+  gguf = '1' if vlm == '1' && gguf == '0'
+  changed_mode = checkout && (built_gguf != gguf || built_vlm != vlm)
+  if missing || stale || changed_mode
     unless checkout && system('bash', build, 'ios')
       raise 'Missing Local Intelligence Rust artifacts. Run rust/mobile/build.sh ios in the source checkout or reinstall @local-intelligence/core.'
     end

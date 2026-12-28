@@ -25,8 +25,8 @@ export interface Sentiment {
   truncated: boolean;
 }
 
-/** Contract preserves explicitly labeled business dates for local review. */
-export type PiiProtection = 'standard' | 'enhanced' | 'contract';
+/** Contract keeps agreement dates. Business also keeps selected schedules and currency terms. */
+export type PiiProtection = 'standard' | 'enhanced' | 'contract' | 'business';
 
 export interface Entity {
   /** Present for rule-augmented scans. Rule confidence is not a probability. */
@@ -37,8 +37,17 @@ export interface Entity {
   confidence: number;
 }
 
+/** Key material belongs in platform secure storage. Do not log requests. */
+export interface EncryptedDatabase {
+  encryptedPath: string;
+  /** 32 cryptographically random bytes encoded as 64 hexadecimal digits. */
+  keyHex: string;
+}
+
+export type DatabasePath = string | EncryptedDatabase;
+
 export interface Database {
-  databasePath: string;
+  databasePath: DatabasePath;
   tableName?: string;
 }
 
@@ -93,7 +102,13 @@ export type Answer = {
   | { status: 'no_match'; answer: null; sources: [] }
 );
 
-export type OnnxProvider = 'cpu' | 'coreml' | 'nnapi' | 'cuda' | 'directml';
+export type OnnxProvider =
+  | 'cpu'
+  | 'coreml'
+  | 'nnapi'
+  | 'cuda'
+  | 'directml'
+  | 'qnn';
 export type Acceleration = 'auto' | OnnxProvider;
 export type GgufAcceleration = 'cpu' | 'auto' | 'metal' | 'vulkan';
 export type ProviderBenchmark = {
@@ -174,7 +189,7 @@ export interface ToolRouting {
 }
 export type ToolCall = { name: string; arguments: Record<string, unknown> };
 
-type OnnxOptions = {
+export type OnnxOptions = {
   /** CPU by default. Auto tries supported providers, then CPU on session startup failure. */
   acceleration?: Acceleration;
   /** ONNX Runtime intra-op thread count (1–256). Automatic by default on mobile. */
@@ -199,23 +214,57 @@ export type ModelLocation =
   | { modelRoot: string; modelPath?: never };
 type Generate = OnnxOptions & ModelLocation & { maxTokens?: number };
 
-type ChatGeneration = Generate & {
-  chatTemplate?: ChatTemplate;
-  ggufAcceleration?: GgufAcceleration;
+type AdapterOptions = {
+  adapterPath?: string;
+  adapterScale?: number;
 };
+type ChatGeneration = Generate &
+  AdapterOptions & {
+    chatTemplate?: ChatTemplate;
+    ggufAcceleration?: GgufAcceleration;
+  };
 type DocumentFile = { filePath: string; pdfOcr?: 'auto' | 'always' } & (
   | {
       redactPII: true;
       piiProtection?: PiiProtection;
       modelRoot: string;
       redactTerms?: readonly string[];
+      redactFields?: readonly string[];
     }
   | {
       redactPII: false;
       piiProtection?: never;
       modelRoot?: string;
       redactTerms?: never;
+      redactFields?: never;
     }
+);
+type DocumentSource =
+  | (DocumentFile & { reviewedPages?: never })
+  | {
+      reviewedPages: readonly string[];
+      filePath?: never;
+      redactPII?: never;
+      piiProtection?: never;
+      redactTerms?: never;
+      redactFields?: never;
+      pdfOcr?: never;
+      modelRoot?: never;
+    };
+export type FieldCitation = {
+  page: number;
+  quote: string;
+  startIndex: number;
+  endIndex: number;
+};
+export type DocumentField = { label: string } & (
+  | { status: 'found'; value: string; citations: [FieldCitation] }
+  | {
+      status: 'ambiguous';
+      value: null;
+      citations: [FieldCitation, FieldCitation];
+    }
+  | { status: 'missing' | 'redacted'; value: null; citations: [] }
 );
 export type Bounds = { x: number; y: number; width: number; height: number };
 export type ImageLabel = { label: string; confidence: number };
@@ -260,6 +309,35 @@ export interface ManagedModel {
 
 export type Request =
   | { op: 'model.list' }
+  | ({
+      op: 'model.huggingface';
+      repoId: string;
+      maxDownloadBytes?: number;
+    } & (
+      | { mode: 'plan'; revision?: string; files?: readonly string[] }
+      | {
+          mode: 'download';
+          revision?: string;
+          modelRoot: string;
+          files: readonly string[];
+        }
+      | {
+          mode: 'verify';
+          revision: string;
+          modelRoot: string;
+          files: readonly string[];
+        }
+    ))
+  | { op: 'model.compatibility'; modelId?: string; maxDownloadBytes?: number }
+  | ({
+      op: 'vision.chat';
+      modelPath: string;
+      projectorPath: string;
+      imagePath: string;
+      prompt: string;
+      maxTokens?: number;
+      ggufAcceleration?: GgufAcceleration;
+    } & AdapterOptions)
   | { op: 'model.prepare'; profile: string; mode: 'plan' }
   | {
       op: 'model.prepare';
@@ -279,6 +357,12 @@ export type Request =
       source: string;
       target: string;
     } & Generate)
+  | ({ op: 'vision.embed' } & ModelLocation &
+      OnnxOptions &
+      (
+        | { imagePath: string; text?: never }
+        | { text: string; imagePath?: never }
+      ))
   | ({ op: 'vision.classify' | 'vision.detect'; limit?: number } & ImageInput)
   | ({ op: 'ocr' } & ImageInput)
   | ({
@@ -288,7 +372,24 @@ export type Request =
       /** Kokoro only. MMS-TTS English weights are for non-commercial evaluation. */
       voice?: KokoroVoice;
     } & AudioInput)
-  | ({ op: 'transcribe'; audioPath: string } & AudioInput)
+  | ({
+      op: 'transcribe';
+      audioPath: string;
+      windowSeconds?: number;
+    } & AudioInput)
+  | ({
+      op: 'voice.turn';
+      modelRoot: string;
+      modelPath?: never;
+      outputPath: string;
+      voice?: KokoroVoice;
+      maxTokens?: number;
+      language?: string;
+    } & OnnxOptions &
+      (
+        | { audioPath: string; windowSeconds?: number; transcript?: never }
+        | { transcript: string; audioPath?: never; windowSeconds?: never }
+      ))
   | { op: 'device' | 'unload' }
   | { op: 'tokenize'; vocabPath: string; text: string; maxLength?: number }
   | ({ op: 'sentiment' } & Inference)
@@ -296,8 +397,20 @@ export type Request =
       op: 'pii' | 'pii.redact';
       piiProtection?: PiiProtection;
       redactTerms?: readonly string[];
+      redactFields?: readonly string[];
     } & Inference)
   | ({ op: 'chat'; prompt: string } & ChatGeneration)
+  | ({ op: 'chat.completion' } & Generate &
+      (
+        | { prompt: string; messages?: never }
+        | {
+            prompt?: never;
+            messages: readonly {
+              role: 'system' | 'developer' | 'user' | 'assistant';
+              content: string;
+            }[];
+          }
+      ))
   | ({
       op: 'chat.structured';
       prompt: string;
@@ -325,6 +438,8 @@ export type Request =
   | { op: 'acceleration.providers' }
   | ({ op: 'acceleration.probe'; modelPath: string } & OnnxOptions)
   | ({ op: 'document.extract' } & DocumentFile & OnnxOptions)
+  | ({ op: 'document.fields'; fields: readonly string[] } & DocumentSource &
+      OnnxOptions)
   | ({
       op: 'document.ingest';
       id: string;
@@ -332,18 +447,7 @@ export type Request =
       hybrid?: HybridIndex;
     } & Database &
       OnnxOptions &
-      (
-        | (DocumentFile & { reviewedPages?: never })
-        | {
-            reviewedPages: string[];
-            filePath?: never;
-            redactPII?: never;
-            piiProtection?: never;
-            redactTerms?: never;
-            pdfOcr?: never;
-            modelRoot?: never;
-          }
-      ))
+      DocumentSource)
   | ({
       op: 'vector.upsert';
       entries: Entry[];
@@ -367,6 +471,12 @@ export type Request =
       hybrid?: HybridIndex;
     } & Database &
       OnnxOptions)
+  | {
+      op: 'rag.backup' | 'vector.backup';
+      databasePath: DatabasePath;
+      destination: EncryptedDatabase;
+    }
+  | ({ op: 'rag.stats' | 'rag.clear' } & Database)
   | ({ op: 'rag.remove'; id: string } & Database)
   | ({ op: 'rag.retrieve' } & Question)
   | ({ op: 'rag.answer'; answerMode?: 'strict' } & Question &
@@ -375,15 +485,57 @@ export type Request =
 export interface Responses
   extends Record<`model.${ModelAction}`, ManagedModel> {
   'model.list': ModelInfoEntry[];
+  'model.huggingface': {
+    repoId: string;
+    revision: string;
+    sizeBytes: number;
+    files: {
+      file: string;
+      localName: string;
+      sizeBytes: number;
+      digest: string;
+    }[];
+  } & (
+    | { verified: false }
+    | { verified: true; path: string; modelPath: string }
+  );
+  'vision.chat': string;
+  'model.compatibility': {
+    device: Device;
+    memoryMiB: number | null;
+    recommendedChat: string | null;
+    backends: {
+      onnx: string[];
+      gguf: string[];
+      visionChat: boolean;
+      lora: boolean;
+    };
+    models: (ModelInfoEntry & {
+      compatible: boolean;
+      reason:
+        | 'android-tflite-only'
+        | 'engine-not-built'
+        | 'runtime-unavailable'
+        | 'download-budget'
+        | null;
+    })[];
+  };
   'model.prepare': ModelInfoEntry[] | ManagedModel[];
   'model.verifyCache': boolean;
   embed: number[];
   translate: string;
+  /** Unit-length 512-dimensional CLIP vector for an image or text query. */
+  'vision.embed': number[];
   'vision.classify': ImageLabel[];
   'vision.detect': DetectedObject[];
   ocr: { text: string; lines: TextLine[] };
   speech: { outputPath: string; sampleRate: number; duration: number };
   transcribe: { text: string; segments: TranscriptSegment[] };
+  'voice.turn': {
+    transcript: Responses['transcribe'];
+    reply: string;
+    audio: Responses['speech'];
+  };
   device: Device;
   unload: boolean;
   tokenize: Tokens;
@@ -391,6 +543,15 @@ export interface Responses
   pii: Entity[];
   'pii.redact': { redactedText: string; redactions: number };
   chat: string;
+  'chat.completion': {
+    text: string;
+    finishReason: 'stop' | 'length';
+    usage: {
+      prompt_tokens: number;
+      completion_tokens: number;
+      total_tokens: number;
+    };
+  };
   'chat.structured': Record<string, unknown>;
   'chat.tools': ToolCall | null;
   'gguf.probe': {
@@ -406,6 +567,7 @@ export interface Responses
   'acceleration.providers': OnnxProvider[];
   'acceleration.probe': { provider: OnnxProvider };
   'document.extract': { pages: string[]; redactions: number };
+  'document.fields': { fields: DocumentField[]; redactions: number };
   'document.ingest': {
     id: string;
     pages: number;
@@ -427,6 +589,10 @@ export interface Responses
   };
   'rag.index': { chunks: number };
   'rag.remove': boolean;
+  'rag.stats': { documents: number; chunks: number; tableName: string };
+  'rag.clear': null;
+  'rag.backup': null;
+  'vector.backup': null;
   'rag.retrieve': Passage[];
   'rag.answer': Answer;
 }

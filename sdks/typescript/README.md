@@ -6,6 +6,8 @@ For React Native, install [`@local-intelligence/core`](https://www.npmjs.com/pac
 
 ## Installation
 
+If your registry still serves an earlier version, use the [verified GitHub release downloads](../RELEASE-DOWNLOADS.md).
+
 ```sh
 npm install @local-intelligence/sdk
 ```
@@ -20,6 +22,8 @@ npx --yes @local-intelligence/sdk@0.2.1 setup documents --root ./models
 ```
 
 The first command returns a strict quote without any models. The second downloads and verifies OCR, PII and embedding models (153 MB). Use `--dry-run` to list packages or `--offline` to verify local files only. [Explore the interactive demo and guides](https://debrie.github.io/local-intelligence/).
+
+With the CLI built from this checkout and `ORT_DYLIB_PATH` configured, run `./node_modules/.bin/local-intelligence setup documents --offline --check-runtime` to check that each installed graph opens. The CLI releases each model before checking the next one.
 
 ## Search a document without a model
 

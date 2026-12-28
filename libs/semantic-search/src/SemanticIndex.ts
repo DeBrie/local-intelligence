@@ -1,4 +1,4 @@
-import { LocalVectorIndex } from '@local-intelligence/core';
+import { LocalVectorIndex, type DatabasePath } from '@local-intelligence/core';
 import {
   defaultDimensions,
   generateEmbedding,
@@ -13,7 +13,7 @@ import type {
 } from './types';
 
 export interface SemanticIndexOptions {
-  databasePath: string;
+  databasePath: DatabasePath;
   tableName?: string;
   embeddingDimensions?: number;
   revision?: string;

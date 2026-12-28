@@ -87,7 +87,7 @@ function getEventEmitter(): NativeEventEmitter {
   return eventEmitter;
 }
 
-/** Supply trusted app paths. Inference is offline. Only model.download requests use the network. */
+/** Supply trusted app paths. Inference is offline. Downloads and Hugging Face plans use the network. */
 export async function executeLocal<R extends Request>(
   request: R,
 ): Promise<Responses[R['op']]> {
@@ -114,7 +114,19 @@ let streamId = 0;
 
 /** React Native delivers fragments asynchronously. Returning false requests cancellation. */
 export async function streamLocal<
-  R extends Extract<Request, { op: 'chat' | 'rag.answer' }> & ModelLocation,
+  R extends Extract<
+    Request,
+    {
+      op:
+        | 'chat'
+        | 'chat.completion'
+        | 'vision.chat'
+        | 'rag.answer'
+        | 'transcribe'
+        | 'voice.turn';
+    }
+  > &
+    ModelLocation,
 >(
   request: R,
   onDelta: (delta: string) => boolean,

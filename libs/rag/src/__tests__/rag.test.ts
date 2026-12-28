@@ -291,3 +291,29 @@ it('strict answers stream only supported quotes and bypass generation', async ()
     await rag.close();
   }
 });
+
+it('opens an encrypted index and clears all of its passages', async () => {
+  const { databasePath: encryptedPath, cleanup } = temporaryDatabase();
+  const rag = new Rag({
+    databasePath: { encryptedPath, keyHex: 'af'.repeat(32) },
+  });
+  const wrong = new Rag({
+    databasePath: { encryptedPath, keyHex: '10'.repeat(32) },
+  });
+  try {
+    await rag.initialize();
+    await rag.index(manual);
+    await rag.close();
+    await expect(wrong.initialize()).rejects.toThrow(
+      /encrypted index|incorrect key/,
+    );
+    await rag.initialize();
+    expect(await rag.getStats()).toMatchObject({ documents: 1, chunks: 1 });
+    await rag.clear();
+    expect(await rag.retrieve('reset')).toEqual([]);
+  } finally {
+    await rag.close();
+    await wrong.close();
+    cleanup();
+  }
+});

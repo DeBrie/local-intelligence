@@ -1,6 +1,7 @@
 import {
   LocalIntelligenceError,
   type HybridSearch,
+  type DatabasePath,
   type LocalResponses,
   type Acceleration,
   type GgufAcceleration,
@@ -45,7 +46,7 @@ export interface RagOptions
   > {
   /** Use the same portable MiniLM directory for every insert and query. */
   hybrid?: HybridSearch;
-  databasePath: string;
+  databasePath: DatabasePath;
   tableName?: string;
   chunkSize?: number;
   /** Compatible with chat.generate. Defaults to verbatim supporting passages. */
@@ -106,6 +107,14 @@ export class Rag extends RetrievalIndex {
       },
       acceleration: this.options.acceleration,
     });
+  }
+
+  getStats() {
+    return this.execute<LocalResponses['rag.stats']>('rag.stats');
+  }
+
+  async clear(): Promise<void> {
+    await this.execute('rag.clear');
   }
 
   remove(id: string) {

@@ -25,10 +25,22 @@ export function execute<R extends Request>(request: R): Responses[R['op']] {
 }
 
 export function stream<
-  R extends Extract<Request, { op: 'chat' | 'rag.answer' }> & ModelLocation,
+  R extends Extract<
+    Request,
+    {
+      op:
+        | 'chat'
+        | 'chat.completion'
+        | 'vision.chat'
+        | 'rag.answer'
+        | 'transcribe'
+        | 'voice.turn';
+    }
+  > &
+    ModelLocation,
 >(request: R, onDelta: Listener): Responses[R['op']] {
   if (!native.stream)
-    throw new Error('Streaming requires the chat build feature');
+    throw new Error('Streaming requires chat or audio support');
   return JSON.parse(native.stream(JSON.stringify(request), onDelta));
 }
 
