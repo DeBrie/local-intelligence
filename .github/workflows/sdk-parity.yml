@@ -23,6 +23,12 @@ jobs:
         with:
           python-version: '3.11'
       - run: npm ci
+      - uses: dart-lang/setup-dart@v1
+      - name: Check the Dart client
+        working-directory: sdks/flutter
+        run: |
+          dart pub get
+          dart analyze
       - name: Prepare ONNX Runtime and verify model fixtures
         run: |
           python3 -m pip install onnxruntime==1.20.1
@@ -35,8 +41,29 @@ jobs:
           python3 sdks/models/fetch.py --defaults
       - name: Verify, load and release the seven default models
         run: cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features full --lib models::tests::lifecycle -- --ignored --exact
+      - name: Verify CLIP image and text retrieval offline
+        run: |
+          python3 sdks/models/vision/fetch.py --clip-only
+          cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features full --lib vision::clip -- --include-ignored
       - name: Compare host SDKs against Rust
-        run: sdks/tests/run.sh --parity --cdn-models --clients rust python typescript cpp csharp
+        run: |
+          sdks/tests/run.sh --parity --cdn-models --clients rust python typescript cpp csharp dart
+          dart sdks/flutter/test/native.dart "$PWD/rust/target/debug/native/liblocal_intelligence_sdk.so"
+      - name: Check voice, server, fleet and the packaged browser SDK
+        run: |
+          python3 -m pip install 'aiohttp>=3.12,<4' 'openai>=2,<3' 'zeroconf>=0.147,<1' trustme
+          mkdir -p tmp/clients/local_intelligence_sdk
+          cp rust/target/debug/local_intelligence_sdk.so rust/sdk/python/local_intelligence_sdk/*.py tmp/clients/local_intelligence_sdk/
+          export PYTHONPATH="$PWD/tmp/clients"
+          python3 sdks/tests/voice.py
+          python3 sdks/tests/hands_free.py
+          python3 sdks/tests/server.py
+          python3 sdks/tests/optional_server.py
+          npm install --prefix sdks/web --ignore-scripts --no-package-lock --no-save onnxruntime-web@1.23.2 playwright-core@1.56.1
+          TASKS=search,chat,vision,asr,fallback node sdks/web/verify-package.cjs --browser
+          export FLEET_TEST_PARITY="$PWD/rust/target/debug/examples/parity"
+          export FLEET_TEST_MODELS="$PWD/dist/parity/defaults"
+          NODE_PATH="$PWD/sdks/web/node_modules" node --test tools/fleet/fleet.test.mjs tools/fleet/dashboard.smoke.cjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:

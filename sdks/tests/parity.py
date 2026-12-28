@@ -39,6 +39,7 @@ def cases(speech='int8'):
     add('acceleration.providers')
     add('acceleration.probe', acceleration='cpu', modelPath='language/minilm/model_quantized.onnx')
     add('document.extract', filePath='vocab.txt', redactPII=False)
+    add('document.fields', fields=['Total', 'Tax'], reviewedPages=['', '🌱\nTotal: £25'])
     hybrid = dict(modelPath='language/minilm', rerank=True)
     add('document.ingest', id='rail', tableName='rail', hybrid=hybrid,
         reviewedPages=['The ticket office closes at six.', 'Bicycles travel free on weekend trains.'])
@@ -48,6 +49,7 @@ def cases(speech='int8'):
     add('rag.retrieve', tableName='rail', hybrid=hybrid, question='Do children travel free?')
     items[-1]['expected']['noMatch'] = True
     add('model.list')
+    add('model.compatibility', maxDownloadBytes=200000000)
     add('model.prepare', profile='documents', mode='plan')
     add('model.status', modelId='chat', modelRoot='uninstalled')
     add('tokenize', text='🌱 Playing', maxLength=6, vocabPath='vocab.txt')
@@ -55,6 +57,9 @@ def cases(speech='int8'):
     add('pii', text='🌱 My name is John Smith and I live in London.', modelRoot='benchmarks')
     add('pii.redact', text='🌱 https://example.test/ABC {"employee_id":"AB-0789"}',
         minConfidence=1.0, modelRoot='benchmarks')
+    add('pii.redact', text='Case ID: X-45 Z', redactFields=['case id'],
+        minConfidence=1.0, piiProtection='standard', modelRoot='benchmarks')
+    items[-1]['expected']['fields'] = True
     add('pii.redact', text='The service agreement expires on 30 June 2027. Case ZX-42.',
         piiProtection='contract', redactTerms=['ZX-42'], modelRoot='benchmarks')
     items[-1]['expected']['contract'] = True
@@ -97,6 +102,8 @@ def cases(speech='int8'):
             add('unload')
     country = dict(type='object', properties={'country': dict(type='string', enum=['France','Germany','Italy'])},
                    required=['country'])
+    add('chat.completion', modelPath='chat', maxTokens=7,
+        messages=[dict(role='user', content='What is the capital of France?')])
     add('chat.structured', modelPath='chat', schema=country,
         prompt='Paris is in France. What country is Paris in?', maxTokens=32)
     add('chat.tools', modelPath='chat', toolChoice='required', prompt='Look up the weather in Paris.',
@@ -111,8 +118,8 @@ def cases(speech='int8'):
                    for name, description in options])
         items[-1]["expected"]["routed"] = None if ambiguous else dict(name="train", arguments={})
     required = set("""
-        acceleration.providers acceleration.probe document.extract document.ingest chat.structured chat.tools
-        device model.list model.prepare model.status tokenize sentiment pii pii.redact unload vector.upsert vector.search vector.get
+        acceleration.providers acceleration.probe document.extract document.fields document.ingest chat.completion chat.structured chat.tools
+        device model.list model.compatibility model.prepare model.status tokenize sentiment pii pii.redact unload vector.upsert vector.search vector.get
         vector.stats vector.remove vector.clear rag.index rag.retrieve rag.answer rag.remove
         vision.detect vision.classify ocr speech transcribe embed translate chat
     """.split())
@@ -126,7 +133,7 @@ def requests(items, base, run, work, defaults=False):
     result = []
     for case in items:
         req = case['request'].copy()
-        if defaults and 'modelPath' in req and (req['op'] in DEFAULTS or req['op'] in ('rag.answer', 'chat.structured', 'chat.tools')):
+        if defaults and 'modelPath' in req and (req['op'] in DEFAULTS or req['op'] in ('rag.answer', 'chat.structured', 'chat.tools', 'chat.completion')):
             del req['modelPath']
             req['modelRoot'] = 'defaults'
         for key in ('modelPath', 'audioPath', 'imagePath', 'vocabPath', 'modelRoot'):
@@ -179,6 +186,11 @@ def check(op, value, expected, ref, audio, metrics):
         require(value == {'provider': 'cpu'}, 'CPU probe failed')
     elif op == 'document.extract':
         require(value == ref and value['pages'][0].startswith('[PAD]') and not value['redactions'], 'bad text extraction')
+    elif op == 'document.fields':
+        citation = dict(page=2, quote='Total: £25', startIndex=3, endIndex=13)
+        require(value == ref == dict(redactions=0, fields=[
+            dict(label='Total', status='found', value='£25', citations=[citation]),
+            dict(label='Tax', status='missing', value=None, citations=[])]), 'wrong field evidence')
     elif op == 'document.ingest':
         require(value == dict(id='rail', pages=2, chunks=2, redactions=0), 'wrong document import')
     elif op == 'chat.structured':
@@ -186,6 +198,9 @@ def check(op, value, expected, ref, audio, metrics):
     elif op == 'chat.tools':
         want = expected.get('routed', dict(name='weather', arguments={'city':'Paris'}))
         require(value == want, 'wrong tool choice or arguments')
+    elif op == 'pii.redact' and expected.get('fields'):
+        require(value == ref == dict(redactedText='Case ID: [REDACTED]', redactions=1),
+                'configured field values must be masked')
     elif op == 'pii.redact' and expected.get('contract'):
         require(value == ref and '30 June 2027' in value['redactedText'] and
                 'ZX-42' not in value['redactedText'] and '[REDACTED]' in value['redactedText'],
@@ -193,6 +208,11 @@ def check(op, value, expected, ref, audio, metrics):
     elif op == 'pii.redact':
         require(value == {'redactedText': '🌱 [REDACTED] {"employee_id":"[REDACTED]"}', 'redactions': 2},
                 'incorrect safe redaction')
+    elif op == 'model.compatibility':
+        require('cpu' in value['backends']['onnx'], 'ONNX runtime not discoverable')
+        require(value['recommendedChat'] == DEFAULTS['chat'], 'wrong chat under download budget')
+        require(value['models'] == ref['models'], 'different catalog eligibility')
+        require(any(m['reason'] == 'download-budget' for m in value['models']), 'ignored budget')
     elif op == 'model.list':
         require(value == ref and all(any(m['id'] == mid and m['isDefault'] for m in value)
                                      for mid in DEFAULTS.values()), 'catalog differs across clients')
@@ -292,6 +312,11 @@ def check(op, value, expected, ref, audio, metrics):
             require(len(samples) == f.getnframes() and max(map(abs, samples)) > 100, 'empty speech')
             require(abs(len(samples) / f.getframerate() - value['duration']) < .001, 'duration mismatch')
             require(expected['minDuration'] < value['duration'] < expected['maxDuration'], 'speech length out of range')
+    elif op == 'chat.completion':
+        usage = value['usage']
+        require(value == ref and 'Paris' in value['text'] and value['finishReason'] == 'length'
+                and usage['completion_tokens'] == 7 and usage['total_tokens'] == usage['prompt_tokens'] + 7,
+                'different conversation output or token count')
     elif op == 'chat':
         metrics['chat'] = value
         require(expected['contains'].lower() in value.lower() and value == ref, f'different completion {value!r}')
@@ -325,6 +350,9 @@ def run_host(name, lines):
         'rust': [OUT / 'examples/parity'],
         'typescript': ['node', ROOT / 'sdks/dist/typescript.js'],
         'cpp': [OUT / 'sdk-tests/cpp-smoke'],
+        'dart': ['dart', ROOT / 'sdks/flutter/test/parity.dart', OUT / 'native' /
+                 ('liblocal_intelligence_sdk.dylib' if sys.platform == 'darwin'
+                  else 'liblocal_intelligence_sdk.so')],
         'csharp': ['dotnet', ROOT / 'sdks/tests/dotnet/bin/Debug/net10.0/Smoke.dll'],
     }
     process = subprocess.run(commands[name], check=True, text=True, input=lines,
@@ -421,7 +449,7 @@ def run_device(name, lines, package, ios_app, cdn_model, defaults=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--clients', nargs='+', choices=ALL + ['react-native-ios'], default=ALL)
+    parser.add_argument('--clients', nargs='+', choices=ALL + ['react-native-ios', 'dart'], default=ALL)
     parser.add_argument('--speech', choices=['int8', 'uint8', 'mms-evaluation'], default='int8',
                         help='Use Kokoro or explicitly opt in to non-commercial MMS evaluation')
     parser.add_argument('--cdn-speech', action='store_true',
@@ -463,7 +491,7 @@ def main():
                 run = Path(work).name + '-' + name
                 batch = requests(corpus, base, run, base if name in ANDROID else Path(work), args.cdn_models)
                 lines = jsonl(batch)
-                values = (run_host(name, lines) if name in HOST else
+                values = (run_host(name, lines) if name in HOST or name == 'dart' else
                           run_device(name, lines, package, args.ios_app, cdn_model, args.cdn_models))
                 require(len(values) == len(corpus), 'missing or extra SDK responses')
                 if name == 'rust':

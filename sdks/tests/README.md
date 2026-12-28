@@ -1,6 +1,6 @@
 # SDK parity checks
 
-The same ordered requests run in Rust, Python, TypeScript for Node.js, C++, C#, Android Kotlin, Android Java, iOS Swift, and React Native on Android and iOS. The React Native tests call the public `models`, `executeLocal` and `streamLocal` methods in core. Platform-specific providers such as Foundation Models, system voices and MediaPipe use different models and are outside this comparison.
+The same ordered requests run in Rust, Python, TypeScript for Node.js, C++, C#, Dart, Android Kotlin, Android Java, iOS Swift, and React Native on Android and iOS. The React Native tests call the public `models`, `executeLocal` and `streamLocal` methods in core. Platform-specific providers such as Foundation Models, system voices and MediaPipe use different models and are outside this comparison.
 
 ## Host preparation
 
@@ -13,6 +13,8 @@ npm ci
 python3 sdks/models/fetch.py
 sdks/tests/run.sh --parity --clients rust python typescript cpp csharp
 ```
+
+For the [Flutter binding](../flutter/README.md), run `dart pub get` in `sdks/flutter` and add `dart` to the host client list. The native Dart VM uses the same library as C++ and checks chat, conversation and transcription stream reconstruction and cancellation.
 
 The runner builds host clients and runs Rust first even for a single selected client. For repeated runs with the same binaries use `python3 sdks/tests/parity.py` with the same arguments. A missing dependency, skipped device test, missing response or failed comparison fails the run. The report defaults to `dist/parity/results.json`. Use `--report path.json` for separate runs.
 
@@ -54,14 +56,14 @@ sdks/tests/run.sh --parity --ios-app "$app"
 
 ## What counts as a pass
 
-The [runner](parity.py) checks 33 distinct operations in 46 requests per client, using fresh SQLite and WAV paths. Each result must meet the fixture expectations and the applicable Rust comparison. A successful build alone cannot pass these checks.
+The [runner](parity.py) checks 36 distinct operations in 50 requests per client, using fresh SQLite and WAV paths. Each result must meet the fixture expectations and the applicable Rust comparison. A successful build alone cannot pass these checks.
 
 - Provider discovery must include CPU. The CPU probe opens MiniLM. Text extraction and two-page hybrid ingestion must recover the right page for a paraphrase and reject the unrelated fare question. Structured generation checks an enum and a named tool with typed arguments. Semantic routing must pick a matching description and abstain on identical descriptions. The redaction check requires only masked text and a count.
-- [Chat](../models/chat/README.md) must match the Rust completion and mention Paris. Each client checks that deltas reconstruct the completion and returning false cancels generation. Retrieval checks include quotes, a generated answer with sources and a no-match response after deletion.
+- [Chat](../models/chat/README.md) must match the Rust completion and mention Paris. Each client checks that deltas reconstruct the completion and returning false cancels generation. Conversation checks compare model token counts and the completion limit. Retrieval checks include quotes, a generated answer with sources and a no-match response after deletion.
 - [Embeddings and translation](../models/language/README.md) require 384 normalized components, a reference component, cosine similarity above 0.99 and the exact Spanish translation for the English fixture.
 - [Vision and OCR](../models/vision/README.md) check the ranked labels, scores, detected objects, normalized boxes and text. OCR needs known words, matching line count, aligned line bounds and at least 95% character similarity.
 - [Audio](../models/audio/README.md) checks English transcription, ordered word times and at least 90% word-sequence similarity for the prerecorded clip. Speech must create a non-silent mono PCM16 WAV at the expected rate (24 kHz for Kokoro, 16 kHz for MMS) with the reported duration. Each client then transcribes its own generated file and must recover the phrase “front door”. Synthesis can vary, so waveform bytes may differ.
-- Document profile planning, contract-date preservation, custom redaction terms, strict quotes, abstention, catalog entries, model status, device info, UTF-16 offsets, PII spans, sentiment, model unload and vector operations have independent assertions or exact comparisons.
+- Document profile planning, contract-date preservation, custom redaction terms and field labels, field-level quotes and offsets, strict quotes, abstention, catalog entries, model status, device info, UTF-16 offsets, PII spans, sentiment, model unload and vector operations have independent assertions or exact comparisons.
 
 The fixtures establish compatibility for these model profiles and inputs. They do not measure production accuracy, physical-device performance or support for arbitrary model architectures.
 
