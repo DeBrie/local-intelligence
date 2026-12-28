@@ -2,6 +2,8 @@
 
 The [runner](evaluate.py) measures the public Rust SDK through its [JSONL driver](../../rust/sdk/examples/parity.rs). It sends the original documents and questions through the SDK. Python reads the labels and scores the returned IDs and spans. No generated answers, network services or mocked predictions participate in scoring.
 
+For strict answers, see the [English regression set](strict/README.md) and the [synthetic regression and evaluation reports](holdout/README.md) covering contradictory passages, simulated OCR errors, multilingual questions and masking.
+
 ## SciFact results
 
 On all 5,183 papers and 300 test claims, default hybrid search found a labeled paper in the first five passages for 216 claims. Lexical search did so for 143. Neural reranking raised the count to 219, but reduced first-position recall and mean reciprocal rank compared with default hybrid search.
@@ -59,6 +61,26 @@ The [optional evidence cutoff](../../rust/retrieval/README.md#require-evidence-b
 
 The cutoff is most useful when missing evidence is common and abstaining is acceptable. On the full corpus, the hit rate among answered queries changed little (74.2% to 74.8%) while 65 more claims went unanswered. The score does not establish that a generated answer is correct. Keep the cutoff optional and validate against the application's own distribution.
 
+## Whole-value privacy audit
+
+The [offline audit](audit_pii.py) compares enhanced protection before and after the changes on three separate samples of 1,000 synthetic Nemotron-PII records each. A value counts as hidden only if every annotated UTF-16 unit is masked. Even a single uncovered unit counts against the whole record. The last three columns show the change from the earlier build.
+
+| Row offset | Earlier whole values hidden | Updated whole values hidden | Records with exposed text | Unlabelled units masked | Annotated text covered |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5,000 | [4,666/6,150](holdout/nemotron/before-5000.json) | [5,383/6,150](holdout/nemotron/enhanced-5000.json) | 733 → 475 | 2,535 → 4,356 | 79.78% → 89.34% |
+| 15,000 | [4,813/6,333](holdout/nemotron/before-15000.json) | [5,548/6,333](holdout/nemotron/enhanced-15000.json) | 752 → 472 | 3,363 → 5,774 | 78.75% → 88.76% |
+| 23,000 | [4,610/6,118](holdout/nemotron/before-23000.json) | [5,360/6,118](holdout/nemotron/enhanced-23000.json) | 747 → 480 | 2,643 → 5,026 | 78.93% → 89.04% |
+
+We used the first two samples during development. We held back the last sample until after the [independent privacy confirmation](holdout/README.md#what-the-independent-tests-showed) and its two fixes. On that last sample, **758 values remained at least partially exposed across 480 records**. The updated detector also masked more unlabelled text. Some of this may be punctuation or unannotated personal data.
+
+The linked reports break results down by label, including names, credentials, occupation, education and other personal attributes in prose. Coverage ignores the classification of each detected range. Use [explicit fields and terms](../../sdks/DOCUMENTS.md#mask-fields-by-label) for known formats and inspect the output before sharing it. These measurements cannot establish safe unattended redaction.
+
+We ran the [PII protocol](#pii-protocol) with the pinned BERT Small model, threshold 0.5, DuckDB 1.4.4 and ONNX Runtime 1.24.4 on macOS arm64. The offset applies after filtering and sorting. With cached files and the driver from [Reproduce](#reproduce), run the following from the repository root. Set `PII_DATA` if the directory containing `pii.parquet` differs from `tmp/accuracy`. The check runs offline and emits only aggregate counts.
+
+```sh
+python3 benchmarks/accuracy/audit_pii.py --offset 23000 --check benchmarks/accuracy/holdout/nemotron/enhanced-23000.json
+```
+
 ## Measured PII accuracy
 
 On 1,000 short synthetic records, the SDK correctly classified and located 825 of 1,128 spans in comparable classes. It returned 556 additional predictions in these classes that did not match exactly. Phone numbers had an exact F1 of 0.825. URLs were the weakest category at 0.114.
@@ -72,16 +94,16 @@ Masking every returned range would still leave 24,584 of 76,981 annotated UTF-16
 
 ### Enhanced masking
 
-The [PII comparison](protection.json) runs the standard and enhanced detectors at the same model threshold of 0.5. It uses the original 1,000 synthetic Nemotron-PII records and the next 1,000 in the same filtered order. We inspected results while refining the rules, so these are development measurements. To reproduce them after the fetch step, run `python benchmarks/accuracy/protection.py`.
+The [PII comparison](protection.json) ran the standard and enhanced detectors at the same model threshold of 0.5. It uses the original 1,000 synthetic Nemotron-PII records and the next 1,000 in the same filtered order. We inspected results while refining the rules, so these are development measurements. These historical counts predate the additional OCR and multilingual field rules. To measure the current build after the fetch step, run `python benchmarks/accuracy/protection.py`.
 
 | Sample | Detector | Exact typed F1 | Masking precision | Annotated text covered | Exposed UTF-16 units |
 | --- | --- | ---: | ---: | ---: | ---: |
 | First 1,000 | Standard | 65.8% | 95.72% | 68.06% | 24,584 / 76,981 |
-| First 1,000 | Enhanced | 79.1% | 95.99% | 78.25% | 16,742 / 76,981 |
+| First 1,000 | Enhanced | 79.3% | 95.75% | 79.86% | 15,505 / 76,981 |
 | Next 1,000 | Standard | 64.7% | 96.20% | 66.21% | 25,957 / 76,829 |
-| Next 1,000 | Enhanced | 78.1% | 96.37% | 78.28% | 16,685 / 76,829 |
+| Next 1,000 | Enhanced | 78.6% | 96.26% | 80.08% | 15,303 / 76,829 |
 
-Exact F1 counts the 11 mapped labels. Masking measures all annotated UTF-16 units regardless of type. Enhanced masking still left about 22% of annotated text exposed on each sample. On the first sample, URL F1 rose from 11.4% to 94.1%. More false positives reduced phone F1 from 82.5% to 69.3% and password F1 from 53.3% to 45.2%. In particular, unlabeled digit strings can resemble phone numbers, and the password rule also protects PINs and API keys. Review both missed values and unnecessary masking on representative data.
+The enhanced rows were rerun with ONNX Runtime 1.32.0. Compared with the previous enhanced rules, the new labeled fields covered 2,619 more annotated UTF-16 units across these samples and masked 334 more unannotated units. Exact F1 counts the 11 mapped labels. Masking measures all annotated UTF-16 units regardless of type. Enhanced masking still left about 20% of annotated text exposed on each sample. On the first sample, URL F1 rose from 11.4% to 94.5%. More false positives reduced phone F1 from 82.5% to 70.2% and password F1 from 53.3% to 45.2%. In particular, unlabeled digit strings can resemble phone numbers, and the password rule also protects PINs and API keys. Review both missed values and unnecessary masking on representative data.
 
 [Text redaction](../../sdks/DOCUMENTS.md#protect-a-text-string) with `pii.redact` uses enhanced protection by default. Existing `pii` and document redaction requests opt in with `"piiProtection":"enhanced"`. File requests also require `"redactPII":true`. For a separate local check of birth date masking and business date retention on synthetic forms, see [contract date review](../../sdks/DOCUMENTS.md#review-contract-dates).
 
