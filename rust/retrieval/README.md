@@ -197,3 +197,15 @@ The answer is `[1] The service agreement expires on 30 June 2027.` The quote aft
 - Matching uses normalized words, a limited set of inflections and paraphrases, and cues for the expected answer type. For example, a payment deadline alone cannot answer a fee question. A small set of question forms in other languages is supported. The filter does not translate, join facts across sentences, or correct digits in the returned text.
 - Reindex existing documents to enable normalized lookup and checks for sentences clipped by chunk boundaries. New indexes store zero-weight lookup terms and boundary flags alongside ordinary term postings. Lexical strict search can use these extra terms at the default zero `minSimilarity`. A positive threshold still requires the original literal score. Ordinary retrieval continues to return full passages. Hybrid search uses its own ranking and checks the same boundary flags before passing text to strict mode.
 - Strict mode skips fragments split across indexed chunks. A claim that spans a page break may still look complete on one page. Language, ambiguous references, conditions, unusual OCR damage and conflicting evidence outside the shortlist can all lead to omissions or incorrect support. Review the original source before taking action. An abstention does not establish that the answer is absent.
+
+### Limiting retrieval to specific documents
+
+In this experimental build, pass `"documentIds": ["manual-v3", "appendix-v3"]` to
+`rag.retrieve` or `rag.answer` to select an exact, case-sensitive set of indexed
+document IDs. The filter runs before the lexical and dense candidate limits.
+Omitting the field searches the whole table. An empty list matches nothing.
+Null, non-array values, non-string elements and blank IDs are invalid.
+The caller must resolve the trusted document IDs for the requested revision.
+The filter cannot establish provenance or replace authorization checks.
+Older builds can silently ignore unknown fields. Pin and test the implementation
+and validate returned source IDs before using retrieved evidence.
