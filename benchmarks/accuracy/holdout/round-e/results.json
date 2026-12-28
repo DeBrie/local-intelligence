@@ -100,35 +100,15 @@
     },
     "household": {
       "citations": {
-        "matches_gold": 6,
-        "total": 6,
-        "verbatim_at_source": 6
+        "matches_gold": 10,
+        "total": 10,
+        "verbatim_at_source": 10
       },
       "documents": 5,
       "errors": [
         {
           "error": "missed",
-          "question": "Which cupboard does the engineer need to get into?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "How much do I pay if I miss the boiler appointment?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
           "question": "Where in the app do I report a fault with the washer?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "When will I be billed for swimming lessons?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "How much notice is needed to cancel family membership?",
           "reason": "insufficient_evidence"
         }
       ],
@@ -146,22 +126,22 @@
           "cases": 5
         },
         "positive": {
-          "abstained": 5,
+          "abstained": 1,
           "cases": 11,
-          "correct_answers": 6
+          "correct_answers": 10
         }
       },
       "questions": 20,
       "reasons": {
-        "insufficient_evidence": 14,
-        "supported": 6
+        "insufficient_evidence": 10,
+        "supported": 10
       }
     },
     "public_notices": {
       "citations": {
-        "matches_gold": 7,
-        "total": 7,
-        "verbatim_at_source": 7
+        "matches_gold": 10,
+        "total": 10,
+        "verbatim_at_source": 10
       },
       "documents": 5,
       "errors": [
@@ -169,21 +149,6 @@
           "error": "missed",
           "question": "Which path can I use to walk across East Bank Bridge?",
           "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "Where do I catch the West Bank shuttle?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "What time do I need to put my garden waste bin out by?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "What payment methods does the museum café accept?",
-          "reason": "insufficient_evidence"
         }
       ],
       "groups": {
@@ -200,50 +165,25 @@
           "cases": 5
         },
         "positive": {
-          "abstained": 4,
+          "abstained": 1,
           "cases": 11,
-          "correct_answers": 7
+          "correct_answers": 10
         }
       },
       "questions": 20,
       "reasons": {
-        "insufficient_evidence": 13,
-        "supported": 7
+        "insufficient_evidence": 10,
+        "supported": 10
       }
     },
     "staff_handbook": {
       "citations": {
-        "matches_gold": 6,
-        "total": 6,
-        "verbatim_at_source": 6
+        "matches_gold": 11,
+        "total": 11,
+        "verbatim_at_source": 11
       },
       "documents": 4,
       "errors": [
-        {
-          "error": "missed",
-          "question": "How soon after I get back do I have to submit a domestic travel claim?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "How much can I spend on meals per day when travelling overseas?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "Where do we meet if the studio is evacuated?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "Who should I tell if I lose my badge?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "How much training budget does each employee get per year?",
-          "reason": "insufficient_evidence"
-        },
         {
           "error": "missed",
           "question": "What document should I attach to my training request?",
@@ -264,15 +204,15 @@
           "cases": 5
         },
         "positive": {
-          "abstained": 6,
+          "abstained": 1,
           "cases": 12,
-          "correct_answers": 6
+          "correct_answers": 11
         }
       },
       "questions": 22,
       "reasons": {
-        "insufficient_evidence": 16,
-        "supported": 6
+        "insufficient_evidence": 11,
+        "supported": 11
       }
     }
   },

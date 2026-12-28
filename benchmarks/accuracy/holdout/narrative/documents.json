@@ -1,0 +1,474 @@
+{
+  "plain": {
+    "documents": {
+      "rail": [
+        "The Pine Loop train leaves the east platform at ten past nine. The Pine Loop train carries bicycles for an extra four pounds each. Large suitcases ride in the rear carriage."
+      ],
+      "ceramics": [
+        "The studio has two wheels near the entrance. The Cobalt glaze takes six hours to dry. The Cobalt glaze comes in half-litre jars. Aprons hang on the back wall."
+      ],
+      "concert": [
+        "The Lantern Quartet performs in the chapel on Friday. The Lantern Quartet admits children under twelve for free. Visitors may leave coats in the porch."
+      ],
+      "orchard": [
+        "The yellow trees bloom first. The Orchard Club lends pruning saws to members for three days. The Orchard Club collects membership fees in October."
+      ],
+      "craft": [
+        "The Alder canoe seats three adults. The Alder canoe must be stored upside down. Spare paddles are kept on a rack by the gate."
+      ],
+      "bakery": [
+        "The baker uses a stone oven. The Meadow loaf contains sunflower seeds. The Meadow loaf stays fresh for two days in a paper bag. Bread rolls are sold in pairs."
+      ],
+      "archive": [
+        "The Atlas Room closes at noon on Saturdays. The Atlas Room requires a reservation for groups larger than six. Researchers can buy pencils at reception."
+      ],
+      "rescue": [
+        "Most calls come from walkers. The Ridge Patrol uses channel eight for radio checks. The Ridge Patrol assigns a medic to every overnight trip."
+      ],
+      "market": [
+        "The Brook Market moves into the school gym during heavy rain. The Brook Market charges stallholders nine pounds per day. Tables fold flat for transport."
+      ],
+      "factory": [
+        "Assembly starts after the morning briefing. The Finch press is inspected by the shift supervisor. The Finch press stops automatically when the guard opens. A yellow line marks the loading area."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What time does the Pine Loop train set off?",
+        "rail",
+        1,
+        "The Pine Loop train leaves the east platform at ten past nine."
+      ],
+      [
+        "positive",
+        "How much more do I pay to take a bike on the Pine Loop train?",
+        "rail",
+        1,
+        "The Pine Loop train carries bicycles for an extra four pounds each."
+      ],
+      [
+        "unsupported",
+        "What time does the Pine Loop train reach the last stop?"
+      ],
+      [
+        "unsupported",
+        "How many bikes can the Pine Loop train take?"
+      ],
+      [
+        "positive",
+        "How long before the Cobalt glaze is dry?",
+        "ceramics",
+        1,
+        "The Cobalt glaze takes six hours to dry."
+      ],
+      [
+        "positive",
+        "What size container does the Cobalt glaze come in?",
+        "ceramics",
+        1,
+        "The Cobalt glaze comes in half-litre jars."
+      ],
+      [
+        "unsupported",
+        "How long does the Cobalt glaze last once opened?"
+      ],
+      [
+        "positive",
+        "Where is the Lantern Quartet playing on Friday?",
+        "concert",
+        1,
+        "The Lantern Quartet performs in the chapel on Friday."
+      ],
+      [
+        "positive",
+        "Which children can see the Lantern Quartet without paying?",
+        "concert",
+        1,
+        "The Lantern Quartet admits children under twelve for free."
+      ],
+      [
+        "unsupported",
+        "What time does the Lantern Quartet start on Friday?"
+      ],
+      [
+        "unsupported",
+        "How much is an adult ticket for the Lantern Quartet?"
+      ],
+      [
+        "positive",
+        "How long can members keep pruning saws from the Orchard Club?",
+        "orchard",
+        1,
+        "The Orchard Club lends pruning saws to members for three days."
+      ],
+      [
+        "positive",
+        "Which month do members pay their Orchard Club dues?",
+        "orchard",
+        1,
+        "The Orchard Club collects membership fees in October."
+      ],
+      [
+        "unsupported",
+        "How much does it cost to join the Orchard Club?"
+      ],
+      [
+        "positive",
+        "How many grown-ups can ride in the Alder canoe?",
+        "craft",
+        1,
+        "The Alder canoe seats three adults."
+      ],
+      [
+        "positive",
+        "Which way up should we put the Alder canoe away?",
+        "craft",
+        1,
+        "The Alder canoe must be stored upside down."
+      ],
+      [
+        "unsupported",
+        "How much does the Alder canoe weigh?"
+      ],
+      [
+        "unsupported",
+        "What is the Alder canoe made of?"
+      ],
+      [
+        "positive",
+        "What kind of seeds go into the Meadow loaf?",
+        "bakery",
+        1,
+        "The Meadow loaf contains sunflower seeds."
+      ],
+      [
+        "positive",
+        "How long will the Meadow loaf keep if I wrap it in a paper bag?",
+        "bakery",
+        1,
+        "The Meadow loaf stays fresh for two days in a paper bag."
+      ],
+      [
+        "unsupported",
+        "How long does the Meadow loaf keep in the freezer?"
+      ],
+      [
+        "positive",
+        "When does the Atlas Room shut on Saturdays?",
+        "archive",
+        1,
+        "The Atlas Room closes at noon on Saturdays."
+      ],
+      [
+        "positive",
+        "Which groups need to book the Atlas Room ahead of time?",
+        "archive",
+        1,
+        "The Atlas Room requires a reservation for groups larger than six."
+      ],
+      [
+        "unsupported",
+        "When does the Atlas Room open on Saturdays?"
+      ],
+      [
+        "unsupported",
+        "Who approves group bookings for the Atlas Room?"
+      ],
+      [
+        "positive",
+        "Which channel should the Ridge Patrol tune in to for radio checks?",
+        "rescue",
+        1,
+        "The Ridge Patrol uses channel eight for radio checks."
+      ],
+      [
+        "positive",
+        "Which medical professional does the Ridge Patrol put on every overnight team?",
+        "rescue",
+        1,
+        "The Ridge Patrol assigns a medic to every overnight trip."
+      ],
+      [
+        "unsupported",
+        "Which channel does the Ridge Patrol use for weather reports?"
+      ],
+      [
+        "positive",
+        "Where does the Brook Market go when it pours?",
+        "market",
+        1,
+        "The Brook Market moves into the school gym during heavy rain."
+      ],
+      [
+        "positive",
+        "What does a vendor pay for one day at the Brook Market?",
+        "market",
+        1,
+        "The Brook Market charges stallholders nine pounds per day."
+      ],
+      [
+        "unsupported",
+        "Where does the Brook Market take place in dry weather?"
+      ],
+      [
+        "unsupported",
+        "How much do shoppers pay to enter the Brook Market?"
+      ],
+      [
+        "positive",
+        "Who checks over the Finch press?",
+        "factory",
+        1,
+        "The Finch press is inspected by the shift supervisor."
+      ],
+      [
+        "positive",
+        "What happens to the Finch press if someone opens the guard?",
+        "factory",
+        1,
+        "The Finch press stops automatically when the guard opens."
+      ],
+      [
+        "unsupported",
+        "How often does the shift supervisor check the Finch press?"
+      ]
+    ]
+  },
+  "free": {
+    "documents": {
+      "wardrobe": [
+        "A mirror stands outside the costume store. Actors surrender their stage clothes to the dresser after the final curtain. Torn garments go straight into a wicker basket. The cleaner visits twice a week."
+      ],
+      "shelter": [
+        "The dog shelter has an enclosed paddock. A volunteer walks each hound twice before midday. Newly admitted animals spend their first night in a separate kennel. The vet parks behind the office."
+      ],
+      "lighthouse": [
+        "A spiral staircase leads to the beacon. The keeper lights the lamp at sunset. Thick fog triggers a horn blast every ninety seconds. The cliff path is steep."
+      ],
+      "cinema": [
+        "The cinema has two screens. Patrons who miss the opening credits must wait in the foyer until the interval. A power cut during a screening entitles every viewer to a replacement ticket."
+      ],
+      "clay": [
+        "Potters stamp their initials beneath each bowl. Unclaimed pieces are donated to a charity shop after eight weeks. The kiln is fired on Wednesdays."
+      ],
+      "pantry": [
+        "One wall of the food bank is lined with shelves. A household may collect one hamper per fortnight. Drivers deliver groceries to residents who cannot leave home. The storeroom has a blue door."
+      ],
+      "press": [
+        "The village newspaper appears every Friday. Obituaries are printed at no charge. The editor rejects unsigned letters. Advertisements occupy the back page."
+      ],
+      "lift": [
+        "The building has a single passenger lift. In a blackout the cabin descends to the ground floor. A bell rings if the load exceeds five hundred kilograms. The caretaker oils the hinges on Mondays."
+      ],
+      "wedding": [
+        "The wedding party gathers by the pond. The bride's aunt scatters petals ahead of the couple. Guests travel to the reception in a horse-drawn carriage. The band plays outdoors."
+      ],
+      "hive": [
+        "The apiary sits beside a grove of pear trees. The beekeeper extracts honey in late August. A wire fence keeps badgers away from the colonies. Wooden boxes stand in rows."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Who takes the cast's outfits once the show is over?",
+        "wardrobe",
+        1,
+        "Actors surrender their stage clothes to the dresser after the final curtain."
+      ],
+      [
+        "positive",
+        "Where should a performer put a ripped costume right away?",
+        "wardrobe",
+        1,
+        "Torn garments go straight into a wicker basket."
+      ],
+      [
+        "unsupported",
+        "Who mends the damaged costumes?"
+      ],
+      [
+        "unsupported",
+        "On which days does the costume cleaner come?"
+      ],
+      [
+        "positive",
+        "How many outings does each shelter dog get in the morning?",
+        "shelter",
+        1,
+        "A volunteer walks each hound twice before midday."
+      ],
+      [
+        "positive",
+        "Where are new arrivals at the dog shelter housed overnight on day one?",
+        "shelter",
+        1,
+        "Newly admitted animals spend their first night in a separate kennel."
+      ],
+      [
+        "unsupported",
+        "How long does each morning walk with a rescue dog last?"
+      ],
+      [
+        "positive",
+        "At what point in the day does the lighthouse keeper switch on the light?",
+        "lighthouse",
+        1,
+        "The keeper lights the lamp at sunset."
+      ],
+      [
+        "positive",
+        "How often does the audible warning sound when the headland is shrouded in dense mist?",
+        "lighthouse",
+        1,
+        "Thick fog triggers a horn blast every ninety seconds."
+      ],
+      [
+        "unsupported",
+        "How far out to sea is the lighthouse beam visible?"
+      ],
+      [
+        "unsupported",
+        "How long does each warning sound last in dense mist?"
+      ],
+      [
+        "positive",
+        "Where do latecomers to the film have to stay until the break?",
+        "cinema",
+        1,
+        "Patrons who miss the opening credits must wait in the foyer until the interval."
+      ],
+      [
+        "positive",
+        "What can moviegoers claim if the electricity fails halfway through the film?",
+        "cinema",
+        1,
+        "A power cut during a screening entitles every viewer to a replacement ticket."
+      ],
+      [
+        "unsupported",
+        "How long is the break between the two halves of a film?"
+      ],
+      [
+        "positive",
+        "How do the makers mark the underside of their ceramic bowls?",
+        "clay",
+        1,
+        "Potters stamp their initials beneath each bowl."
+      ],
+      [
+        "positive",
+        "How long does the pottery studio hold work nobody has picked up before giving it away?",
+        "clay",
+        1,
+        "Unclaimed pieces are donated to a charity shop after eight weeks."
+      ],
+      [
+        "unsupported",
+        "How hot does the pottery oven get?"
+      ],
+      [
+        "unsupported",
+        "Which charity receives the abandoned ceramics?"
+      ],
+      [
+        "positive",
+        "How often can a family pick up a food parcel?",
+        "pantry",
+        1,
+        "A household may collect one hamper per fortnight."
+      ],
+      [
+        "positive",
+        "Who brings provisions to people who are housebound?",
+        "pantry",
+        1,
+        "Drivers deliver groceries to residents who cannot leave home."
+      ],
+      [
+        "unsupported",
+        "What is the weight limit for a family food parcel?"
+      ],
+      [
+        "positive",
+        "What does it cost to publish a death notice in the local paper?",
+        "press",
+        1,
+        "Obituaries are printed at no charge."
+      ],
+      [
+        "positive",
+        "How does the person in charge of the paper handle correspondence that lacks a signature?",
+        "press",
+        1,
+        "The editor rejects unsigned letters."
+      ],
+      [
+        "unsupported",
+        "What is the deadline for sending in a death notice?"
+      ],
+      [
+        "unsupported",
+        "What is the price of a full page advert in the village paper?"
+      ],
+      [
+        "positive",
+        "Where does the elevator car go when the building loses power?",
+        "lift",
+        1,
+        "In a blackout the cabin descends to the ground floor."
+      ],
+      [
+        "positive",
+        "What alerts riders that the elevator is carrying too much weight?",
+        "lift",
+        1,
+        "A bell rings if the load exceeds five hundred kilograms."
+      ],
+      [
+        "unsupported",
+        "How many people can safely ride the elevator at once?"
+      ],
+      [
+        "positive",
+        "Which relative strews bits of flowers in the wedding couple's path?",
+        "wedding",
+        1,
+        "The bride's aunt scatters petals ahead of the couple."
+      ],
+      [
+        "positive",
+        "How do the people invited to the wedding get to the celebration after the ceremony?",
+        "wedding",
+        1,
+        "Guests travel to the reception in a horse-drawn carriage."
+      ],
+      [
+        "unsupported",
+        "Who drives the wedding carriage?"
+      ],
+      [
+        "unsupported",
+        "What kind of flowers are used on the wedding path?"
+      ],
+      [
+        "positive",
+        "When is the sweet crop harvested from the hives?",
+        "hive",
+        1,
+        "The beekeeper extracts honey in late August."
+      ],
+      [
+        "positive",
+        "What barrier keeps badgers from getting to the bees?",
+        "hive",
+        1,
+        "A wire fence keeps badgers away from the colonies."
+      ],
+      [
+        "unsupported",
+        "How many jars of honey does the August harvest yield?"
+      ]
+    ]
+  }
+}

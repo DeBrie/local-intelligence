@@ -1,0 +1,508 @@
+{
+  "natural": {
+    "documents": {
+      "d81f": [
+        "North Pier Kayaks stores spare paddles behind the rental counter. Staff collect the waterproof bags at the landing stage."
+      ],
+      "a49c": [
+        "Juniper Dental sends appointment reminders by text two days before each visit. The side entrance has a ramp for wheelchair users."
+      ],
+      "e315": [
+        "Bracken Books gives store credit for used textbooks. The shop stops accepting trade-ins at four on Saturdays."
+      ],
+      "b720": [
+        "At Cedar Court, residents reserve the roof terrace through the building portal. Security hands out the terrace key on presentation of a booking confirmation."
+      ],
+      "f572": [
+        "Arcwell Repairs covers replacement screens for six months. Customers can track a repair using the job number on their receipt."
+      ],
+      "c06a": [
+        "Lantern Theatre sets aside six front row seats for each matinee. Unclaimed tickets go on sale ten minutes before the curtain rises."
+      ],
+      "18ed": [
+        "Brook Mill Bakery delivers wedding cakes within thirty miles of its kitchen. Couples choose the filling during a tasting at the bakery."
+      ],
+      "694c": [
+        "Ridgeway Coaches allows one folding bicycle per passenger. The driver loads bicycles into the rear luggage compartment."
+      ],
+      "4ea2": [
+        "Silver Birch Library loans sewing machines for a fortnight. Borrowers must bring the machines back to the craft desk."
+      ],
+      "bf18": [
+        "Cloudwick invoices business customers on the last working day of each month. Account owners can download past invoices from the Billing tab."
+      ],
+      "39ac": [
+        "Maple Lane Vets runs a vaccination clinic every Wednesday morning. The nurse checks each pet's weight before giving the injection."
+      ],
+      "a97e": [
+        "Forge House Pottery fires student work in the blue kiln. The studio emails students when their pieces are cool enough to collect."
+      ],
+      "74cb": [
+        "Fernbank Hotel serves breakfast in the conservatory. Guests leaving before seven can request a packed breakfast at reception the night before."
+      ],
+      "c91b": [
+        "Harbour Print accepts poster artwork in PDF format. The production team starts printing once the customer approves the digital proof."
+      ],
+      "10fd": [
+        "Elm Grove School collects donated coats in the sports hall. Volunteers sort the coats by size before sending them to the winter shelter."
+      ],
+      "8bac": [
+        "Orchard Mutual reimburses emergency locksmith fees up to £125 per incident. Policyholders must submit an itemised receipt with the claim."
+      ],
+      "207e": [
+        "Saltmarsh Aquarium opens its touch pool at noon. Visitors must rinse their hands at the nearby sink before touching the animals."
+      ],
+      "f091": [
+        "Eastwell Gardens holds online plant orders for five days after the pickup notice. Staff move uncollected plants back to the sales benches."
+      ],
+      "56db": [
+        "Red Kite Fitness issues locker tokens at the welcome desk. Members get their token back when they unlock the locker."
+      ],
+      "da73": [
+        "Willow Sound Studio includes two microphones in each rehearsal booking. Musicians can borrow extra cables from the engineer on duty."
+      ]
+    },
+    "questions": [
+      [
+        "unsupported",
+        "Where does Elm Grove School collect donated shoes?"
+      ],
+      [
+        "positive",
+        "Which kiln does Forge House Pottery use for learners' pieces?",
+        "a97e",
+        1,
+        "Forge House Pottery fires student work in the blue kiln."
+      ],
+      [
+        "unsupported",
+        "What is the annual limit on locksmith reimbursements from Orchard Mutual?"
+      ],
+      [
+        "positive",
+        "What proof do I need to show security to get onto the Cedar Court terrace?",
+        "b720",
+        1,
+        "Security hands out the terrace key on presentation of a booking confirmation."
+      ],
+      [
+        "unsupported",
+        "When is the last day to donate coats at Elm Grove School?"
+      ],
+      [
+        "unsupported",
+        "Where do I collect a sewing machine I reserved at Silver Birch Library?"
+      ],
+      [
+        "positive",
+        "When can I buy a ticket that someone failed to collect at Lantern Theatre?",
+        "c06a",
+        1,
+        "Unclaimed tickets go on sale ten minutes before the curtain rises."
+      ],
+      [
+        "unsupported",
+        "How much is a tasting at Brook Mill Bakery?"
+      ],
+      [
+        "positive",
+        "Which part of my Arcwell receipt will help me check how the work is going?",
+        "f572",
+        1,
+        "Customers can track a repair using the job number on their receipt."
+      ],
+      [
+        "unsupported",
+        "How far does Brook Mill Bakery deliver bread orders?"
+      ],
+      [
+        "unsupported",
+        "How much does North Pier Kayaks charge for a replacement paddle?"
+      ],
+      [
+        "unsupported",
+        "How long is a standard rehearsal at Willow Sound Studio?"
+      ],
+      [
+        "unsupported",
+        "Does Bracken Books take textbooks with highlighting?"
+      ],
+      [
+        "unsupported",
+        "How many microphones are included in a recording session at Willow Sound Studio?"
+      ],
+      [
+        "unsupported",
+        "Where do I hand in my locker token when I leave Red Kite Fitness?"
+      ],
+      [
+        "positive",
+        "At what point will the locker at Red Kite Fitness give me my token back?",
+        "56db",
+        1,
+        "Members get their token back when they unlock the locker."
+      ],
+      [
+        "positive",
+        "How many weeks can I keep a sewing machine from Silver Birch Library?",
+        "4ea2",
+        1,
+        "Silver Birch Library loans sewing machines for a fortnight."
+      ],
+      [
+        "positive",
+        "Which way into Juniper Dental can I use to roll in without climbing steps?",
+        "a49c",
+        1,
+        "The side entrance has a ramp for wheelchair users."
+      ],
+      [
+        "positive",
+        "When does Cloudwick bill its corporate clients?",
+        "bf18",
+        1,
+        "Cloudwick invoices business customers on the last working day of each month."
+      ],
+      [
+        "positive",
+        "Where should I expect the North Pier team to take the dry bags off my hands?",
+        "d81f",
+        1,
+        "Staff collect the waterproof bags at the landing stage."
+      ],
+      [
+        "positive",
+        "How can Cedar Court tenants book the rooftop space?",
+        "b720",
+        1,
+        "At Cedar Court, residents reserve the roof terrace through the building portal."
+      ],
+      [
+        "positive",
+        "What type of file can I send Harbour Print for a poster?",
+        "c91b",
+        1,
+        "Harbour Print accepts poster artwork in PDF format."
+      ],
+      [
+        "positive",
+        "How late can I bring books to Bracken Books for credit on a Saturday?",
+        "e315",
+        1,
+        "The shop stops accepting trade-ins at four on Saturdays."
+      ],
+      [
+        "unsupported",
+        "Do I need to book a space for my bike with Ridgeway Coaches?"
+      ],
+      [
+        "unsupported",
+        "Where can I pick up a waterproof bag before my North Pier trip?"
+      ],
+      [
+        "unsupported",
+        "Which currencies does Cloudwick accept?"
+      ],
+      [
+        "positive",
+        "What should I do at Saltmarsh Aquarium before I put a hand on one of the creatures in the pool?",
+        "207e",
+        1,
+        "Visitors must rinse their hands at the nearby sink before touching the animals."
+      ],
+      [
+        "positive",
+        "How far in advance does Juniper Dental text patients about visits?",
+        "a49c",
+        1,
+        "Juniper Dental sends appointment reminders by text two days before each visit."
+      ],
+      [
+        "unsupported",
+        "When does Cloudwick send bills to personal account holders?"
+      ],
+      [
+        "positive",
+        "Who should I ask at Willow Sound Studio if I need more leads to connect my equipment?",
+        "da73",
+        1,
+        "Musicians can borrow extra cables from the engineer on duty."
+      ],
+      [
+        "unsupported",
+        "How long does Orchard Mutual take to pay a claim?"
+      ],
+      [
+        "positive",
+        "How many mics come with a practice session at Willow Sound Studio?",
+        "da73",
+        1,
+        "Willow Sound Studio includes two microphones in each rehearsal booking."
+      ],
+      [
+        "unsupported",
+        "Can another person collect my online order from Eastwell Gardens?"
+      ],
+      [
+        "unsupported",
+        "How much is a booster at Maple Lane Vets?"
+      ],
+      [
+        "unsupported",
+        "What does the nurse check after a pet receives a vaccine at Maple Lane Vets?"
+      ],
+      [
+        "positive",
+        "Which part of a Ridgeway coach will my bike travel in?",
+        "694c",
+        1,
+        "The driver loads bicycles into the rear luggage compartment."
+      ],
+      [
+        "positive",
+        "Where in Cloudwick can the account owner get another copy of an old bill?",
+        "bf18",
+        1,
+        "Account owners can download past invoices from the Billing tab."
+      ],
+      [
+        "positive",
+        "When are the regular vaccine sessions at Maple Lane Vets?",
+        "39ac",
+        1,
+        "Maple Lane Vets runs a vaccination clinic every Wednesday morning."
+      ],
+      [
+        "unsupported",
+        "How many full-size bicycles can I take on a Ridgeway coach?"
+      ],
+      [
+        "positive",
+        "How many seats in the first row does Lantern Theatre hold for afternoon shows?",
+        "c06a",
+        1,
+        "Lantern Theatre sets aside six front row seats for each matinee."
+      ],
+      [
+        "positive",
+        "Where can I drop off coats at Elm Grove School?",
+        "10fd",
+        1,
+        "Elm Grove School collects donated coats in the sports hall."
+      ],
+      [
+        "positive",
+        "Where does North Pier Kayaks keep extra paddles?",
+        "d81f",
+        1,
+        "North Pier Kayaks stores spare paddles behind the rental counter."
+      ],
+      [
+        "positive",
+        "How can I arrange food to take with me if I leave Fernbank Hotel at six in the morning?",
+        "74cb",
+        1,
+        "Guests leaving before seven can request a packed breakfast at reception the night before."
+      ],
+      [
+        "positive",
+        "Where should I go at Silver Birch Library when I am done with the borrowed sewing machine?",
+        "4ea2",
+        1,
+        "Borrowers must bring the machines back to the craft desk."
+      ],
+      [
+        "positive",
+        "What do I get for selling my old course books to Bracken Books?",
+        "e315",
+        1,
+        "Bracken Books gives store credit for used textbooks."
+      ],
+      [
+        "positive",
+        "How long will Eastwell Gardens keep my plants once I hear my online order is ready?",
+        "f091",
+        1,
+        "Eastwell Gardens holds online plant orders for five days after the pickup notice."
+      ],
+      [
+        "unsupported",
+        "Who teaches the beginner class at Forge House Pottery?"
+      ],
+      [
+        "positive",
+        "When does the touch pool open at Saltmarsh Aquarium?",
+        "207e",
+        1,
+        "Saltmarsh Aquarium opens its touch pool at noon."
+      ],
+      [
+        "unsupported",
+        "How much is a front row seat at Lantern Theatre?"
+      ],
+      [
+        "positive",
+        "How do the Elm Grove volunteers group the donations before they go to the shelter?",
+        "10fd",
+        1,
+        "Volunteers sort the coats by size before sending them to the winter shelter."
+      ],
+      [
+        "unsupported",
+        "How long does Arcwell guarantee replacement batteries?"
+      ],
+      [
+        "positive",
+        "How far from its kitchen will Brook Mill Bakery take a wedding cake?",
+        "18ed",
+        1,
+        "Brook Mill Bakery delivers wedding cakes within thirty miles of its kitchen."
+      ],
+      [
+        "positive",
+        "What is the most Orchard Mutual will pay for a single emergency locksmith call?",
+        "8bac",
+        1,
+        "Orchard Mutual reimburses emergency locksmith fees up to £125 per incident."
+      ],
+      [
+        "unsupported",
+        "When does Bracken Books stop taking trade-ins on Sundays?"
+      ],
+      [
+        "positive",
+        "Where do I get a token for the lockers at Red Kite Fitness?",
+        "56db",
+        1,
+        "Red Kite Fitness issues locker tokens at the welcome desk."
+      ],
+      [
+        "positive",
+        "At what point do we decide what goes between the layers of our Brook Mill wedding cake?",
+        "18ed",
+        1,
+        "Couples choose the filling during a tasting at the bakery."
+      ],
+      [
+        "positive",
+        "How will I know when it is safe to take my creation home from Forge House Pottery?",
+        "a97e",
+        1,
+        "The studio emails students when their pieces are cool enough to collect."
+      ],
+      [
+        "positive",
+        "Where do my plants end up if I miss the collection window at Eastwell Gardens?",
+        "f091",
+        1,
+        "Staff move uncollected plants back to the sales benches."
+      ],
+      [
+        "unsupported",
+        "How do I cancel an appointment at Juniper Dental?"
+      ],
+      [
+        "positive",
+        "Where is breakfast served at Fernbank Hotel?",
+        "74cb",
+        1,
+        "Fernbank Hotel serves breakfast in the conservatory."
+      ],
+      [
+        "unsupported",
+        "How large a poster can Harbour Print produce?"
+      ],
+      [
+        "unsupported",
+        "How much does Red Kite Fitness charge for a lost token?"
+      ],
+      [
+        "unsupported",
+        "What file format does Harbour Print use to send out proofs?"
+      ],
+      [
+        "unsupported",
+        "Where should I return the Cedar Court terrace key after my booking?"
+      ],
+      [
+        "positive",
+        "What paperwork showing the individual charges should I include when asking Orchard Mutual for my money back?",
+        "8bac",
+        1,
+        "Policyholders must submit an itemised receipt with the claim."
+      ],
+      [
+        "positive",
+        "What measurement will the nurse at Maple Lane Vets take before my pet gets a shot?",
+        "39ac",
+        1,
+        "The nurse checks each pet's weight before giving the injection."
+      ],
+      [
+        "positive",
+        "How long is the warranty on a new screen from Arcwell Repairs?",
+        "f572",
+        1,
+        "Arcwell Repairs covers replacement screens for six months."
+      ],
+      [
+        "unsupported",
+        "Can I renew a sewing machine loan at Silver Birch Library?"
+      ],
+      [
+        "unsupported",
+        "Which kiln does Forge House Pottery use for staff commissions?"
+      ],
+      [
+        "positive",
+        "How many folding bikes can each person take on a Ridgeway coach?",
+        "694c",
+        1,
+        "Ridgeway Coaches allows one folding bicycle per passenger."
+      ],
+      [
+        "unsupported",
+        "Which animals live in the Saltmarsh Aquarium touch pool?"
+      ],
+      [
+        "unsupported",
+        "How much does Arcwell charge to diagnose a cracked screen?"
+      ],
+      [
+        "unsupported",
+        "How early does Juniper Dental send email reminders?"
+      ],
+      [
+        "unsupported",
+        "Where does Fernbank Hotel serve dinner?"
+      ],
+      [
+        "unsupported",
+        "When does the touch pool close at Saltmarsh Aquarium?"
+      ],
+      [
+        "unsupported",
+        "How many guests can I bring to the Cedar Court terrace?"
+      ],
+      [
+        "positive",
+        "What has to happen on my end before Harbour Print can start the print run?",
+        "c91b",
+        1,
+        "The production team starts printing once the customer approves the digital proof."
+      ],
+      [
+        "unsupported",
+        "Does Fernbank Hotel include breakfast in the room rate?"
+      ],
+      [
+        "unsupported",
+        "How many front row seats does Lantern Theatre reserve for evening shows?"
+      ],
+      [
+        "unsupported",
+        "How long does Eastwell Gardens hold plants reserved by phone?"
+      ]
+    ]
+  }
+}

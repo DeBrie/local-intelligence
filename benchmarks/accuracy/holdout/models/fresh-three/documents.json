@@ -1,0 +1,508 @@
+{
+  "natural": {
+    "documents": {
+      "k51": [
+        "The allotment shed key is hanging inside the empty seed tin. Return borrowed forks by dusk so the evening crew can turn the compost. Leave muddy boots outside."
+      ],
+      "x32": [
+        "The spare room radiator knocks for a few minutes after the heating starts. A folded towel under the door keeps the cat from waking our guests. There are fresh sheets in the chest."
+      ],
+      "h74": [
+        "For the school fair, put the lemon cakes on the top shelf of the pantry. The blue lids distinguish the jam jars with no added sugar. Please save the last two empty jars."
+      ],
+      "n23": [
+        "The washing machine will finish its rinse at half past six. Hang the red scarf over the bath because the dye still runs. I already brought the bedding in."
+      ],
+      "z86": [
+        "Turn the kitchen tap clockwise until the dripping stops. The plumber left a spare washer behind the box of bin bags. The old mixer is sitting on the windowsill."
+      ],
+      "p37": [
+        "The print run is on hold until the illustrator approves the cover proof. Send any last changes to the captions directly to the night editor. The paper stock arrived yesterday."
+      ],
+      "v85": [
+        "Only the sound crew can enter the hall during the microphone test. Ushers should meet beside the stage door ten minutes before the audience arrives. The foyer lights are on a timer."
+      ],
+      "s68": [
+        "The bakery logs unsold loaves by weight at the end of each shift. A volunteer collects the bread for the shelter every weekday except Wednesday. Keep the crates off the floor."
+      ],
+      "y16": [
+        "New staff may practise on the simulator after the morning briefing. An amber light on the console means the previous session is still saving. Headphones are in the bottom drawer."
+      ],
+      "w92": [
+        "The survey team moved the tripod to the west bank to avoid glare. Use the shots taken after lunch for the river depth report. The lens case is still damp."
+      ],
+      "m61": [
+        "The shop will exchange an unopened puzzle within fourteen days of purchase. Keep the outer sleeve as it carries the barcode needed for returns. The smaller puzzles are upstairs."
+      ],
+      "b54": [
+        "The bike hire fee includes a helmet and a rear light. Late returns are billed in blocks of thirty minutes. You can pick a basket at the counter."
+      ],
+      "j28": [
+        "Our curtain maker charges for fabric by the metre. The fitting crew needs a clear space of one metre in front of each window. The samples go back on Friday."
+      ],
+      "f83": [
+        "The first coffee refill is free with a cooked breakfast. The terrace closes when the wind is strong enough to lift the parasols. Dogs are welcome in the courtyard."
+      ],
+      "a49": [
+        "The repair shop sends a text when your watch is ready. Bring the paper ticket if someone else is collecting the watch on your behalf. The counter faces the station."
+      ],
+      "u26": [
+        "The library delivers books to housebound readers on alternate Tuesdays. Large print editions travel in green bags to help drivers sort the rounds. The depot opens at nine."
+      ],
+      "t45": [
+        "The council has moved the glass recycling bins behind the swimming pool. Residents can report broken glass on the pavement using the street cleaning hotline. The old site is fenced off."
+      ],
+      "r78": [
+        "The last ferry of the day waits up to five minutes for the connecting bus. Passengers with pushchairs board via the lower ramp. There is a clock on the pier."
+      ],
+      "c34": [
+        "The museum lends folding stools at the cloakroom. Visitors can touch the bronze replicas during the guided tour of the sculpture gallery. The lift is beside the fountain."
+      ],
+      "g59": [
+        "The town nursery gives each household two free saplings in November. Bring a recent utility bill to show that you live in the district. The oak seedlings are in short supply."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where did we put the key for the shed at the allotment?",
+        "k51",
+        1,
+        "The allotment shed key is hanging inside the empty seed tin."
+      ],
+      [
+        "positive",
+        "How late can I keep a digging fork without holding up the compost work?",
+        "k51",
+        1,
+        "Return borrowed forks by dusk so the evening crew can turn the compost."
+      ],
+      [
+        "unsupported",
+        "Who has the spare key for the allotment shed?"
+      ],
+      [
+        "unsupported",
+        "How many forks can each gardener borrow?"
+      ],
+      [
+        "positive",
+        "When does the radiator in the spare room make a knocking noise?",
+        "x32",
+        1,
+        "The spare room radiator knocks for a few minutes after the heating starts."
+      ],
+      [
+        "positive",
+        "What can I do at bedtime so our visitors can sleep through the cat’s antics?",
+        "x32",
+        1,
+        "A folded towel under the door keeps the cat from waking our guests."
+      ],
+      [
+        "unsupported",
+        "When was the radiator in the spare room serviced?"
+      ],
+      [
+        "unsupported",
+        "Which guest is allergic to the cat?"
+      ],
+      [
+        "positive",
+        "Where should I store the lemon cakes until the school fair?",
+        "h74",
+        1,
+        "For the school fair, put the lemon cakes on the top shelf of the pantry."
+      ],
+      [
+        "positive",
+        "How can I tell which jam to offer someone avoiding added sugar?",
+        "h74",
+        1,
+        "The blue lids distinguish the jam jars with no added sugar."
+      ],
+      [
+        "unsupported",
+        "How much are we charging for a lemon cake at the fair?"
+      ],
+      [
+        "unsupported",
+        "Which fruit went into the jam with blue lids?"
+      ],
+      [
+        "positive",
+        "What time will the rinse cycle end?",
+        "n23",
+        1,
+        "The washing machine will finish its rinse at half past six."
+      ],
+      [
+        "positive",
+        "Why should I dry the red scarf separately from everything else?",
+        "n23",
+        1,
+        "Hang the red scarf over the bath because the dye still runs."
+      ],
+      [
+        "unsupported",
+        "When will the washing machine finish spinning?"
+      ],
+      [
+        "unsupported",
+        "How many times has the red scarf been washed?"
+      ],
+      [
+        "positive",
+        "Which way should I turn the kitchen tap to stop the drip?",
+        "z86",
+        1,
+        "Turn the kitchen tap clockwise until the dripping stops."
+      ],
+      [
+        "positive",
+        "Where can I find the replacement part the plumber left for us?",
+        "z86",
+        1,
+        "The plumber left a spare washer behind the box of bin bags."
+      ],
+      [
+        "unsupported",
+        "How much did the plumber charge for fixing the tap?"
+      ],
+      [
+        "unsupported",
+        "What size is the washer behind the bin bags?"
+      ],
+      [
+        "positive",
+        "Whose approval does the cover proof need before printing?",
+        "p37",
+        1,
+        "The print run is on hold until the illustrator approves the cover proof."
+      ],
+      [
+        "positive",
+        "Who should hear from me if I spot a typo under a photo at the last minute?",
+        "p37",
+        1,
+        "Send any last changes to the captions directly to the night editor."
+      ],
+      [
+        "unsupported",
+        "When will the illustrator review the cover proof?"
+      ],
+      [
+        "unsupported",
+        "How many copies are planned for this print run?"
+      ],
+      [
+        "positive",
+        "Who is allowed in the hall while microphones are being checked?",
+        "v85",
+        1,
+        "Only the sound crew can enter the hall during the microphone test."
+      ],
+      [
+        "positive",
+        "How far ahead of the crowd do the people showing guests to their seats need to assemble?",
+        "v85",
+        1,
+        "Ushers should meet beside the stage door ten minutes before the audience arrives."
+      ],
+      [
+        "unsupported",
+        "How long will the microphone test in the hall last?"
+      ],
+      [
+        "unsupported",
+        "Who has the code for the stage door?"
+      ],
+      [
+        "positive",
+        "How does the bakery measure leftover bread for its records?",
+        "s68",
+        1,
+        "The bakery logs unsold loaves by weight at the end of each shift."
+      ],
+      [
+        "positive",
+        "On which day of the working week should we expect a break in the shelter pickups?",
+        "s68",
+        1,
+        "A volunteer collects the bread for the shelter every weekday except Wednesday."
+      ],
+      [
+        "unsupported",
+        "What weight of unsold bread did the bakery record yesterday?"
+      ],
+      [
+        "unsupported",
+        "Who covers the shelter bread collection on bank holidays?"
+      ],
+      [
+        "positive",
+        "When can new employees try the simulator?",
+        "y16",
+        1,
+        "New staff may practise on the simulator after the morning briefing."
+      ],
+      [
+        "positive",
+        "How do I know if the last trainee’s work is still being stored?",
+        "y16",
+        1,
+        "An amber light on the console means the previous session is still saving."
+      ],
+      [
+        "unsupported",
+        "Who leads the morning briefing for new simulator users?"
+      ],
+      [
+        "unsupported",
+        "How long can a new employee book the simulator for?"
+      ],
+      [
+        "positive",
+        "Why did the survey team relocate the tripod to the west bank?",
+        "w92",
+        1,
+        "The survey team moved the tripod to the west bank to avoid glare."
+      ],
+      [
+        "positive",
+        "Which set of pictures belongs in the write-up about how deep the river is?",
+        "w92",
+        1,
+        "Use the shots taken after lunch for the river depth report."
+      ],
+      [
+        "unsupported",
+        "How deep was the river at the west bank?"
+      ],
+      [
+        "unsupported",
+        "What brand of tripod did the survey team move?"
+      ],
+      [
+        "positive",
+        "How long after buying a sealed puzzle can I swap it?",
+        "m61",
+        1,
+        "The shop will exchange an unopened puzzle within fourteen days of purchase."
+      ],
+      [
+        "positive",
+        "Which part of the puzzle packaging should I hold onto so the shop can scan it if I bring it back?",
+        "m61",
+        1,
+        "Keep the outer sleeve as it carries the barcode needed for returns."
+      ],
+      [
+        "unsupported",
+        "Can I exchange a puzzle after opening it to check for missing pieces?"
+      ],
+      [
+        "unsupported",
+        "How long does a refund for a returned puzzle take?"
+      ],
+      [
+        "positive",
+        "What equipment comes with the bike rental price?",
+        "b54",
+        1,
+        "The bike hire fee includes a helmet and a rear light."
+      ],
+      [
+        "positive",
+        "What is the smallest chunk of extra time I will be charged for if I bring the bicycle back late?",
+        "b54",
+        1,
+        "Late returns are billed in blocks of thirty minutes."
+      ],
+      [
+        "unsupported",
+        "How much does an extra half hour of bike rental cost?"
+      ],
+      [
+        "unsupported",
+        "Does the bike hire price include a basket?"
+      ],
+      [
+        "positive",
+        "What unit does the curtain maker use to price fabric?",
+        "j28",
+        1,
+        "Our curtain maker charges for fabric by the metre."
+      ],
+      [
+        "positive",
+        "How far back should I move the sofa from the window before the installers come?",
+        "j28",
+        1,
+        "The fitting crew needs a clear space of one metre in front of each window."
+      ],
+      [
+        "unsupported",
+        "How much does a metre of curtain fabric cost?"
+      ],
+      [
+        "unsupported",
+        "How long will the crew take to fit curtains in two rooms?"
+      ],
+      [
+        "positive",
+        "Which meal comes with a free first top-up of coffee?",
+        "f83",
+        1,
+        "The first coffee refill is free with a cooked breakfast."
+      ],
+      [
+        "positive",
+        "What kind of weather could put the terrace tables out of use?",
+        "f83",
+        1,
+        "The terrace closes when the wind is strong enough to lift the parasols."
+      ],
+      [
+        "unsupported",
+        "How much is a second coffee refill with breakfast?"
+      ],
+      [
+        "unsupported",
+        "Can dogs sit inside the breakfast room?"
+      ],
+      [
+        "positive",
+        "How will the repair shop let me know my watch is ready?",
+        "a49",
+        1,
+        "The repair shop sends a text when your watch is ready."
+      ],
+      [
+        "positive",
+        "What should I give my brother to take along if he picks up my timepiece for me?",
+        "a49",
+        1,
+        "Bring the paper ticket if someone else is collecting the watch on your behalf."
+      ],
+      [
+        "unsupported",
+        "How many days will the watch repair take?"
+      ],
+      [
+        "unsupported",
+        "Which repairs does the watch shop guarantee for a year?"
+      ],
+      [
+        "positive",
+        "How often does the library take books to readers who cannot leave home?",
+        "u26",
+        1,
+        "The library delivers books to housebound readers on alternate Tuesdays."
+      ],
+      [
+        "positive",
+        "How can a delivery driver spot books printed in a bigger typeface without opening the bags?",
+        "u26",
+        1,
+        "Large print editions travel in green bags to help drivers sort the rounds."
+      ],
+      [
+        "unsupported",
+        "Which Tuesday is the next home library delivery?"
+      ],
+      [
+        "unsupported",
+        "Can housebound readers request DVDs on the book delivery round?"
+      ],
+      [
+        "positive",
+        "Where are the council’s glass recycling bins now?",
+        "t45",
+        1,
+        "The council has moved the glass recycling bins behind the swimming pool."
+      ],
+      [
+        "positive",
+        "Who can I call about bottle shards on the footpath?",
+        "t45",
+        1,
+        "Residents can report broken glass on the pavement using the street cleaning hotline."
+      ],
+      [
+        "unsupported",
+        "Which day does the council empty the glass bins behind the pool?"
+      ],
+      [
+        "unsupported",
+        "What is the phone number of the street cleaning hotline?"
+      ],
+      [
+        "positive",
+        "How long can the final ferry wait for the bus connection?",
+        "r78",
+        1,
+        "The last ferry of the day waits up to five minutes for the connecting bus."
+      ],
+      [
+        "positive",
+        "Which way should I get on the boat if I have a baby in a buggy?",
+        "r78",
+        1,
+        "Passengers with pushchairs board via the lower ramp."
+      ],
+      [
+        "unsupported",
+        "Does the first ferry wait for a delayed bus connection?"
+      ],
+      [
+        "unsupported",
+        "How many pushchairs can the ferry take on one crossing?"
+      ],
+      [
+        "positive",
+        "Where can I borrow a folding seat in the museum?",
+        "c34",
+        1,
+        "The museum lends folding stools at the cloakroom."
+      ],
+      [
+        "positive",
+        "When can I feel the surface of the bronze copies in the sculpture gallery?",
+        "c34",
+        1,
+        "Visitors can touch the bronze replicas during the guided tour of the sculpture gallery."
+      ],
+      [
+        "unsupported",
+        "Does the museum require a deposit for a folding stool?"
+      ],
+      [
+        "unsupported",
+        "How long is the guided tour of the sculpture gallery?"
+      ],
+      [
+        "positive",
+        "How many young trees can a household get for free in November?",
+        "g59",
+        1,
+        "The town nursery gives each household two free saplings in November."
+      ],
+      [
+        "positive",
+        "What can I take to the nursery to prove I am a local resident?",
+        "g59",
+        1,
+        "Bring a recent utility bill to show that you live in the district."
+      ],
+      [
+        "unsupported",
+        "How much does the town nursery charge for a third sapling?"
+      ],
+      [
+        "unsupported",
+        "Which day in November does the nursery start handing out trees?"
+      ]
+    ]
+  }
+}

@@ -75,6 +75,16 @@ export interface Match {
 export interface Passage extends Match {
   chunk: number;
   rerankScore?: number;
+  /** Search highlight only. UTF-16 offsets refer to this passage's text. */
+  review?: {
+    quote: string;
+    startIndex: number;
+    endIndex: number;
+    score: number;
+    /** Optional first-hit ranking hint. Neither field verifies the answer. */
+    supportScore?: number;
+    recommended?: boolean;
+  };
 }
 
 export interface RetrievalEvidence {
@@ -223,17 +233,23 @@ type ChatGeneration = Generate &
     chatTemplate?: ChatTemplate;
     ggufAcceleration?: GgufAcceleration;
   };
+/** Local private-span model used in addition to BERT. High recall can obscure more public text. */
+type EntityOptions =
+  | { piiEntityModelPath: string; piiEntityMode?: 'balanced' | 'highRecall' }
+  | { piiEntityModelPath?: never; piiEntityMode?: never };
 type DocumentFile = { filePath: string; pdfOcr?: 'auto' | 'always' } & (
-  | {
+  | (EntityOptions & {
       redactPII: true;
       piiProtection?: PiiProtection;
       modelRoot: string;
       redactTerms?: readonly string[];
       redactFields?: readonly string[];
-    }
+    })
   | {
       redactPII: false;
       piiProtection?: never;
+      piiEntityModelPath?: never;
+      piiEntityMode?: never;
       modelRoot?: string;
       redactTerms?: never;
       redactFields?: never;
@@ -246,6 +262,8 @@ type DocumentSource =
       filePath?: never;
       redactPII?: never;
       piiProtection?: never;
+      piiEntityModelPath?: never;
+      piiEntityMode?: never;
       redactTerms?: never;
       redactFields?: never;
       pdfOcr?: never;
@@ -398,7 +416,8 @@ export type Request =
       piiProtection?: PiiProtection;
       redactTerms?: readonly string[];
       redactFields?: readonly string[];
-    } & Inference)
+    } & EntityOptions &
+      Inference)
   | ({ op: 'chat'; prompt: string } & ChatGeneration)
   | ({ op: 'chat.completion' } & Generate &
       (
@@ -478,8 +497,19 @@ export type Request =
     }
   | ({ op: 'rag.stats' | 'rag.clear' } & Database)
   | ({ op: 'rag.remove'; id: string } & Database)
-  | ({ op: 'rag.retrieve' } & Question)
-  | ({ op: 'rag.answer'; answerMode?: 'strict' } & Question &
+  | ({ op: 'rag.retrieve' } & Question &
+      (
+        | { reviewSentences?: never }
+        | {
+            reviewSentences: true;
+            hybrid: Extract<HybridSearch, { rerankerPath: string }>;
+          }
+      ))
+  | ({
+      op: 'rag.answer';
+      answerMode?: 'strict';
+      reviewSentences?: never;
+    } & Question &
       Partial<ChatGeneration>);
 
 export interface Responses

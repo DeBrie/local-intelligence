@@ -1,0 +1,420 @@
+{
+  "paraphrase": {
+    "documents": {
+      "pool_notice": [
+        "Riverside Pool will close for roof repairs on 14 February. School swimming lessons will move to the Westgate baths during the closure. The council has put up a progress board outside the main doors. Annual members can claim a refund at the leisure centre reception desk."
+      ],
+      "seed_library": [
+        "Borrowers can take up to six seed packets per visit. The seed library keeps its tomato varieties in the blue drawer. Each packet has a small planting guide on the back. The gardening club sorts donated seeds every Friday morning."
+      ],
+      "cycle_hire": [
+        "The village bike hire shop opens at eight on Saturdays. Every rental includes a helmet. Staff check the brakes before handing over the keys. Riders must leave returned bikes in the courtyard behind the bakery."
+      ],
+      "hall_bookings": [
+        "Cedar Hall holds 85 seated guests. The hall caretaker collects the keys after private parties. Bookings for weekend events require a deposit of £60. The committee reviews the hire agreement each spring."
+      ],
+      "orchard_update": [
+        "A broken fence has delayed the opening of the community orchard. Volunteers will meet at the stone bridge for the first pruning session. The orchard team has marked the pear trees with yellow ribbons. The local nursery has offered to lend a ladder."
+      ],
+      "laundry_guide": [
+        "The hostel laundry room is on the ground floor beside the lift. The large washing machine takes a maximum load of nine kilograms. Detergent is available from the night porter. Please wipe the rubber seal after each wash."
+      ],
+      "choir_bulletin": [
+        "The harbour choir has moved its weekly rehearsal to Tuesday evenings. New singers may attend two rehearsals free of charge. The conductor will choose the winter concert programme in September. The summer concert raised £430 for the lifeboat fund."
+      ],
+      "museum_visit": [
+        "The railway museum runs a guided tour of the signal box every afternoon. The signal box tour lasts 35 minutes. Visitors must store backpacks in the entrance lockers. Children under ten need an adult companion on the tour."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What night does the harbour choir practise now?",
+        "choir_bulletin",
+        1,
+        "The harbour choir has moved its weekly rehearsal to Tuesday evenings."
+      ],
+      [
+        "positive",
+        "What colour ribbons did the team use for the pear trees?",
+        "orchard_update",
+        1,
+        "The orchard team has marked the pear trees with yellow ribbons."
+      ],
+      [
+        "positive",
+        "Which drawer should I look in for tomato seeds?",
+        "seed_library",
+        1,
+        "The seed library keeps its tomato varieties in the blue drawer."
+      ],
+      [
+        "positive",
+        "Where in the hostel can I do my laundry?",
+        "laundry_guide",
+        1,
+        "The hostel laundry room is on the ground floor beside the lift."
+      ],
+      [
+        "positive",
+        "Who picks up the hall keys after a private party?",
+        "hall_bookings",
+        1,
+        "The hall caretaker collects the keys after private parties."
+      ],
+      [
+        "positive",
+        "Where do I go for a refund on my annual pool membership?",
+        "pool_notice",
+        1,
+        "Annual members can claim a refund at the leisure centre reception desk."
+      ],
+      [
+        "positive",
+        "How heavy a load can I put in the big washer?",
+        "laundry_guide",
+        1,
+        "The large washing machine takes a maximum load of nine kilograms."
+      ],
+      [
+        "unsupported",
+        "What does it cost to hire a bike for the whole of Saturday?"
+      ],
+      [
+        "positive",
+        "Who can give me laundry detergent at the hostel?",
+        "laundry_guide",
+        1,
+        "Detergent is available from the night porter."
+      ],
+      [
+        "positive",
+        "How many people can sit down in Cedar Hall?",
+        "hall_bookings",
+        1,
+        "Cedar Hall holds 85 seated guests."
+      ],
+      [
+        "positive",
+        "When does Riverside Pool shut for the roof work?",
+        "pool_notice",
+        1,
+        "Riverside Pool will close for roof repairs on 14 February."
+      ],
+      [
+        "positive",
+        "Why has the community orchard opening been put back?",
+        "orchard_update",
+        1,
+        "A broken fence has delayed the opening of the community orchard."
+      ],
+      [
+        "unsupported",
+        "How much does the choir charge new singers after their free rehearsals?"
+      ],
+      [
+        "unsupported",
+        "How many seeds are in each tomato packet?"
+      ],
+      [
+        "positive",
+        "Where will the school kids have their swimming lessons while the pool is closed?",
+        "pool_notice",
+        1,
+        "School swimming lessons will move to the Westgate baths during the closure."
+      ],
+      [
+        "positive",
+        "Where do I have to put my rucksack at the railway museum?",
+        "museum_visit",
+        1,
+        "Visitors must store backpacks in the entrance lockers."
+      ],
+      [
+        "unsupported",
+        "How many people can go on each signal box tour?"
+      ],
+      [
+        "unsupported",
+        "How long does a wash take in the large machine?"
+      ],
+      [
+        "unsupported",
+        "How many standing guests are allowed in Cedar Hall?"
+      ],
+      [
+        "unsupported",
+        "How much do the museum entrance lockers cost to use?"
+      ],
+      [
+        "positive",
+        "Which children have to bring a grown-up on the tour?",
+        "museum_visit",
+        1,
+        "Children under ten need an adult companion on the tour."
+      ],
+      [
+        "positive",
+        "How many free practice sessions can new choir members try?",
+        "choir_bulletin",
+        1,
+        "New singers may attend two rehearsals free of charge."
+      ],
+      [
+        "unsupported",
+        "Can guests use the hostel laundry room after midnight?"
+      ],
+      [
+        "unsupported",
+        "What day is the first pruning session at the orchard?"
+      ],
+      [
+        "positive",
+        "How many packs of seeds can I pick up in one trip?",
+        "seed_library",
+        1,
+        "Borrowers can take up to six seed packets per visit."
+      ],
+      [
+        "unsupported",
+        "How long will the roof repairs at Riverside Pool take?"
+      ],
+      [
+        "positive",
+        "Where should I meet the other volunteers for the first round of pruning?",
+        "orchard_update",
+        1,
+        "Volunteers will meet at the stone bridge for the first pruning session."
+      ],
+      [
+        "positive",
+        "Who sorts the seeds people give to the library?",
+        "seed_library",
+        1,
+        "The gardening club sorts donated seeds every Friday morning."
+      ],
+      [
+        "positive",
+        "What protective gear comes with every bike rental?",
+        "cycle_hire",
+        1,
+        "Every rental includes a helmet."
+      ],
+      [
+        "unsupported",
+        "Who supplies the helmets for the bike hire shop?"
+      ],
+      [
+        "positive",
+        "How much do I have to put down to book the hall for a weekend event?",
+        "hall_bookings",
+        1,
+        "Bookings for weekend events require a deposit of £60."
+      ],
+      [
+        "unsupported",
+        "How tall is the ladder the local nursery offered to lend?"
+      ],
+      [
+        "unsupported",
+        "How much of the annual membership fee will the pool refund?"
+      ],
+      [
+        "positive",
+        "How long does the guided visit to the signal box take?",
+        "museum_visit",
+        1,
+        "The signal box tour lasts 35 minutes."
+      ],
+      [
+        "positive",
+        "What time does the bike rental place open on Saturday?",
+        "cycle_hire",
+        1,
+        "The village bike hire shop opens at eight on Saturdays."
+      ],
+      [
+        "unsupported",
+        "Do I need to join the gardening club to borrow seeds?"
+      ],
+      [
+        "unsupported",
+        "When will I get my weekend booking deposit back?"
+      ],
+      [
+        "positive",
+        "Where should I drop off the bike when I bring it back?",
+        "cycle_hire",
+        1,
+        "Riders must leave returned bikes in the courtyard behind the bakery."
+      ],
+      [
+        "positive",
+        "How much did the summer concert bring in for the lifeboat fund?",
+        "choir_bulletin",
+        1,
+        "The summer concert raised £430 for the lifeboat fund."
+      ],
+      [
+        "unsupported",
+        "Where will the harbour choir hold the winter concert?"
+      ]
+    ]
+  },
+  "indirect": {
+    "documents": {
+      "ferry_notes": [
+        "The island ferry now carries a spare engine part on every crossing. Passengers prone to seasickness can collect complimentary tablets from the purser. In thick fog the vessel uses the eastern landing stage. The crew test the radio before departure."
+      ],
+      "bakery_brief": [
+        "The bakery donates unsold loaves to a nearby homeless shelter at closing time. Our sourdough starter is kept in a glass jar. The head baker postponed production of the rye rolls because of a flour shortage. A supplier will deliver fresh yeast on Monday."
+      ],
+      "theatre_access": [
+        "The Grand Theatre has installed a ramp at the south entrance. Patrons with impaired hearing may borrow wireless headsets from the box office. An usher will escort late arrivals to their seats during the first interval. The auditorium has been repainted in warm colours."
+      ],
+      "veterinary_leaflet": [
+        "The practice reserves its earliest appointments for anxious cats. Owners should transport puppies in a secure carrier. The clinic waives the consultation fee for injured wildlife. The waiting room has a separate area for dogs."
+      ],
+      "pottery_workshop": [
+        "The studio has switched to a local clay supplier. Participants must wear closed shoes to protect their feet from sharp fragments. The instructor will discard unclaimed ceramics after six weeks. There are spare aprons on the coat hooks."
+      ],
+      "reading_service": [
+        "Housebound residents qualify for the library delivery service. Volunteer drivers carry the books in waterproof bags. The librarian selects novels according to each reader’s favourite genres. The van has space for two crates of large print books."
+      ]
+    },
+    "questions": [
+      [
+        "unsupported",
+        "How steep is the ramp at the south entrance to the theatre?"
+      ],
+      [
+        "positive",
+        "How long will the teacher keep finished pots that nobody picks up?",
+        "pottery_workshop",
+        1,
+        "The instructor will discard unclaimed ceramics after six weeks."
+      ],
+      [
+        "unsupported",
+        "Does the clinic also waive the cost of medication for injured wildlife?"
+      ],
+      [
+        "unsupported",
+        "Which homeless shelter receives the bakery donations?"
+      ],
+      [
+        "positive",
+        "If I miss the opening curtain, when will someone show me to my row?",
+        "theatre_access",
+        1,
+        "An usher will escort late arrivals to their seats during the first interval."
+      ],
+      [
+        "unsupported",
+        "What time is the earliest appointment for an anxious cat?"
+      ],
+      [
+        "unsupported",
+        "How much clay does each pottery participant receive?"
+      ],
+      [
+        "positive",
+        "What caused the delay in making the rye buns?",
+        "bakery_brief",
+        1,
+        "The head baker postponed production of the rye rolls because of a flour shortage."
+      ],
+      [
+        "positive",
+        "Which animals get the first slots of the day at the vet?",
+        "veterinary_leaflet",
+        1,
+        "The practice reserves its earliest appointments for anxious cats."
+      ],
+      [
+        "unsupported",
+        "Is a deposit required to borrow a wireless headset?"
+      ],
+      [
+        "unsupported",
+        "How long does the island crossing take in thick fog?"
+      ],
+      [
+        "unsupported",
+        "How many large print books fit in each crate?"
+      ],
+      [
+        "positive",
+        "Where does the boat dock when heavy fog obscures the shore?",
+        "ferry_notes",
+        1,
+        "In thick fog the vessel uses the eastern landing stage."
+      ],
+      [
+        "unsupported",
+        "When will the bakery have enough flour for the rye rolls?"
+      ],
+      [
+        "unsupported",
+        "How many tablets can a ferry passenger collect from the purser?"
+      ],
+      [
+        "positive",
+        "Who gets the bread left over at the end of the day?",
+        "bakery_brief",
+        1,
+        "The bakery donates unsold loaves to a nearby homeless shelter at closing time."
+      ],
+      [
+        "positive",
+        "Where can I pick up a listening device if I struggle to hear the actors?",
+        "theatre_access",
+        1,
+        "Patrons with impaired hearing may borrow wireless headsets from the box office."
+      ],
+      [
+        "positive",
+        "Who is eligible to have books brought to their door?",
+        "reading_service",
+        1,
+        "Housebound residents qualify for the library delivery service."
+      ],
+      [
+        "unsupported",
+        "Where can I pick up my finished ceramics after class?"
+      ],
+      [
+        "positive",
+        "How does the person choosing the fiction decide what to send each customer?",
+        "reading_service",
+        1,
+        "The librarian selects novels according to each reader’s favourite genres."
+      ],
+      [
+        "positive",
+        "Who hands out free medicine to travellers who feel queasy at sea?",
+        "ferry_notes",
+        1,
+        "Passengers prone to seasickness can collect complimentary tablets from the purser."
+      ],
+      [
+        "unsupported",
+        "How often do volunteer drivers deliver books to housebound residents?"
+      ],
+      [
+        "positive",
+        "Why do I need footwear that covers my toes in the pottery class?",
+        "pottery_workshop",
+        1,
+        "Participants must wear closed shoes to protect their feet from sharp fragments."
+      ],
+      [
+        "positive",
+        "What charge does the vet drop when examining a wounded wild animal?",
+        "veterinary_leaflet",
+        1,
+        "The clinic waives the consultation fee for injured wildlife."
+      ]
+    ]
+  }
+}

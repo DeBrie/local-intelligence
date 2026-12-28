@@ -1,0 +1,383 @@
+{
+  "questions": {
+    "documents": {
+      "d1": [
+        "The print room closes at six on weekdays. Leave unfinished posters on the drying rack overnight. Collect spare ink from the cupboard below the sink."
+      ],
+      "d2": [
+        "Our orchard shop sells apples by weight. Bring your own bag for a small discount. We take cash only at the outdoor stall."
+      ],
+      "d3": [
+        "Reserve the cargo bike through the staff calendar. The key hangs behind the reception desk. Return the bike to the covered yard before sunset."
+      ],
+      "d4": [
+        "Soak the dried beans overnight in cold water. Drain them before adding fresh water to the pot. Stir in the chopped herbs just before serving."
+      ],
+      "d5": [
+        "Use the side entrance for deliveries to the theatre. A porter signs for parcels until noon. Leave empty crates beside the loading ramp."
+      ],
+      "d6": [
+        "The repair café opens on the first Sunday of each month. Volunteers mend small household appliances for free. Visitors pay for any replacement parts."
+      ],
+      "d7": [
+        "Write the meeting date on each folder tab. File the folders in order from oldest to newest. Store signed minutes in the locked cabinet."
+      ],
+      "d8": [
+        "We ship pottery in padded boxes. Orders placed before noon leave the studio the same day. Tracking details arrive by email once the courier collects the box."
+      ],
+      "d9": [
+        "The allotment has a shared tool shed near the pond. Brush soil off the spades after use. Hang watering cans upside down on the hooks."
+      ],
+      "d10": [
+        "The hotel serves breakfast on the terrace in dry weather. On rainy mornings guests eat in the conservatory. Ask at reception for a packed breakfast if you leave before seven."
+      ],
+      "d11": [
+        "Rinse the wool scarf in cool water. Roll it in a towel to remove excess moisture. Lay it flat away from direct sunlight to dry."
+      ],
+      "d12": [
+        "Each team can borrow one projector at a time. Collect the equipment from the media office. Report missing cables through the help desk form."
+      ],
+      "d13": [
+        "Tickets for the garden tour go on sale in March. Groups of eight or more qualify for a reduced rate. The tour starts by the glasshouse."
+      ],
+      "d14": [
+        "The bakery takes custom cake orders in person. We need five days to prepare a decorated cake. Bring your receipt when you pick it up."
+      ],
+      "d15": [
+        "Save draft newsletters in the shared workspace. The editor checks all links before publication. Send corrections to the editorial inbox by Thursday afternoon."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Which door should a courier use at the theatre?",
+        "d5",
+        1,
+        "Use the side entrance for deliveries to the theatre."
+      ],
+      [
+        "positive",
+        "Where should I put meeting records once they've been signed?",
+        "d7",
+        1,
+        "Store signed minutes in the locked cabinet."
+      ],
+      [
+        "positive",
+        "How do I place a special cake order with the bakery?",
+        "d14",
+        1,
+        "The bakery takes custom cake orders in person."
+      ],
+      [
+        "positive",
+        "Who covers the cost of new components at the repair café?",
+        "d6",
+        1,
+        "Visitors pay for any replacement parts."
+      ],
+      [
+        "unsupported",
+        "How many days ahead can staff reserve the bike?"
+      ],
+      [
+        "unsupported",
+        "Which day are the garden tools sharpened?"
+      ],
+      [
+        "unsupported",
+        "Which file format should I use for newsletter drafts?"
+      ],
+      [
+        "unsupported",
+        "What time does breakfast service on the terrace end?"
+      ],
+      [
+        "positive",
+        "How should I put the watering cans away?",
+        "d9",
+        1,
+        "Hang watering cans upside down on the hooks."
+      ],
+      [
+        "unsupported",
+        "When does the media office open for equipment collection?"
+      ],
+      [
+        "unsupported",
+        "What's the longest a team can keep a borrowed projector?"
+      ],
+      [
+        "positive",
+        "Where on the allotment can I find the communal tools?",
+        "d9",
+        1,
+        "The allotment has a shared tool shed near the pond."
+      ],
+      [
+        "unsupported",
+        "How much does the café charge to repair a full-size fridge?"
+      ],
+      [
+        "unsupported",
+        "How long does the bakery need to make an undecorated cake?"
+      ],
+      [
+        "positive",
+        "How does the orchard work out the price of a bag of apples?",
+        "d2",
+        1,
+        "Our orchard shop sells apples by weight."
+      ],
+      [
+        "positive",
+        "Where do the crates go once the theatre staff have unpacked them?",
+        "d5",
+        1,
+        "Leave empty crates beside the loading ramp."
+      ],
+      [
+        "unsupported",
+        "Who signs for theatre deliveries after lunch?"
+      ],
+      [
+        "unsupported",
+        "Can the indoor orchard shop take a debit card?"
+      ],
+      [
+        "unsupported",
+        "What colour tabs should we use for committee meetings?"
+      ],
+      [
+        "unsupported",
+        "What day is the finished newsletter sent to subscribers?"
+      ],
+      [
+        "positive",
+        "When is the monthly session for getting things fixed?",
+        "d6",
+        1,
+        "The repair café opens on the first Sunday of each month."
+      ],
+      [
+        "unsupported",
+        "Who orders ink when the last bottle runs out?"
+      ],
+      [
+        "positive",
+        "How many projectors can a group have out on loan at once?",
+        "d12",
+        1,
+        "Each team can borrow one projector at a time."
+      ],
+      [
+        "positive",
+        "How many people need to come together to get cheaper garden tour tickets?",
+        "d13",
+        1,
+        "Groups of eight or more qualify for a reduced rate."
+      ],
+      [
+        "positive",
+        "When will the studio send out a vase I buy at ten in the morning?",
+        "d8",
+        1,
+        "Orders placed before noon leave the studio the same day."
+      ],
+      [
+        "positive",
+        "How will I find out how to track my pottery shipment?",
+        "d8",
+        1,
+        "Tracking details arrive by email once the courier collects the box."
+      ],
+      [
+        "unsupported",
+        "When will a pottery order made at three in the afternoon leave the studio?"
+      ],
+      [
+        "positive",
+        "What do I do if a cord is missing from the projector kit?",
+        "d12",
+        1,
+        "Report missing cables through the help desk form."
+      ],
+      [
+        "positive",
+        "Where do hotel guests have their morning meal when it's wet outside?",
+        "d10",
+        1,
+        "On rainy mornings guests eat in the conservatory."
+      ],
+      [
+        "unsupported",
+        "How much is a discounted garden tour ticket per person?"
+      ],
+      [
+        "positive",
+        "Where should I send newsletter fixes and when are they due?",
+        "d15",
+        1,
+        "Send corrections to the editorial inbox by Thursday afternoon."
+      ],
+      [
+        "positive",
+        "Where and when do I need to drop off the cargo bike?",
+        "d3",
+        1,
+        "Return the bike to the covered yard before sunset."
+      ],
+      [
+        "unsupported",
+        "What is the maximum load for the cargo bike?"
+      ],
+      [
+        "unsupported",
+        "When does the print room shut on Saturdays?"
+      ],
+      [
+        "positive",
+        "Where should I put posters that still need work at the end of the day?",
+        "d1",
+        1,
+        "Leave unfinished posters on the drying rack overnight."
+      ],
+      [
+        "positive",
+        "Who makes sure the newsletter links work before it goes out?",
+        "d15",
+        1,
+        "The editor checks all links before publication."
+      ],
+      [
+        "unsupported",
+        "How much is international postage for a ceramic bowl?"
+      ],
+      [
+        "unsupported",
+        "Which items are included in the hotel's packed breakfast?"
+      ],
+      [
+        "unsupported",
+        "Where is the key to the allotment shed kept?"
+      ],
+      [
+        "unsupported",
+        "Which fresh herbs are recommended for the beans?"
+      ],
+      [
+        "positive",
+        "Where and in what position should I leave the scarf to dry?",
+        "d11",
+        1,
+        "Lay it flat away from direct sunlight to dry."
+      ],
+      [
+        "unsupported",
+        "How many years should we keep signed meeting minutes?"
+      ],
+      [
+        "positive",
+        "How can I get food to take with me if I check out at six in the morning?",
+        "d10",
+        1,
+        "Ask at reception for a packed breakfast if you leave before seven."
+      ],
+      [
+        "unsupported",
+        "How long should I boil the beans after changing the water?"
+      ],
+      [
+        "positive",
+        "At what stage of the bean recipe do the herbs go in?",
+        "d4",
+        1,
+        "Stir in the chopped herbs just before serving."
+      ],
+      [
+        "unsupported",
+        "What deposit is due when I order a decorated cake?"
+      ],
+      [
+        "unsupported",
+        "Can I book a slot online for the repair café?"
+      ],
+      [
+        "positive",
+        "Where should we gather to begin the guided walk around the garden?",
+        "d13",
+        1,
+        "The tour starts by the glasshouse."
+      ],
+      [
+        "unsupported",
+        "Which detergent should I buy to wash the scarf?"
+      ],
+      [
+        "unsupported",
+        "How long does the wool scarf take to dry indoors?"
+      ],
+      [
+        "unsupported",
+        "On which day in March do garden tour bookings open?"
+      ],
+      [
+        "positive",
+        "How late can I use the print room on a Wednesday?",
+        "d1",
+        1,
+        "The print room closes at six on weekdays."
+      ],
+      [
+        "positive",
+        "What proof of purchase will I need at cake collection?",
+        "d14",
+        1,
+        "Bring your receipt when you pick it up."
+      ],
+      [
+        "positive",
+        "How should the meeting folders be sorted by age?",
+        "d7",
+        1,
+        "File the folders in order from oldest to newest."
+      ],
+      [
+        "unsupported",
+        "What is the height limit at the theatre loading ramp?"
+      ],
+      [
+        "positive",
+        "What should I do with the beans the night before cooking?",
+        "d4",
+        1,
+        "Soak the dried beans overnight in cold water."
+      ],
+      [
+        "unsupported",
+        "How much money do I save for bringing a bag to the orchard?"
+      ],
+      [
+        "positive",
+        "What kind of payment will the stall outside accept?",
+        "d2",
+        1,
+        "We take cash only at the outdoor stall."
+      ],
+      [
+        "positive",
+        "How can an employee book the bicycle for carrying goods?",
+        "d3",
+        1,
+        "Reserve the cargo bike through the staff calendar."
+      ],
+      [
+        "positive",
+        "How can I get the extra water out of a rinsed wool scarf?",
+        "d11",
+        1,
+        "Roll it in a towel to remove excess moisture."
+      ]
+    ]
+  }
+}

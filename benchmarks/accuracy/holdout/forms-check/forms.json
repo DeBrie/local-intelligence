@@ -1,0 +1,266 @@
+[
+  {
+    "text": "Full name: Avery O’Connell\nEmail address: avery.oconnell@example.org\nWorkshop title: Mending & repair\nSession: Saturday afternoon",
+    "private": {
+      "Full name": "Avery O’Connell",
+      "Email address": "avery.oconnell@example.org"
+    },
+    "public": {
+      "Workshop title": "Mending & repair",
+      "Session": "Saturday afternoon"
+    }
+  },
+  {
+    "text": "Delivery method = Standard post\nMobile number = +1 (202) 555-0176\nPackage size = Medium\nHome address = 27 Juniper Lane, Apt 4B",
+    "private": {
+      "Mobile number": "+1 (202) 555-0176",
+      "Home address": "27 Juniper Lane, Apt 4B"
+    },
+    "public": {
+      "Delivery method": "Standard post",
+      "Package size": "Medium"
+    }
+  },
+  {
+    "text": "Date of birth:19/04/1991\nTravel class:Economy plus\nPassport number:PZ8043561\nMeal preference:Vegetarian",
+    "private": {
+      "Date of birth": "19/04/1991",
+      "Passport number": "PZ8043561"
+    },
+    "public": {
+      "Travel class": "Economy plus",
+      "Meal preference": "Vegetarian"
+    }
+  },
+  {
+    "text": "Experience level＝Beginner\nCourse name＝Outdoor first aid\nContact phone＝07700 900421\nEmergency contact＝Robin Singh",
+    "private": {
+      "Emergency contact": "Robin Singh",
+      "Contact phone": "07700 900421"
+    },
+    "public": {
+      "Course name": "Outdoor first aid",
+      "Experience level": "Beginner"
+    }
+  },
+  {
+    "text": "Account holder：Mira B. Holloway\nPayment frequency：Quarterly\nCurrency：GBP\nBank account number：0048257163",
+    "private": {
+      "Bank account number": "0048257163",
+      "Account holder": "Mira B. Holloway"
+    },
+    "public": {
+      "Currency": "GBP",
+      "Payment frequency": "Quarterly"
+    }
+  },
+  {
+    "text": "Interface language=English (UK)\nPassword=Tide!Cloud#382\nUsername=echo_ferns77\nTheme=Dark mode",
+    "private": {
+      "Username": "echo_ferns77",
+      "Password": "Tide!Cloud#382"
+    },
+    "public": {
+      "Interface language": "English (UK)",
+      "Theme": "Dark mode"
+    }
+  },
+  {
+    "text": "Patient name： Jules Nguyen\nMedical record number： MR-008712\nClinic： West Wing\nAppointment type： Follow-up",
+    "private": {
+      "Patient name": "Jules Nguyen",
+      "Medical record number": "MR-008712"
+    },
+    "public": {
+      "Clinic": "West Wing",
+      "Appointment type": "Follow-up"
+    }
+  },
+  {
+    "text": "Position = Lab assistant\nSocial Security Number = 000-28-5107\nShift = Evening\nLegal name = Marisol Vega-Ríos",
+    "private": {
+      "Social Security Number": "000-28-5107",
+      "Legal name": "Marisol Vega-Ríos"
+    },
+    "public": {
+      "Position": "Lab assistant",
+      "Shift": "Evening"
+    }
+  },
+  {
+    "text": "Nombre completo: Lucía Peña del Río\nModalidad: Presencial\nCorreo electrónico: lucia.pena@example.net\nNombre del curso: Diseño gráfico",
+    "private": {
+      "Nombre completo": "Lucía Peña del Río",
+      "Correo electrónico": "lucia.pena@example.net"
+    },
+    "public": {
+      "Modalidad": "Presencial",
+      "Nombre del curso": "Diseño gráfico"
+    }
+  },
+  {
+    "text": "Idioma = Español\nTipo de envío = Exprés\nDirección postal = Calle del Olmo, 18, 3º B\nNúmero de teléfono = +34 600 12 47 83",
+    "private": {
+      "Número de teléfono": "+34 600 12 47 83",
+      "Dirección postal": "Calle del Olmo, 18, 3º B"
+    },
+    "public": {
+      "Tipo de envío": "Exprés",
+      "Idioma": "Español"
+    }
+  },
+  {
+    "text": "Date de naissance:17 août 1986\nNiveau:Intermédiaire\nAtelier:Cuisine d’été\nNom et prénom:Maëlle D’Arcy",
+    "private": {
+      "Nom et prénom": "Maëlle D’Arcy",
+      "Date de naissance": "17 août 1986"
+    },
+    "public": {
+      "Atelier": "Cuisine d’été",
+      "Niveau": "Intermédiaire"
+    }
+  },
+  {
+    "text": "Mode de retrait＝Sur place\nTéléphone portable＝+33 6 39 98 42 01\nAdresse électronique＝rene.dupre@example.org\nFormat＝A4 paysage",
+    "private": {
+      "Adresse électronique": "rene.dupre@example.org",
+      "Téléphone portable": "+33 6 39 98 42 01"
+    },
+    "public": {
+      "Mode de retrait": "Sur place",
+      "Format": "A4 paysage"
+    }
+  },
+  {
+    "text": "Vorname：Leonie\nNachname：Weiß-Kühn\nVeranstaltung：Frühjahrsmesse\nTicketart：Tageskarte",
+    "private": {
+      "Vorname": "Leonie",
+      "Nachname": "Weiß-Kühn"
+    },
+    "public": {
+      "Veranstaltung": "Frühjahrsmesse",
+      "Ticketart": "Tageskarte"
+    }
+  },
+  {
+    "text": "Versandart=Päckchen\nAnschrift=Lindenstraße 84, 10115 Berlin\nVerpackung=Recyclingkarton\nTelefonnummer=+49 30 23125 000",
+    "private": {
+      "Anschrift": "Lindenstraße 84, 10115 Berlin",
+      "Telefonnummer": "+49 30 23125 000"
+    },
+    "public": {
+      "Versandart": "Päckchen",
+      "Verpackung": "Recyclingkarton"
+    }
+  },
+  {
+    "text": "氏名： 小野寺 美咲\n講座名： 陶芸入門\n生年月日： １９９２年６月１５日\n受講形式： オンライン",
+    "private": {
+      "氏名": "小野寺 美咲",
+      "生年月日": "１９９２年６月１５日"
+    },
+    "public": {
+      "講座名": "陶芸入門",
+      "受講形式": "オンライン"
+    }
+  },
+  {
+    "text": "商品名 = 抹茶と黒ごまのクッキー\n配送方法 = 宅配便\n携帯電話番号 = 090-1234-5678\nメールアドレス = takumi.y@example.com",
+    "private": {
+      "メールアドレス": "takumi.y@example.com",
+      "携帯電話番号": "090-1234-5678"
+    },
+    "public": {
+      "配送方法": "宅配便",
+      "商品名": "抹茶と黒ごまのクッキー"
+    }
+  },
+  {
+    "text": "家庭住址: 榆树路９号２栋５０３室\n票种: 普通票\n活动名称: 春季读书会\n姓名: 林晓雨",
+    "private": {
+      "姓名": "林晓雨",
+      "家庭住址": "榆树路９号２栋５０３室"
+    },
+    "public": {
+      "活动名称": "春季读书会",
+      "票种": "普通票"
+    }
+  },
+  {
+    "text": "نوع التذكرة = دخول عام\nرقم الهاتف = ٠٥٠ ١٢٣ ٤٥٦٧\nالاسم الكامل = ليلى خليل منصور\nلغة الجولة = العربية",
+    "private": {
+      "الاسم الكامل": "ليلى خليل منصور",
+      "رقم الهاتف": "٠٥٠ ١٢٣ ٤٥٦٧"
+    },
+    "public": {
+      "نوع التذكرة": "دخول عام",
+      "لغة الجولة": "العربية"
+    }
+  },
+  {
+    "text": "Nome completo:João Luís Gonçalves\nEndereço residencial:Rua das Acácias, 72 – ap. 6\nForma de entrega:Retirada na loja\nCor do produto:Azul-marinho",
+    "private": {
+      "Nome completo": "João Luís Gonçalves",
+      "Endereço residencial": "Rua das Acácias, 72 – ap. 6"
+    },
+    "public": {
+      "Forma de entrega": "Retirada na loja",
+      "Cor do produto": "Azul-marinho"
+    }
+  },
+  {
+    "text": "Тип билета＝Стандартный\nФамилия＝Соловьёва\nНазвание выставки＝Северное сияние\nНомер паспорта＝45 91 873026",
+    "private": {
+      "Фамилия": "Соловьёва",
+      "Номер паспорта": "45 91 873026"
+    },
+    "public": {
+      "Тип билета": "Стандартный",
+      "Название выставки": "Северное сияние"
+    }
+  },
+  {
+    "text": "Nome e cognome：Nicolò D’Angelo\nTipo di abbonamento：Mensile\nCodice fiscale：DNGNCL82C15H501Z\nLingua del corso：Francese",
+    "private": {
+      "Nome e cognome": "Nicolò D’Angelo",
+      "Codice fiscale": "DNGNCL82C15H501Z"
+    },
+    "public": {
+      "Tipo di abbonamento": "Mensile",
+      "Lingua del corso": "Francese"
+    }
+  },
+  {
+    "text": "수업 방식=대면 수업\n강좌명=수채화 기초\n휴대폰 번호=010-9876-3210\n이름=김하늘",
+    "private": {
+      "이름": "김하늘",
+      "휴대폰 번호": "010-9876-3210"
+    },
+    "public": {
+      "강좌명": "수채화 기초",
+      "수업 방식": "대면 수업"
+    }
+  },
+  {
+    "text": "Adres poczty elektronicznej： lucja.z@example.com\nJęzyk zwiedzania： Polski\nRodzaj wejściówki： Bilet rodzinny\nImię i nazwisko： Łucja Żółkiewska",
+    "private": {
+      "Imię i nazwisko": "Łucja Żółkiewska",
+      "Adres poczty elektronicznej": "lucja.z@example.com"
+    },
+    "public": {
+      "Rodzaj wejściówki": "Bilet rodzinny",
+      "Język zwiedzania": "Polski"
+    }
+  },
+  {
+    "text": "पाठ्यक्रम = चित्रकला\nजन्म तिथि = ०५ मार्च १९९७\nपूरा नाम = नीलम चौधरी\nमाध्यम = हिन्दी",
+    "private": {
+      "पूरा नाम": "नीलम चौधरी",
+      "जन्म तिथि": "०५ मार्च १९९७"
+    },
+    "public": {
+      "पाठ्यक्रम": "चित्रकला",
+      "माध्यम": "हिन्दी"
+    }
+  }
+]

@@ -54,7 +54,13 @@ pub fn dispatch_with(
     directory: &str,
     hybrid: Option<&mut Hybrid<'_>>,
 ) -> Result<Value> {
-    dispatch_inner(module, req, directory, hybrid, false)
+    let review = req.get("reviewSentences");
+    if review.is_some()
+        && (req["op"] != "rag.retrieve" || hybrid.is_none() || review != Some(&Value::Bool(true)))
+    {
+        return Err(Error::Invalid("Sentence review requires hybrid retrieval"));
+    }
+    dispatch_inner(module, req, directory, hybrid, review.is_some())
 }
 
 impl crate::StrictQuery {

@@ -1,0 +1,508 @@
+{
+  "natural": {
+    "documents": {
+      "c8m4": [
+        "The plumber left a spare washer in the blue tin under the sink. To cut off water to the kitchen, turn the brass handle behind the dishwasher clockwise."
+      ],
+      "r2x7": [
+        "New starters collect their building passes from the lobby desk on Monday morning. Anyone arriving after lunch must ask their supervisor to let them through the side door."
+      ],
+      "k6v3": [
+        "The history class will meet outside the old courthouse for Friday's walking tour. A sketch of one landmark can take the place of a written account of the outing."
+      ],
+      "p9t2": [
+        "The climbing wall closes an hour early on the first Wednesday of each month. Beginners can borrow shoes at no charge by leaving a photo ID at reception."
+      ],
+      "g4w8": [
+        "Residents can put broken kettles in the small appliance bin beside the library. Volunteers collect bulky electrical goods from doorsteps by appointment only."
+      ],
+      "z5u1": [
+        "The bakery sets aside six loaves of rye for phone orders each morning. Bread still on the shelves at closing goes to the night shelter across the square."
+      ],
+      "a7n9": [
+        "Staff may claim the cost of a taxi home when a shift ends after midnight. Payroll needs a photograph of the receipt within five working days of the ride."
+      ],
+      "m3j6": [
+        "Pupils should bring an empty cereal box to Tuesday's science lesson. The teacher will supply foil and tape for building solar ovens."
+      ],
+      "q1f8": [
+        "The canoe club stores spare paddles in a locked shed behind the boathouse. On race days the first crew on the water is responsible for setting out the marker buoys."
+      ],
+      "v6b2": [
+        "The tailor offers free hem adjustments for two weeks after a suit purchase. Customers collecting an altered jacket must show the numbered slip issued at the fitting."
+      ],
+      "h8l5": [
+        "The upstairs neighbour feeds the cat every evening while we are away. If the dry food runs out, a sealed bag is tucked behind the flour in the pantry."
+      ],
+      "t4e7": [
+        "The design team posts a preview of each brochure in the shared folder before printing. Only the account manager can approve a change to the quoted price."
+      ],
+      "y9k3": [
+        "The evening language course starts with a ten-minute listening exercise. Students who miss a session can borrow a recording from the tutor until the following lesson."
+      ],
+      "d2s6": [
+        "The community choir rehearses in the school hall during the winter. Singers without a copy of the score can share with the person sitting beside them."
+      ],
+      "b7p4": [
+        "The last ferry to the island leaves the mainland at half past eight in the evening. Passengers with bicycles board before those travelling on foot."
+      ],
+      "n5c9": [
+        "The garden committee gives each new plot holder a key to the tool store. During a dry spell, watering is limited to one full can per plot per day."
+      ],
+      "w3r1": [
+        "The repair team logs every faulty monitor in a spreadsheet on the office server. A red sticker on a screen means the manufacturer has agreed to replace it."
+      ],
+      "f1g7": [
+        "The school orchestra lends violins to first-year students for one term. Families can spread the cost of a second-hand instrument over three monthly payments."
+      ],
+      "u8x5": [
+        "The pottery studio fires student work in the large kiln every other Thursday. Pieces with no initials on the base go on the shelf by the entrance for identification."
+      ],
+      "j6a2": [
+        "The village market moves into the barn when heavy rain is forecast. Stallholders must finish unloading their vans before the gates open to shoppers at nine."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where did the plumber put the extra washer?",
+        "c8m4",
+        1,
+        "The plumber left a spare washer in the blue tin under the sink."
+      ],
+      [
+        "positive",
+        "How can I stop the flow to the kitchen taps?",
+        "c8m4",
+        1,
+        "To cut off water to the kitchen, turn the brass handle behind the dishwasher clockwise."
+      ],
+      [
+        "unsupported",
+        "How much did the plumber charge for the callout?"
+      ],
+      [
+        "unsupported",
+        "Which way should I turn the handle to shut off the bathroom supply?"
+      ],
+      [
+        "positive",
+        "Where do new hires pick up their building passes on Monday morning?",
+        "r2x7",
+        1,
+        "New starters collect their building passes from the lobby desk on Monday morning."
+      ],
+      [
+        "positive",
+        "Who can get me inside if I turn up in the afternoon?",
+        "r2x7",
+        1,
+        "Anyone arriving after lunch must ask their supervisor to let them through the side door."
+      ],
+      [
+        "unsupported",
+        "What time does the lobby desk open on Mondays?"
+      ],
+      [
+        "unsupported",
+        "Where do contractors return their passes at the end of a job?"
+      ],
+      [
+        "positive",
+        "Where is the history class gathering for the walking tour on Friday?",
+        "k6v3",
+        1,
+        "The history class will meet outside the old courthouse for Friday's walking tour."
+      ],
+      [
+        "positive",
+        "What could I draw instead of writing up the trip?",
+        "k6v3",
+        1,
+        "A sketch of one landmark can take the place of a written account of the outing."
+      ],
+      [
+        "unsupported",
+        "How many miles will the history class walk?"
+      ],
+      [
+        "unsupported",
+        "Where will the history class meet for next week's museum visit?"
+      ],
+      [
+        "positive",
+        "When does the climbing wall shut an hour earlier than usual?",
+        "p9t2",
+        1,
+        "The climbing wall closes an hour early on the first Wednesday of each month."
+      ],
+      [
+        "positive",
+        "What do novice climbers need to hand over to get free footwear for a session?",
+        "p9t2",
+        1,
+        "Beginners can borrow shoes at no charge by leaving a photo ID at reception."
+      ],
+      [
+        "unsupported",
+        "What size is the largest pair of climbing shoes available?"
+      ],
+      [
+        "unsupported",
+        "How early does the climbing wall close on the last Wednesday of each month?"
+      ],
+      [
+        "positive",
+        "Where can residents drop off a broken kettle?",
+        "g4w8",
+        1,
+        "Residents can put broken kettles in the small appliance bin beside the library."
+      ],
+      [
+        "positive",
+        "What do I need to arrange before someone will take a large electrical item from my home?",
+        "g4w8",
+        1,
+        "Volunteers collect bulky electrical goods from doorsteps by appointment only."
+      ],
+      [
+        "unsupported",
+        "How often is the small appliance bin emptied?"
+      ],
+      [
+        "unsupported",
+        "Which bin beside the library takes used batteries?"
+      ],
+      [
+        "positive",
+        "How many rye loaves does the bakery reserve for telephone orders each morning?",
+        "z5u1",
+        1,
+        "The bakery sets aside six loaves of rye for phone orders each morning."
+      ],
+      [
+        "positive",
+        "Who gets the bread the shop hasn't sold by the end of the day?",
+        "z5u1",
+        1,
+        "Bread still on the shelves at closing goes to the night shelter across the square."
+      ],
+      [
+        "unsupported",
+        "How much does a loaf of rye cost?"
+      ],
+      [
+        "unsupported",
+        "How many loaves of rye are reserved for online orders?"
+      ],
+      [
+        "positive",
+        "When can staff get reimbursed for a taxi home after a shift?",
+        "a7n9",
+        1,
+        "Staff may claim the cost of a taxi home when a shift ends after midnight."
+      ],
+      [
+        "positive",
+        "How long do I have after the cab trip to send in proof of payment?",
+        "a7n9",
+        1,
+        "Payroll needs a photograph of the receipt within five working days of the ride."
+      ],
+      [
+        "unsupported",
+        "Is there a maximum amount for a taxi claim?"
+      ],
+      [
+        "unsupported",
+        "When can staff claim a taxi to work for an early shift?"
+      ],
+      [
+        "positive",
+        "What should pupils take to science class on Tuesday?",
+        "m3j6",
+        1,
+        "Pupils should bring an empty cereal box to Tuesday's science lesson."
+      ],
+      [
+        "positive",
+        "Which materials for the sun-powered cookers will the children get from their instructor?",
+        "m3j6",
+        1,
+        "The teacher will supply foil and tape for building solar ovens."
+      ],
+      [
+        "unsupported",
+        "How long will pupils have to test the solar ovens?"
+      ],
+      [
+        "unsupported",
+        "Which supplies will the teacher provide for the model bridges?"
+      ],
+      [
+        "positive",
+        "Where does the canoe club keep its extra paddles?",
+        "q1f8",
+        1,
+        "The canoe club stores spare paddles in a locked shed behind the boathouse."
+      ],
+      [
+        "positive",
+        "Whose job is it to mark the course when the crews compete?",
+        "q1f8",
+        1,
+        "On race days the first crew on the water is responsible for setting out the marker buoys."
+      ],
+      [
+        "unsupported",
+        "Who holds the key to the paddle shed?"
+      ],
+      [
+        "unsupported",
+        "Which crew brings in the marker buoys after the race?"
+      ],
+      [
+        "positive",
+        "How long after buying a suit can I get the hem adjusted for free?",
+        "v6b2",
+        1,
+        "The tailor offers free hem adjustments for two weeks after a suit purchase."
+      ],
+      [
+        "positive",
+        "What do I have to present to pick up my jacket once the tailor has finished the changes?",
+        "v6b2",
+        1,
+        "Customers collecting an altered jacket must show the numbered slip issued at the fitting."
+      ],
+      [
+        "unsupported",
+        "How much does a hem adjustment cost after the free period?"
+      ],
+      [
+        "unsupported",
+        "How long are sleeve alterations free after buying a coat?"
+      ],
+      [
+        "positive",
+        "Who gives the cat its evening meal when we're away?",
+        "h8l5",
+        1,
+        "The upstairs neighbour feeds the cat every evening while we are away."
+      ],
+      [
+        "positive",
+        "Where can I find another bag of kibble if I use up the last of it?",
+        "h8l5",
+        1,
+        "If the dry food runs out, a sealed bag is tucked behind the flour in the pantry."
+      ],
+      [
+        "unsupported",
+        "How much dry food does the cat get at each meal?"
+      ],
+      [
+        "unsupported",
+        "Who feeds the cat in the morning while we're away?"
+      ],
+      [
+        "positive",
+        "Where does the design team put brochure previews before they go to print?",
+        "t4e7",
+        1,
+        "The design team posts a preview of each brochure in the shared folder before printing."
+      ],
+      [
+        "positive",
+        "Whose permission do we need to revise the amount we told the client?",
+        "t4e7",
+        1,
+        "Only the account manager can approve a change to the quoted price."
+      ],
+      [
+        "unsupported",
+        "How long do brochure previews stay in the shared folder?"
+      ],
+      [
+        "unsupported",
+        "Who can approve a change to the brochure artwork?"
+      ],
+      [
+        "positive",
+        "What activity opens the evening language class and how long does it last?",
+        "y9k3",
+        1,
+        "The evening language course starts with a ten-minute listening exercise."
+      ],
+      [
+        "positive",
+        "When must I give back the audio I borrowed to catch up on a class I missed?",
+        "y9k3",
+        1,
+        "Students who miss a session can borrow a recording from the tutor until the following lesson."
+      ],
+      [
+        "unsupported",
+        "How many students attend the evening language course?"
+      ],
+      [
+        "unsupported",
+        "What exercise ends each evening language class?"
+      ],
+      [
+        "positive",
+        "Where does the community choir practise in winter?",
+        "d2s6",
+        1,
+        "The community choir rehearses in the school hall during the winter."
+      ],
+      [
+        "positive",
+        "How can I follow the music at rehearsal if I forgot my sheet music?",
+        "d2s6",
+        1,
+        "Singers without a copy of the score can share with the person sitting beside them."
+      ],
+      [
+        "unsupported",
+        "What time do winter choir rehearsals finish?"
+      ],
+      [
+        "unsupported",
+        "Where does the community choir rehearse in summer?"
+      ],
+      [
+        "positive",
+        "What time does the final evening ferry leave the mainland for the island?",
+        "b7p4",
+        1,
+        "The last ferry to the island leaves the mainland at half past eight in the evening."
+      ],
+      [
+        "positive",
+        "Between cyclists and pedestrians, who gets on the boat first?",
+        "b7p4",
+        1,
+        "Passengers with bicycles board before those travelling on foot."
+      ],
+      [
+        "unsupported",
+        "How much does it cost to take a bicycle on the ferry?"
+      ],
+      [
+        "unsupported",
+        "When does the last ferry back to the mainland leave the island?"
+      ],
+      [
+        "positive",
+        "What does the garden committee give people when they first take on a plot?",
+        "n5c9",
+        1,
+        "The garden committee gives each new plot holder a key to the tool store."
+      ],
+      [
+        "positive",
+        "How much water can I use on my allotment each day if it hasn't rained for a while?",
+        "n5c9",
+        1,
+        "During a dry spell, watering is limited to one full can per plot per day."
+      ],
+      [
+        "unsupported",
+        "How many litres does a watering can hold?"
+      ],
+      [
+        "unsupported",
+        "Who gives new plot holders a key to the front gate?"
+      ],
+      [
+        "positive",
+        "Where does the repair team record faulty monitors?",
+        "w3r1",
+        1,
+        "The repair team logs every faulty monitor in a spreadsheet on the office server."
+      ],
+      [
+        "positive",
+        "How can I tell by looking at a display that the maker has promised a new one?",
+        "w3r1",
+        1,
+        "A red sticker on a screen means the manufacturer has agreed to replace it."
+      ],
+      [
+        "unsupported",
+        "How long does a replacement monitor usually take to arrive?"
+      ],
+      [
+        "unsupported",
+        "What does a yellow sticker on a screen mean?"
+      ],
+      [
+        "positive",
+        "How long can first-year students borrow a violin from the school orchestra?",
+        "f1g7",
+        1,
+        "The school orchestra lends violins to first-year students for one term."
+      ],
+      [
+        "positive",
+        "What instalment plan is available if we buy a used instrument?",
+        "f1g7",
+        1,
+        "Families can spread the cost of a second-hand instrument over three monthly payments."
+      ],
+      [
+        "unsupported",
+        "How much is the deposit for a borrowed violin?"
+      ],
+      [
+        "unsupported",
+        "How long can second-year students borrow a cello from the orchestra?"
+      ],
+      [
+        "positive",
+        "How often does the pottery studio use the large kiln for students' work?",
+        "u8x5",
+        1,
+        "The pottery studio fires student work in the large kiln every other Thursday."
+      ],
+      [
+        "positive",
+        "Where should I look for my pot if I forgot to mark the bottom with my initials?",
+        "u8x5",
+        1,
+        "Pieces with no initials on the base go on the shelf by the entrance for identification."
+      ],
+      [
+        "unsupported",
+        "What temperature does the large kiln reach?"
+      ],
+      [
+        "unsupported",
+        "When does the pottery studio fire work in the small kiln?"
+      ],
+      [
+        "positive",
+        "Where is the village market held if heavy rain is expected?",
+        "j6a2",
+        1,
+        "The village market moves into the barn when heavy rain is forecast."
+      ],
+      [
+        "positive",
+        "By what time do vendors need to have all their goods out of their vehicles?",
+        "j6a2",
+        1,
+        "Stallholders must finish unloading their vans before the gates open to shoppers at nine."
+      ],
+      [
+        "unsupported",
+        "How many stalls fit inside the barn?"
+      ],
+      [
+        "unsupported",
+        "When can stallholders bring their vans back to load up after the market?"
+      ]
+    ]
+  }
+}

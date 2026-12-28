@@ -1,0 +1,544 @@
+{
+  "blind": [
+    [
+      "Courier instructions. My flat is at 22 Windlass Court, Bristol, BS2 3HT. If the bell is broken, text me on 07700 900428.",
+      [
+        "22 Windlass Court, Bristol, BS2 3HT",
+        "07700 900428"
+      ],
+      [
+        "Courier instructions"
+      ]
+    ],
+    [
+      "Today's maintenance queue is below. Owen Keel — replace the belt on the extractor fan. Shirley Ong — test the emergency lights.",
+      [
+        "Owen Keel",
+        "replace the belt on the extractor fan",
+        "Shirley Ong",
+        "test the emergency lights"
+      ],
+      [
+        "Today's maintenance queue"
+      ]
+    ],
+    [
+      "New library member | Full name: Cara Dunne | Date of birth: 17 April 1988 | Email: cara.dunne@example.org",
+      [
+        "Cara Dunne",
+        "17 April 1988",
+        "cara.dunne@example.org"
+      ],
+      [
+        "New library member"
+      ]
+    ],
+    [
+      "Delivery address (required): __________   Postcode: ________   No address has been entered.",
+      [],
+      [
+        "Delivery address",
+        "No address has been entered"
+      ]
+    ],
+    [
+      "Password reset instructions. Select the link in the email, then choose a new password. Never send your password by email.",
+      [],
+      [
+        "Password reset instructions"
+      ]
+    ],
+    [
+      "Volunteer opportunities: help at the welcome desk, serve tea or pack up chairs after the talk. No previous experience needed.",
+      [],
+      [
+        "Volunteer opportunities"
+      ]
+    ],
+    [
+      "Emergency contact — Full name:   Relationship:   Telephone number:     Please complete in block capitals.",
+      [],
+      [
+        "Emergency contact",
+        "Telephone number:"
+      ]
+    ],
+    [
+      "Shift leaders should test the radios before each outing. The full equipment checklist is available at the counter.",
+      [],
+      [
+        "Shift leaders should test the radios"
+      ]
+    ],
+    [
+      "The museum opens at 10 am and closes at 5 pm. Admission is free for children under twelve.",
+      [],
+      [
+        "The museum opens at 10 am"
+      ]
+    ],
+    [
+      "Published timetable | Route 42 | Central Station 08:15 | Market Square 08:32 | University 08:50",
+      [],
+      [
+        "Published timetable"
+      ]
+    ],
+    [
+      "Workshop exercise — In pairs, take turns asking for a name and telephone number. Use only invented details.",
+      [],
+      [
+        "Workshop exercise"
+      ]
+    ],
+    [
+      "Refund request | Account holder: Alvin Shore | Sort code: 04-00-26 | Account number: 01648273",
+      [
+        "Alvin Shore",
+        "04-00-26",
+        "01648273"
+      ],
+      [
+        "Refund request"
+      ]
+    ],
+    [
+      "We are hiring a production assistant. Duties include calling suppliers, printing labels and checking the stockroom. Apply by Friday.",
+      [],
+      [
+        "We are hiring a production assistant"
+      ]
+    ],
+    [
+      "Membership application. My full name is Rosa Finch, my occupation is marine surveyor and my employer is Plover Coast Ltd.",
+      [
+        "Rosa Finch",
+        "marine surveyor",
+        "Plover Coast Ltd"
+      ],
+      [
+        "Membership application"
+      ]
+    ],
+    [
+      "Delivery information for my order: send it to 48 Thimble Row, Norwich, NR1 8QX. My front door code is 6219.",
+      [
+        "48 Thimble Row, Norwich, NR1 8QX",
+        "6219"
+      ],
+      [
+        "Delivery information"
+      ]
+    ],
+    [
+      "Volunteer sign-up is now closed. We put Cleo Park down for staffing the book exchange on Sunday morning.",
+      [
+        "Cleo Park",
+        "staffing the book exchange on Sunday morning"
+      ],
+      [
+        "Volunteer sign-up"
+      ]
+    ],
+    [
+      "Parking permit renewal. My registration is LB67 KXF and my permit reference is PARK-868213. The rules for visitors are unchanged.",
+      [
+        "LB67 KXF",
+        "PARK-868213"
+      ],
+      [
+        "Parking permit renewal"
+      ]
+    ],
+    [
+      "The successful candidate will be responsible for managing the visitor register and leading the weekly safety briefing.",
+      [],
+      [
+        "The successful candidate"
+      ]
+    ],
+    [
+      "Name: ______   Date of birth: ___ / ___ / ______   Signature: ______",
+      [],
+      [
+        "Name: ______",
+        "Signature: ______"
+      ]
+    ],
+    [
+      "General checklist — Sweep the hall, tidy the shelves and put the folding tables away. Anyone can help.",
+      [],
+      [
+        "General checklist"
+      ]
+    ],
+    [
+      "Online access form — Username: fern_otter94 — Temporary password: River!Clay794. Please make me change it on first use.",
+      [
+        "fern_otter94",
+        "River!Clay794"
+      ],
+      [
+        "Online access form"
+      ]
+    ],
+    [
+      "New starter form | Employee ID: (leave blank) | National Insurance number: (leave blank) | Bank details: pending",
+      [],
+      [
+        "New starter form",
+        "Bank details: pending"
+      ]
+    ],
+    [
+      "Catalogue entry — Stainless steel hinge, model HX-504912, pack of four. Suitable for outdoor use.",
+      [],
+      [
+        "Catalogue entry",
+        "HX-504912"
+      ]
+    ],
+    [
+      "Payroll amendment — Employee name: Olivia Croft. My National Insurance number is QQ 45 67 83 C and my annual salary is £38,450.",
+      [
+        "Olivia Croft",
+        "QQ 45 67 83 C",
+        "£38,450"
+      ],
+      [
+        "Payroll amendment"
+      ]
+    ],
+    [
+      "Garden working party. The list for Basil Reed is simple: turn the compost, prune the espalier and refill the seed trays.",
+      [
+        "Basil Reed",
+        "turn the compost",
+        "prune the espalier",
+        "refill the seed trays"
+      ],
+      [
+        "Garden working party"
+      ]
+    ],
+    [
+      "Code of conduct — Treat your colleagues with respect. Never share an individual's medical history in a public channel.",
+      [],
+      [
+        "Code of conduct",
+        "medical history"
+      ]
+    ],
+    [
+      "Insurance claim. I am Tomiko Shaw and my policy number is GL-429873-X. My claim reference is CLM-94071.",
+      [
+        "Tomiko Shaw",
+        "GL-429873-X",
+        "CLM-94071"
+      ],
+      [
+        "Insurance claim"
+      ]
+    ],
+    [
+      "Task list template | Assigned to: TBD | Action: TBD | Due date: TBD",
+      [],
+      [
+        "Task list template"
+      ]
+    ],
+    [
+      "Emergency contact details for this trip: my brother Jonah Palmer, telephone +44 7700 900651.",
+      [
+        "Jonah Palmer",
+        "+44 7700 900651"
+      ],
+      [
+        "Emergency contact details"
+      ]
+    ],
+    [
+      "School enrolment | Child's name: Mabel Knight | Parent or guardian: Joyce Knight | Home address: 6 Glowworm Close, York, YO1 5JN",
+      [
+        "Mabel Knight",
+        "Joyce Knight",
+        "6 Glowworm Close, York, YO1 5JN"
+      ],
+      [
+        "School enrolment"
+      ]
+    ],
+    [
+      "Kitchen rota for the street fair. Nell Armitage will set out the allergen cards and Toby Lennox will collect the borrowed pans.",
+      [
+        "Nell Armitage",
+        "set out the allergen cards",
+        "Toby Lennox",
+        "collect the borrowed pans"
+      ],
+      [
+        "Kitchen rota"
+      ]
+    ],
+    [
+      "Accessibility request for the evening performance. I use a powered wheelchair and need a hearing loop. Thanks for your help.",
+      [
+        "a powered wheelchair",
+        "a hearing loop"
+      ],
+      [
+        "Accessibility request"
+      ]
+    ],
+    [
+      "Note for the nurse. I was diagnosed with Crohn's disease last spring and currently take mesalazine. Please keep this between us.",
+      [
+        "Crohn's disease",
+        "mesalazine"
+      ],
+      [
+        "Note for the nurse"
+      ]
+    ],
+    [
+      "Proofreading checklist for the next issue. Please have Marcia Holt verify the quotations in the arts column before we go to press.",
+      [
+        "Marcia Holt",
+        "verify the quotations in the arts column"
+      ],
+      [
+        "Proofreading checklist"
+      ]
+    ],
+    [
+      "Action from the planning meeting — Dev Malik to check the acoustic panels in the rehearsal room. The next meeting is open to all.",
+      [
+        "Dev Malik",
+        "check the acoustic panels in the rehearsal room"
+      ],
+      [
+        "Action from the planning meeting"
+      ]
+    ],
+    [
+      "What is a sort code? It is a six-digit number used to identify a bank and branch for payments in the UK.",
+      [],
+      [
+        "What is a sort code"
+      ]
+    ],
+    [
+      "Job advert — Evening caretaker. You will lock the gates and inspect the alarm at the end of each shift. Training provided.",
+      [],
+      [
+        "Job advert",
+        "lock the gates and inspect the alarm"
+      ]
+    ],
+    [
+      "Festival crew assignments • Kit Faulkner: run the puppet theatre sound check • Amal Tait: meet the visiting choir at the station.",
+      [
+        "Kit Faulkner",
+        "run the puppet theatre sound check",
+        "Amal Tait",
+        "meet the visiting choir at the station"
+      ],
+      [
+        "Festival crew assignments"
+      ]
+    ],
+    [
+      "For the record, responsibility for packing the loan microscopes sits with Ines North. Standard packing instructions are on the website.",
+      [
+        "packing the loan microscopes",
+        "Ines North"
+      ],
+      [
+        "For the record"
+      ]
+    ],
+    [
+      "Account setup • Username: <choose a username> • Password: <enter a password> • Confirm password: <repeat>",
+      [],
+      [
+        "Account setup",
+        "Password: <enter a password>"
+      ]
+    ],
+    [
+      "Personal tax return — My US Social Security number is 186-09-4728. The filing instructions are clear.",
+      [
+        "186-09-4728"
+      ],
+      [
+        "Personal tax return"
+      ]
+    ],
+    [
+      "Closing duties | Assigned to Yasmin Bell | Count the float, lock the side gate and switch off the display lamps.",
+      [
+        "Yasmin Bell",
+        "Count the float",
+        "lock the side gate",
+        "switch off the display lamps"
+      ],
+      [
+        "Closing duties"
+      ]
+    ],
+    [
+      "Travel reimbursement form / Passenger: Priya Winter / Passport number: 584031762 / Nationality: Canadian.",
+      [
+        "Priya Winter",
+        "584031762",
+        "Canadian"
+      ],
+      [
+        "Travel reimbursement form"
+      ]
+    ],
+    [
+      "Please update my file. My old email was wren73@example.net and my new one is hello.wren@example.com.",
+      [
+        "wren73@example.net",
+        "hello.wren@example.com"
+      ],
+      [
+        "Please update my file"
+      ]
+    ],
+    [
+      "Salary range for this advertised post is £31,500 to £36,000 per annum, depending on experience.",
+      [],
+      [
+        "Salary range",
+        "£31,500 to £36,000"
+      ]
+    ],
+    [
+      "Contact preferences — I'm Reggie Sloan. Please call my mobile on 07700 900274 instead of sending a letter.",
+      [
+        "Reggie Sloan",
+        "07700 900274"
+      ],
+      [
+        "Contact preferences"
+      ]
+    ],
+    [
+      "End of shift handover from the workshop. I've asked Martin Voss to calibrate the bench scales and print new stock labels.",
+      [
+        "Martin Voss",
+        "calibrate the bench scales",
+        "print new stock labels"
+      ],
+      [
+        "End of shift handover"
+      ]
+    ],
+    [
+      "Public meeting agenda: approve the minutes, discuss park maintenance and set a date for the next open forum.",
+      [],
+      [
+        "Public meeting agenda"
+      ]
+    ],
+    [
+      "Pour the batter into a shallow tin and bake for 25 minutes. Allow to cool before slicing.",
+      [],
+      [
+        "Pour the batter into a shallow tin"
+      ]
+    ],
+    [
+      "Appointment booking | Patient: Clive Mercer | NHS number: 943 476 5919 | Date of birth: 03/11/1972",
+      [
+        "Clive Mercer",
+        "943 476 5919",
+        "03/11/1972"
+      ],
+      [
+        "Appointment booking"
+      ]
+    ],
+    [
+      "Every autumn the trees drop their leaves along the canal. The path remains open throughout the winter.",
+      [],
+      [
+        "Every autumn the trees drop their leaves"
+      ]
+    ],
+    [
+      "My favourite part of the story is when the old clock starts running backwards and the children discover the hidden staircase.",
+      [],
+      [
+        "My favourite part of the story"
+      ]
+    ],
+    [
+      "Staff policy requires every employee to report a lost access card to reception immediately.",
+      [],
+      [
+        "Staff policy",
+        "report a lost access card"
+      ]
+    ],
+    [
+      "The team agreed that Mina Ellwood would draft a response to the supplier while Felix Hart would reconcile the missing invoices.",
+      [
+        "Mina Ellwood",
+        "draft a response to the supplier",
+        "Felix Hart",
+        "reconcile the missing invoices"
+      ],
+      [
+        "The team agreed"
+      ]
+    ],
+    [
+      "Applicants must provide proof of address and a recent photograph. Do not include a bank statement with the online form.",
+      [],
+      [
+        "Applicants must provide proof of address"
+      ]
+    ],
+    [
+      "The lighthouse stood above the harbour. At low tide the rocks shone like wet slate, and gulls waited on the wall.",
+      [],
+      [
+        "The lighthouse stood above the harbour"
+      ]
+    ],
+    [
+      "The rota has yet to be agreed. Nobody has been assigned to collect the keys or count the takings.",
+      [],
+      [
+        "The rota has yet to be agreed"
+      ]
+    ],
+    [
+      "Data retention policy. Delete expired membership records at the end of each quarter. Keep aggregate attendance statistics.",
+      [],
+      [
+        "Data retention policy"
+      ]
+    ],
+    [
+      "Show day briefing | The person assigned to inspect the harnesses backstage is Annie Yip. Doors open at six.",
+      [
+        "inspect the harnesses backstage",
+        "Annie Yip"
+      ],
+      [
+        "Show day briefing"
+      ]
+    ],
+    [
+      "How do I change a bicycle tyre without damaging the inner tube? The wheel is already off the bike.",
+      [],
+      [
+        "How do I change a bicycle tyre"
+      ]
+    ]
+  ]
+}

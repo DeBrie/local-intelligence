@@ -191,6 +191,40 @@ it('sends the cross-encoder path only for queries', async () => {
   }
 });
 
+it('requests review highlights only for searches with a reranker', async () => {
+  const hybrid = { modelPath: '/encoder', rerankerPath: '/rank' };
+  const rag = new Rag({ databasePath: ':memory:', hybrid });
+  const plain = new Rag({ databasePath: ':memory:' });
+  await rag.initialize();
+  await plain.initialize();
+  const native = jest.spyOn(
+    NativeModules.LocalIntelligenceCore,
+    'executeRetrieval',
+  );
+  try {
+    await expect(
+      plain.retrieve('which?', { reviewSentences: true }),
+    ).rejects.toThrow('rerankerPath');
+    const passage = {
+      ...manual,
+      review: { quote: 'reset', startIndex: 0, endIndex: 5, score: -1 },
+    };
+    native.mockResolvedValueOnce(JSON.stringify([passage]));
+    expect(await rag.retrieve('which?', { reviewSentences: true })).toEqual([
+      passage,
+    ]);
+    expect(JSON.parse(String(native.mock.calls[0][0]))).toMatchObject({
+      op: 'rag.retrieve',
+      reviewSentences: true,
+      hybrid,
+    });
+  } finally {
+    native.mockRestore();
+    await plain.close();
+    await rag.close();
+  }
+});
+
 it('preserves evidence across generation and skips rejected passages', async () => {
   const hybrid = {
     modelPath: '/minilm',

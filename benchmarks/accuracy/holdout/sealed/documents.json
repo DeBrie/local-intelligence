@@ -1,0 +1,284 @@
+{
+  "requests": {
+    "documents": {
+      "clay-room": [
+        "Juniper Pottery keeps fired pieces for six weeks. Bring your numbered slip to collect a pot. Unclaimed work goes to the charity stall."
+      ],
+      "bike-hire": [
+        "Harbour Cycles rents cargo bikes by the hour. A second adult must be present when a child seat is fitted. Return the key through the blue slot if the shop has closed."
+      ],
+      "print-room": [
+        "Maple Press accepts artwork in PDF format. Orders approved before noon ship the same day. The first colour proof is free."
+      ],
+      "orchard": [
+        "Cliff Farm opens the orchard for apple picking on Sundays. Staff weigh empty baskets at the entrance. Fruit sold by the kilo is paid for at the barn."
+      ],
+      "night-duty": [
+        "Larch House issues a radio to each night porter. Record any faulty equipment in the red ledger. At dawn the outgoing porter hands the radio to the kitchen supervisor."
+      ],
+      "costumes": [
+        "The Lantern Theatre lends costumes for up to ten days. Borrowers must leave a cash deposit. Only the wardrobe team may alter a garment."
+      ],
+      "market": [
+        "Rowan Market assigns pitches by lottery. Traders must secure each gazebo leg with a sandbag. Vehicles must leave the square by eight in the morning."
+      ],
+      "travel": [
+        "Westmere staff book rail tickets through the office portal. Taxi claims require a receipt from the driver. The payroll team settles travel expenses on the last Friday of each month."
+      ],
+      "laundry": [
+        "Silver Birch Laundry collects bedding on Tuesdays. Tie a yellow ribbon around any bag containing wool. Clean linen is delivered to reception within two working days."
+      ],
+      "pool": [
+        "Brookside Pool reserves the outside lanes for beginners. Swimmers borrow kickboards from the lifeguard. A pound coin operates the changing room lockers."
+      ],
+      "bakery": [
+        "Elm Bakery takes cake orders by phone. Couples can sample wedding cakes on Wednesday afternoons. The baker needs four days of notice to change an inscription."
+      ],
+      "rehearsal": [
+        "Southbank Choir rehearses in the old courthouse. New singers may attend two sessions before paying dues. Sheet music stays in the hall overnight."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How long will Juniper Pottery hold my finished pieces?",
+        "clay-room",
+        1,
+        "Juniper Pottery keeps fired pieces for six weeks."
+      ],
+      [
+        "positive",
+        "Where does the studio send ceramics that nobody comes back for?",
+        "clay-room",
+        1,
+        "Unclaimed work goes to the charity stall."
+      ],
+      [
+        "unsupported",
+        "What does Juniper Pottery charge to post a finished pot?"
+      ],
+      [
+        "unsupported",
+        "How long does Juniper Pottery keep unfired pieces?"
+      ],
+      [
+        "positive",
+        "How does Harbour Cycles bill for cargo bike hire?",
+        "bike-hire",
+        1,
+        "Harbour Cycles rents cargo bikes by the hour."
+      ],
+      [
+        "positive",
+        "Where should I leave the rental key if I get back after the shutters are down?",
+        "bike-hire",
+        1,
+        "Return the key through the blue slot if the shop has closed."
+      ],
+      [
+        "unsupported",
+        "What is the maximum weight for a child seat at Harbour Cycles?"
+      ],
+      [
+        "unsupported",
+        "How does Harbour Cycles charge for hiring a tandem?"
+      ],
+      [
+        "positive",
+        "Which file format does Maple Press accept for artwork?",
+        "print-room",
+        1,
+        "Maple Press accepts artwork in PDF format."
+      ],
+      [
+        "positive",
+        "How early do I need to sign off on a print job for it to go out today?",
+        "print-room",
+        1,
+        "Orders approved before noon ship the same day."
+      ],
+      [
+        "unsupported",
+        "What does Maple Press charge for a second colour proof?"
+      ],
+      [
+        "unsupported",
+        "When will a print job approved at three in the afternoon ship?"
+      ],
+      [
+        "positive",
+        "Which day can visitors pick apples at Cliff Farm?",
+        "orchard",
+        1,
+        "Cliff Farm opens the orchard for apple picking on Sundays."
+      ],
+      [
+        "positive",
+        "Where do I settle up for the apples I've picked by weight?",
+        "orchard",
+        1,
+        "Fruit sold by the kilo is paid for at the barn."
+      ],
+      [
+        "unsupported",
+        "What is the price per kilo of apples at Cliff Farm?"
+      ],
+      [
+        "unsupported",
+        "Which day can visitors pick pears at Cliff Farm?"
+      ],
+      [
+        "positive",
+        "What does Larch House issue to each night porter?",
+        "night-duty",
+        1,
+        "Larch House issues a radio to each night porter."
+      ],
+      [
+        "positive",
+        "Who takes over the handset when the overnight shift ends at Larch House?",
+        "night-duty",
+        1,
+        "At dawn the outgoing porter hands the radio to the kitchen supervisor."
+      ],
+      [
+        "unsupported",
+        "Who replaces broken radios at Larch House?"
+      ],
+      [
+        "unsupported",
+        "Where should a Larch House porter record a lost visitor pass?"
+      ],
+      [
+        "positive",
+        "How long can I borrow a costume from the Lantern Theatre?",
+        "costumes",
+        1,
+        "The Lantern Theatre lends costumes for up to ten days."
+      ],
+      [
+        "positive",
+        "Who has permission to shorten the sleeves on a borrowed stage jacket?",
+        "costumes",
+        1,
+        "Only the wardrobe team may alter a garment."
+      ],
+      [
+        "unsupported",
+        "How much is the Lantern Theatre costume deposit?"
+      ],
+      [
+        "unsupported",
+        "How long can I borrow a stage prop from the Lantern Theatre?"
+      ],
+      [
+        "positive",
+        "How are stalls allocated at Rowan Market?",
+        "market",
+        1,
+        "Rowan Market assigns pitches by lottery."
+      ],
+      [
+        "positive",
+        "What do I need to put at the base of every canopy pole to stop it blowing away?",
+        "market",
+        1,
+        "Traders must secure each gazebo leg with a sandbag."
+      ],
+      [
+        "unsupported",
+        "When can traders drive back into the square after Rowan Market?"
+      ],
+      [
+        "positive",
+        "Where do Westmere employees book train tickets?",
+        "travel",
+        1,
+        "Westmere staff book rail tickets through the office portal."
+      ],
+      [
+        "positive",
+        "What evidence do I need to get my cab fare reimbursed at Westmere?",
+        "travel",
+        1,
+        "Taxi claims require a receipt from the driver."
+      ],
+      [
+        "unsupported",
+        "Who approves flights for Westmere staff?"
+      ],
+      [
+        "positive",
+        "When does Silver Birch Laundry pick up bedding?",
+        "laundry",
+        1,
+        "Silver Birch Laundry collects bedding on Tuesdays."
+      ],
+      [
+        "positive",
+        "How should I mark a sack of blankets made from sheep's fleece for the laundry?",
+        "laundry",
+        1,
+        "Tie a yellow ribbon around any bag containing wool."
+      ],
+      [
+        "unsupported",
+        "How soon will Silver Birch Laundry return dry-cleaned suits?"
+      ],
+      [
+        "positive",
+        "Which lanes at Brookside Pool are for beginners?",
+        "pool",
+        1,
+        "Brookside Pool reserves the outside lanes for beginners."
+      ],
+      [
+        "positive",
+        "What change should I bring to secure my belongings while I swim at Brookside?",
+        "pool",
+        1,
+        "A pound coin operates the changing room lockers."
+      ],
+      [
+        "unsupported",
+        "How much does Brookside Pool charge for a beginner lesson?"
+      ],
+      [
+        "positive",
+        "How do I place a cake order with Elm Bakery?",
+        "bakery",
+        1,
+        "Elm Bakery takes cake orders by phone."
+      ],
+      [
+        "positive",
+        "How far ahead must I tell Elm Bakery if I want different wording in the icing?",
+        "bakery",
+        1,
+        "The baker needs four days of notice to change an inscription."
+      ],
+      [
+        "unsupported",
+        "How far in advance must I change the flavour of an Elm Bakery cake?"
+      ],
+      [
+        "positive",
+        "Where does Southbank Choir practise?",
+        "rehearsal",
+        1,
+        "Southbank Choir rehearses in the old courthouse."
+      ],
+      [
+        "positive",
+        "How many times can I try singing with Southbank Choir before I have to join as a paying member?",
+        "rehearsal",
+        1,
+        "New singers may attend two sessions before paying dues."
+      ],
+      [
+        "unsupported",
+        "How much are the Southbank Choir dues?"
+      ]
+    ]
+  }
+}

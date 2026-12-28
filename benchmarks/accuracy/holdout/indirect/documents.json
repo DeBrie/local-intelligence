@@ -1,0 +1,392 @@
+{
+  "paraphrases": {
+    "documents": {
+      "canal_cruises": [
+        "Most of the heritage fleet is back in service. The last eastbound sailing from Alder Pier on a Sunday is at 16:40. Crews can stow folding bicycles under the forward seats. Passengers with rigid frames must leave their bikes in the locked shed beside the ticket booth. The captain sells souvenir maps after departure."
+      ],
+      "clay_studio": [
+        "The pottery room has four electric wheels and a slab roller. Beginners pay for materials as they go. A second firing costs three pounds per item, regardless of size. Unclaimed pots go to the charity stall after six weeks. Only members who have passed the ventilation induction may mix dry glazes."
+      ],
+      "records_office": [
+        "The municipal archives are moving to an old silk mill. During the move readers can consult parish registers at the north branch of the library. Requests for a certified extract must be posted to the registrar with a stamped return envelope. Photocopies of the street directories remain available online. The lift in the mill will be replaced before reopening."
+      ],
+      "field_placement": [
+        "Trainees spend a fortnight at the wildlife hospital. The first morning is devoted to hygiene and animal handling. Anyone who misses the introductory session has to join the next intake. The hospital refunds bus fares on production of the original tickets. Lunch is served in the staff canteen."
+      ],
+      "chamber_series": [
+        "The spring recital programme features quartets from three countries. For evenings at Rowan Hall, the auditorium opens half an hour before the first piece. Tickets bought through an agency are subject to that agency's terms. Direct purchasers can swap to another recital by phoning the box office at least two working days ahead. No flash photography is allowed during performances."
+      ],
+      "coastal_path": [
+        "Erosion has undermined the steps at Gull Point. Walkers heading south should turn inland at the lime kiln and follow the blue posts to the orchard. The cliff route will reopen once an engineer signs off the new retaining wall. The beach remains accessible from the village. A volunteer checks the temporary markers each Friday."
+      ],
+      "produce_box": [
+        "Our farm packs a different selection of vegetables each week. Changes submitted by noon on Tuesday take effect in Friday's delivery. Customers going on holiday can suspend their subscription for up to four consecutive weeks. Empty crates should be left outside on collection day. We publish recipes for unusual crops in our newsletter."
+      ],
+      "dog_pool": [
+        "The hydrotherapy centre has separate pools for recovery and recreation. A referral from the treating vet is required for a dog's first rehabilitation swim. Owners watch through the glass partition. For leisure sessions a second dog from the same household can join for an extra seven pounds. Towels are available at reception."
+      ],
+      "market_traders": [
+        "Stallholders enter the square through the stone arch. Vans must be off the cobbles by 8:15 in the morning. The market manager keeps spare weights for folding canopies. A trader who cancels less than 48 hours in advance forfeits the entire pitch fee. The produce competition takes place on the first Saturday in May."
+      ],
+      "water_testing": [
+        "Residents can collect free sample bottles from the town laboratory. Let the cold tap run for two minutes before filling the bottle. Write the collection time on the paper sleeve. Samples that cannot be delivered immediately should be refrigerated and brought in within six hours of collection. Results are sent by post."
+      ],
+      "camera_hire": [
+        "The film society lends equipment to full members. A deposit of eighty pounds is held against each projector. The borrowing period for a camera can be extended once if nobody else has reserved it. Return all batteries to the charging rack. Faulty lenses go in the padded drawer beneath the editing desk."
+      ],
+      "kitchen_refit": [
+        "Work on the communal kitchen will begin in September. A temporary sink will be installed in the laundry room beside the dryers. Contractors have reserved the rear courtyard for deliveries. Residents must empty their freezer drawers by 6 pm on the eve of demolition. The new cupboards will have adjustable shelves."
+      ],
+      "orchard_course": [
+        "Winter pruning workshops take place outdoors. Children under twelve may attend only with a paying adult. Participants should bring sturdy footwear. In high winds the tutor will move the class to the following Saturday. Tea and biscuits are included in the price."
+      ],
+      "translation_grants": [
+        "The literary fund supports new translations of poetry. Applicants submit an anonymous sample and a separate biography. Two independent readers assess each entry. The final instalment is released on receipt of a copy of the published collection. Unsuccessful applicants can request written feedback within a month of the decision."
+      ],
+      "night_buses": [
+        "Replacement buses will run during overnight track repairs. At Westhaven the coach picks up outside the cinema on Mill Lane. Rail tickets are accepted without a supplement. Parents travelling with a pushchair should collapse it before getting on. The driver will announce each stop."
+      ],
+      "seed_exchange": [
+        "The neighbourhood garden hosts a seed swap in March. Each visitor may take up to five packets without making a donation. Keep varieties separate when preparing contributions. Seeds saved from commercial hybrids are excluded because the offspring may differ from the parent plants. Leftovers go to the school gardening club."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "On Sundays how late can I catch a boat heading east out of Alder?",
+        "canal_cruises",
+        1,
+        "The last eastbound sailing from Alder Pier on a Sunday is at 16:40."
+      ],
+      [
+        "positive",
+        "Where am I supposed to put a bicycle that won't fold before boarding the canal boat?",
+        "canal_cruises",
+        1,
+        "Passengers with rigid frames must leave their bikes in the locked shed beside the ticket booth."
+      ],
+      [
+        "unsupported",
+        "When does the last boat going west leave Alder Pier on a Sunday?"
+      ],
+      [
+        "unsupported",
+        "Is there a charge to store a bike in the shed during my cruise?"
+      ],
+      [
+        "positive",
+        "What training do I need as a studio member before I can prepare a glaze from powder?",
+        "clay_studio",
+        1,
+        "Only members who have passed the ventilation induction may mix dry glazes."
+      ],
+      [
+        "positive",
+        "How much will they bill me to put one large bowl through the kiln again?",
+        "clay_studio",
+        1,
+        "A second firing costs three pounds per item, regardless of size."
+      ],
+      [
+        "unsupported",
+        "How much is the initial firing for a large bowl?"
+      ],
+      [
+        "unsupported",
+        "How long does the ventilation induction take for new members?"
+      ],
+      [
+        "positive",
+        "Where can I look through the church record books while the archives relocate?",
+        "records_office",
+        1,
+        "During the move readers can consult parish registers at the north branch of the library."
+      ],
+      [
+        "positive",
+        "How do I apply for an officially verified excerpt from the municipal records?",
+        "records_office",
+        1,
+        "Requests for a certified extract must be posted to the registrar with a stamped return envelope."
+      ],
+      [
+        "unsupported",
+        "Which library will hold the parish registers once the archives reopen?"
+      ],
+      [
+        "unsupported",
+        "What does the registrar charge for certifying an extract?"
+      ],
+      [
+        "positive",
+        "What evidence do student volunteers need to get their bus money back?",
+        "field_placement",
+        1,
+        "The hospital refunds bus fares on production of the original tickets."
+      ],
+      [
+        "positive",
+        "What happens if I can't make orientation on day one of my wildlife placement?",
+        "field_placement",
+        1,
+        "Anyone who misses the introductory session has to join the next intake."
+      ],
+      [
+        "unsupported",
+        "Can trainees claim mileage for driving to the wildlife hospital?"
+      ],
+      [
+        "unsupported",
+        "On what date does the next group of wildlife trainees start?"
+      ],
+      [
+        "positive",
+        "How far ahead of the music starting can we take our seats at a Rowan Hall evening concert?",
+        "chamber_series",
+        1,
+        "For evenings at Rowan Hall, the auditorium opens half an hour before the first piece."
+      ],
+      [
+        "positive",
+        "We bought straight from the venue and now want a different concert in the series. How do we switch?",
+        "chamber_series",
+        1,
+        "Direct purchasers can swap to another recital by phoning the box office at least two working days ahead."
+      ],
+      [
+        "unsupported",
+        "How early can we enter Rowan Hall for an afternoon recital?"
+      ],
+      [
+        "unsupported",
+        "What exchange fee does the ticket agency charge for a change of recital?"
+      ],
+      [
+        "positive",
+        "What has to happen before people are allowed back on the clifftop trail?",
+        "coastal_path",
+        1,
+        "The cliff route will reopen once an engineer signs off the new retaining wall."
+      ],
+      [
+        "positive",
+        "I'm hiking south past Gull Point. How do I follow the diversion around the damaged steps?",
+        "coastal_path",
+        1,
+        "Walkers heading south should turn inland at the lime kiln and follow the blue posts to the orchard."
+      ],
+      [
+        "unsupported",
+        "What date is the engineer due at Gull Point?"
+      ],
+      [
+        "unsupported",
+        "How much distance does the inland diversion add to a southbound walk?"
+      ],
+      [
+        "positive",
+        "What's the longest stretch I can skip my veg box while I'm away?",
+        "produce_box",
+        1,
+        "Customers going on holiday can suspend their subscription for up to four consecutive weeks."
+      ],
+      [
+        "positive",
+        "When's the cutoff to adjust what the farm brings me this Friday?",
+        "produce_box",
+        1,
+        "Changes submitted by noon on Tuesday take effect in Friday's delivery."
+      ],
+      [
+        "unsupported",
+        "When do I need to make changes for a Wednesday delivery?"
+      ],
+      [
+        "unsupported",
+        "How much credit do I earn for each empty crate I send back?"
+      ],
+      [
+        "positive",
+        "What do I need from the animal clinic before my dog starts swimming for recovery?",
+        "dog_pool",
+        1,
+        "A referral from the treating vet is required for a dog's first rehabilitation swim."
+      ],
+      [
+        "positive",
+        "How much more would it cost to bring both of my dogs instead of just one for a fun swim?",
+        "dog_pool",
+        1,
+        "For leisure sessions a second dog from the same household can join for an extra seven pounds."
+      ],
+      [
+        "unsupported",
+        "What does it cost to add a second dog to a rehabilitation session?"
+      ],
+      [
+        "unsupported",
+        "How often does the vet have to renew a referral for the recovery pool?"
+      ],
+      [
+        "positive",
+        "If I pull out of the market the day before, how much of my booking payment will I lose?",
+        "market_traders",
+        1,
+        "A trader who cancels less than 48 hours in advance forfeits the entire pitch fee."
+      ],
+      [
+        "positive",
+        "What's the latest time I can leave the delivery van on the paved square while I unload my stall?",
+        "market_traders",
+        1,
+        "Vans must be off the cobbles by 8:15 in the morning."
+      ],
+      [
+        "unsupported",
+        "How much money do I get back if I cancel my market pitch exactly two days ahead?"
+      ],
+      [
+        "unsupported",
+        "At what time can traders drive their vans back into the square to pack up?"
+      ],
+      [
+        "positive",
+        "How long should I flush the cold water line before taking a sample for the town lab?",
+        "water_testing",
+        1,
+        "Let the cold tap run for two minutes before filling the bottle."
+      ],
+      [
+        "positive",
+        "I can't get my tap water to the lab straight away. How should I keep it and how long have I got?",
+        "water_testing",
+        1,
+        "Samples that cannot be delivered immediately should be refrigerated and brought in within six hours of collection."
+      ],
+      [
+        "unsupported",
+        "How long should I run the hot tap before collecting a sample?"
+      ],
+      [
+        "unsupported",
+        "How many days after receiving a water sample does the lab mail the findings?"
+      ],
+      [
+        "positive",
+        "Under what circumstances can I keep a borrowed camera past its due date, and how often?",
+        "camera_hire",
+        1,
+        "The borrowing period for a camera can be extended once if nobody else has reserved it."
+      ],
+      [
+        "positive",
+        "Where should I put a damaged lens when I bring it back to the film society?",
+        "camera_hire",
+        1,
+        "Faulty lenses go in the padded drawer beneath the editing desk."
+      ],
+      [
+        "unsupported",
+        "How large a deposit do I need to borrow a camera?"
+      ],
+      [
+        "unsupported",
+        "How many times can I renew the loan of a projector if there's no waiting list?"
+      ],
+      [
+        "positive",
+        "How late can tenants leave frozen food in place before they start ripping out the old kitchen?",
+        "kitchen_refit",
+        1,
+        "Residents must empty their freezer drawers by 6 pm on the eve of demolition."
+      ],
+      [
+        "positive",
+        "Where can we wash dishes while the shared kitchen is being redone?",
+        "kitchen_refit",
+        1,
+        "A temporary sink will be installed in the laundry room beside the dryers."
+      ],
+      [
+        "unsupported",
+        "By what time do tenants have to clear the fridge shelves before demolition?"
+      ],
+      [
+        "unsupported",
+        "Which day in September are the contractors starting demolition?"
+      ],
+      [
+        "positive",
+        "Can my ten-year-old come along to learn to trim fruit trees, and who needs to go with them?",
+        "orchard_course",
+        1,
+        "Children under twelve may attend only with a paying adult."
+      ],
+      [
+        "positive",
+        "How is the pruning lesson rescheduled if it's blowing a gale?",
+        "orchard_course",
+        1,
+        "In high winds the tutor will move the class to the following Saturday."
+      ],
+      [
+        "unsupported",
+        "What happens to the pruning class in heavy rain?"
+      ],
+      [
+        "positive",
+        "What does the poetry fund need to get before it pays out the last part of my award?",
+        "translation_grants",
+        1,
+        "The final instalment is released on receipt of a copy of the published collection."
+      ],
+      [
+        "positive",
+        "How long after a rejection can I ask the translation panel for comments in writing?",
+        "translation_grants",
+        1,
+        "Unsuccessful applicants can request written feedback within a month of the decision."
+      ],
+      [
+        "unsupported",
+        "What fraction of the translation award is held back until publication?"
+      ],
+      [
+        "positive",
+        "Where in Westhaven do I wait for the overnight service taking the place of the train?",
+        "night_buses",
+        1,
+        "At Westhaven the coach picks up outside the cinema on Mill Lane."
+      ],
+      [
+        "positive",
+        "Do I need to pay extra to ride the replacement bus if I've already bought my train fare?",
+        "night_buses",
+        1,
+        "Rail tickets are accepted without a supplement."
+      ],
+      [
+        "unsupported",
+        "Where does the replacement bus drop passengers off at Westhaven?"
+      ],
+      [
+        "positive",
+        "If I arrive empty-handed at the swap, how many envelopes of seeds can I take home?",
+        "seed_exchange",
+        1,
+        "Each visitor may take up to five packets without making a donation."
+      ],
+      [
+        "positive",
+        "Why can't I contribute seeds harvested from a shop-bought hybrid plant?",
+        "seed_exchange",
+        1,
+        "Seeds saved from commercial hybrids are excluded because the offspring may differ from the parent plants."
+      ],
+      [
+        "unsupported",
+        "How many packets can I take if I donate a dozen varieties to the swap?"
+      ]
+    ]
+  }
+}

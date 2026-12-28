@@ -1,0 +1,28 @@
+{
+  "automatic": {
+    "altered_controls": 0,
+    "controls": 0,
+    "exposed_units": 18,
+    "fully_masked": 45,
+    "preserve_values": 48,
+    "preserved": 35,
+    "public_fields_cited": 33,
+    "records": 24,
+    "sensitive_units": 690,
+    "unlabelled_units_masked": 373,
+    "values": 48
+  },
+  "configured": {
+    "altered_controls": 0,
+    "controls": 0,
+    "exposed_units": 0,
+    "fully_masked": 48,
+    "preserve_values": 48,
+    "preserved": 35,
+    "public_fields_cited": 33,
+    "records": 24,
+    "sensitive_units": 690,
+    "unlabelled_units_masked": 373,
+    "values": 48
+  }
+}

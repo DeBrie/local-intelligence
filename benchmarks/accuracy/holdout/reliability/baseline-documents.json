@@ -1,0 +1,1060 @@
+{
+  "contrast": {
+    "contrast": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 15,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Where does the museum store its backup audio guides?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do the junior rowers gather for practice on Saturdays?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long can local schools borrow costumes from the theatre?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the ranger pick up the bags of rubbish at the east gate?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Whose job is it to reserve rooms for choir rehearsals?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do the orchard volunteers put away their pruning saws?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should parents pick up their children after dance lessons?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many board games can a library member have on loan at once?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who decides which pitch a new camper gets?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the repair club run workshops on caring for tools?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the bakery put uncollected bread orders aside for the food bank?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the caretaker store the school’s science lab keys?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which riders does the cycling club say it lends helmets to?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who selects the photos for the gallery’s summer show?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 14,
+          "cases": 15,
+          "correct_answers": 1
+        },
+        "unsupported": {
+          "abstained": 45,
+          "cases": 45
+        }
+      },
+      "questions": 60,
+      "reasons": {
+        "insufficient_evidence": 59,
+        "supported": 1
+      }
+    }
+  },
+  "everyday": {
+    "natural": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 20,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Where will the theatre sell its props?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which room should I visit to buy something that was used on stage?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the hostel return the empty crates?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which day should the bakers expect to get their containers back?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What colour apron does the first aider wear?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which apron should I look for if someone cuts a finger?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much does it cost to have the tyres checked?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What would I owe for a visit that involved only a tyre check?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What damaged the replacement gate?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What caused the damage at the mill entrance after the work in March?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How can absent members cast a vote?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What option lets me have a say in the next book if I am away that evening?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Why did the warehouse change its wrapping material?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What problem were the new sleeves intended to address?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can campers borrow fishing rods?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I go to get a rod on loan before heading to the lake?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who covers the cost of the additional Saturday morning bus?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Whose money pays for the extra trip early on Saturday?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does a solid amber light on the printer mean?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What has gone wrong if the yellowish light stays on without blinking?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long are the rehearsal recordings kept?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much time do I have to listen to a missed practice before the audio disappears?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What food does the kitchen offer on Sundays?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What choices would I have for a Sunday lunch at the cafe?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who must sign off on the brochures before printing?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Whose written consent lets the designers send the job to press?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which trees are reserved for school visits?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where in the orchard is space kept for classes on a trip?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Why did the museum replace the recorded tour?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What difficulty did people have with the old guide that prompted the change?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the caretaker keep the oven reservation sheet?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I find the list to put my name down for a turn at baking?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do students get if they cancel their own booking?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How is my payment handled if I decide to drop out of a session?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where are the hotel towels washed?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which part of the building is used to clean the towels after guests use them?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When is the pump deposit refunded?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do I need to do to get my money back after inflating my tyres?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How can listeners request a song in the morning?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How can I let the station know what I want to hear during its morning slot?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 40,
+          "cases": 40
+        },
+        "unsupported": {
+          "abstained": 40,
+          "cases": 40
+        }
+      },
+      "questions": 80,
+      "reasons": {
+        "insufficient_evidence": 80
+      }
+    }
+  },
+  "questions-blind": {
+    "natural": {
+      "citations": {
+        "matches_gold": 4,
+        "total": 4,
+        "verbatim_at_source": 4
+      },
+      "documents": 30,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Where does the library put reserved books?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long can I leave a hold sitting there before somebody else gets a turn?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When is the deadline to order a birthday cake at Rosa's bakery?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How far out will the cyclist go to drop off my cake?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who lends out the drill at Pine Court?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "If I snap the tip while putting up shelves, who's on the hook for replacing it?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where will Saturday's swimming class gather this week?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I get a view of my kid in the pool without getting my feet wet?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does Amir pick people up for the trip to the station?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much wiggle room do I have if I'm running late for my ride with Amir?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many seed packets does each household get from the garden club?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When can I trade the extra little plants I've grown for something different?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which screen is showing the matinee now?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Am I stuck with the row printed on my old movie ticket after the switch?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I buy washing powder at the Hill Street laundrette?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Will I be out of pocket for using a cart to haul my wet clothes?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does Mina give the cat in the evening?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "If I lock myself out while pet sitting for Mina, where should I look to get back in?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How does the repair shop let customers know their phones are ready?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do I need in writing to pick up my brother's mobile for him?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long do I get to find my range before settling on a section of the choir?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does the florist wrap wedding bouquets in for transport?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I stash the bridal blooms so they're still fresh in the morning?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can campers rent lanterns?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When do I have to give the light back on the day I pack up my tent?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who ends up with the school sweaters nobody claims before the holidays?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How do I apply for a stall at the Oak Lane market?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What happens to the money I put down if I back out two days before market day?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the local station play birthday requests?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much airtime can I take up with a recorded shout-out?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many free tune-ups come with a new bike?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How soon after buying my wheels do I need to cash in that complimentary service?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How does the pottery studio mark finished bowls?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who gets to make use of the pots that split during firing?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the park café refill reusable bottles at no charge?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can my thirsty pup have a drink after a walk in the park?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What kind of book did the club pick for April?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I draw the line when talking about the mystery at our first get-together so I don't spoil it?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What gets loaded before cars on the morning ferry?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When would I have to take the bags off my bike on board?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When can schools borrow costumes from the neighbourhood theatre?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Whose job is it to get a velvet cape clean after the school play?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How often is recycling picked up at the apartment building?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Why do I have to break down my delivery cartons before tossing them in with the recycling?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can hotel guests borrow umbrellas when it rains?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much extra will I owe at checkout if I leave the hotel's brolly on the bus?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How does the football coach announce cancellations due to weather?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who keeps an eye on the kids if training wraps up before I can get there?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What credit do I get for payments I've already made if I keep the fiddle for good?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where will we pose for the camera if the skies open up?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can beginners borrow climbing shoes?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How can the staff spot someone who still needs to be shown the ropes?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where are the folding chairs stored in the village hall?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How high should I pile the seats when I tidy up after my party at the hall?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the parcel counter stop taking returns?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What can I pull up on my mobile to get the postage sticker made for me?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 56,
+          "cases": 60,
+          "correct_answers": 4
+        },
+        "unsupported": {
+          "abstained": 60,
+          "cases": 60
+        }
+      },
+      "questions": 120,
+      "reasons": {
+        "insufficient_evidence": 116,
+        "supported": 4
+      }
+    }
+  },
+  "situations": {
+    "natural": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 20,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Where did the plumber put the extra washer?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How can I stop the flow to the kitchen taps?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do new hires pick up their building passes on Monday morning?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who can get me inside if I turn up in the afternoon?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where is the history class gathering for the walking tour on Friday?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What could I draw instead of writing up the trip?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the climbing wall shut an hour earlier than usual?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do novice climbers need to hand over to get free footwear for a session?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can residents drop off a broken kettle?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do I need to arrange before someone will take a large electrical item from my home?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many rye loaves does the bakery reserve for telephone orders each morning?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who gets the bread the shop hasn't sold by the end of the day?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When can staff get reimbursed for a taxi home after a shift?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long do I have after the cab trip to send in proof of payment?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What should pupils take to science class on Tuesday?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which materials for the sun-powered cookers will the children get from their instructor?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Whose job is it to mark the course when the crews compete?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long after buying a suit can I get the hem adjusted for free?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do I have to present to pick up my jacket once the tailor has finished the changes?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who gives the cat its evening meal when we're away?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I find another bag of kibble if I use up the last of it?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the design team put brochure previews before they go to print?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Whose permission do we need to revise the amount we told the client?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What activity opens the evening language class and how long does it last?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When must I give back the audio I borrowed to catch up on a class I missed?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How can I follow the music at rehearsal if I forgot my sheet music?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What time does the final evening ferry leave the mainland for the island?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Between cyclists and pedestrians, who gets on the boat first?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does the garden committee give people when they first take on a plot?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much water can I use on my allotment each day if it hasn't rained for a while?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the repair team record faulty monitors?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How can I tell by looking at a display that the maker has promised a new one?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long can first-year students borrow a violin from the school orchestra?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What instalment plan is available if we buy a used instrument?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How often does the pottery studio use the large kiln for students' work?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I look for my pot if I forgot to mark the bottom with my initials?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where is the village market held if heavy rain is expected?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "By what time do vendors need to have all their goods out of their vehicles?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 38,
+          "cases": 40,
+          "correct_answers": 2
+        },
+        "unsupported": {
+          "abstained": 40,
+          "cases": 40
+        }
+      },
+      "questions": 80,
+      "reasons": {
+        "insufficient_evidence": 78,
+        "supported": 2
+      }
+    }
+  },
+  "workplace": {
+    "natural": {
+      "citations": {
+        "matches_gold": 4,
+        "total": 4,
+        "verbatim_at_source": 4
+      },
+      "documents": 20,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Where do we keep the spare shed key?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much cutting time can I get before the lawn mower battery runs down?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which tray should I use for envelopes on the office printer?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What level of spare stock tells Maya to buy more printer ink powder?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the evening pottery group meet?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long after the course ends do I have to wait to pick up my finished ceramics?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which locker holds the rowing club’s junior life jackets?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who has to be on board with a first-time rower?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which stalls take food vouchers at the Saturday market?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much money do I need to leave as security to use a cart while shopping?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the radiator in the hall make a clicking sound?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How do I stop the water supply to every room at once?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the design team send out its draft agenda?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I look up what the project group agreed to do?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What proof of family permission does a student need to use a school computer at home?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the coastal walking trail begin?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which way should hikers go around the point when the sea is at its highest?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I catch the new hospital bus?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What form of payment do I need for a bus ride at one in the morning?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which towels are set aside for visitors?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How should I dry the patterned bathroom rug so the underside stays in good condition?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does the warehouse team check deliveries against?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should a courier put a crushed package so someone can examine it?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What kind of evidence can I cite as a firsthand account in my history paper?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How does the chess club pair newcomers?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What winning streak earns me a place at the strongest chess table?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What sewing supply should I take along if I want someone to mend my trousers?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where in the fridge do you store the sourdough starter?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much of the cooking liquid do you set aside to thin the pasta sauce?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which shifts qualify for taxi fare reimbursement?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What details about the route have to appear on the proof of payment for payroll?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How can a pupil catch up on the music after missing choir practice?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where at the campsite can I rent a canoe?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much daylight should still be left when I get off the water?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What kind of dry goods can I donate to the community fridge?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do the spare fruit and vegetables end up after the evening weigh-in?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 36,
+          "cases": 40,
+          "correct_answers": 4
+        },
+        "unsupported": {
+          "abstained": 40,
+          "cases": 40
+        }
+      },
+      "questions": 80,
+      "reasons": {
+        "insufficient_evidence": 76,
+        "supported": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,542 @@
+{
+  "prose": [
+    [
+      "Please ask Imogen Firth to bring the spare projector when she comes over from the annexe.",
+      [
+        "Imogen Firth"
+      ],
+      [
+        "spare projector"
+      ]
+    ],
+    [
+      "I’m the night porter at Finchley Court and the gate buzzer has stopped working again.",
+      [
+        "night porter",
+        "Finchley Court"
+      ],
+      [
+        "gate buzzer"
+      ]
+    ],
+    [
+      "I was born on 17 September 1986, in case that helps you find my old swimming records.",
+      [
+        "17 September 1986"
+      ],
+      [
+        "swimming records"
+      ]
+    ],
+    [
+      "The renewal went to our old address. Could you send the next parking permit to 42 Rowan Mews, Leeds LS6 2QJ?",
+      [
+        "42 Rowan Mews, Leeds LS6 2QJ"
+      ],
+      [
+        "parking permit"
+      ]
+    ],
+    [
+      "If the coach is delayed, give me a ring on 07700 900184 before the school gates close.",
+      [
+        "07700 900184"
+      ],
+      [
+        "school gates"
+      ]
+    ],
+    [
+      "Can the box office send my seat numbers to jasper.kite@example.org instead?",
+      [
+        "jasper.kite@example.org"
+      ],
+      [
+        "box office"
+      ]
+    ],
+    [
+      "My youngest daughter Nell is starting reception in the autumn and I’d like a copy of the uniform guide.",
+      [
+        "daughter",
+        "Nell",
+        "reception"
+      ],
+      [
+        "uniform guide"
+      ]
+    ],
+    [
+      "I left my insulin pen in the changing cubicle after aqua aerobics this morning.",
+      [
+        "insulin pen"
+      ],
+      [
+        "changing cubicle",
+        "aqua aerobics"
+      ]
+    ],
+    [
+      "The new chair has really helped with my sciatica. Is there a footrest in the equipment cupboard?",
+      [
+        "sciatica"
+      ],
+      [
+        "equipment cupboard"
+      ]
+    ],
+    [
+      "Mum has moved into Birchmere Lodge since her stroke, so we won’t need the garden service any more.",
+      [
+        "Mum",
+        "Birchmere Lodge",
+        "stroke"
+      ],
+      [
+        "garden service"
+      ]
+    ],
+    [
+      "I finished my chemistry degree at South Fen University in 2017. Can I still get a reader’s pass?",
+      [
+        "chemistry degree",
+        "South Fen University",
+        "2017"
+      ],
+      [
+        "reader’s pass"
+      ]
+    ],
+    [
+      "My exam candidate number was 590271 and I still haven’t had a link to the results portal.",
+      [
+        "590271"
+      ],
+      [
+        "results portal"
+      ]
+    ],
+    [
+      "The travel office has my passport number down as 548196372. Could someone check it against the scan?",
+      [
+        "548196372"
+      ],
+      [
+        "travel office"
+      ]
+    ],
+    [
+      "I’ve just noticed the payslip shows my National Insurance number as QQ 12 34 56 C. Is that a temporary one?",
+      [
+        "QQ 12 34 56 C"
+      ],
+      [
+        "payslip"
+      ]
+    ],
+    [
+      "I came in for a blood test yesterday and my NHS number is 943 476 5919. Has the sample reached the lab?",
+      [
+        "blood test",
+        "943 476 5919"
+      ],
+      [
+        "sample",
+        "lab"
+      ]
+    ],
+    [
+      "The van blocking the recycling point is mine, registration NY61 HJT. I’m on my way to move it.",
+      [
+        "NY61 HJT"
+      ],
+      [
+        "recycling point"
+      ]
+    ],
+    [
+      "Please put the mileage refund into my new account 10385729 at sort code 20-45-81.",
+      [
+        "10385729",
+        "20-45-81"
+      ],
+      [
+        "mileage refund"
+      ]
+    ],
+    [
+      "I paid for the concert tickets with my debit card ending in 3086 and the charge has appeared twice.",
+      [
+        "3086"
+      ],
+      [
+        "concert tickets"
+      ]
+    ],
+    [
+      "My annual salary went up to £36,850 last month. Do I need to restart the childcare application?",
+      [
+        "£36,850"
+      ],
+      [
+        "childcare application"
+      ]
+    ],
+    [
+      "The credit union says I still owe £2,614.70, even after the final transfer went through.",
+      [
+        "£2,614.70"
+      ],
+      [
+        "credit union",
+        "final transfer"
+      ]
+    ],
+    [
+      "I used Otter!Kettle92 as my temporary password and now the booking site says it has expired.",
+      [
+        "Otter!Kettle92"
+      ],
+      [
+        "booking site"
+      ]
+    ],
+    [
+      "The login code that just came through by text is 746320. I’m still looking at a blank screen.",
+      [
+        "746320"
+      ],
+      [
+        "blank screen"
+      ]
+    ],
+    [
+      "I set the key safe outside my flat to 8241 so the plumber can get in and mend the leaking tap.",
+      [
+        "8241"
+      ],
+      [
+        "leaking tap"
+      ]
+    ],
+    [
+      "The print shop says my collection reference CE9-42R-7Q doesn’t match any of the wedding orders.",
+      [
+        "CE9-42R-7Q"
+      ],
+      [
+        "print shop"
+      ]
+    ],
+    [
+      "I use the handle @poppy_rails on the residents’ forum. Could you restore my access to the events calendar?",
+      [
+        "@poppy_rails"
+      ],
+      [
+        "events calendar"
+      ]
+    ],
+    [
+      "My husband Tariq Basri will pick up the theatre programmes if I’m still stuck in traffic.",
+      [
+        "husband",
+        "Tariq Basri"
+      ],
+      [
+        "theatre programmes"
+      ]
+    ],
+    [
+      "I’ve been working as a dental hygienist for eleven years and would like to join the careers panel.",
+      [
+        "dental hygienist",
+        "eleven years"
+      ],
+      [
+        "careers panel"
+      ]
+    ],
+    [
+      "I’m 73 and find the steps quite steep. Is there a ramp near the main entrance?",
+      [
+        "73"
+      ],
+      [
+        "main entrance"
+      ]
+    ],
+    [
+      "I’m due to have a hip replacement on 6 March, so I’ll miss the spring rehearsal.",
+      [
+        "hip replacement",
+        "6 March"
+      ],
+      [
+        "spring rehearsal"
+      ]
+    ],
+    [
+      "My son’s peanut allergy means we need to see the ingredients before we sign up for the cookery class.",
+      [
+        "son",
+        "peanut allergy"
+      ],
+      [
+        "cookery class"
+      ]
+    ],
+    [
+      "I’m in room 318 at the Quayside Hotel. Could you leave the conference pack downstairs for me?",
+      [
+        "room 318",
+        "Quayside Hotel"
+      ],
+      [
+        "conference pack"
+      ]
+    ],
+    [
+      "My last shift at Alder & Bloom is on 28 February. Who should take over the rota?",
+      [
+        "Alder & Bloom",
+        "28 February"
+      ],
+      [
+        "rota"
+      ]
+    ],
+    [
+      "I scored 68% in my final statistics exam and wondered when the marking scheme would be available.",
+      [
+        "68%",
+        "statistics exam"
+      ],
+      [
+        "marking scheme"
+      ]
+    ],
+    [
+      "I need a new library card because the barcode on mine, LBR00358176, won’t scan at the self-service desk.",
+      [
+        "LBR00358176"
+      ],
+      [
+        "self-service desk"
+      ]
+    ],
+    [
+      "I’ve applied for settled status and the caseworker gave me file number EU-682-14-A. Can I track the application online?",
+      [
+        "settled status",
+        "EU-682-14-A"
+      ],
+      [
+        "caseworker"
+      ]
+    ],
+    [
+      "My guide dog and I usually sit by the aisle. Will there be space at the poetry reading?",
+      [
+        "guide dog"
+      ],
+      [
+        "poetry reading"
+      ]
+    ],
+    [
+      "I was born in Malmö and my surname at birth was Lindqvist. Will that affect the certificate search?",
+      [
+        "Malmö",
+        "Lindqvist"
+      ],
+      [
+        "certificate search"
+      ]
+    ],
+    [
+      "I’ve booked a place on the staff retreat and I need a kosher meal for the evening.",
+      [
+        "kosher meal"
+      ],
+      [
+        "staff retreat"
+      ]
+    ],
+    [
+      "The tenants’ association can reach me at my desk on extension 5613 during office hours.",
+      [
+        "5613"
+      ],
+      [
+        "office hours"
+      ]
+    ],
+    [
+      "I’m taking parental leave from 12 May to 4 August. Can someone else chair the weekly briefing?",
+      [
+        "parental leave",
+        "12 May",
+        "4 August"
+      ],
+      [
+        "weekly briefing"
+      ]
+    ],
+    [
+      "The winter timetable starts on 1 December and adds a later train on Saturdays.",
+      [],
+      [
+        "winter timetable",
+        "1 December"
+      ]
+    ],
+    [
+      "The museum’s new exhibition explores the work of Ada Lovelace and her contemporaries.",
+      [],
+      [
+        "Ada Lovelace",
+        "new exhibition"
+      ]
+    ],
+    [
+      "Please use the blue recycling bags for clean paper and keep cardboard separate.",
+      [],
+      [
+        "blue recycling bags"
+      ]
+    ],
+    [
+      "A day ticket costs £7.50 and covers all three circular routes.",
+      [],
+      [
+        "£7.50",
+        "circular routes"
+      ]
+    ],
+    [
+      "The town hall clock will be silent from noon until the maintenance team finishes work.",
+      [],
+      [
+        "town hall clock"
+      ]
+    ],
+    [
+      "Take the A406 westbound and follow the brown signs for the transport museum.",
+      [],
+      [
+        "A406",
+        "transport museum"
+      ]
+    ],
+    [
+      "The public lecture on diabetes prevention is open to anyone interested in nutrition.",
+      [],
+      [
+        "diabetes prevention",
+        "public lecture"
+      ]
+    ],
+    [
+      "There’s a vacancy for a part-time baker at the community café. Applications close on Friday.",
+      [],
+      [
+        "part-time baker",
+        "community café"
+      ]
+    ],
+    [
+      "The new school library has a whole shelf of books about family history.",
+      [],
+      [
+        "school library",
+        "family history"
+      ]
+    ],
+    [
+      "Could we put a link to the password reset instructions on the welcome page?",
+      [],
+      [
+        "password reset instructions"
+      ]
+    ],
+    [
+      "All the folding tables on page 32 of the catalogue come with a five-year warranty.",
+      [],
+      [
+        "page 32",
+        "five-year warranty"
+      ]
+    ],
+    [
+      "The book club has chosen Pride and Prejudice for its next meeting.",
+      [],
+      [
+        "Pride and Prejudice"
+      ]
+    ],
+    [
+      "The park gates open at 07:30 every day except Christmas Day.",
+      [],
+      [
+        "07:30",
+        "Christmas Day"
+      ]
+    ],
+    [
+      "Please take a look at the revised fire drill guidance before the next practice.",
+      [],
+      [
+        "fire drill guidance"
+      ]
+    ],
+    [
+      "The science festival has a free workshop on how to build a weather station.",
+      [],
+      [
+        "science festival",
+        "weather station"
+      ]
+    ],
+    [
+      "The next shipment includes 120 boxes of recycled envelopes for the stationery store.",
+      [],
+      [
+        "120 boxes",
+        "recycled envelopes"
+      ]
+    ],
+    [
+      "The Stage 2 course covers basic first aid and safe lifting techniques.",
+      [],
+      [
+        "Stage 2",
+        "first aid"
+      ]
+    ],
+    [
+      "Visitors can follow the canal towpath all the way from Bath to Bradford-on-Avon.",
+      [],
+      [
+        "canal towpath",
+        "Bradford-on-Avon"
+      ]
+    ],
+    [
+      "For details of the access arrangements, see section 4.3 of the venue handbook.",
+      [],
+      [
+        "section 4.3",
+        "venue handbook"
+      ]
+    ],
+    [
+      "The finance committee has approved a budget of £18,000 for repairs to the pavilion roof.",
+      [],
+      [
+        "£18,000",
+        "pavilion roof"
+      ]
+    ]
+  ]
+}

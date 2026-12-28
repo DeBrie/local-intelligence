@@ -1,0 +1,26 @@
+{
+  "questions": {
+    "search": {
+      "answerable": 30,
+      "correct_after_strict_abstention": 1,
+      "correct_recommendations": 1,
+      "exact_first_highlight": 18,
+      "incorrect_recommendations": 0,
+      "top_three_contain_gold": 30,
+      "unsupported": 30,
+      "unsupported_recommended": 0,
+      "unsupported_with_hit": 30
+    },
+    "strict": {
+      "positive": {
+        "abstained": 22,
+        "cases": 30,
+        "correct_answers": 8
+      },
+      "unsupported": {
+        "abstained": 30,
+        "cases": 30
+      }
+    }
+  }
+}

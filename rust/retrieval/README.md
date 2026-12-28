@@ -144,6 +144,33 @@ The cutoff applies after candidate retrieval. It accepts finite numbers includin
 - The reasons are `accepted`, `no_candidates`, `below_threshold` and `context_too_small`. A rejection returns `status: "no_match"`, `answer: null` and no sources. The SDK skips generation and emits no answer text.
 - Omit the cutoff to retain ordinary reranking. A score is model-specific and cannot certify factual support. Test representative answered and unanswered questions on development data before setting a cutoff. See the [measured tradeoff](../../benchmarks/accuracy/README.md#retrieval-with-an-evidence-cutoff).
 
+### Review a paraphrase after an abstention
+
+With a hybrid index, use a second request to find a likely sentence. Preserve the original strict result. This is useful when the reader can decide whether the source supports the question.
+
+```json
+{
+  "op": "rag.retrieve",
+  "databasePath": "guide.sqlite",
+  "question": "Can I bring my bike at no charge on Saturdays?",
+  "reviewSentences": true,
+  "hybrid": {
+    "modelPath": "/models/minilm-onnx",
+    "rerankerPath": "/models/ms-marco"
+  }
+}
+```
+
+The top-level `reviewSentences` option requires a local reranker and only applies to `rag.retrieve`. Each hit retains the passage text, document ID, chunk, metadata and passage score. `review.quote` is a highlighted substring of `text`. Its `startIndex` and `endIndex` count UTF-16 units from the start of the returned passage. The end is exclusive. Display the surrounding text so the reader can see exceptions and competing claims.
+
+The cross-encoder ranks passages first. Within each hit, it considers up to 12 sentence spans, skips questions and explicit masks, and highlights the highest scoring candidate. A hit without an eligible highlight is omitted. The context budget never truncates a review hit. A configured threshold applies to the passage score. The separate `review.score` is a raw sentence logit. Neither score establishes that the question has an answer. See the [independent evaluations](../../benchmarks/accuracy/holdout/README.md#paraphrases-and-unstructured-text).
+
+With the [pinned MiniLM and MS MARCO models](../../benchmarks/accuracy/evaluate.py), an eligible English query can also return `review.supportScore` and `review.recommended` on the first hit. The optional classifier compares competing passages and performs up to six extra cross-encoder calls to test how individual query terms affect the score. We omit these fields with other model fingerprints or an explicit `minRerankScore`. For the evaluated configuration use `limit: 3` and `minSimilarity: 0`.
+
+Use `recommended === true` to draw a reader's attention to the source. The ranking score is uncalibrated. The recommendation also checks for conflicts in wording and scope. A high score alone is insufficient. Strict mode makes its decision independently. In [six paraphrase sets](../../benchmarks/accuracy/holdout/models/coverage.md), the classifier recommended 14 additional exact highlights after strict abstentions. Earlier runs recommended unsupported passages, including cases where two different actions shared a location. Verify the requested detail in the quote.
+
+Reindex hybrid sources to prefer sentence boundaries at the 240-character limit. A sentence longer than the chunk budget may still split. Review and strict mode skip known fragments. Existing databases retain their original chunk boundaries.
+
 ## Strict answers with verbatim citations
 
 Set `answerMode` to `"strict"` on `rag.answer` when you want to show only matching source text. Try these two requests on the same database. No model is needed.
@@ -166,6 +193,7 @@ The answer is `[1] The service agreement expires on 30 June 2027.` The quote aft
 - The check works with lexical and hybrid retrieval, including neural reranking. When using `hybrid.minRerankScore`, `evidence.reason` describes the earlier score check. A high score can still yield `no_match`. Use `status` and `grounding.reason` for the final outcome.
 - The reasons are `supported` for returned quotes, `masked` for matching text containing `[REDACTED]` or `***`, `context_too_small` when quotes exceed the budget, and `insufficient_evidence` otherwise. Set `limit` to at most 32. The filter examines a bounded shortlist and quotes at most one matching sentence per chunk. Only complete quotes count toward `maxContextChars`.
 - The filter continues checking eligible sentences in the shortlist after reaching the display limit. It abstains on some conflicting values assigned to the same subject or otherwise identical claims with different numbers or negation. For questions about cost, price or charge, it can flag competing amounts for the same item even when the second passage uses a different price term. It can miss paraphrases, qualifiers and evidence outside the shortlist. It may abstain on equivalent values written differently. See [conflicting clauses and simulated OCR errors](../../benchmarks/accuracy/holdout/README.md).
+- For some English questions strict mode matches an action, its participants and the requested detail across changes in voice and word order. For example, “The club lends cameras to volunteers” can support “What can volunteers borrow from the club?” Swapping the lender and borrower changes the claim. See the [independent evaluation](../../benchmarks/accuracy/holdout/semantics/README.md) for coverage and limits.
 - Matching uses normalized words, a limited set of inflections and paraphrases, and cues for the expected answer type. For example, a payment deadline alone cannot answer a fee question. A small set of question forms in other languages is supported. The filter does not translate, join facts across sentences, or correct digits in the returned text.
 - Reindex existing documents to enable normalized lookup and checks for sentences clipped by chunk boundaries. New indexes store zero-weight lookup terms and boundary flags alongside ordinary term postings. Lexical strict search can use these extra terms at the default zero `minSimilarity`. A positive threshold still requires the original literal score. Ordinary retrieval continues to return full passages. Hybrid search uses its own ranking and checks the same boundary flags before passing text to strict mode.
 - Strict mode skips fragments split across indexed chunks. A claim that spans a page break may still look complete on one page. Language, ambiguous references, conditions, unusual OCR damage and conflicting evidence outside the shortlist can all lead to omissions or incorrect support. Review the original source before taking action. An abstention does not establish that the answer is absent.

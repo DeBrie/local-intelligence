@@ -284,7 +284,7 @@
     "records_with_leaks": 475,
     "sensitive_units": 75124,
     "total_units": 347274,
-    "unlabelled_units_masked": 4356,
+    "unlabelled_units_masked": 4403,
     "values": 6150
   },
   "policy": "enhanced"

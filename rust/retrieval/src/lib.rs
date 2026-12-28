@@ -7,7 +7,7 @@ mod rag;
 mod vector;
 
 pub use dispatch::{dispatch, dispatch_with, Retrieval};
-pub use grounding::{contains_mask, StrictQuery};
+pub use grounding::{contains_mask, sentences, StrictQuery};
 pub use hybrid::Hybrid;
 pub use rag::{Answer, Passage, Rag, RetrievalOptions};
 pub use vector::{Entry, IndexConfig, SearchOptions, SearchResult, Stats, VectorStore};

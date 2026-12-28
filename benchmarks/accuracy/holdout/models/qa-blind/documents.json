@@ -1,0 +1,508 @@
+{
+  "natural": {
+    "documents": {
+      "k45": [
+        "The pottery studio stores spare aprons in the cupboard under the sink. Students must leave their finished bowls on the blue rack to dry."
+      ],
+      "w71": [
+        "The finance team reimburses up to £35 per night for dinner on business trips. Travellers submit receipts by emailing a photo to payroll."
+      ],
+      "c12": [
+        "The village market opens at nine on Saturday mornings. High winds forced the stallholders to cancel last week's market."
+      ],
+      "m92": [
+        "The archive allows researchers to request four boxes at a time. Visitors who want to photograph a manuscript need written permission from the curator."
+      ],
+      "j58": [
+        "The wedding shuttle leaves from the east entrance of the hotel. The drive from the hotel to the wedding venue takes about twenty minutes."
+      ],
+      "p23": [
+        "The bakery replaces butter with olive oil in its dairy-free rolls. A green sticker on the bag identifies orders that have already been paid for."
+      ],
+      "b80": [
+        "The library charges two pounds for a replacement card. Borrowers can extend a book loan over the phone by quoting their membership number."
+      ],
+      "a36": [
+        "The theatre reserves six front-row seats for the cast's guests. The house manager holds late arrivals in the foyer until the first scene ends."
+      ],
+      "v64": [
+        "The animal shelter accepts blanket donations on Tuesday afternoons. The shelter stopped taking feather pillows because the dogs tore them apart."
+      ],
+      "q19": [
+        "Marta Ruiz approves changes to the warehouse shift rota. Warehouse staff must give two days' notice before swapping shifts."
+      ],
+      "e53": [
+        "The campsite supplies drinking water from a tap beside the laundry room. Campers return their gate keys through a slot in the reception door."
+      ],
+      "d27": [
+        "The choir moved rehearsals to the school hall because the chapel roof was leaking. The pianist gives new singers their sheet music at the first rehearsal."
+      ],
+      "s88": [
+        "The print shop needs three working days to bind a thesis. Customers choose a cover colour by ticking a box on the order form."
+      ],
+      "r49": [
+        "The repair cafe lends out sewing machines for a week at a time. Residents must show a recent utility bill to borrow equipment from the repair cafe."
+      ],
+      "n16": [
+        "The outdoor pool closes for cleaning at noon every Wednesday. Swimmers collect lost belongings from the lifeguard's office."
+      ],
+      "x32": [
+        "The museum tour covers eight rooms in the west wing. Guides use headsets so visitors can hear the commentary over the noise of the looms."
+      ],
+      "y67": [
+        "The orchard pays pickers £12 for each full crate of pears. The shift supervisor weighs the fruit before the crates go onto the truck."
+      ],
+      "f84": [
+        "The neighbourhood garden sets aside the last Sunday of each month for weeding. Volunteers can unlock the tool shed with a code printed inside the garden handbook."
+      ],
+      "u21": [
+        "The design team keeps approved logos in the shared folder called Brand Assets. Staff send draft posters to Priya Shah for a final spelling check."
+      ],
+      "h73": [
+        "The ferry carries bicycles for free during the winter. Cyclists board after all passengers on foot have stepped onto the ferry."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where does the pottery studio keep the spare aprons?",
+        "k45",
+        1,
+        "The pottery studio stores spare aprons in the cupboard under the sink."
+      ],
+      [
+        "positive",
+        "Once I've shaped my bowl in class, where should I put it?",
+        "k45",
+        1,
+        "Students must leave their finished bowls on the blue rack to dry."
+      ],
+      [
+        "unsupported",
+        "Where does the studio keep its spare brushes?"
+      ],
+      [
+        "unsupported",
+        "How long should the bowls stay on the blue rack?"
+      ],
+      [
+        "positive",
+        "What's the nightly limit for dinner expenses on a business trip?",
+        "w71",
+        1,
+        "The finance team reimburses up to £35 per night for dinner on business trips."
+      ],
+      [
+        "positive",
+        "How do I get proof of my travel spending to the people who pay me?",
+        "w71",
+        1,
+        "Travellers submit receipts by emailing a photo to payroll."
+      ],
+      [
+        "unsupported",
+        "How much can I claim for breakfast on a business trip?"
+      ],
+      [
+        "unsupported",
+        "How soon after a trip do I need to send in my receipts?"
+      ],
+      [
+        "positive",
+        "When does the village market open on Saturdays?",
+        "c12",
+        1,
+        "The village market opens at nine on Saturday mornings."
+      ],
+      [
+        "positive",
+        "Why couldn't anyone shop at the stalls last week?",
+        "c12",
+        1,
+        "High winds forced the stallholders to cancel last week's market."
+      ],
+      [
+        "unsupported",
+        "When do the market stalls close on Saturdays?"
+      ],
+      [
+        "unsupported",
+        "Who decides whether to cancel the market next week?"
+      ],
+      [
+        "positive",
+        "How many boxes can a researcher request at once?",
+        "m92",
+        1,
+        "The archive allows researchers to request four boxes at a time."
+      ],
+      [
+        "positive",
+        "Whose written approval do I need to take a picture of a manuscript?",
+        "m92",
+        1,
+        "Visitors who want to photograph a manuscript need written permission from the curator."
+      ],
+      [
+        "unsupported",
+        "How many researchers can use the archive at once?"
+      ],
+      [
+        "unsupported",
+        "How much does it cost to photograph a manuscript?"
+      ],
+      [
+        "positive",
+        "Where at the hotel does the wedding shuttle pick people up?",
+        "j58",
+        1,
+        "The wedding shuttle leaves from the east entrance of the hotel."
+      ],
+      [
+        "positive",
+        "Roughly how long will we be on the road getting to the ceremony from our hotel?",
+        "j58",
+        1,
+        "The drive from the hotel to the wedding venue takes about twenty minutes."
+      ],
+      [
+        "unsupported",
+        "How often does the wedding shuttle leave the hotel?"
+      ],
+      [
+        "unsupported",
+        "Where does the shuttle pick people up for the return trip?"
+      ],
+      [
+        "positive",
+        "What does the bakery use instead of butter in the dairy-free rolls?",
+        "p23",
+        1,
+        "The bakery replaces butter with olive oil in its dairy-free rolls."
+      ],
+      [
+        "positive",
+        "How can staff tell if a customer has settled the bill before pickup?",
+        "p23",
+        1,
+        "A green sticker on the bag identifies orders that have already been paid for."
+      ],
+      [
+        "unsupported",
+        "What kind of flour goes into the dairy-free rolls?"
+      ],
+      [
+        "unsupported",
+        "How are bags of dairy-free rolls marked?"
+      ],
+      [
+        "positive",
+        "How much is a replacement library card?",
+        "b80",
+        1,
+        "The library charges two pounds for a replacement card."
+      ],
+      [
+        "positive",
+        "What detail should I have handy when I call to keep a library book longer?",
+        "b80",
+        1,
+        "Borrowers can extend a book loan over the phone by quoting their membership number."
+      ],
+      [
+        "unsupported",
+        "How much does it cost to renew a book?"
+      ],
+      [
+        "unsupported",
+        "How many times can I extend a loan by phone?"
+      ],
+      [
+        "positive",
+        "How many front-row seats are set aside for guests of the cast?",
+        "a36",
+        1,
+        "The theatre reserves six front-row seats for the cast's guests."
+      ],
+      [
+        "positive",
+        "If I miss the opening curtain, when will the wait in the foyer be over?",
+        "a36",
+        1,
+        "The house manager holds late arrivals in the foyer until the first scene ends."
+      ],
+      [
+        "unsupported",
+        "How many guests can each actor invite?"
+      ],
+      [
+        "unsupported",
+        "Where are late arrivals seated once they go inside?"
+      ],
+      [
+        "positive",
+        "When can I donate blankets to the animal shelter?",
+        "v64",
+        1,
+        "The animal shelter accepts blanket donations on Tuesday afternoons."
+      ],
+      [
+        "positive",
+        "Why are pillows filled with feathers no longer welcome at the shelter?",
+        "v64",
+        1,
+        "The shelter stopped taking feather pillows because the dogs tore them apart."
+      ],
+      [
+        "unsupported",
+        "Where at the shelter should I leave donated blankets?"
+      ],
+      [
+        "unsupported",
+        "Which kinds of pillow does the shelter still accept?"
+      ],
+      [
+        "positive",
+        "Who approves changes to the warehouse rota?",
+        "q19",
+        1,
+        "Marta Ruiz approves changes to the warehouse shift rota."
+      ],
+      [
+        "positive",
+        "How far in advance do I need to tell work if a colleague and I trade shifts at the warehouse?",
+        "q19",
+        1,
+        "Warehouse staff must give two days' notice before swapping shifts."
+      ],
+      [
+        "unsupported",
+        "Who writes the original warehouse shift rota?"
+      ],
+      [
+        "unsupported",
+        "How many shifts can warehouse staff swap in one month?"
+      ],
+      [
+        "positive",
+        "Where can campers find the drinking water tap?",
+        "e53",
+        1,
+        "The campsite supplies drinking water from a tap beside the laundry room."
+      ],
+      [
+        "positive",
+        "How do we hand back the key to the campsite gate when we leave?",
+        "e53",
+        1,
+        "Campers return their gate keys through a slot in the reception door."
+      ],
+      [
+        "unsupported",
+        "Where can campers wash their dishes?"
+      ],
+      [
+        "unsupported",
+        "How much is the deposit for a gate key?"
+      ],
+      [
+        "positive",
+        "Why did the choir move rehearsals out of the chapel?",
+        "d27",
+        1,
+        "The choir moved rehearsals to the school hall because the chapel roof was leaking."
+      ],
+      [
+        "positive",
+        "Who will give me my copy of the score when I first practise with the choir?",
+        "d27",
+        1,
+        "The pianist gives new singers their sheet music at the first rehearsal."
+      ],
+      [
+        "unsupported",
+        "When will the choir start rehearsing in the chapel again?"
+      ],
+      [
+        "unsupported",
+        "What should new singers bring to their first rehearsal?"
+      ],
+      [
+        "positive",
+        "How long does the print shop take to bind a thesis?",
+        "s88",
+        1,
+        "The print shop needs three working days to bind a thesis."
+      ],
+      [
+        "positive",
+        "How do I let the printer know which colour I want on the outside of my thesis?",
+        "s88",
+        1,
+        "Customers choose a cover colour by ticking a box on the order form."
+      ],
+      [
+        "unsupported",
+        "How long does the shop take to print a thesis before binding it?"
+      ],
+      [
+        "unsupported",
+        "Which cover colours can I choose from on the form?"
+      ],
+      [
+        "positive",
+        "How long can I borrow a sewing machine from the repair cafe?",
+        "r49",
+        1,
+        "The repair cafe lends out sewing machines for a week at a time."
+      ],
+      [
+        "positive",
+        "What document do I have to show before the repair cafe lets me take equipment home?",
+        "r49",
+        1,
+        "Residents must show a recent utility bill to borrow equipment from the repair cafe."
+      ],
+      [
+        "unsupported",
+        "How much does the repair cafe charge for a sewing machine loan?"
+      ],
+      [
+        "unsupported",
+        "How old can a utility bill be in days to count as recent?"
+      ],
+      [
+        "positive",
+        "What time does the outdoor pool close for cleaning on Wednesdays?",
+        "n16",
+        1,
+        "The outdoor pool closes for cleaning at noon every Wednesday."
+      ],
+      [
+        "positive",
+        "Where should I go to get back a towel I left behind after a swim?",
+        "n16",
+        1,
+        "Swimmers collect lost belongings from the lifeguard's office."
+      ],
+      [
+        "unsupported",
+        "What time does the pool reopen after Wednesday cleaning?"
+      ],
+      [
+        "unsupported",
+        "How long does the lifeguard keep things swimmers leave behind?"
+      ],
+      [
+        "positive",
+        "How many rooms does the museum tour visit in the west wing?",
+        "x32",
+        1,
+        "The museum tour covers eight rooms in the west wing."
+      ],
+      [
+        "positive",
+        "Why do the guides need audio equipment when showing people around?",
+        "x32",
+        1,
+        "Guides use headsets so visitors can hear the commentary over the noise of the looms."
+      ],
+      [
+        "unsupported",
+        "How many people can join each tour of the west wing?"
+      ],
+      [
+        "unsupported",
+        "Where do visitors pick up their headsets?"
+      ],
+      [
+        "positive",
+        "How much do pickers earn for a full crate of pears?",
+        "y67",
+        1,
+        "The orchard pays pickers £12 for each full crate of pears."
+      ],
+      [
+        "positive",
+        "Who checks how heavy the harvest is before loading starts?",
+        "y67",
+        1,
+        "The shift supervisor weighs the fruit before the crates go onto the truck."
+      ],
+      [
+        "unsupported",
+        "How many pears make up a full crate?"
+      ],
+      [
+        "unsupported",
+        "Who drives the truck away from the orchard?"
+      ],
+      [
+        "positive",
+        "When is the neighbourhood garden's monthly weeding day?",
+        "f84",
+        1,
+        "The neighbourhood garden sets aside the last Sunday of each month for weeding."
+      ],
+      [
+        "positive",
+        "Where can I find the combination to get into the shed when I volunteer?",
+        "f84",
+        1,
+        "Volunteers can unlock the tool shed with a code printed inside the garden handbook."
+      ],
+      [
+        "unsupported",
+        "What time does the monthly weeding session start?"
+      ],
+      [
+        "unsupported",
+        "Who changes the code for the tool shed?"
+      ],
+      [
+        "positive",
+        "Which shared folder contains the approved logos?",
+        "u21",
+        1,
+        "The design team keeps approved logos in the shared folder called Brand Assets."
+      ],
+      [
+        "positive",
+        "Who looks for typos in a poster before it's finished?",
+        "u21",
+        1,
+        "Staff send draft posters to Priya Shah for a final spelling check."
+      ],
+      [
+        "unsupported",
+        "Who approves new logos for the shared folder?"
+      ],
+      [
+        "unsupported",
+        "Where are the finished posters stored?"
+      ],
+      [
+        "positive",
+        "What does it cost to take a bicycle on the ferry in winter?",
+        "h73",
+        1,
+        "The ferry carries bicycles for free during the winter."
+      ],
+      [
+        "positive",
+        "When do I get on the boat with my bike compared with people who are walking on?",
+        "h73",
+        1,
+        "Cyclists board after all passengers on foot have stepped onto the ferry."
+      ],
+      [
+        "unsupported",
+        "How much does the ferry charge for bikes in summer?"
+      ],
+      [
+        "unsupported",
+        "Where do cyclists leave their bikes during the crossing?"
+      ]
+    ]
+  }
+}

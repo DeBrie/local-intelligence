@@ -1,0 +1,508 @@
+{
+  "natural": {
+    "documents": {
+      "g47": [
+        "The spare key to the garden shed hangs behind the kitchen clock. The mower runs for about forty minutes on a full charge."
+      ],
+      "v12": [
+        "The office printer takes envelopes through the side tray. Maya orders more toner when there is one unopened cartridge left."
+      ],
+      "k83": [
+        "The evening pottery class meets upstairs in the old mill. Students can collect fired pieces from the studio ten days after the last lesson."
+      ],
+      "a36": [
+        "The rowing club keeps junior life jackets in the yellow locker. A coach must ride along whenever a beginner takes a boat out."
+      ],
+      "m91": [
+        "The Saturday market accepts food vouchers at the fruit stalls. Shoppers can borrow a trolley by leaving a five pound deposit at the information desk."
+      ],
+      "b62": [
+        "The hall radiator clicks for a few minutes after the heating comes on. Turning the brass valve under the stairs cuts off water to the whole house."
+      ],
+      "p28": [
+        "The design team shares a draft agenda every Thursday afternoon. Ravi keeps a record of decisions in the project notebook."
+      ],
+      "h53": [
+        "The school library lends calculators for up to three days. Pupils need a signed note from a parent to take a laptop home."
+      ],
+      "y75": [
+        "The coastal trail starts opposite the ferry terminal. At high tide walkers have to follow the road around the headland."
+      ],
+      "j19": [
+        "The new bus to the hospital stops outside the bakery. Passengers travelling after midnight must pay by card."
+      ],
+      "f48": [
+        "The blue towels in the airing cupboard are for guests. The striped bath mat has to dry flat to keep its rubber backing intact."
+      ],
+      "n30": [
+        "The warehouse team checks incoming parcels against the packing list. Drivers leave damaged boxes on the red shelf for inspection."
+      ],
+      "c86": [
+        "The history essay is due on the first Friday in March. A recorded interview counts as a primary source for this assignment."
+      ],
+      "w24": [
+        "The chess club pairs new players by drawing names from a hat. Anyone who wins three games in a row moves up to the top table."
+      ],
+      "t67": [
+        "The repair cafe opens on the last Sunday of each month. Volunteers ask visitors to bring a matching spool of thread for clothing repairs."
+      ],
+      "d15": [
+        "The sourdough starter lives on the middle shelf of the fridge. I save a cup of pasta water to loosen the sauce before serving."
+      ],
+      "x72": [
+        "Staff can claim taxi fares for shifts that finish after eleven at night. The payroll team needs a receipt showing both ends of the journey."
+      ],
+      "s59": [
+        "The school choir rehearses in the assembly hall on Tuesdays. Singers who miss a rehearsal can learn their parts from recordings on the class website."
+      ],
+      "e34": [
+        "The campsite rents canoes by the hour from the lakeside hut. Paddlers must be back on shore half an hour before sunset."
+      ],
+      "r96": [
+        "The community fridge accepts sealed packets of dried food. The evening volunteer weighs leftover produce before taking it to the soup kitchen."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where do we keep the spare shed key?",
+        "g47",
+        1,
+        "The spare key to the garden shed hangs behind the kitchen clock."
+      ],
+      [
+        "positive",
+        "How much cutting time can I get before the lawn mower battery runs down?",
+        "g47",
+        1,
+        "The mower runs for about forty minutes on a full charge."
+      ],
+      [
+        "unsupported",
+        "Where is the spare key to the back gate?"
+      ],
+      [
+        "unsupported",
+        "How long does it take to recharge the mower?"
+      ],
+      [
+        "positive",
+        "Which tray should I use for envelopes on the office printer?",
+        "v12",
+        1,
+        "The office printer takes envelopes through the side tray."
+      ],
+      [
+        "positive",
+        "What level of spare stock tells Maya to buy more printer ink powder?",
+        "v12",
+        1,
+        "Maya orders more toner when there is one unopened cartridge left."
+      ],
+      [
+        "unsupported",
+        "Which tray takes sheets of labels?"
+      ],
+      [
+        "unsupported",
+        "Who replaces the empty toner cartridge in the printer?"
+      ],
+      [
+        "positive",
+        "Where does the evening pottery group meet?",
+        "k83",
+        1,
+        "The evening pottery class meets upstairs in the old mill."
+      ],
+      [
+        "positive",
+        "How long after the course ends do I have to wait to pick up my finished ceramics?",
+        "k83",
+        1,
+        "Students can collect fired pieces from the studio ten days after the last lesson."
+      ],
+      [
+        "unsupported",
+        "Where does the morning pottery class meet?"
+      ],
+      [
+        "unsupported",
+        "How many pieces can each pottery student have fired?"
+      ],
+      [
+        "positive",
+        "Which locker holds the rowing club’s junior life jackets?",
+        "a36",
+        1,
+        "The rowing club keeps junior life jackets in the yellow locker."
+      ],
+      [
+        "positive",
+        "Who has to be on board with a first-time rower?",
+        "a36",
+        1,
+        "A coach must ride along whenever a beginner takes a boat out."
+      ],
+      [
+        "unsupported",
+        "Where are the adult life jackets stored?"
+      ],
+      [
+        "unsupported",
+        "How far from shore can beginners row with a coach?"
+      ],
+      [
+        "positive",
+        "Which stalls take food vouchers at the Saturday market?",
+        "m91",
+        1,
+        "The Saturday market accepts food vouchers at the fruit stalls."
+      ],
+      [
+        "positive",
+        "How much money do I need to leave as security to use a cart while shopping?",
+        "m91",
+        1,
+        "Shoppers can borrow a trolley by leaving a five pound deposit at the information desk."
+      ],
+      [
+        "unsupported",
+        "Can I pay for a trolley with a food voucher?"
+      ],
+      [
+        "unsupported",
+        "When does the market information desk close?"
+      ],
+      [
+        "positive",
+        "When does the radiator in the hall make a clicking sound?",
+        "b62",
+        1,
+        "The hall radiator clicks for a few minutes after the heating comes on."
+      ],
+      [
+        "positive",
+        "How do I stop the water supply to every room at once?",
+        "b62",
+        1,
+        "Turning the brass valve under the stairs cuts off water to the whole house."
+      ],
+      [
+        "unsupported",
+        "How long does the hall radiator take to warm up?"
+      ],
+      [
+        "unsupported",
+        "Which valve shuts off just the upstairs taps?"
+      ],
+      [
+        "positive",
+        "When does the design team send out its draft agenda?",
+        "p28",
+        1,
+        "The design team shares a draft agenda every Thursday afternoon."
+      ],
+      [
+        "positive",
+        "Where can I look up what the project group agreed to do?",
+        "p28",
+        1,
+        "Ravi keeps a record of decisions in the project notebook."
+      ],
+      [
+        "unsupported",
+        "Who approves the final design team agenda?"
+      ],
+      [
+        "unsupported",
+        "When does Ravi circulate the decisions to the team?"
+      ],
+      [
+        "positive",
+        "How long can I borrow a calculator from the school library?",
+        "h53",
+        1,
+        "The school library lends calculators for up to three days."
+      ],
+      [
+        "positive",
+        "What proof of family permission does a student need to use a school computer at home?",
+        "h53",
+        1,
+        "Pupils need a signed note from a parent to take a laptop home."
+      ],
+      [
+        "unsupported",
+        "How long can a pupil keep a borrowed laptop?"
+      ],
+      [
+        "unsupported",
+        "Who signs the form to borrow a calculator?"
+      ],
+      [
+        "positive",
+        "Where does the coastal walking trail begin?",
+        "y75",
+        1,
+        "The coastal trail starts opposite the ferry terminal."
+      ],
+      [
+        "positive",
+        "Which way should hikers go around the point when the sea is at its highest?",
+        "y75",
+        1,
+        "At high tide walkers have to follow the road around the headland."
+      ],
+      [
+        "unsupported",
+        "Where does the coastal trail end?"
+      ],
+      [
+        "unsupported",
+        "How long does the high tide detour take on foot?"
+      ],
+      [
+        "positive",
+        "Where can I catch the new hospital bus?",
+        "j19",
+        1,
+        "The new bus to the hospital stops outside the bakery."
+      ],
+      [
+        "positive",
+        "What form of payment do I need for a bus ride at one in the morning?",
+        "j19",
+        1,
+        "Passengers travelling after midnight must pay by card."
+      ],
+      [
+        "unsupported",
+        "Where does the bus back from the hospital stop?"
+      ],
+      [
+        "unsupported",
+        "How much is the bus fare after midnight?"
+      ],
+      [
+        "positive",
+        "Which towels are set aside for visitors?",
+        "f48",
+        1,
+        "The blue towels in the airing cupboard are for guests."
+      ],
+      [
+        "positive",
+        "How should I dry the patterned bathroom rug so the underside stays in good condition?",
+        "f48",
+        1,
+        "The striped bath mat has to dry flat to keep its rubber backing intact."
+      ],
+      [
+        "unsupported",
+        "Where should guests put used towels?"
+      ],
+      [
+        "unsupported",
+        "What temperature is safe for washing the striped bath mat?"
+      ],
+      [
+        "positive",
+        "What does the warehouse team check deliveries against?",
+        "n30",
+        1,
+        "The warehouse team checks incoming parcels against the packing list."
+      ],
+      [
+        "positive",
+        "Where should a courier put a crushed package so someone can examine it?",
+        "n30",
+        1,
+        "Drivers leave damaged boxes on the red shelf for inspection."
+      ],
+      [
+        "unsupported",
+        "Who prepares the packing list for incoming parcels?"
+      ],
+      [
+        "unsupported",
+        "How soon are damaged boxes inspected?"
+      ],
+      [
+        "positive",
+        "When is the history essay due?",
+        "c86",
+        1,
+        "The history essay is due on the first Friday in March."
+      ],
+      [
+        "positive",
+        "What kind of evidence can I cite as a firsthand account in my history paper?",
+        "c86",
+        1,
+        "A recorded interview counts as a primary source for this assignment."
+      ],
+      [
+        "unsupported",
+        "When is the outline for the history essay due?"
+      ],
+      [
+        "unsupported",
+        "How many primary sources must the history essay include?"
+      ],
+      [
+        "positive",
+        "How does the chess club pair newcomers?",
+        "w24",
+        1,
+        "The chess club pairs new players by drawing names from a hat."
+      ],
+      [
+        "positive",
+        "What winning streak earns me a place at the strongest chess table?",
+        "w24",
+        1,
+        "Anyone who wins three games in a row moves up to the top table."
+      ],
+      [
+        "unsupported",
+        "How does the chess club pair returning players?"
+      ],
+      [
+        "unsupported",
+        "How many losses send a player down from the top table?"
+      ],
+      [
+        "positive",
+        "Which Sunday is the repair cafe open?",
+        "t67",
+        1,
+        "The repair cafe opens on the last Sunday of each month."
+      ],
+      [
+        "positive",
+        "What sewing supply should I take along if I want someone to mend my trousers?",
+        "t67",
+        1,
+        "Volunteers ask visitors to bring a matching spool of thread for clothing repairs."
+      ],
+      [
+        "unsupported",
+        "What time does the repair cafe close on Sundays?"
+      ],
+      [
+        "unsupported",
+        "What do volunteers charge to mend clothing?"
+      ],
+      [
+        "positive",
+        "Where in the fridge do you store the sourdough starter?",
+        "d15",
+        1,
+        "The sourdough starter lives on the middle shelf of the fridge."
+      ],
+      [
+        "positive",
+        "How much of the cooking liquid do you set aside to thin the pasta sauce?",
+        "d15",
+        1,
+        "I save a cup of pasta water to loosen the sauce before serving."
+      ],
+      [
+        "unsupported",
+        "How often do you feed the sourdough starter?"
+      ],
+      [
+        "unsupported",
+        "How much water do you boil the pasta in?"
+      ],
+      [
+        "positive",
+        "Which shifts qualify for taxi fare reimbursement?",
+        "x72",
+        1,
+        "Staff can claim taxi fares for shifts that finish after eleven at night."
+      ],
+      [
+        "positive",
+        "What details about the route have to appear on the proof of payment for payroll?",
+        "x72",
+        1,
+        "The payroll team needs a receipt showing both ends of the journey."
+      ],
+      [
+        "unsupported",
+        "What is the maximum taxi fare staff can claim?"
+      ],
+      [
+        "unsupported",
+        "Where should staff upload taxi receipts?"
+      ],
+      [
+        "positive",
+        "Where does the school choir practise on Tuesdays?",
+        "s59",
+        1,
+        "The school choir rehearses in the assembly hall on Tuesdays."
+      ],
+      [
+        "positive",
+        "How can a pupil catch up on the music after missing choir practice?",
+        "s59",
+        1,
+        "Singers who miss a rehearsal can learn their parts from recordings on the class website."
+      ],
+      [
+        "unsupported",
+        "What time does Tuesday choir practice finish?"
+      ],
+      [
+        "unsupported",
+        "Who uploads rehearsal recordings to the class website?"
+      ],
+      [
+        "positive",
+        "Where at the campsite can I rent a canoe?",
+        "e34",
+        1,
+        "The campsite rents canoes by the hour from the lakeside hut."
+      ],
+      [
+        "positive",
+        "How much daylight should still be left when I get off the water?",
+        "e34",
+        1,
+        "Paddlers must be back on shore half an hour before sunset."
+      ],
+      [
+        "unsupported",
+        "What is the hourly price for a canoe rental?"
+      ],
+      [
+        "unsupported",
+        "What time does the lakeside hut open for the first rental?"
+      ],
+      [
+        "positive",
+        "What kind of dry goods can I donate to the community fridge?",
+        "r96",
+        1,
+        "The community fridge accepts sealed packets of dried food."
+      ],
+      [
+        "positive",
+        "Where do the spare fruit and vegetables end up after the evening weigh-in?",
+        "r96",
+        1,
+        "The evening volunteer weighs leftover produce before taking it to the soup kitchen."
+      ],
+      [
+        "unsupported",
+        "Does the community fridge accept sealed packets of frozen food?"
+      ],
+      [
+        "unsupported",
+        "Who weighs the produce when it first arrives at the community fridge?"
+      ]
+    ]
+  }
+}

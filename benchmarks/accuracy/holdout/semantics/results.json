@@ -1,0 +1,323 @@
+{
+  "contrast": {
+    "correct": [
+      "How did Maya order the blinds?",
+      "How long after submission did the director approve the budget?",
+      "How long before the conference began did the crew finish painting the lobby?",
+      "How long did the city engineer take to inspect the boiler?",
+      "What prompted the special election?",
+      "What was the pianist hired to do during dinner?",
+      "When did Lila send the birthday card to her aunt?",
+      "Where did Elena leave the keys?",
+      "Where did the choir practice for the concert?",
+      "Who did the florist recommend to Nadia?",
+      "Who interviewed Harriet for the radio program?",
+      "Who introduced Vincent to the new director?",
+      "Who operated the winch to lift the engine?",
+      "Who rejected the merger?",
+      "Why did Inez move the cans into the shed?"
+    ],
+    "incorrect": []
+  },
+  "general": {
+    "correct": [
+      "How long can rural schools borrow telescopes from the astronomy society?",
+      "What kind of tree do the two swans face in the mosaic?",
+      "Where are the rowing team’s extra oars kept?",
+      "Why did the orchard owner hire heaters?"
+    ],
+    "incorrect": []
+  },
+  "methods": {
+    "correct": [
+      "Before rehearsal, how was the projector lens cleaned by Owen?",
+      "Before the road test, how did Nico tighten the nuts on the wheels?",
+      "How did Hugo measure the cracked cello bridge?",
+      "How did Marta polish the brass door plates?",
+      "What kind of knife did Nina use to carve the cherrywood spoons?",
+      "What type of lens did Priya use to photograph the mounted wings?",
+      "What type of pan did Bea use at sunrise to boil the plum jam?"
+    ],
+    "incorrect": []
+  },
+  "mixed": {
+    "correct": [
+      "Where does the Maple Choir practice in winter?",
+      "Which day does the Cobalt Gazette publish the crossword?"
+    ],
+    "incorrect": []
+  },
+  "natural": {
+    "correct": [
+      "How must drivers pay in the Willow Bridge toll lane?",
+      "What is the nightly fee for a locker at the Fairwater hostel?",
+      "When was the bronze bell in Heathgate market’s clock tower cast?",
+      "Where does the Brindle Park brass band practise on Mondays?"
+    ],
+    "incorrect": []
+  },
+  "p": {
+    "correct": [
+      "How long can I borrow a sewing machine from Dunley Library?",
+      "What comes with a child's ticket to the Beacon puppet show?",
+      "What day does the Moss Street charity shop test donated lamps?",
+      "When does the Mercer Lane laundry shut on Sundays?",
+      "Where can I see the original lifeboat log at the coast museum?",
+      "Where do new employees pick up their badges at Fenwick Print?",
+      "Where does our brass band store extra music stands?"
+    ],
+    "incorrect": []
+  },
+  "q": {
+    "correct": [
+      "How long can I keep a telescope from Copper Finch Library?"
+    ],
+    "incorrect": []
+  },
+  "r": {
+    "correct": [
+      "What postponed the lighthouse inspection until Friday?",
+      "Why did the observatory call off the public viewing night?",
+      "Why does the museum keep its silk banners flat?",
+      "Why is the archive reading room closed on the first Monday of each month?"
+    ],
+    "incorrect": []
+  },
+  "s": {
+    "correct": [
+      "How long may I keep a sewing machine borrowed from the Garnet Guild?",
+      "Where does the Plover Choir practise in the cold season?"
+    ],
+    "incorrect": []
+  },
+  "scope": {
+    "correct": [
+      "After lunch, where did the crew launch the blue boat from?",
+      "After the race, where did the coach post the relay results?",
+      "At midnight, where did the band play a waltz?",
+      "At the evening sale, how much did the auctioneer sell the walnut desk for?",
+      "Because of rain, what day did the club move the doubles match to?",
+      "Before lunch, how did Arun shape the bowls in the pottery studio?",
+      "Before noon, how did the editor send Max the proofs?",
+      "Before packing the rocks, how did Ravi weigh them in the field?",
+      "Before the inspection, what colour did Vik paint the kitchen ceiling?",
+      "During the July shutdown, what did the factory replace?",
+      "During the heat wave, how did the gardener water the roses?",
+      "During the morning class, who taught Ruby to sew buttons?",
+      "For the Sunday market, how did Grace pack the plums?",
+      "From the control room, who monitored the cooling pumps on the night shift?",
+      "How many portraits did Kai frame in oak for the spring exhibition?",
+      "In January, how did Zara send Miles an invitation?",
+      "In June, where did the museum exhibit the bronze mask?",
+      "In September, what did Mari donate for the charity auction?",
+      "In the main hall, what time did the referee announce the pairings?",
+      "In winter, what did Samira hand out at the school shelter?",
+      "On Friday, how many people did Farah book a table for at the inn?",
+      "On Friday, which gate did the evening flight to Oslo leave from?",
+      "On Monday, how did Jon fix the library's book cart?",
+      "On Monday, what colour buoy did Nico use to mark the reef?",
+      "On Monday, where did the cinema show a documentary?",
+      "On Saturday, who explained weaving to Noah in the textile gallery?",
+      "On Thursday, what time did the council reopen the coastal road?",
+      "On Tuesday, how did the committee approve the playground budget?",
+      "On Wednesday, how did the clinic send the test results?",
+      "On the bypass, when did Esme test the van's brakes?",
+      "Over the weekend, where did Molly keep the blue glaze?",
+      "What did Vera review for the April edition?",
+      "What did the scouts carry along King Street during the parade?",
+      "When did Colin send Gemma the bird records?",
+      "When did Leo pick pears in the orchard?",
+      "When did the library open a reading room on the second floor?",
+      "Where did Iris teach archery on the first day of camp?",
+      "Where did Mira deliver the keys on Tuesday?",
+      "Where did Omar sell honey during the winter fair?",
+      "Where did the bus company add a stop for the winter timetable?",
+      "Where did the survey team measure the river depth on Saturday?",
+      "Who picked up the violin from baggage claim at the airport at noon?",
+      "Who taught knot tying on the main deck at the harbour festival?"
+    ],
+    "incorrect": []
+  },
+  "t": {
+    "correct": [
+      "How did Bess wrap the cushions?",
+      "How did Bruno seal the paddle?",
+      "How did Cara flatten the gravel?",
+      "How did Cora churn the cream?",
+      "How did Gia dye the yarn?",
+      "How did Inez feed the cubs?",
+      "How did Kai chill the lemonade?",
+      "How did Keira prune the vines?",
+      "How did Lara engrave the trophy?",
+      "How did Nora inflate the tires?",
+      "How did Reed pad the masks?",
+      "How did Sam mix the pigments?",
+      "How did Ted receive the recipe from Sylvie?",
+      "How did Toby measure the doorway?",
+      "How did Umar carve the seal?",
+      "How did Val time the relay?",
+      "How did Yasmin peel the apples?",
+      "How did Yves clean the tiles?",
+      "What did Farid use to buff the brass rails?",
+      "When did Edna book the ballroom?",
+      "When did Elise tune the organ?",
+      "When did Esme map the caves?",
+      "When did Hector replace the battery?",
+      "When did Hugo take pictures of the ceremony?",
+      "When did Iris inherit the vineyard from Joel?",
+      "When did Kira open the kiln?",
+      "When did Neil restore the frame?",
+      "When did Nell use a pump to fill the trough with water?",
+      "When did Remy raise the flag?",
+      "When did Seth salt the cod?",
+      "When did Uma pack the plates?",
+      "When did Xena look over the granite?",
+      "When were the pumpkins weighed by Cleo?",
+      "Where did Ada deliver a violin?",
+      "Where did Alma fix the canoe?",
+      "Where did Anya read the poem?",
+      "Where did Felix come across a fossil?",
+      "Where did Greta bury the time capsule?",
+      "Where did Hazel pitch the tent?",
+      "Where did Idris tag the suitcases?",
+      "Where did Milo park the tractor?",
+      "Where did Quinn launch the balloon?",
+      "Where did Raj record the weather bulletin?",
+      "Where did Wes unload the marble?",
+      "Where was the roster posted by Ivo?",
+      "Who arranged the pawns on a glass board?",
+      "Who baked the tart on Sunday?",
+      "Who brushed the pony in the paddock?",
+      "Who caught the red hoop backstage?",
+      "Who lowered the blinds at dusk?",
+      "Who sorted the towels in the laundry room?",
+      "Who tightened the bolts beneath the bridge?"
+    ],
+    "incorrect": []
+  },
+  "u": {
+    "correct": [
+      "How did Luz mark the stiff link on the bike chain?",
+      "How many glass jars did Zoya seal with ground coffee at the cafe?",
+      "Where was the steel box in which Max locked the arcade tokens?",
+      "Why did June clean the card scanner with a dry cloth?"
+    ],
+    "incorrect": []
+  },
+  "v": {
+    "correct": [
+      "How long was production at Oriel Mill halted?",
+      "How much is a set of wedding samples at the Solway print shop?",
+      "What does Eloise Park feed her racing pigeons?",
+      "What does the Amber Reef diving club use to store spare batteries?",
+      "What time does the east gate of the Bellgate bus depot close?",
+      "When does the Linton shoe clinic fix torn leather boots?",
+      "Where can visitors borrow folding stools at Harborlight Aquarium?",
+      "Where can visitors see handwoven rugs at the Eastmere textile museum?",
+      "Where does Camp Tallow keep life jackets?",
+      "Where does the Fieldstone choir practice?",
+      "Why did Raven Quay market ban plastic bags?"
+    ],
+    "incorrect": []
+  },
+  "w": {
+    "correct": [
+      "How are appointment reminders sent by Orchard Clinic?",
+      "How are authors paid by the Robin Bookshop?",
+      "How does Falcon Couriers track its parcels?",
+      "How long can I borrow a camera from the Compass Youth Centre?",
+      "How long can I borrow a costume from Ashford Dance Academy?",
+      "How long can members borrow drills from Harbour Tools?",
+      "How many dinner guests can Beacon Hall seat?",
+      "How many food boxes are packed each morning at the Elm Street Pantry?",
+      "How many rowing machines are upstairs at Atlas Gym?",
+      "How many workbenches are in the Harbour Tools workshop?",
+      "How much does Finch Pool charge for a day pass?",
+      "How much does a battery test cost at Maple Street Garage?",
+      "How much does same-day delivery cost at Moss Lane Florists?",
+      "How much is a pottery lesson at the Copper Studio?",
+      "How much is an adult checkup at Pebble Dental?",
+      "What can school groups borrow from the Brook Museum?",
+      "What does the Bayview Aquarium use to filter tank water?",
+      "What kind of project does the Phoenix Arts Trust fund for schools?",
+      "When are documentaries shown at Parkside Cinema?",
+      "When are emergency visits scheduled at Pebble Dental?",
+      "When are grant winners announced by the Phoenix Arts Trust?",
+      "When are junior tournaments held at Hilltop Tennis Club?",
+      "When are the Alder Choir's rehearsals?",
+      "When does the Copper Studio start its glazing workshops?",
+      "When does the Iris Salon open on Thursdays?",
+      "When does the Westbrook Shuttle pick up passengers?",
+      "When does the box office open at the Wren Theatre?",
+      "Who fixes violins at Willow Music Shop?"
+    ],
+    "incorrect": []
+  },
+  "x": {
+    "correct": [
+      "How did Dr Lee reschedule the dental clinic's Monday appointments?",
+      "How did Selma cover the allotment's tomato plants?",
+      "How did the town council pay for the playground slide?",
+      "How does the parcel locker send a pickup code?",
+      "How long did a cracked chimney tile delay the cottage renovation?",
+      "How long does Mae grill peaches on each side?",
+      "How many bathrobes does the hotel provide per suite?",
+      "How many floors does the west elevator in Pine Court stop on?",
+      "How many outdoor sessions does the photography course include?",
+      "How many spare keys were cut for the bakery's rear door?",
+      "How many volunteers staffed the charity shop's book counter?",
+      "How much does Tara set aside for groceries each week?",
+      "On which day does the choir rehearse in the school cafeteria?",
+      "What did the vet prescribe for Bruno's spaniel?",
+      "What does Ellis use to flavor iced tea?",
+      "What does June use to label unfinished bowls?",
+      "What does the cinema sell popcorn in?",
+      "What does the indoor pool require in the deep lane?",
+      "What flooded the cricket pitch on Saturday?",
+      "When are the stingrays fed at the aquarium?",
+      "When did the optician adjust Noah's glasses?",
+      "When does the coffee roaster ship wholesale orders?",
+      "When does the dance teacher schedule private lessons?",
+      "When does the museum open the fossil gallery each morning?",
+      "When does the neighborhood association clear the sidewalks?",
+      "When does the retirement party at the bowling alley start?",
+      "Where are local newspapers kept in the library?",
+      "Where are spare life jackets stored by the ferry crew?",
+      "Where did Marta collect the junior race entries?",
+      "Where did the laundromat owner move the change machine?",
+      "Where did the scout leader take the empty bottles?",
+      "Where does Celia eat lunch?",
+      "Where does the airport shuttle now pick up passengers?",
+      "Where does the chess club meet?",
+      "Where does the climbing gym store chalk bags?",
+      "Where does the grocer display ripe avocados?",
+      "Where does the juice bar buy strawberries?",
+      "Who built the puppet theater's folding stage?",
+      "Who chose pearl buttons for the wedding dress?",
+      "Who did the preschool hire for the spring picnic?",
+      "Who placed a water barrel at the ridge trailhead?",
+      "Who reads the radio station's weekend sports bulletin?",
+      "Why did the beekeepers choose the orchard?",
+      "Why was the bicycle workshop's morning class delayed?"
+    ],
+    "incorrect": []
+  },
+  "y": {
+    "correct": [
+      "How soon after receiving an invoice does Redwood Press pay freelance illustrators?",
+      "What must researchers wear to handle photographs at the Barton Archives?",
+      "What time does the Pinecrest School minibus pick up pupils outside Ashford Chapel?",
+      "Who delivers fresh fruit to the Keel Street food bank each Friday?",
+      "Whose interviews does the Penrose History Society record every autumn?",
+      "Why did the Harbour Street laundrette put in ramps?"
+    ],
+    "incorrect": []
+  },
+  "z": {
+    "correct": [
+      "When does Greenlaw Vineyard pick its white grapes?",
+      "When is the Northloop observatory roof opened on clear nights?"
+    ],
+    "incorrect": []
+  }
+}

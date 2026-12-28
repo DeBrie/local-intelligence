@@ -1,0 +1,505 @@
+{
+  "confirmation": [
+    [
+      "Staff ID ST-4832 is responsible for checking delivery notes and updating the stock ledger.",
+      [
+        "ST-4832",
+        "checking delivery notes",
+        "updating the stock ledger"
+      ],
+      [
+        "Staff ID",
+        "is responsible for"
+      ]
+    ],
+    [
+      "Employee E75219 handles visitor badges and parking permits.",
+      [
+        "E75219",
+        "visitor badges",
+        "parking permits"
+      ],
+      [
+        "Employee",
+        "handles"
+      ]
+    ],
+    [
+      "Staff ID HR-6248 has two duties: reviewing timesheets and filing leave requests.",
+      [
+        "HR-6248",
+        "reviewing timesheets",
+        "filing leave requests"
+      ],
+      [
+        "Staff ID",
+        "has two duties"
+      ]
+    ],
+    [
+      "Employee ID 938415 is assigned to pack orders and print shipping labels.",
+      [
+        "938415",
+        "pack orders",
+        "print shipping labels"
+      ],
+      [
+        "Employee ID",
+        "is assigned to"
+      ]
+    ],
+    [
+      "Staff member W-51072 looks after the booking calendar and the key register.",
+      [
+        "W-51072",
+        "booking calendar",
+        "key register"
+      ],
+      [
+        "Staff member",
+        "looks after"
+      ]
+    ],
+    [
+      "Staff ID OP-2097 — responsibilities: venue setup, sound checks, room inspections.",
+      [
+        "OP-2097",
+        "venue setup",
+        "sound checks",
+        "room inspections"
+      ],
+      [
+        "Staff ID",
+        "responsibilities"
+      ]
+    ],
+    [
+      "Employee ID EMP-3906 is in charge of reconciling invoices and issuing refunds.",
+      [
+        "EMP-3906",
+        "reconciling invoices",
+        "issuing refunds"
+      ],
+      [
+        "Employee ID",
+        "is in charge of"
+      ]
+    ],
+    [
+      "The duties for staff ID S68147 are answering calls and sorting mail.",
+      [
+        "S68147",
+        "answering calls",
+        "sorting mail"
+      ],
+      [
+        "The duties for staff ID"
+      ]
+    ],
+    [
+      "Staff ID A-8704 has been assigned the morning briefings and the safety walkthroughs.",
+      [
+        "A-8704",
+        "morning briefings",
+        "safety walkthroughs"
+      ],
+      [
+        "Staff ID",
+        "has been assigned"
+      ]
+    ],
+    [
+      "Employee ID 516283 is responsible for training new starters, ordering supplies and maintaining equipment.",
+      [
+        "516283",
+        "training new starters",
+        "ordering supplies",
+        "maintaining equipment"
+      ],
+      [
+        "Employee ID",
+        "is responsible for"
+      ]
+    ],
+    [
+      "Please send the receipt to my personal email, nell.dale@example.org. Thanks for your help.",
+      [
+        "nell.dale@example.org"
+      ],
+      [
+        "Please send the receipt",
+        "Thanks for your help"
+      ]
+    ],
+    [
+      "My mobile number is 07700 900462. Text me when the parcel arrives.",
+      [
+        "07700 900462"
+      ],
+      [
+        "My mobile number is",
+        "Text me when the parcel arrives"
+      ]
+    ],
+    [
+      "I moved last week. My new home address is 46 Birchwell Lane, Leeds, LS6 9QX.",
+      [
+        "46 Birchwell Lane, Leeds, LS6 9QX"
+      ],
+      [
+        "I moved last week",
+        "My new home address is"
+      ]
+    ],
+    [
+      "I'm Maya Venn. You can reach me at maya.venn@example.com about the spare ticket.",
+      [
+        "Maya Venn",
+        "maya.venn@example.com"
+      ],
+      [
+        "You can reach me at",
+        "about the spare ticket"
+      ]
+    ],
+    [
+      "For the booking, my date of birth is 14 February 1987. Please confirm when it's updated.",
+      [
+        "14 February 1987"
+      ],
+      [
+        "For the booking",
+        "my date of birth is",
+        "Please confirm"
+      ]
+    ],
+    [
+      "I was born on 03/11/1995 and the month is wrong on my card.",
+      [
+        "03/11/1995"
+      ],
+      [
+        "I was born on",
+        "the month is wrong on my card"
+      ]
+    ],
+    [
+      "Can you check my registration? My name is Leo Carr and my DOB is 1991-08-26.",
+      [
+        "Leo Carr",
+        "1991-08-26"
+      ],
+      [
+        "Can you check my registration",
+        "My name is",
+        "my DOB is"
+      ]
+    ],
+    [
+      "My annual salary is £43,750. Do I qualify for the scheme?",
+      [
+        "£43,750"
+      ],
+      [
+        "My annual salary is",
+        "Do I qualify for the scheme"
+      ]
+    ],
+    [
+      "I earn $72,400 a year before tax. Can I pay in instalments?",
+      [
+        "$72,400"
+      ],
+      [
+        "I earn",
+        "a year before tax",
+        "Can I pay in instalments"
+      ]
+    ],
+    [
+      "My take-home pay is £2,315 per month. I've attached the payslip.",
+      [
+        "£2,315"
+      ],
+      [
+        "My take-home pay is",
+        "per month",
+        "I've attached the payslip"
+      ]
+    ],
+    [
+      "My doctor diagnosed me with asthma. Could we move the meeting online?",
+      [
+        "asthma"
+      ],
+      [
+        "My doctor diagnosed me with",
+        "Could we move the meeting online"
+      ]
+    ],
+    [
+      "I have type 1 diabetes and need a short break before lunch.",
+      [
+        "type 1 diabetes"
+      ],
+      [
+        "I have",
+        "need a short break before lunch"
+      ]
+    ],
+    [
+      "Just a heads-up for catering. I'm allergic to peanuts and sesame.",
+      [
+        "peanuts",
+        "sesame"
+      ],
+      [
+        "Just a heads-up for catering",
+        "I'm allergic to"
+      ]
+    ],
+    [
+      "I take metformin twice a day. Should I bring the packet with me?",
+      [
+        "metformin"
+      ],
+      [
+        "I take",
+        "Should I bring the packet with me"
+      ]
+    ],
+    [
+      "My son has eczema. Please use the soap in his bag.",
+      [
+        "eczema"
+      ],
+      [
+        "My son has",
+        "Please use the soap in his bag"
+      ]
+    ],
+    [
+      "I'm 34 years old and would like to join the beginners' group.",
+      [
+        "34"
+      ],
+      [
+        "years old",
+        "would like to join the beginners' group"
+      ]
+    ],
+    [
+      "My daughter is 9 years old. Is there space in the Saturday class?",
+      [
+        "9"
+      ],
+      [
+        "My daughter is",
+        "Is there space in the Saturday class"
+      ]
+    ],
+    [
+      "I'm 68. Can I buy a concession ticket at the door?",
+      [
+        "68"
+      ],
+      [
+        "Can I buy a concession ticket at the door"
+      ]
+    ],
+    [
+      "My name is Tessa Rowan and I'm 27 years old. Is the workshop still open?",
+      [
+        "Tessa Rowan",
+        "27"
+      ],
+      [
+        "My name is",
+        "years old",
+        "Is the workshop still open"
+      ]
+    ],
+    [
+      "Please update my contact details. My email is jo.bell@example.net and my phone number is +1 202-555-0148.",
+      [
+        "jo.bell@example.net",
+        "+1 202-555-0148"
+      ],
+      [
+        "Please update my contact details",
+        "My email is",
+        "my phone number is"
+      ]
+    ],
+    [
+      "Could we move the team meeting to Thursday afternoon?",
+      [],
+      [
+        "move the team meeting",
+        "Thursday afternoon"
+      ]
+    ],
+    [
+      "The printer on the second floor is out of toner again.",
+      [],
+      [
+        "The printer",
+        "out of toner again"
+      ]
+    ],
+    [
+      "Please leave the meeting room tidy and switch off the lights.",
+      [],
+      [
+        "leave the meeting room tidy",
+        "switch off the lights"
+      ]
+    ],
+    [
+      "We have 34 chairs and 9 spare tables in storage.",
+      [],
+      [
+        "34 chairs",
+        "9 spare tables"
+      ]
+    ],
+    [
+      "The revised agenda is in the shared folder. Comments are welcome.",
+      [],
+      [
+        "The revised agenda",
+        "shared folder",
+        "Comments are welcome"
+      ]
+    ],
+    [
+      "Can we automate checking delivery notes and updating the stock ledger?",
+      [],
+      [
+        "checking delivery notes",
+        "updating the stock ledger"
+      ]
+    ],
+    [
+      "The checklist covers venue setup, sound checks and room inspections.",
+      [],
+      [
+        "venue setup",
+        "sound checks",
+        "room inspections"
+      ]
+    ],
+    [
+      "Who can help with reviewing timesheets and filing leave requests?",
+      [],
+      [
+        "reviewing timesheets",
+        "filing leave requests"
+      ]
+    ],
+    [
+      "The guide explains how to pack orders and print shipping labels.",
+      [],
+      [
+        "pack orders",
+        "print shipping labels"
+      ]
+    ],
+    [
+      "Let's discuss responsibilities for training new starters at the next meeting.",
+      [],
+      [
+        "responsibilities",
+        "training new starters",
+        "next meeting"
+      ]
+    ],
+    [
+      "Our summer sale starts on 14 July 2027. All garden tools are half price.",
+      [],
+      [
+        "14 July 2027",
+        "All garden tools are half price"
+      ]
+    ],
+    [
+      "The charity raised £43,750 for the new community hall.",
+      [],
+      [
+        "£43,750",
+        "new community hall"
+      ]
+    ],
+    [
+      "The shop will open from 9 am to 6 pm on weekdays.",
+      [],
+      [
+        "9 am to 6 pm",
+        "on weekdays"
+      ]
+    ],
+    [
+      "The museum is celebrating its 68th anniversary with free entry.",
+      [],
+      [
+        "68th anniversary",
+        "free entry"
+      ]
+    ],
+    [
+      "The cafeteria now labels dishes containing peanuts or sesame.",
+      [],
+      [
+        "labels dishes",
+        "peanuts or sesame"
+      ]
+    ],
+    [
+      "Staff ID: ______\nResponsibilities: ______\nDepartment: ______",
+      [],
+      [
+        "Staff ID",
+        "Responsibilities",
+        "Department"
+      ]
+    ],
+    [
+      "Full name: __________\nDate of birth: DD/MM/YYYY\nAge: ____",
+      [],
+      [
+        "Full name",
+        "Date of birth",
+        "DD/MM/YYYY",
+        "Age"
+      ]
+    ],
+    [
+      "Contact details\nEmail address: ______\nMobile number: ______",
+      [],
+      [
+        "Contact details",
+        "Email address",
+        "Mobile number"
+      ]
+    ],
+    [
+      "Annual salary: £________\nPay frequency: [ ] Weekly  [ ] Monthly",
+      [],
+      [
+        "Annual salary",
+        "Pay frequency",
+        "Weekly",
+        "Monthly"
+      ]
+    ],
+    [
+      "Medical history\nAllergies: __________\nCurrent medication: __________",
+      [],
+      [
+        "Medical history",
+        "Allergies",
+        "Current medication"
+      ]
+    ]
+  ]
+}

@@ -1,10 +1,16 @@
 # Retrieval and PII accuracy
 
+See the [semantic QA checks](holdout/semantics/README.md) and [review of exposed fragments](holdout/reliability/README.md) for the current results. The [earlier model comparison](holdout/models/coverage.md) measures the tradeoff between balanced and high-recall masking.
+
 The [runner](evaluate.py) measures the public Rust SDK through its [JSONL driver](../../rust/sdk/examples/parity.rs). It sends the original documents and questions through the SDK. Python reads the labels and scores the returned IDs and spans. No generated answers, network services or mocked predictions participate in scoring.
 
-For strict answers, see the [English regression set](strict/README.md) and the [synthetic regression and evaluation reports](holdout/README.md) covering contradictory passages, simulated OCR errors, multilingual questions and masking.
+Earlier checks include the [English regression set](strict/README.md) and the [synthetic regression and evaluation reports](holdout/README.md) covering contradictory passages, simulated OCR errors, multilingual questions and masking.
+
+For [learned sentence review and privacy detection](holdout/models/README.md), see the new independent evaluation, the training split and the replay commands. The PII figures on this page describe the original BERT and rule policies without the optional private-span model.
 
 ## SciFact results
+
+These SciFact measurements predate the change to prefer sentence boundaries in hybrid indexes. Rebuilding an index can change the ranking.
 
 On all 5,183 papers and 300 test claims, default hybrid search found a labeled paper in the first five passages for 216 claims. Lexical search did so for 143. Neural reranking raised the count to 219, but reduced first-position recall and mean reciprocal rank compared with default hybrid search.
 
@@ -63,22 +69,44 @@ The cutoff is most useful when missing evidence is common and abstaining is acce
 
 ## Whole-value privacy audit
 
-The [offline audit](audit_pii.py) compares enhanced protection before and after the changes on three separate samples of 1,000 synthetic Nemotron-PII records each. A value counts as hidden only if every annotated UTF-16 unit is masked. Even a single uncovered unit counts against the whole record. The last three columns show the change from the earlier build.
+The [offline audit](audit_pii.py) measures enhanced protection on synthetic Nemotron-PII records. A value counts as hidden only if every annotated UTF-16 unit is masked. Even a single uncovered unit counts against the whole record. Each row below covers 1,000 distinct records.
+
+### Unstructured prose
+
+Each row compares the same input on the build before this round of work and a later build with additional context rules. The first row includes forms and other formats. The last four rows select narrative-like text without looking at the annotations. We used successive builds, so the rows should not be pooled as a single estimate.
+
+| Sample and offset | Whole values hidden before | Whole values hidden after | Records with leaks | Exposed units | Unlabelled units masked |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mixed 25,500 | [5,352/6,194](holdout/nemotron/before-25500.json) | [5,555/6,194](holdout/nemotron/enhanced-25500.json) | 510 → 417 | 8,635 → 6,427 | 4,138 → 4,425 |
+| Short prose 8,000 | [5,694/6,517](holdout/nemotron/before-prose.json) | [5,984/6,517](holdout/nemotron/enhanced-prose.json) | 517 → 378 | 8,603 → 5,885 | 3,474 → 3,802 |
+| Short prose 16,000 | [5,731/6,623](holdout/nemotron/before-prose-16000.json) | [6,017/6,623](holdout/nemotron/enhanced-prose-16000.json) | 514 → 398 | 9,049 → 6,281 | 3,408 → 3,918 |
+| Long prose 2,000 | [6,381/7,925](holdout/nemotron/before-long-prose.json) | [6,792/7,925](holdout/nemotron/enhanced-long-prose.json) | 695 → 591 | 15,707 → 11,881 | 6,219 → 7,465 |
+| Long prose 11,500 | [6,317/7,891](holdout/nemotron/before-long-prose-11500.json) | [6,703/7,891](holdout/nemotron/enhanced-long-prose-11500.json) | 686 → 593 | 16,935 → 13,155 | 7,227 → 8,208 |
+
+We sorted by `uid` and text within each length range. Mixed and short records contain at most 500 characters. The longer check uses 501–900 characters. For prose we took the first 1,000 distinct texts within the next 7,000 rows with at least 25 words, two sentence endings and at most three lines. We excluded common markup and field delimiters. This heuristic can still include templated text.
+
+We held back the longer sample at 11,500 until the last masking changes. Of 7,891 private values, 1,188 remained at least partly visible, including 249 of 323 occupations, 104 of 1,302 first names and 78 of 156 employment statuses. The detector masked an extra 981 unlabelled units. The earlier samples reflect previous builds. The [smaller conversation tests](holdout/README.md#paraphrases-and-unstructured-text) also track public phrases and messages with no labeled secrets. Unlabelled units in the table can include punctuation or personal information the dataset omitted.
+
+**Review free text locally before sharing it.** A high percentage of covered characters can still leave identifying information in hundreds of records. Use the command below to check the current build on the last sample.
+
+### Earlier mixed samples
+
+These snapshots compare the builds from the earlier [privacy review](holdout/README.md#what-the-independent-tests-showed). The last three columns show the change from that review's baseline.
 
 | Row offset | Earlier whole values hidden | Updated whole values hidden | Records with exposed text | Unlabelled units masked | Annotated text covered |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 5,000 | [4,666/6,150](holdout/nemotron/before-5000.json) | [5,383/6,150](holdout/nemotron/enhanced-5000.json) | 733 → 475 | 2,535 → 4,356 | 79.78% → 89.34% |
+| 5,000 | [4,666/6,150](holdout/nemotron/before-5000.json) | [5,383/6,150](holdout/nemotron/enhanced-5000.json) | 733 → 475 | 2,535 → 4,403 | 79.78% → 89.34% |
 | 15,000 | [4,813/6,333](holdout/nemotron/before-15000.json) | [5,548/6,333](holdout/nemotron/enhanced-15000.json) | 752 → 472 | 3,363 → 5,774 | 78.75% → 88.76% |
 | 23,000 | [4,610/6,118](holdout/nemotron/before-23000.json) | [5,360/6,118](holdout/nemotron/enhanced-23000.json) | 747 → 480 | 2,643 → 5,026 | 78.93% → 89.04% |
 
 We used the first two samples during development. We held back the last sample until after the [independent privacy confirmation](holdout/README.md#what-the-independent-tests-showed) and its two fixes. On that last sample, **758 values remained at least partially exposed across 480 records**. The updated detector also masked more unlabelled text. Some of this may be punctuation or unannotated personal data.
 
-The linked reports break results down by label, including names, credentials, occupation, education and other personal attributes in prose. Coverage ignores the classification of each detected range. Use [explicit fields and terms](../../sdks/DOCUMENTS.md#mask-fields-by-label) for known formats and inspect the output before sharing it. These measurements cannot establish safe unattended redaction.
+For example, the last sample contained 271 birth dates and 191 phone numbers. The updated detector covered every one of those values. It covered 43/56 PINs, 784/824 first names and 35/170 occupations. The linked reports break results down by label, including names, credentials, occupation, education and other personal attributes in prose. Coverage ignores the classification of each detected range. Use [explicit fields and terms](../../sdks/DOCUMENTS.md#mask-fields-by-label) for known formats and inspect the output before sharing it. These measurements cannot establish safe unattended redaction.
 
 We ran the [PII protocol](#pii-protocol) with the pinned BERT Small model, threshold 0.5, DuckDB 1.4.4 and ONNX Runtime 1.24.4 on macOS arm64. The offset applies after filtering and sorting. With cached files and the driver from [Reproduce](#reproduce), run the following from the repository root. Set `PII_DATA` if the directory containing `pii.parquet` differs from `tmp/accuracy`. The check runs offline and emits only aggregate counts.
 
 ```sh
-python3 benchmarks/accuracy/audit_pii.py --offset 23000 --check benchmarks/accuracy/holdout/nemotron/enhanced-23000.json
+python3 benchmarks/accuracy/audit_pii.py --long-prose --offset 11500 --check benchmarks/accuracy/holdout/nemotron/enhanced-long-prose-11500.json
 ```
 
 ## Measured PII accuracy

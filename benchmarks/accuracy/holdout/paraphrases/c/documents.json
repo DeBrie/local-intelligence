@@ -1,0 +1,758 @@
+{
+  "natural": {
+    "documents": {
+      "k72": [
+        "The ceramics studio reserves the bottom kiln shelf for large platters. Leave a clay sample at the desk before trying an unfamiliar glaze."
+      ],
+      "x14": [
+        "The ferry crew loads bicycles after the vans. Riders with a folding bike can travel free on the last crossing."
+      ],
+      "d59": [
+        "On frost nights the orchard team covers young pear trees with fleece. A red ribbon marks branches due for removal in spring."
+      ],
+      "q83": [
+        "The costume shop lends wigs to cast members for dress rehearsals. Return borrowed hairpieces in a paper bag with your role written on it."
+      ],
+      "u41": [
+        "The survey boat records water depth every ten metres along the transect. At dusk the skipper sends the raw readings to the harbour office."
+      ],
+      "s04": [
+        "Students may use a pencil for the map section of the geography exam. The invigilator collects rough work separately from the answer booklets."
+      ],
+      "b36": [
+        "The bakery sets aside twelve rye loaves for the Saturday market. Vendors collect unsold bread for the shelter at closing time."
+      ],
+      "m87": [
+        "The observatory switches off the courtyard lamps at nine each evening. Visitors can borrow red torches from the ticket booth."
+      ],
+      "n62": [
+        "New choir members sit beside their section leader for two rehearsals. The conductor posts practice tracks on the members’ page every Tuesday."
+      ],
+      "j51": [
+        "The bike workshop charges a flat fee for fitting a new chain. Customers taking a courtesy bike must leave a photo ID at reception."
+      ],
+      "a29": [
+        "The archive stores glass negatives in the north vault. Researchers must book a viewing table three working days ahead."
+      ],
+      "v93": [
+        "At the climbing gym a yellow tag identifies a route for beginners. Staff reset the overhang on the first Monday of each month."
+      ],
+      "h18": [
+        "The hotel serves breakfast on the terrace until half past ten. Guests leaving before dawn can order a packed meal through the night porter."
+      ],
+      "g67": [
+        "On wet days the dog shelter moves obedience classes into the laundry hall. Volunteers sign out training leads using the kennel number."
+      ],
+      "w32": [
+        "The print room keeps recycled card in the shallow drawer. Designers submit foil jobs as two separate files, one for each layer."
+      ],
+      "f81": [
+        "The vineyard pays pickers by the full crate. Crew leaders weigh damaged fruit separately at the end of each shift."
+      ],
+      "y57": [
+        "The radio station accepts song requests by text during the lunch show. Producers keep recordings of live interviews for six months."
+      ],
+      "p46": [
+        "The swimming pool sets aside two lanes for private lessons on Fridays. Parents watch from the upstairs gallery during junior coaching."
+      ],
+      "t75": [
+        "The tailor offers a free first fitting with every wedding suit. Bring the shoes you plan to wear to the ceremony so the trouser length can be checked."
+      ],
+      "e26": [
+        "The campsite hires out fire pits from the farm shop. Campers tip cold ashes into the steel bin behind the wash block."
+      ],
+      "z63": [
+        "The museum waives admission for local teachers on Sundays. School groups collect activity packs from the guide at the main staircase."
+      ],
+      "c97": [
+        "The removal company wraps mirrors in quilted blankets. Drivers photograph each sealed crate before it goes onto the lorry."
+      ],
+      "l38": [
+        "The allotment committee assigns vacant plots by lottery in February. Tenants store shared watering cans under the potting bench."
+      ],
+      "r12": [
+        "The dance school lends tap shoes to pupils for their trial lesson. Instructors mark attendance on a tablet beside the piano."
+      ],
+      "o79": [
+        "The repair café tests small appliances at the blue table. Visitors put loose screws in a tray labelled with their ticket number."
+      ],
+      "i54": [
+        "The canal trust issues overnight mooring permits at the lock office. Boat owners display the permit in a window facing the towpath."
+      ],
+      "k21": [
+        "The language club pairs beginners with fluent speakers for a weekly chat. Partners swap languages when the kitchen timer rings."
+      ],
+      "n08": [
+        "The farm shop refunds twenty pence for each clean milk bottle. Staff leave chipped bottles in a red crate for the glass collector."
+      ],
+      "u96": [
+        "The newsroom checks street names against the council map. Reporters send corrections to the duty editor before the evening edition goes to press."
+      ],
+      "d43": [
+        "The rowing club stores spare oars above the workshop door. Coxes enter the planned return time in the log before launching."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Which shelf in the kiln is set aside for big serving plates?",
+        "k72",
+        1,
+        "The ceramics studio reserves the bottom kiln shelf for large platters."
+      ],
+      [
+        "positive",
+        "What should I drop off at reception if this is my first time using a particular finish on a pot?",
+        "k72",
+        1,
+        "Leave a clay sample at the desk before trying an unfamiliar glaze."
+      ],
+      [
+        "unsupported",
+        "Which shelf is reserved for large bowls?"
+      ],
+      [
+        "unsupported",
+        "Where do I leave a sample of the new glaze itself?"
+      ],
+      [
+        "positive",
+        "Which vehicles go on board the ferry ahead of the bicycles?",
+        "x14",
+        1,
+        "The ferry crew loads bicycles after the vans."
+      ],
+      [
+        "positive",
+        "Who qualifies for a fare waiver on the final sailing of the day?",
+        "x14",
+        1,
+        "Riders with a folding bike can travel free on the last crossing."
+      ],
+      [
+        "unsupported",
+        "When do motorbikes board the ferry relative to vans?"
+      ],
+      [
+        "unsupported",
+        "Is there a fee for taking a folding bike on the first sailing?"
+      ],
+      [
+        "positive",
+        "How do workers protect juvenile pear trees when the temperature drops below freezing?",
+        "d59",
+        1,
+        "On frost nights the orchard team covers young pear trees with fleece."
+      ],
+      [
+        "positive",
+        "What does a strip of scarlet fabric tied to a limb tell the pruning crew?",
+        "d59",
+        1,
+        "A red ribbon marks branches due for removal in spring."
+      ],
+      [
+        "unsupported",
+        "What do the workers use to shield mature pear trees from frost?"
+      ],
+      [
+        "unsupported",
+        "What colour do we use for branches scheduled for autumn pruning?"
+      ],
+      [
+        "positive",
+        "Who can borrow a wig for a full rehearsal in costume?",
+        "q83",
+        1,
+        "The costume shop lends wigs to cast members for dress rehearsals."
+      ],
+      [
+        "positive",
+        "Which character detail belongs on the packaging when I bring back a loaner wig?",
+        "q83",
+        1,
+        "Return borrowed hairpieces in a paper bag with your role written on it."
+      ],
+      [
+        "unsupported",
+        "Can members of the lighting crew borrow wigs for publicity photos?"
+      ],
+      [
+        "unsupported",
+        "Where should I take a damaged hairpiece for repair?"
+      ],
+      [
+        "positive",
+        "How far apart are the depth measurements on the survey line?",
+        "u41",
+        1,
+        "The survey boat records water depth every ten metres along the transect."
+      ],
+      [
+        "positive",
+        "Who receives the unprocessed figures from the captain as daylight fades?",
+        "u41",
+        1,
+        "At dusk the skipper sends the raw readings to the harbour office."
+      ],
+      [
+        "unsupported",
+        "How often does the survey boat log water temperature?"
+      ],
+      [
+        "unsupported",
+        "When does the harbour office send corrected readings back to the skipper?"
+      ],
+      [
+        "positive",
+        "Which part of the geography paper allows answers in pencil?",
+        "s04",
+        1,
+        "Students may use a pencil for the map section of the geography exam."
+      ],
+      [
+        "positive",
+        "What does the person supervising the test gather in a different pile from the completed scripts?",
+        "s04",
+        1,
+        "The invigilator collects rough work separately from the answer booklets."
+      ],
+      [
+        "unsupported",
+        "Are coloured pens allowed on the map section?"
+      ],
+      [
+        "unsupported",
+        "Who grades the rough work after the geography test?"
+      ],
+      [
+        "positive",
+        "How many loaves of rye does the bakery hold back for the weekend stall?",
+        "b36",
+        1,
+        "The bakery sets aside twelve rye loaves for the Saturday market."
+      ],
+      [
+        "positive",
+        "Who picks up the bread left over at the end of trading so it can go to the shelter?",
+        "b36",
+        1,
+        "Vendors collect unsold bread for the shelter at closing time."
+      ],
+      [
+        "unsupported",
+        "How many oat loaves are reserved for the Saturday market?"
+      ],
+      [
+        "unsupported",
+        "When does the shelter distribute the donated bread?"
+      ],
+      [
+        "positive",
+        "When do the outside lights in the observatory courtyard go out?",
+        "m87",
+        1,
+        "The observatory switches off the courtyard lamps at nine each evening."
+      ],
+      [
+        "positive",
+        "Where can a guest pick up a loaner light that shines red?",
+        "m87",
+        1,
+        "Visitors can borrow red torches from the ticket booth."
+      ],
+      [
+        "unsupported",
+        "What time do the lamps inside the dome go out?"
+      ],
+      [
+        "unsupported",
+        "How much is the deposit for borrowing a red torch?"
+      ],
+      [
+        "positive",
+        "How many rehearsals do newcomers spend sitting next to their choir section head?",
+        "n62",
+        1,
+        "New choir members sit beside their section leader for two rehearsals."
+      ],
+      [
+        "positive",
+        "Where does the person directing the singers share the weekly recordings for home study?",
+        "n62",
+        1,
+        "The conductor posts practice tracks on the members’ page every Tuesday."
+      ],
+      [
+        "unsupported",
+        "Who sits next to the section leader during concerts?"
+      ],
+      [
+        "unsupported",
+        "When does the conductor publish sheet music online?"
+      ],
+      [
+        "positive",
+        "How does the cycle shop price the labour for installing a replacement chain?",
+        "j51",
+        1,
+        "The bike workshop charges a flat fee for fitting a new chain."
+      ],
+      [
+        "positive",
+        "What do I need to hand over at the front desk to take a loaner out while my bike is in the shop?",
+        "j51",
+        1,
+        "Customers taking a courtesy bike must leave a photo ID at reception."
+      ],
+      [
+        "unsupported",
+        "What is the exact charge for installing a new bike chain?"
+      ],
+      [
+        "unsupported",
+        "What ID do I need to collect my own bike after a repair?"
+      ],
+      [
+        "positive",
+        "In which vault are the photographic glass negatives kept?",
+        "a29",
+        1,
+        "The archive stores glass negatives in the north vault."
+      ],
+      [
+        "positive",
+        "How much advance notice does a scholar need to reserve a workspace for inspecting archive material?",
+        "a29",
+        1,
+        "Researchers must book a viewing table three working days ahead."
+      ],
+      [
+        "unsupported",
+        "Which vault holds the film negatives?"
+      ],
+      [
+        "unsupported",
+        "How far in advance should a researcher order digital scans?"
+      ],
+      [
+        "positive",
+        "What colour label should a new climber look for to find an easy route?",
+        "v93",
+        1,
+        "At the climbing gym a yellow tag identifies a route for beginners."
+      ],
+      [
+        "positive",
+        "When does the gym crew change the layout of holds on the wall that slopes out towards the climber?",
+        "v93",
+        1,
+        "Staff reset the overhang on the first Monday of each month."
+      ],
+      [
+        "unsupported",
+        "What colour marks the advanced climbing routes?"
+      ],
+      [
+        "unsupported",
+        "How often are the routes on the vertical wall changed?"
+      ],
+      [
+        "positive",
+        "When does breakfast service end on the hotel terrace?",
+        "h18",
+        1,
+        "The hotel serves breakfast on the terrace until half past ten."
+      ],
+      [
+        "positive",
+        "Who can arrange food to take away if I have to check out before sunrise?",
+        "h18",
+        1,
+        "Guests leaving before dawn can order a packed meal through the night porter."
+      ],
+      [
+        "unsupported",
+        "When does breakfast start on the hotel terrace?"
+      ],
+      [
+        "unsupported",
+        "What is included in the meal for guests with an early departure?"
+      ],
+      [
+        "positive",
+        "Where do the dogs have their training sessions when it rains?",
+        "g67",
+        1,
+        "On wet days the dog shelter moves obedience classes into the laundry hall."
+      ],
+      [
+        "positive",
+        "Which identifier should a helper record when borrowing a leash for a lesson?",
+        "g67",
+        1,
+        "Volunteers sign out training leads using the kennel number."
+      ],
+      [
+        "unsupported",
+        "Where does the shelter hold adoption interviews on rainy days?"
+      ],
+      [
+        "unsupported",
+        "Which number do volunteers record when checking out a dog carrier?"
+      ],
+      [
+        "positive",
+        "Which drawer contains the recycled card stock?",
+        "w32",
+        1,
+        "The print room keeps recycled card in the shallow drawer."
+      ],
+      [
+        "positive",
+        "How should I split my artwork for delivery to the printer if the design has a metallic foil overlay?",
+        "w32",
+        1,
+        "Designers submit foil jobs as two separate files, one for each layer."
+      ],
+      [
+        "unsupported",
+        "Where is the recycled paper for the copier kept?"
+      ],
+      [
+        "unsupported",
+        "What file format should designers use for foil artwork?"
+      ],
+      [
+        "positive",
+        "What unit does the vineyard use to calculate the harvesters’ pay?",
+        "f81",
+        1,
+        "The vineyard pays pickers by the full crate."
+      ],
+      [
+        "positive",
+        "Who puts the spoiled grapes on the scales apart from the rest when work finishes?",
+        "f81",
+        1,
+        "Crew leaders weigh damaged fruit separately at the end of each shift."
+      ],
+      [
+        "unsupported",
+        "What is the pay rate for each full crate of grapes?"
+      ],
+      [
+        "unsupported",
+        "When do crew leaders discard damaged grapes?"
+      ],
+      [
+        "positive",
+        "How can listeners ask for a song during the midday programme?",
+        "y57",
+        1,
+        "The radio station accepts song requests by text during the lunch show."
+      ],
+      [
+        "positive",
+        "How long does the production team hold on to copies of conversations broadcast in real time?",
+        "y57",
+        1,
+        "Producers keep recordings of live interviews for six months."
+      ],
+      [
+        "unsupported",
+        "Can listeners request songs by text during the evening show?"
+      ],
+      [
+        "unsupported",
+        "How long are recordings of live concerts kept?"
+      ],
+      [
+        "positive",
+        "How many lanes are reserved for private swimming tuition on Fridays?",
+        "p46",
+        1,
+        "The swimming pool sets aside two lanes for private lessons on Fridays."
+      ],
+      [
+        "positive",
+        "Where can I sit to see my child train in the pool?",
+        "p46",
+        1,
+        "Parents watch from the upstairs gallery during junior coaching."
+      ],
+      [
+        "unsupported",
+        "How many lanes are available for public swimming on Fridays?"
+      ],
+      [
+        "unsupported",
+        "Where do parents wait during junior diving competitions?"
+      ],
+      [
+        "positive",
+        "Which fitting is included in the price of a wedding suit?",
+        "t75",
+        1,
+        "The tailor offers a free first fitting with every wedding suit."
+      ],
+      [
+        "positive",
+        "Why does the tailor need to see my choice of footwear for the big day?",
+        "t75",
+        1,
+        "Bring the shoes you plan to wear to the ceremony so the trouser length can be checked."
+      ],
+      [
+        "unsupported",
+        "What does a second wedding suit fitting cost?"
+      ],
+      [
+        "unsupported",
+        "What should I bring so the tailor can check my sleeve length?"
+      ],
+      [
+        "positive",
+        "Where can I rent a fire pit at the campsite?",
+        "e26",
+        1,
+        "The campsite hires out fire pits from the farm shop."
+      ],
+      [
+        "positive",
+        "Which container takes the remains of a campfire once everything has cooled down?",
+        "e26",
+        1,
+        "Campers tip cold ashes into the steel bin behind the wash block."
+      ],
+      [
+        "unsupported",
+        "Where can I buy firewood at the campsite?"
+      ],
+      [
+        "unsupported",
+        "Where should I put an empty gas canister after camping?"
+      ],
+      [
+        "positive",
+        "Which educators get into the museum for free on Sundays?",
+        "z63",
+        1,
+        "The museum waives admission for local teachers on Sundays."
+      ],
+      [
+        "positive",
+        "Who hands out the materials for pupils to work through during a class visit?",
+        "z63",
+        1,
+        "School groups collect activity packs from the guide at the main staircase."
+      ],
+      [
+        "unsupported",
+        "Do local teachers get free admission on Saturdays?"
+      ],
+      [
+        "unsupported",
+        "Where do school groups return their completed activity packs?"
+      ],
+      [
+        "positive",
+        "What do the movers use to cover mirrors for transport?",
+        "c97",
+        1,
+        "The removal company wraps mirrors in quilted blankets."
+      ],
+      [
+        "positive",
+        "When does the person behind the wheel make a visual record of each closed box during a house move?",
+        "c97",
+        1,
+        "Drivers photograph each sealed crate before it goes onto the lorry."
+      ],
+      [
+        "unsupported",
+        "How does the moving crew wrap framed paintings?"
+      ],
+      [
+        "unsupported",
+        "Who photographs the contents of a crate before it is sealed?"
+      ],
+      [
+        "positive",
+        "How does the committee decide who gets an empty allotment in February?",
+        "l38",
+        1,
+        "The allotment committee assigns vacant plots by lottery in February."
+      ],
+      [
+        "positive",
+        "Where should I look for the communal cans to give my seedlings a drink?",
+        "l38",
+        1,
+        "Tenants store shared watering cans under the potting bench."
+      ],
+      [
+        "unsupported",
+        "When does the committee draw lots for greenhouse space?"
+      ],
+      [
+        "unsupported",
+        "Who replaces broken watering cans at the allotments?"
+      ],
+      [
+        "positive",
+        "When can students borrow tap shoes from the dance school?",
+        "r12",
+        1,
+        "The dance school lends tap shoes to pupils for their trial lesson."
+      ],
+      [
+        "positive",
+        "What device do the teachers use to record who turned up for class?",
+        "r12",
+        1,
+        "Instructors mark attendance on a tablet beside the piano."
+      ],
+      [
+        "unsupported",
+        "Does the dance school lend ballet slippers for a first class?"
+      ],
+      [
+        "unsupported",
+        "Where do parents record that they have collected their children after dance class?"
+      ],
+      [
+        "positive",
+        "Which table is used to check small electrical items at the repair café?",
+        "o79",
+        1,
+        "The repair café tests small appliances at the blue table."
+      ],
+      [
+        "positive",
+        "What links the little parts in my tray to my repair ticket?",
+        "o79",
+        1,
+        "Visitors put loose screws in a tray labelled with their ticket number."
+      ],
+      [
+        "unsupported",
+        "Which table handles repairs to wooden chairs?"
+      ],
+      [
+        "unsupported",
+        "What information goes on the appliance itself when I arrive at the repair café?"
+      ],
+      [
+        "positive",
+        "Where can I get permission to moor on the canal overnight?",
+        "i54",
+        1,
+        "The canal trust issues overnight mooring permits at the lock office."
+      ],
+      [
+        "positive",
+        "Which side of my boat should the authorisation be visible from?",
+        "i54",
+        1,
+        "Boat owners display the permit in a window facing the towpath."
+      ],
+      [
+        "unsupported",
+        "Where can I renew an annual canal licence?"
+      ],
+      [
+        "unsupported",
+        "How much does it cost to moor overnight on the canal?"
+      ],
+      [
+        "positive",
+        "Who gets matched with a novice for the club’s weekly conversation?",
+        "k21",
+        1,
+        "The language club pairs beginners with fluent speakers for a weekly chat."
+      ],
+      [
+        "positive",
+        "What is the cue for the two people practising together to switch tongues?",
+        "k21",
+        1,
+        "Partners swap languages when the kitchen timer rings."
+      ],
+      [
+        "unsupported",
+        "How often does the club assign a new conversation partner?"
+      ],
+      [
+        "unsupported",
+        "Which language do partners speak first during a club chat?"
+      ],
+      [
+        "positive",
+        "How much do I get back for returning a washed milk bottle?",
+        "n08",
+        1,
+        "The farm shop refunds twenty pence for each clean milk bottle."
+      ],
+      [
+        "positive",
+        "Where do employees put bottles with a piece missing from the rim while they wait for recycling?",
+        "n08",
+        1,
+        "Staff leave chipped bottles in a red crate for the glass collector."
+      ],
+      [
+        "unsupported",
+        "How much does the shop refund for a clean yoghurt jar?"
+      ],
+      [
+        "unsupported",
+        "What day does the glass collector pick up the damaged bottles?"
+      ],
+      [
+        "positive",
+        "What source does the paper use to verify the names of roads?",
+        "u96",
+        1,
+        "The newsroom checks street names against the council map."
+      ],
+      [
+        "positive",
+        "Who should a journalist contact about an error before tonight’s paper is printed?",
+        "u96",
+        1,
+        "Reporters send corrections to the duty editor before the evening edition goes to press."
+      ],
+      [
+        "unsupported",
+        "What source does the newsroom use to check postcodes?"
+      ],
+      [
+        "unsupported",
+        "Who handles corrections once the evening paper has been printed?"
+      ],
+      [
+        "positive",
+        "Where does the rowing club keep its extra oars?",
+        "d43",
+        1,
+        "The rowing club stores spare oars above the workshop door."
+      ],
+      [
+        "positive",
+        "What estimate must the person steering the crew write down before the boat hits the water?",
+        "d43",
+        1,
+        "Coxes enter the planned return time in the log before launching."
+      ],
+      [
+        "unsupported",
+        "Where are the spare rudders kept at the rowing club?"
+      ],
+      [
+        "unsupported",
+        "Who logs the actual time a rowing crew gets back?"
+      ]
+    ]
+  }
+}

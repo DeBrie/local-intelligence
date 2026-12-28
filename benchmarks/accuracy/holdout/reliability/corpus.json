@@ -1,0 +1,50 @@
+{
+  "additional": {
+    "exposed_units": 244,
+    "fully_hidden": 3813,
+    "records": 500,
+    "records_with_leaks": 18,
+    "sensitive_units": 54912,
+    "total_units": 342526,
+    "unlabelled_units_masked": 18372,
+    "unresolved_records": 0,
+    "unresolved_units": 0,
+    "values": 3833
+  },
+  "mixed": {
+    "exposed_units": 152,
+    "fully_hidden": 8770,
+    "records": 1250,
+    "records_with_leaks": 17,
+    "sensitive_units": 96557,
+    "total_units": 559789,
+    "unlabelled_units_masked": 24506,
+    "unresolved_records": 0,
+    "unresolved_units": 0,
+    "values": 8791
+  },
+  "short": {
+    "exposed_units": 311,
+    "fully_hidden": 3188,
+    "records": 500,
+    "records_with_leaks": 14,
+    "sensitive_units": 38986,
+    "total_units": 177549,
+    "unlabelled_units_masked": 9365,
+    "unresolved_records": 0,
+    "unresolved_units": 0,
+    "values": 3209
+  },
+  "target": {
+    "exposed_units": 404,
+    "fully_hidden": 6246,
+    "records": 1000,
+    "records_with_leaks": 22,
+    "sensitive_units": 76374,
+    "total_units": 348548,
+    "unlabelled_units_masked": 17633,
+    "unresolved_records": 0,
+    "unresolved_units": 0,
+    "values": 6276
+  }
+}

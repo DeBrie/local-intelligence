@@ -33,6 +33,8 @@ it('passes the contract preset and literal protection terms to the shared SDK', 
   const options = {
     modelRoot: '/models',
     piiProtection: 'contract',
+    piiEntityModelPath: '/models/private-spans.bin',
+    piiEntityMode: 'highRecall',
     redactTerms: ['Zeta+616'],
   } as const;
   const result = {

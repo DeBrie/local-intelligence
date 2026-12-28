@@ -1,0 +1,24 @@
+{
+  "free": {
+    "answerable": 20,
+    "any_highlight_matches_gold": 17,
+    "correct_top_nonnegative_logit": 5,
+    "first_highlight_matches_gold": 17,
+    "top_one_contains_gold": 20,
+    "top_three_contain_gold": 20,
+    "unanswerable": 15,
+    "unanswerable_nonnegative_top_logit": 1,
+    "unanswerable_with_hit": 15
+  },
+  "plain": {
+    "answerable": 20,
+    "any_highlight_matches_gold": 20,
+    "correct_top_nonnegative_logit": 20,
+    "first_highlight_matches_gold": 20,
+    "top_one_contains_gold": 20,
+    "top_three_contain_gold": 20,
+    "unanswerable": 15,
+    "unanswerable_nonnegative_top_logit": 13,
+    "unanswerable_with_hit": 15
+  }
+}

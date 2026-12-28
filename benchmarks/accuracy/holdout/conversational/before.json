@@ -1,0 +1,432 @@
+{
+  "documents": {
+    "indirect": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 6,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How long will the teacher keep finished pots that nobody picks up?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "If I miss the opening curtain, when will someone show me to my row?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What caused the delay in making the rye buns?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which animals get the first slots of the day at the vet?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the boat dock when heavy fog obscures the shore?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who gets the bread left over at the end of the day?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I pick up a listening device if I struggle to hear the actors?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who is eligible to have books brought to their door?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How does the person choosing the fiction decide what to send each customer?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who hands out free medicine to travellers who feel queasy at sea?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Why do I need footwear that covers my toes in the pottery class?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What charge does the vet drop when examining a wounded wild animal?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 12,
+          "cases": 12
+        },
+        "unsupported": {
+          "abstained": 12,
+          "cases": 12
+        }
+      },
+      "questions": 24,
+      "reasons": {
+        "insufficient_evidence": 24
+      }
+    },
+    "paraphrase": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 8,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "What night does the harbour choir practise now?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What colour ribbons did the team use for the pear trees?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which drawer should I look in for tomato seeds?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who picks up the hall keys after a private party?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do I go for a refund on my annual pool membership?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How heavy a load can I put in the big washer?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who can give me laundry detergent at the hostel?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many people can sit down in Cedar Hall?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does Riverside Pool shut for the roof work?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Why has the community orchard opening been put back?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where will the school kids have their swimming lessons while the pool is closed?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do I have to put my rucksack at the railway museum?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which children have to bring a grown-up on the tour?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many free practice sessions can new choir members try?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many packs of seeds can I pick up in one trip?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I meet the other volunteers for the first round of pruning?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who sorts the seeds people give to the library?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What protective gear comes with every bike rental?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much do I have to put down to book the hall for a weekend event?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long does the guided visit to the signal box take?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What time does the bike rental place open on Saturday?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I drop off the bike when I bring it back?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much did the summer concert bring in for the lifeboat fund?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 23,
+          "cases": 24,
+          "correct_answers": 1
+        },
+        "unsupported": {
+          "abstained": 16,
+          "cases": 16
+        }
+      },
+      "questions": 40,
+      "reasons": {
+        "insufficient_evidence": 39,
+        "supported": 1
+      }
+    }
+  },
+  "masking": {
+    "business": {
+      "prose": {
+        "altered_controls": 2,
+        "controls": 20,
+        "exposed_units": 235,
+        "fully_masked": 24,
+        "preserve_values": 84,
+        "preserved": 74,
+        "records": 60,
+        "rows_with_lost_values": [
+          3,
+          4,
+          9,
+          16,
+          18,
+          19,
+          33,
+          48,
+          51
+        ],
+        "rows_with_misses": [
+          3,
+          5,
+          12,
+          13,
+          14,
+          15,
+          21,
+          23,
+          25,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34,
+          37,
+          40,
+          45,
+          48,
+          52
+        ],
+        "sensitive_units": 559,
+        "unlabelled_units_masked": 123,
+        "values": 45
+      }
+    },
+    "contract": {
+      "prose": {
+        "altered_controls": 2,
+        "controls": 20,
+        "exposed_units": 235,
+        "fully_masked": 24,
+        "preserve_values": 84,
+        "preserved": 74,
+        "records": 60,
+        "rows_with_lost_values": [
+          3,
+          4,
+          9,
+          16,
+          18,
+          19,
+          33,
+          48,
+          51
+        ],
+        "rows_with_misses": [
+          3,
+          5,
+          12,
+          13,
+          14,
+          15,
+          21,
+          23,
+          25,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34,
+          37,
+          40,
+          45,
+          48,
+          52
+        ],
+        "sensitive_units": 559,
+        "unlabelled_units_masked": 123,
+        "values": 45
+      }
+    },
+    "enhanced": {
+      "prose": {
+        "altered_controls": 2,
+        "controls": 20,
+        "exposed_units": 235,
+        "fully_masked": 24,
+        "preserve_values": 84,
+        "preserved": 74,
+        "records": 60,
+        "rows_with_lost_values": [
+          3,
+          4,
+          9,
+          16,
+          18,
+          19,
+          33,
+          48,
+          51
+        ],
+        "rows_with_misses": [
+          3,
+          5,
+          12,
+          13,
+          14,
+          15,
+          21,
+          23,
+          25,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34,
+          37,
+          40,
+          45,
+          48,
+          52
+        ],
+        "sensitive_units": 559,
+        "unlabelled_units_masked": 123,
+        "values": 45
+      }
+    },
+    "standard": {
+      "prose": {
+        "altered_controls": 2,
+        "controls": 20,
+        "exposed_units": 349,
+        "fully_masked": 12,
+        "preserve_values": 84,
+        "preserved": 75,
+        "records": 60,
+        "rows_with_lost_values": [
+          3,
+          4,
+          9,
+          16,
+          18,
+          19,
+          48,
+          51
+        ],
+        "rows_with_misses": [
+          1,
+          3,
+          5,
+          6,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          17,
+          18,
+          20,
+          21,
+          23,
+          25,
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34,
+          37,
+          40,
+          45,
+          48,
+          51,
+          52,
+          59
+        ],
+        "sensitive_units": 559,
+        "unlabelled_units_masked": 74,
+        "values": 45
+      }
+    }
+  }
+}

@@ -18,6 +18,8 @@ export interface Document {
 export interface Passage extends Document {
   chunk: number;
   rerankScore?: number;
+  /** An unverified search highlight within this passage. */
+  review?: LocalResponses['rag.retrieve'][number]['review'];
   similarity: number;
 }
 
@@ -123,7 +125,7 @@ export class Rag extends RetrievalIndex {
 
   retrieve(
     question: string,
-    options: RetrievalOptions = {},
+    options: RetrievalOptions & { reviewSentences?: true } = {},
   ): Promise<Passage[]> {
     return this.query('rag.retrieve', question, options);
   }
@@ -131,7 +133,10 @@ export class Rag extends RetrievalIndex {
   private async query<T>(
     op: 'rag.retrieve' | 'rag.answer',
     question: string,
-    options: RetrievalOptions & { answerMode?: 'strict' },
+    options: RetrievalOptions & {
+      answerMode?: 'strict';
+      reviewSentences?: true;
+    },
   ): Promise<T> {
     const {
       signal,
@@ -152,7 +157,15 @@ export class Rag extends RetrievalIndex {
       maxContextChars < 0
     )
       throw new Error('Invalid retrieval options');
+    if (
+      options.reviewSentences &&
+      (op !== 'rag.retrieve' || !this.options.hybrid?.rerankerPath)
+    )
+      throw new Error(
+        'Sentence review requires retrieval with a local rerankerPath',
+      );
     const result = await this.execute<T>(op, {
+      reviewSentences: options.reviewSentences,
       question,
       answerMode: options.answerMode,
       hybrid: this.options.hybrid,

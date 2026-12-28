@@ -1,0 +1,523 @@
+{
+  "check": [
+    [
+      "Employee ID E-45829 will reconcile the weekend takings. The office closes at six.",
+      [
+        "E-45829",
+        "reconcile the weekend takings"
+      ],
+      [
+        "The office closes at six"
+      ]
+    ],
+    [
+      "Please ask staff ID 780146 to update the fire drill register before Friday. The template is on the intranet.",
+      [
+        "780146",
+        "update the fire drill register before Friday"
+      ],
+      [
+        "The template is on the intranet"
+      ]
+    ],
+    [
+      "The canteen is open as usual. Employee ID HK8031 has been assigned the evening stock count in bay four.",
+      [
+        "HK8031",
+        "the evening stock count in bay four"
+      ],
+      [
+        "The canteen is open as usual"
+      ]
+    ],
+    [
+      "Staff ID: LS-2098. Your job today is to test the backup generator at noon. Safety goggles are mandatory.",
+      [
+        "LS-2098",
+        "test the backup generator at noon"
+      ],
+      [
+        "Safety goggles are mandatory"
+      ]
+    ],
+    [
+      "For employee ID 001728, please schedule a boiler inspection at the north depot on Tuesday. All visits require a permit.",
+      [
+        "001728",
+        "a boiler inspection at the north depot on Tuesday"
+      ],
+      [
+        "All visits require a permit"
+      ]
+    ],
+    [
+      "Could staff ID ZQ/181 take the reception shift from 3 to 7 pm? The front doors lock automatically.",
+      [
+        "ZQ/181",
+        "the reception shift from 3 to 7 pm"
+      ],
+      [
+        "The front doors lock automatically"
+      ]
+    ],
+    [
+      "The weekly rota is ready. Employee ID W00792 is covering the loading dock on Sunday morning.",
+      [
+        "W00792",
+        "covering the loading dock on Sunday morning"
+      ],
+      [
+        "The weekly rota is ready"
+      ]
+    ],
+    [
+      "Reminder for staff ID 55381: please prepare the quarterly returns by 4 pm tomorrow. Instructions are in the handbook.",
+      [
+        "55381",
+        "prepare the quarterly returns by 4 pm tomorrow"
+      ],
+      [
+        "Instructions are in the handbook"
+      ]
+    ],
+    [
+      "Employee ID: C-00419 | Assignment: lead the induction tour for new starters on Monday | All tours start at the main entrance.",
+      [
+        "C-00419",
+        "lead the induction tour for new starters on Monday"
+      ],
+      [
+        "All tours start at the main entrance"
+      ]
+    ],
+    [
+      "The printer is working again. I've put staff ID RN6423 down to run the admissions desk during lunch.",
+      [
+        "RN6423",
+        "run the admissions desk during lunch"
+      ],
+      [
+        "The printer is working again"
+      ]
+    ],
+    [
+      "I'm Mira Venn, aged 43. My asthma has flared up and I still owe £38 for the inhaler. Please call 07700 900381. Is the pharmacy open today?",
+      [
+        "Mira Venn",
+        "43",
+        "asthma has flared up",
+        "£38",
+        "07700 900381"
+      ],
+      [
+        "Is the pharmacy open today"
+      ]
+    ],
+    [
+      "Can you confirm the delivery window? My insulin needs to go to 14 Clover Mews, Leeds LS6 8QX. I paid £16.50 by card. Email me at lew87@example.org.",
+      [
+        "insulin",
+        "14 Clover Mews, Leeds LS6 8QX",
+        "£16.50",
+        "lew87@example.org"
+      ],
+      [
+        "Can you confirm the delivery window"
+      ]
+    ],
+    [
+      "Our son is seven and has a peanut allergy. We've paid the £92 deposit. Please text his dad on 07700 900104. Are lunches included?",
+      [
+        "seven",
+        "peanut allergy",
+        "£92",
+        "07700 900104"
+      ],
+      [
+        "Are lunches included"
+      ]
+    ],
+    [
+      "Do you offer instalments? I'm 61, on sick leave after hip surgery, and my monthly take-home pay is £1,480. Reach me at rowan.finch@example.com.",
+      [
+        "61",
+        "on sick leave after hip surgery",
+        "£1,480",
+        "rowan.finch@example.com"
+      ],
+      [
+        "Do you offer instalments"
+      ]
+    ],
+    [
+      "Please send the statement to 8 Kite Walk, Bristol BS5 0ZX. My dental implant cost £840 and my insurer only refunded £320. My number is 07700 900292. Thanks for your help.",
+      [
+        "8 Kite Walk, Bristol BS5 0ZX",
+        "dental implant",
+        "£840",
+        "£320",
+        "07700 900292"
+      ],
+      [
+        "Thanks for your help"
+      ]
+    ],
+    [
+      "Hi, this is Jonny Vale. I'm 29 and I've been diagnosed with coeliac disease. I was charged £65 for the blood test. Call me on 020 7946 0831. Is there a complaints form?",
+      [
+        "Jonny Vale",
+        "29",
+        "coeliac disease",
+        "£65",
+        "020 7946 0831"
+      ],
+      [
+        "Is there a complaints form"
+      ]
+    ],
+    [
+      "Is there a lift in the building? Mum is 83 and uses a wheelchair after a stroke. Her pension is £238 a week. You can email me at kit.oak@example.net.",
+      [
+        "83",
+        "uses a wheelchair after a stroke",
+        "£238 a week",
+        "kit.oak@example.net"
+      ],
+      [
+        "Is there a lift in the building"
+      ]
+    ],
+    [
+      "I live at Flat 3, 52 Bluebell Road, Derby DE1 9QD. My migraines have returned. My account is £210 overdrawn, so please ring 07700 900684 before taking payment. What are the opening hours?",
+      [
+        "Flat 3, 52 Bluebell Road, Derby DE1 9QD",
+        "migraines have returned",
+        "£210 overdrawn",
+        "07700 900684"
+      ],
+      [
+        "What are the opening hours"
+      ]
+    ],
+    [
+      "Could I get a receipt? I paid $145 for my anxiety counselling session. I'm 34 and my email is kai.hart@example.org.",
+      [
+        "$145",
+        "anxiety counselling session",
+        "34",
+        "kai.hart@example.org"
+      ],
+      [
+        "Could I get a receipt"
+      ]
+    ],
+    [
+      "Please call (202) 555-0142 about my missed dialysis appointment. I'm 56 and I have a $470 balance on my account. Is parking free on weekends?",
+      [
+        "(202) 555-0142",
+        "missed dialysis appointment",
+        "56",
+        "$470"
+      ],
+      [
+        "Is parking free on weekends"
+      ]
+    ],
+    [
+      "I'm expecting a baby in March and moving to 26 Willow Court, York YO1 8XX. My rent will be £985 per month. Send the paperwork to elle.inbox@example.com. Can I apply online?",
+      [
+        "expecting a baby in March",
+        "26 Willow Court, York YO1 8XX",
+        "£985 per month",
+        "elle.inbox@example.com"
+      ],
+      [
+        "Can I apply online"
+      ]
+    ],
+    [
+      "Do you take walk-ins? I'm 19 and need another prescription for sertraline. I've only got £12 in my bank account. Please text 07700 900765.",
+      [
+        "19",
+        "sertraline",
+        "£12",
+        "07700 900765"
+      ],
+      [
+        "Do you take walk-ins"
+      ]
+    ],
+    [
+      "My name is Dara Birch and I'm 68. The hearing aids cost me £2,150. Please use my new email, dbirch@example.net. How long is the warranty?",
+      [
+        "Dara Birch",
+        "68",
+        "hearing aids",
+        "£2,150",
+        "dbirch@example.net"
+      ],
+      [
+        "How long is the warranty"
+      ]
+    ],
+    [
+      "The invoice shows I paid €74 for physiotherapy after my knee injury. I'm 37. Could you send a copy to fenn12@example.org? A PDF would be fine.",
+      [
+        "€74",
+        "physiotherapy after my knee injury",
+        "37",
+        "fenn12@example.org"
+      ],
+      [
+        "A PDF would be fine"
+      ]
+    ],
+    [
+      "Can you check the waiting list? My daughter is 12 and has scoliosis. Our household income is £28,300 a year. My mobile is 07700 900526.",
+      [
+        "12",
+        "scoliosis",
+        "£28,300 a year",
+        "07700 900526"
+      ],
+      [
+        "Can you check the waiting list"
+      ]
+    ],
+    [
+      "I've just been discharged after pneumonia. I live at 65 Orchard Rise, Norwich NR2 9XL and my savings are down to £760. Please phone 01632 960125. Where can I find the application form?",
+      [
+        "discharged after pneumonia",
+        "65 Orchard Rise, Norwich NR2 9XL",
+        "£760",
+        "01632 960125"
+      ],
+      [
+        "Where can I find the application form"
+      ]
+    ],
+    [
+      "Is there a refund policy? I had to cancel because I broke my ankle. I'm 48 and the £135 booking fee came off my card ending in 3906. Email me at sid.reeve@example.com.",
+      [
+        "broke my ankle",
+        "48",
+        "£135",
+        "3906",
+        "sid.reeve@example.com"
+      ],
+      [
+        "Is there a refund policy"
+      ]
+    ],
+    [
+      "My partner is 52 and recovering from a heart attack. We've fallen £620 behind on the mortgage. You can reach us on 07700 900913. Are evening appointments available?",
+      [
+        "52",
+        "recovering from a heart attack",
+        "£620",
+        "07700 900913"
+      ],
+      [
+        "Are evening appointments available"
+      ]
+    ],
+    [
+      "I need my eczema cream sent to 4 Lime Yard, Cardiff CF10 9QW. I paid £8.75 for postage. My email is bea.post@example.net. Please use recyclable packaging.",
+      [
+        "eczema cream",
+        "4 Lime Yard, Cardiff CF10 9QW",
+        "£8.75",
+        "bea.post@example.net"
+      ],
+      [
+        "Please use recyclable packaging"
+      ]
+    ],
+    [
+      "Are interpreters available? I'm 72, I have type 2 diabetes and my only income is a monthly pension of £940. Please call 020 7946 0528 after tea.",
+      [
+        "72",
+        "type 2 diabetes",
+        "only income is a monthly pension of £940",
+        "020 7946 0528"
+      ],
+      [
+        "Are interpreters available"
+      ]
+    ],
+    [
+      "Employee ID: ______  Department: ______  Assignment: ______  Please complete in block capitals.",
+      [],
+      [
+        "Employee ID",
+        "Department",
+        "Assignment",
+        "Please complete in block capitals"
+      ]
+    ],
+    [
+      "Staff ID cards must be worn at all times. Lost cards can be replaced for £5 at reception.",
+      [],
+      [
+        "Staff ID cards",
+        "Lost cards can be replaced for £5 at reception"
+      ]
+    ],
+    [
+      "Children under 12 travel free with a paying adult. Tickets are available online.",
+      [],
+      [
+        "Children under 12 travel free",
+        "Tickets are available online"
+      ]
+    ],
+    [
+      "Summer sale! Save £35 on selected walking boots. Free delivery on orders over £80.",
+      [],
+      [
+        "Summer sale",
+        "Save £35 on selected walking boots",
+        "Free delivery on orders over £80"
+      ]
+    ],
+    [
+      "Asthma is a long-term condition that affects the airways. This leaflet is available in large print.",
+      [],
+      [
+        "Asthma is a long-term condition",
+        "This leaflet is available in large print"
+      ]
+    ],
+    [
+      "Name: __________  Age: ___  Home address: __________________  Telephone: __________  Leave blank if unknown.",
+      [],
+      [
+        "Name",
+        "Age",
+        "Home address",
+        "Telephone",
+        "Leave blank if unknown"
+      ]
+    ],
+    [
+      "The annual membership fee is £42. Renewals open on 1 September and close on 30 November.",
+      [],
+      [
+        "The annual membership fee is £42",
+        "Renewals open on 1 September"
+      ]
+    ],
+    [
+      "Learn to budget with our free workshop. Topics include rent, credit cards, savings and mortgage interest.",
+      [],
+      [
+        "Learn to budget with our free workshop",
+        "rent, credit cards, savings and mortgage interest"
+      ]
+    ],
+    [
+      "The museum opens at 10 am daily. Admission is £9 for adults and £4 for students.",
+      [],
+      [
+        "The museum opens at 10 am daily",
+        "Admission is £9 for adults and £4 for students"
+      ]
+    ],
+    [
+      "To request a refund, submit a receipt within 30 days. Never include a full card number in an email.",
+      [],
+      [
+        "submit a receipt within 30 days",
+        "Never include a full card number in an email"
+      ]
+    ],
+    [
+      "Medical history form | Allergies: ______ | Current medication: ______ | Date of birth: ______ | Signature: ______",
+      [],
+      [
+        "Medical history form",
+        "Allergies",
+        "Current medication",
+        "Date of birth",
+        "Signature"
+      ]
+    ],
+    [
+      "Now hiring weekend receptionists. Pay starts at £14.50 per hour. Applicants must be at least 18 years old.",
+      [],
+      [
+        "Now hiring weekend receptionists",
+        "Pay starts at £14.50 per hour",
+        "Applicants must be at least 18 years old"
+      ]
+    ],
+    [
+      "What is a postcode? A postcode helps sort mail into delivery areas. Write it on the last line of the address.",
+      [],
+      [
+        "What is a postcode",
+        "A postcode helps sort mail into delivery areas"
+      ]
+    ],
+    [
+      "The community centre runs a free diabetes awareness course every Wednesday. Booking is essential.",
+      [],
+      [
+        "free diabetes awareness course",
+        "Booking is essential"
+      ]
+    ],
+    [
+      "Direct debit instruction | Account holder: ______ | Sort code: __-__-__ | Account number: ________ | Amount: £____",
+      [],
+      [
+        "Direct debit instruction",
+        "Account holder",
+        "Sort code",
+        "Account number",
+        "Amount"
+      ]
+    ],
+    [
+      "Pension contributions are shown on the monthly payslip. The payroll handbook explains how to read each column.",
+      [],
+      [
+        "Pension contributions",
+        "The payroll handbook explains how to read each column"
+      ]
+    ],
+    [
+      "Two-bedroom flats to rent from £1,250 a month. Viewings take place on Saturday mornings. Pets welcome.",
+      [],
+      [
+        "Two-bedroom flats to rent from £1,250 a month",
+        "Viewings take place on Saturday mornings"
+      ]
+    ],
+    [
+      "A pulse is usually measured in beats per minute. The chart below shows how exercise affects heart rate.",
+      [],
+      [
+        "A pulse is usually measured in beats per minute",
+        "how exercise affects heart rate"
+      ]
+    ],
+    [
+      "Library policy requires proof of address for a new card. An email address is optional. Membership is free.",
+      [],
+      [
+        "proof of address for a new card",
+        "An email address is optional",
+        "Membership is free"
+      ]
+    ],
+    [
+      "Visitors aged 65 and over get a 20% discount on weekday tours. Ask at the ticket office for details.",
+      [],
+      [
+        "Visitors aged 65 and over get a 20% discount",
+        "Ask at the ticket office for details"
+      ]
+    ]
+  ]
+}

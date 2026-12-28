@@ -31,6 +31,7 @@ pub(crate) fn unload() -> bool {
 struct CrossEncoder {
     tokenizer: WordPieceTokenizer,
     session: Session,
+    calibrated: Option<bool>,
 }
 
 // Each tokenizer call produces [CLS] tokens [SEP]. Keep only the first CLS,
@@ -89,7 +90,11 @@ impl CrossEncoder {
                 "Expected a MiniLM cross-encoder with one logit per pair",
             ));
         }
-        Ok(Self { tokenizer, session })
+        Ok(Self {
+            tokenizer,
+            session,
+            calibrated: None,
+        })
     }
 
     fn score(&mut self, question: &str, text: &str) -> Result<f32, Error> {
@@ -177,11 +182,46 @@ fn finish(
     result
 }
 
+// Review is search only. Do not turn an overlap score into a strict answer.
+// Keep the surrounding passage so a reader can check the highlighted sentence.
+fn preview(
+    text: &str,
+    mut score: impl FnMut(&str) -> Result<f32, Error>,
+) -> Result<Option<Value>, Error> {
+    let mut best = None;
+    let mut cursor = 0;
+    for sentence in crate::retrieval::sentences(text).take(12) {
+        // Find this occurrence, even if a previous question or withheld
+        // sentence also contains the same phrase.
+        let offset = cursor + text[cursor..].find(sentence).unwrap();
+        cursor = offset + sentence.len();
+        if crate::retrieval::contains_mask(sentence)
+            || sentence.ends_with(['?', '？', ':'])
+            || !sentence.contains(char::is_alphanumeric)
+        {
+            continue;
+        }
+        let logit = score(sentence)?;
+        if best.is_none_or(|(s, _, _)| logit > s) {
+            best = Some((logit, sentence, offset));
+        }
+    }
+    Ok(best.map(|(logit, sentence, offset)| {
+        let start = text[..offset].encode_utf16().count();
+        json!({"quote":sentence, "startIndex":start,
+            "endIndex":start + sentence.encode_utf16().count(),"score":logit})
+    }))
+}
+
 pub(super) fn execute(
     request: &Value,
     path: &Value,
-    retrieve: impl FnOnce(&Value) -> Result<Value, SdkError>,
+    retrieve: impl FnOnce(&Value) -> Result<(Value, bool), SdkError>,
 ) -> Result<Value, SdkError> {
+    let review = request["reviewSentences"] == true;
+    if review && request["op"] != "rag.retrieve" {
+        return Err(error("Sentence review requires rag.retrieve"));
+    }
     let answer = match request["op"].as_str() {
         Some("rag.answer") => true,
         Some("rag.retrieve") => false,
@@ -235,25 +275,87 @@ pub(super) fn execute(
         shortlist["limit"] = json!((4 * options.limit).clamp(12, MAX_CANDIDATES));
         shortlist["maxContextChars"] = json!(MAX_CANDIDATES * 240);
     }
-    let candidates: Vec<Passage> = serde_json::from_value(retrieve(&shortlist)?).map_err(error)?;
+    let (hits, calibrated_index) = retrieve(&shortlist)?;
+    let candidates: Vec<Passage> = serde_json::from_value(hits).map_err(error)?;
     // Validate the requested model even when no passages qualify. Never
     // silently downgrade a neural request to the deterministic reranker.
     let _guard = models::inference_guard("embed")?;
-    let scored = CACHE
+    let result = CACHE
         .run_with_options(&path, policy, CrossEncoder::load, |model| {
-            candidates
+            let scored = candidates
                 .into_iter()
                 .map(|passage| Ok((model.score(question, &passage.text)?, passage)))
-                .collect::<Result<Vec<_>, Error>>()
+                .collect::<Result<Vec<_>, Error>>()?;
+            // A preview must retain its full passage, even without a cutoff.
+            let minimum = if review {
+                Some(min_score.unwrap_or(f64::NEG_INFINITY))
+            } else {
+                min_score
+            };
+            let mut result = finish(scored, options, answer, minimum);
+            if review {
+                let items = result
+                    .as_array_mut()
+                    .ok_or(Error::Invalid("Expected retrieval results"))?;
+                for item in items.iter_mut() {
+                    let passage_score = item["rerankScore"].as_f64().unwrap() as f32;
+                    let text = item["text"].as_str().unwrap();
+                    if let Some(highlight) = preview(text, |sentence| {
+                        if sentence == text {
+                            Ok(passage_score)
+                        } else {
+                            model.score(question, sentence)
+                        }
+                    })? {
+                        item["review"] = highlight;
+                    }
+                }
+                items.retain(|item| item.get("review").is_some());
+                // A caller-supplied cutoff changes the distribution of the shortlist.
+                // The support model learned the logit scale of one cross-encoder.
+                // Other models still provide search and verbatim highlights.
+                if min_score.is_none()
+                    && calibrated_index
+                    && *model.calibrated.get_or_insert_with(|| {
+                        super::fingerprint(&path).is_ok_and(|id| {
+                            id == "044400d6d2e6bd9866379b954c68ae78d75da3ea9493a2af451eef17427cc464"
+                        })
+                    })
+                {
+                    super::semantic::annotate(question, items, |q, a| model.score(q, a))?;
+                }
+            }
+            Ok(result)
         })
         .map_err(|e| error(format!("Neural reranking failed: {e}")))?;
-    Ok(finish(scored, options, answer, min_score))
+    Ok(result)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{hybrid::dispatch_mobile, retrieval::Retrieval};
+
+    #[test]
+    fn preview_highlights_original_sentence_and_skips_masks() {
+        let text = "🌱 Help? Crop: [hidden]. Open now. Seed packs cost £6.";
+        let best = preview(text, |s| match s {
+            "Open now." => Ok(-2.),
+            "Seed packs cost £6." => Ok(-1.),
+            _ => panic!("unexpected candidate: {s}"),
+        })
+        .unwrap()
+        .unwrap();
+        let i = "🌱 Help? Crop: [hidden]. Open now. ".encode_utf16().count();
+        assert_eq!(
+            best,
+            json!({"quote":"Seed packs cost £6.","startIndex":i,
+            "endIndex":i+19,"score":-1.})
+        );
+        assert!(preview("Cost? [redacted]", |_| panic!()).unwrap().is_none());
+        let repeated = preview("What about £6? £6", |_| Ok(-3.)).unwrap().unwrap();
+        assert_eq!(repeated["startIndex"], 15);
+    }
 
     #[test]
     fn wordpiece_pair_keeps_both_separators_and_refuses_overflow() {
@@ -343,6 +445,20 @@ mod tests {
             finish(vec![], Default::default(), true, None),
             json!({"status":"no_match","answer":null,"sources":[]})
         );
+    }
+
+    #[test]
+    fn sentence_review_requires_search_and_local_reranker() {
+        for request in [
+            json!({"op":"rag.retrieve","reviewSentences":true}),
+            json!({"op":"rag.answer","answerMode":"strict","reviewSentences":true,"hybrid":{"rerankerPath":"."}}),
+            json!({"op":"rag.retrieve","reviewSentences":"true","hybrid":{"rerankerPath":"."}}),
+        ] {
+            assert!(crate::hybrid::dispatch(&request)
+                .unwrap_err()
+                .to_string()
+                .contains("reviewSentences"));
+        }
     }
 
     #[test]
@@ -449,6 +565,21 @@ mod tests {
         query["op"] = json!("rag.retrieve");
         query["limit"] = json!(2);
         let hits = run(&query);
+        let mut review = query.clone();
+        review["reviewSentences"] = json!(true);
+        let suggestions = run(&review);
+        assert_eq!(suggestions[0]["review"]["quote"], facts);
+        assert!(suggestions[0]["review"]["supportScore"].is_number());
+        assert!(suggestions[0]["review"]["recommended"].is_boolean());
+        let mut filtered = review.clone();
+        filtered["hybrid"]["minRerankScore"] = json!(-100.);
+        let filtered = run(&filtered);
+        assert_eq!(filtered[0]["review"]["quote"], facts);
+        assert!(filtered[0]["review"].get("recommended").is_none());
+        assert_eq!(suggestions[0]["text"], facts);
+        review["maxContextChars"] = json!(3);
+        assert_eq!(run(&review), json!([]));
+        assert!(hits[0].get("review").is_none());
         assert_eq!(hits[0]["id"], "fee");
         assert!(
             hits[0]["rerankScore"].as_f64().unwrap() > hits[1]["rerankScore"].as_f64().unwrap()

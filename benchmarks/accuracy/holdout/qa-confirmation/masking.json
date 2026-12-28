@@ -1,0 +1,588 @@
+{
+  "prose": [
+    [
+      "Could you leave Jodie Mercer's coat behind the bar? She's coming back after the quiz.",
+      [
+        "Jodie Mercer"
+      ],
+      [
+        "coat",
+        "quiz"
+      ]
+    ],
+    [
+      "I moved to 28 Wren Lane, Bath BA1 2XY over the weekend. The kitchen boxes are still in the hall.",
+      [
+        "28 Wren Lane, Bath BA1 2XY"
+      ],
+      [
+        "weekend",
+        "kitchen boxes"
+      ]
+    ],
+    [
+      "My date of birth is 6 September 1984. The scanner swapped the day and month again.",
+      [
+        "6 September 1984"
+      ],
+      [
+        "scanner"
+      ]
+    ],
+    [
+      "We've got space in the van for one more. My brother is 37 years old and can share the driving.",
+      [
+        "37 years old"
+      ],
+      [
+        "van",
+        "driving"
+      ]
+    ],
+    [
+      "That parcel is for Amina Yusuf, who lives upstairs. I only signed for it because the bell was broken.",
+      [
+        "Amina Yusuf"
+      ],
+      [
+        "parcel",
+        "bell"
+      ]
+    ],
+    [
+      "I live in Macclesfield these days, so the early train is a bit of a stretch.",
+      [
+        "Macclesfield"
+      ],
+      [
+        "early train"
+      ]
+    ],
+    [
+      "The family tree has my birthday wrong. I was born on 23/11/1972, a week after the big storm.",
+      [
+        "23/11/1972"
+      ],
+      [
+        "family tree",
+        "big storm"
+      ]
+    ],
+    [
+      "My daughter Poppy is turning 9 on Saturday. Is the climbing wall open to beginners?",
+      [
+        "Poppy",
+        "9"
+      ],
+      [
+        "Saturday",
+        "climbing wall"
+      ]
+    ],
+    [
+      "I've listed my nationality as Canadian on the renewal. Do they still need the original certificate?",
+      [
+        "Canadian"
+      ],
+      [
+        "renewal",
+        "original certificate"
+      ]
+    ],
+    [
+      "We're staying at 14 Harbour View Road in Whitby until the roof is fixed. Drop the spare key through the letterbox.",
+      [
+        "14 Harbour View Road",
+        "Whitby"
+      ],
+      [
+        "roof",
+        "spare key"
+      ]
+    ],
+    [
+      "I told the chap at reception that my surname used to be O'Connell. That might explain the duplicate booking.",
+      [
+        "O'Connell"
+      ],
+      [
+        "reception",
+        "duplicate booking"
+      ]
+    ],
+    [
+      "My partner's name is Lewis Deacon. Could you put him down as the second driver on the rental?",
+      [
+        "Lewis Deacon"
+      ],
+      [
+        "second driver",
+        "rental"
+      ]
+    ],
+    [
+      "I grew up in Penrith and still go back for the winter fair. The brass band is worth the trip.",
+      [
+        "Penrith"
+      ],
+      [
+        "winter fair",
+        "brass band"
+      ]
+    ],
+    [
+      "It's Nia Patel's turn to collect the kids. She's in a blue hatchback with the registration LK19 JXR.",
+      [
+        "Nia Patel",
+        "LK19 JXR"
+      ],
+      [
+        "kids",
+        "blue hatchback"
+      ]
+    ],
+    [
+      "I start work at Copper Finch Studios next week as a production assistant. Can we move our regular lunch to Fridays?",
+      [
+        "Copper Finch Studios",
+        "production assistant"
+      ],
+      [
+        "next week",
+        "Fridays"
+      ]
+    ],
+    [
+      "My new salary is £46,750 a year, which finally puts the flat within reach. I'll call the letting agent tomorrow.",
+      [
+        "£46,750"
+      ],
+      [
+        "flat",
+        "letting agent"
+      ]
+    ],
+    [
+      "My GP diagnosed me with coeliac disease last spring. Could you check whether the gravy contains flour?",
+      [
+        "coeliac disease"
+      ],
+      [
+        "last spring",
+        "gravy"
+      ]
+    ],
+    [
+      "I checked my payslip and my employee number is CW-71493. The staff discount still isn't showing at checkout.",
+      [
+        "CW-71493"
+      ],
+      [
+        "payslip",
+        "staff discount"
+      ]
+    ],
+    [
+      "We still owe £163,400 on our mortgage. I'd like to see what a shorter term would cost.",
+      [
+        "£163,400"
+      ],
+      [
+        "mortgage",
+        "shorter term"
+      ]
+    ],
+    [
+      "I'm taking sertraline 50 mg every morning now. Could the pharmacy put the next refill in a paper bag?",
+      [
+        "sertraline 50 mg"
+      ],
+      [
+        "pharmacy",
+        "paper bag"
+      ]
+    ],
+    [
+      "My job title is senior payroll analyst, though I still cover the front desk on Tuesdays.",
+      [
+        "senior payroll analyst"
+      ],
+      [
+        "front desk",
+        "Tuesdays"
+      ]
+    ],
+    [
+      "I had to borrow the fare because my current account balance was down to £3.17. I'll pay you back on payday.",
+      [
+        "£3.17"
+      ],
+      [
+        "fare",
+        "payday"
+      ]
+    ],
+    [
+      "I have a severe allergy to cashews. Is there a separate scoop for the sorbet?",
+      [
+        "cashews"
+      ],
+      [
+        "separate scoop",
+        "sorbet"
+      ]
+    ],
+    [
+      "My manager is Frances Webb at Alder Quay Logistics. She's happy to confirm my hours over the phone.",
+      [
+        "Frances Webb",
+        "Alder Quay Logistics"
+      ],
+      [
+        "hours",
+        "phone"
+      ]
+    ],
+    [
+      "I got my blood test results back. My HbA1c was 58 mmol/mol, so I've booked a follow-up for next week.",
+      [
+        "58 mmol/mol"
+      ],
+      [
+        "blood test",
+        "next week"
+      ]
+    ],
+    [
+      "My take-home pay came to £2,684.90 last month, including the extra shift. Does the lender need another statement?",
+      [
+        "£2,684.90"
+      ],
+      [
+        "extra shift",
+        "lender"
+      ]
+    ],
+    [
+      "They've put me on the waiting list for a hip replacement. I'll need someone to cover the allotment for a few weeks.",
+      [
+        "hip replacement"
+      ],
+      [
+        "allotment",
+        "few weeks"
+      ]
+    ],
+    [
+      "Please send the proofs to eva.brook+prints@example.org before lunch. The shared inbox is full again.",
+      [
+        "eva.brook+prints@example.org"
+      ],
+      [
+        "proofs",
+        "shared inbox"
+      ]
+    ],
+    [
+      "If the gate is locked, ring me on 07700 900 462 and I'll come round the side.",
+      [
+        "07700 900 462"
+      ],
+      [
+        "gate",
+        "side"
+      ]
+    ],
+    [
+      "I changed the guest Wi-Fi password to Bramble!462Sky last night. The little card by the kettle is out of date.",
+      [
+        "Bramble!462Sky"
+      ],
+      [
+        "Wi-Fi",
+        "kettle"
+      ]
+    ],
+    [
+      "For the refund, my sort code is 20-68-41 and my account number is 80427519. The old account is closed.",
+      [
+        "20-68-41",
+        "80427519"
+      ],
+      [
+        "refund",
+        "old account"
+      ]
+    ],
+    [
+      "The app sent a new verification code. It's 816204 and expires in five minutes.",
+      [
+        "816204"
+      ],
+      [
+        "app",
+        "five minutes"
+      ]
+    ],
+    [
+      "My NHS number is 943 476 5919 if that helps you find the referral. The letter arrived this morning.",
+      [
+        "943 476 5919"
+      ],
+      [
+        "referral",
+        "this morning"
+      ]
+    ],
+    [
+      "I can still sign in with my username reed.walker83 but the reset link goes to an old mailbox.",
+      [
+        "reed.walker83"
+      ],
+      [
+        "reset link",
+        "old mailbox"
+      ]
+    ],
+    [
+      "The spare debit card is in the top drawer. Its PIN is 0572 in case the contactless reader acts up.",
+      [
+        "0572"
+      ],
+      [
+        "top drawer",
+        "contactless reader"
+      ]
+    ],
+    [
+      "Could you call my desk on +44 20 7946 0386 instead? The mobile signal drops out in the workshop.",
+      [
+        "+44 20 7946 0386"
+      ],
+      [
+        "desk",
+        "workshop"
+      ]
+    ],
+    [
+      "I'm trying to renew online and my passport number is 529873614. The photo upload keeps timing out.",
+      [
+        "529873614"
+      ],
+      [
+        "photo upload"
+      ]
+    ],
+    [
+      "My personal email is tessa-lee@example.com and my mobile is 07700 900127. Either works for the rota.",
+      [
+        "tessa-lee@example.com",
+        "07700 900127"
+      ],
+      [
+        "rota"
+      ]
+    ],
+    [
+      "The password for the encrypted archive is Lime.Wharf#91! and the photos are in the second folder.",
+      [
+        "Lime.Wharf#91!"
+      ],
+      [
+        "archive",
+        "second folder"
+      ]
+    ],
+    [
+      "Payroll asked for my National Insurance number again. It's QQ 12 34 56 C on the test copy of my payslip.",
+      [
+        "QQ 12 34 56 C"
+      ],
+      [
+        "Payroll",
+        "payslip"
+      ]
+    ],
+    [
+      "The password reset button is hidden under account settings. It took me three tries to find it.",
+      [],
+      [
+        "password reset",
+        "account settings",
+        "three tries"
+      ]
+    ],
+    [
+      "The museum opened on 6 September 1984. They're showing the original ticket machine in the foyer.",
+      [],
+      [
+        "museum",
+        "6 September 1984",
+        "ticket machine"
+      ]
+    ],
+    [
+      "The train from Bath to Bristol is running ten minutes late. The platform display hasn't caught up yet.",
+      [],
+      [
+        "Bath",
+        "Bristol",
+        "ten minutes"
+      ]
+    ],
+    [
+      "The job advert lists a salary of £46,750 a year. Does the role include weekend shifts?",
+      [],
+      [
+        "job advert",
+        "£46,750",
+        "weekend shifts"
+      ]
+    ],
+    [
+      "The card reader says to enter a PIN, but there's no keypad on this model.",
+      [],
+      [
+        "card reader",
+        "PIN",
+        "keypad"
+      ]
+    ],
+    [
+      "The shop's product code for the blue mug is CW-71493. Search by colour if the catalogue won't load.",
+      [],
+      [
+        "product code",
+        "blue mug",
+        "CW-71493"
+      ]
+    ],
+    [
+      "Could you check the spelling of the word nationality on the new form? There's a missing letter in the heading.",
+      [],
+      [
+        "nationality",
+        "new form",
+        "heading"
+      ]
+    ],
+    [
+      "The film is rated 12 and runs for 98 minutes. There's a short trailer before it starts.",
+      [],
+      [
+        "rated 12",
+        "98 minutes",
+        "trailer"
+      ]
+    ],
+    [
+      "The pharmacy window has a poster about coeliac disease. It mentions a free talk at the library.",
+      [],
+      [
+        "pharmacy",
+        "coeliac disease",
+        "library"
+      ]
+    ],
+    [
+      "The building society's mortgage calculator rounds everything to the nearest pound. Try a shorter term and compare the totals.",
+      [],
+      [
+        "mortgage calculator",
+        "nearest pound",
+        "shorter term"
+      ]
+    ],
+    [
+      "The contact page needs an email icon beside the phone symbol. The two links look identical on mobile.",
+      [],
+      [
+        "contact page",
+        "email icon",
+        "phone symbol"
+      ]
+    ],
+    [
+      "The last print run had 816204 on every raffle ticket. We'll have to start the numbering again.",
+      [],
+      [
+        "print run",
+        "816204",
+        "raffle ticket"
+      ]
+    ],
+    [
+      "The NHS number field should allow spaces when people paste from a letter. It currently stops after ten characters.",
+      [],
+      [
+        "NHS number",
+        "spaces",
+        "ten characters"
+      ]
+    ],
+    [
+      "The guidebook calls Whitby a good base for coastal walks. Is the old railway path still open?",
+      [],
+      [
+        "Whitby",
+        "coastal walks",
+        "railway path"
+      ]
+    ],
+    [
+      "The café lists cashews and almonds on its allergy chart. The sorbet is in a separate freezer.",
+      [],
+      [
+        "cashews",
+        "almonds",
+        "allergy chart",
+        "sorbet"
+      ]
+    ],
+    [
+      "The server returned error 401 when the access token expired. The retry worked straight away.",
+      [],
+      [
+        "error 401",
+        "access token",
+        "retry"
+      ]
+    ],
+    [
+      "Please leave the date of birth box blank on the demo screen. We only need to test the calendar today.",
+      [],
+      [
+        "date of birth",
+        "demo screen",
+        "calendar"
+      ]
+    ],
+    [
+      "The auction raised £163,400 for the new ward. The local paper ran a photo of the winning bid.",
+      [],
+      [
+        "auction",
+        "£163,400",
+        "new ward"
+      ]
+    ],
+    [
+      "The first username suggestion should come from the name of a favourite book. That's how the puzzle works.",
+      [],
+      [
+        "username",
+        "favourite book",
+        "puzzle"
+      ]
+    ],
+    [
+      "The bank holiday timetable starts on 25/12/2026. The number 37 bus will run once an hour.",
+      [],
+      [
+        "bank holiday",
+        "25/12/2026",
+        "number 37 bus"
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,1008 @@
+{
+  "natural": {
+    "documents": {
+      "j4m": [
+        "The creek survey crew rinses sample jars three times with water from the collection site. Creek surveyors record the water temperature before disturbing the stream bed."
+      ],
+      "f9a": [
+        "The cinema issues rain checks when a screening stops for more than twenty minutes. Cinema rain checks expire on the last day of the following month."
+      ],
+      "m2s": [
+        "At the costume shop, a blue thread loop marks garments cleared for alteration. The costume shop keeps spare brass buttons in the top drawer of the cutting table."
+      ],
+      "q8v": [
+        "The orchard sells windfall pears by the bucket rather than by weight. Customers may borrow a long picking pole at the orchard gate for a five pound deposit."
+      ],
+      "x5h": [
+        "The print room charges colour proofs to the commissioning department. A print room operator signs the job sheet after checking the first folded copy."
+      ],
+      "b7w": [
+        "The climbing centre requires a second instructor for groups larger than eight. The climbing centre hangs retired ropes on red hooks beside the gear cage."
+      ],
+      "n3d": [
+        "The town band tunes to the principal clarinet at indoor rehearsals. The town band sets out folding chairs in a semicircle for outdoor concerts."
+      ],
+      "k6p": [
+        "The bakery stamps wholesale invoices with the delivery date in green ink. The bakery keeps signed delivery slips for six months in the dispatch office."
+      ],
+      "u1y": [
+        "On the canal tour, passengers board at the steps behind the wool mill. The canal tour skips Foundry Lock on days when the lower towpath floods."
+      ],
+      "s8c": [
+        "The library lends each household one seed kit per growing season. Borrowers return empty seed tins through the slot beneath the library noticeboard."
+      ],
+      "d2k": [
+        "Dispatchers reserve the last bicycle bay on the island ferry for the post carrier. The island ferry accepts cargo bikes only on the noon crossing."
+      ],
+      "z7f": [
+        "Potters mark each test tile with the glaze batch number before firing. The pottery studio places test tiles on the middle shelf of the electric kiln."
+      ],
+      "a5r": [
+        "The weekly paper accepts birth notices until noon on Tuesday. The weekly paper prints corrections to sports scores on the back page."
+      ],
+      "t4g": [
+        "The repair cafe sets aside the first Saturday of each month for sewing machines. The repair cafe asks visitors to bring a scrap of cotton for testing stitches."
+      ],
+      "v9n": [
+        "At the dog shelter, a striped lead means the dog needs a solo walk. Dog shelter volunteers report worn collars to the kennel supervisor."
+      ],
+      "g1j": [
+        "The museum dims the map gallery lights to reduce fading of the ink. The museum rotates the maps on display every four months."
+      ],
+      "p3b": [
+        "The allotment committee opens the communal greenhouse at sunrise in April. Allotment holders collect greenhouse keys from the treasurer against a signed receipt."
+      ],
+      "h6x": [
+        "The hotel sends unclaimed umbrellas to the charity shop after thirty days. Housekeeping labels each found umbrella with the room number or the name of the public area."
+      ],
+      "w8u": [
+        "The coffee roastery cools each batch of beans in a perforated steel tray. The roastery records the weight lost during roasting as a percentage of the starting weight."
+      ],
+      "r2q": [
+        "The brass foundry puts a triangular stamp on castings made from reclaimed metal. The brass foundry packs polished handles in felt sleeves to prevent scratches."
+      ],
+      "e7t": [
+        "The market weighs stallholders' empty produce crates before trading begins. The market deducts the empty crate weight so growers pay fees only on the produce."
+      ],
+      "l4z": [
+        "The planetarium unlocks the side entrance ten minutes before the quiet show. The planetarium leaves the aisle lights on throughout the quiet show."
+      ],
+      "y6a": [
+        "The chess club breaks a tie in the junior league with a single rapid game. The chess club awards the junior league winner a year's free membership."
+      ],
+      "c9s": [
+        "The language school pairs new tutors with a mentor for their first six lessons. The language school pays tutors for cancelled lessons if students give less than twelve hours of notice."
+      ],
+      "o5v": [
+        "The boatyard paints the hire skiffs' oar blades orange for visibility in fog. The boatyard numbers each pair of oars to match the skiff's stern plate."
+      ],
+      "i8m": [
+        "The radio station broadcasts the farm report immediately after the six o'clock news. The radio station takes livestock prices from the county auction bulletin."
+      ],
+      "b2l": [
+        "The community freezer uses square labels for meals donated by restaurants. The community freezer groups meals by the date they were cooked."
+      ],
+      "n7e": [
+        "The photo lab returns developed negatives in strips of six frames. The photo lab files uncollected prints under the customer's surname."
+      ],
+      "f4d": [
+        "The town pool reserves lanes one and two for walkers during the morning session. The town pool lends flotation belts from the lifeguard desk beside the shallow end."
+      ],
+      "u3w": [
+        "The courier marks a parcel as delayed after two missed connections at the depot. The courier alerts the sender by text when a delayed parcel resumes its journey."
+      ],
+      "s5p": [
+        "The hill farm fits bells to the oldest ewe in each flock. The hill farm moves the sheep to the lower meadow when the ridge spring runs dry."
+      ],
+      "x1k": [
+        "The records office scans council minutes at three hundred dots per inch. The records office names each digital copy of council minutes with the meeting date followed by the ward code."
+      ],
+      "a9g": [
+        "The observatory holds its telescope raffle on the final Friday in September. The observatory spends the telescope raffle proceeds on school travel grants."
+      ],
+      "k3y": [
+        "The shoemaker stores leather offcuts in canvas sacks sorted by thickness. The shoemaker uses narrow leather strips to reinforce the heels of dance shoes."
+      ],
+      "m8r": [
+        "The street cleaning crew starts at the railway bridge on market mornings. The street cleaning crew clears fallen leaves from drain covers with hand brushes."
+      ],
+      "v2c": [
+        "The guesthouse serves breakfast on the terrace whenever the courtyard is dry. Guesthouse visitors order packed lunches by ticking a box on the breakfast menu."
+      ],
+      "d6h": [
+        "The theatre closes the balcony bar at the end of the first interval. The theatre accepts reusable cups at the cloakroom after the final curtain."
+      ],
+      "p7j": [
+        "The cycle workshop bills wheel builds at a flat rate per wheel. The cycle workshop checks spoke tension again after the customer's first hundred miles."
+      ],
+      "g5u": [
+        "The school bus waits outside the village hall for five minutes on snowy days. The driver posts changes to the school bus route on the parents' message board."
+      ],
+      "t9b": [
+        "The parish clock strikes twice at half past each hour. The clock keeper silences the parish chimes during recordings in the church."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How many times should the creek crew rinse a sample jar?",
+        "j4m",
+        1,
+        "The creek survey crew rinses sample jars three times with water from the collection site."
+      ],
+      [
+        "positive",
+        "What reading do the fieldworkers need to take while the bottom of the creek is still undisturbed?",
+        "j4m",
+        1,
+        "Creek surveyors record the water temperature before disturbing the stream bed."
+      ],
+      [
+        "unsupported",
+        "How many times should the creek crew rinse the sampling pole?"
+      ],
+      [
+        "unsupported",
+        "What reading do the fieldworkers take after disturbing the bottom of the creek?"
+      ],
+      [
+        "positive",
+        "When do the cinema's rain checks run out?",
+        "f9a",
+        1,
+        "Cinema rain checks expire on the last day of the following month."
+      ],
+      [
+        "positive",
+        "How long must a film be interrupted for the audience to qualify for tickets to come back?",
+        "f9a",
+        1,
+        "The cinema issues rain checks when a screening stops for more than twenty minutes."
+      ],
+      [
+        "unsupported",
+        "When do the cinema's gift vouchers run out?"
+      ],
+      [
+        "unsupported",
+        "How late must a film start for the audience to qualify for tickets to come back?"
+      ],
+      [
+        "positive",
+        "Where does the costume shop store extra brass buttons?",
+        "m2s",
+        1,
+        "The costume shop keeps spare brass buttons in the top drawer of the cutting table."
+      ],
+      [
+        "positive",
+        "How can a tailor tell which stage outfits may be resized?",
+        "m2s",
+        1,
+        "At the costume shop, a blue thread loop marks garments cleared for alteration."
+      ],
+      [
+        "unsupported",
+        "Where does the costume shop store its spare wooden buttons?"
+      ],
+      [
+        "unsupported",
+        "How can a tailor tell which stage outfits have already been resized?"
+      ],
+      [
+        "positive",
+        "How does the orchard sell its windfall pears?",
+        "q8v",
+        1,
+        "The orchard sells windfall pears by the bucket rather than by weight."
+      ],
+      [
+        "positive",
+        "How much money do I leave as security to use a tool for reaching fruit on high branches?",
+        "q8v",
+        1,
+        "Customers may borrow a long picking pole at the orchard gate for a five pound deposit."
+      ],
+      [
+        "unsupported",
+        "How does the orchard sell its windfall apples?"
+      ],
+      [
+        "unsupported",
+        "How much money do I leave as security to borrow a fruit ladder?"
+      ],
+      [
+        "positive",
+        "Who signs the print room job sheet once the first folded copy has been checked?",
+        "x5h",
+        1,
+        "A print room operator signs the job sheet after checking the first folded copy."
+      ],
+      [
+        "positive",
+        "Which team's budget covers a test print in full colour?",
+        "x5h",
+        1,
+        "The print room charges colour proofs to the commissioning department."
+      ],
+      [
+        "unsupported",
+        "Who signs the print room job sheet after checking the last folded copy?"
+      ],
+      [
+        "unsupported",
+        "Which team's budget covers a black and white test print?"
+      ],
+      [
+        "positive",
+        "Where does the climbing centre hang ropes taken out of service?",
+        "b7w",
+        1,
+        "The climbing centre hangs retired ropes on red hooks beside the gear cage."
+      ],
+      [
+        "positive",
+        "At what group size does the climbing facility start requiring two teachers?",
+        "b7w",
+        1,
+        "The climbing centre requires a second instructor for groups larger than eight."
+      ],
+      [
+        "unsupported",
+        "Where does the climbing centre hang ropes awaiting inspection?"
+      ],
+      [
+        "unsupported",
+        "At what group size does the climbing facility start requiring three teachers?"
+      ],
+      [
+        "positive",
+        "Which instrument does the town band tune to when rehearsing indoors?",
+        "n3d",
+        1,
+        "The town band tunes to the principal clarinet at indoor rehearsals."
+      ],
+      [
+        "positive",
+        "What shape should the players' seating form when the local musicians perform in the open air?",
+        "n3d",
+        1,
+        "The town band sets out folding chairs in a semicircle for outdoor concerts."
+      ],
+      [
+        "unsupported",
+        "Which instrument does the town band tune to when rehearsing outdoors?"
+      ],
+      [
+        "unsupported",
+        "What shape should the players' seating form when the local musicians perform in the concert hall?"
+      ],
+      [
+        "positive",
+        "How long does the bakery retain signed delivery slips?",
+        "k6p",
+        1,
+        "The bakery keeps signed delivery slips for six months in the dispatch office."
+      ],
+      [
+        "positive",
+        "What colour should the baker use to mark the drop-off date on a bill for a trade customer?",
+        "k6p",
+        1,
+        "The bakery stamps wholesale invoices with the delivery date in green ink."
+      ],
+      [
+        "unsupported",
+        "How long does the bakery retain unsigned delivery slips?"
+      ],
+      [
+        "unsupported",
+        "What colour should the baker use to mark the payment date on a bill for a trade customer?"
+      ],
+      [
+        "positive",
+        "Where do passengers get on the canal tour?",
+        "u1y",
+        1,
+        "On the canal tour, passengers board at the steps behind the wool mill."
+      ],
+      [
+        "positive",
+        "Which stop is dropped from the boat trip if the low path beside the water is submerged?",
+        "u1y",
+        1,
+        "The canal tour skips Foundry Lock on days when the lower towpath floods."
+      ],
+      [
+        "unsupported",
+        "Where do passengers get off at the end of the canal tour?"
+      ],
+      [
+        "unsupported",
+        "Which stop is dropped from the boat trip if the upper path beside the water is submerged?"
+      ],
+      [
+        "positive",
+        "How many seed kits can a household borrow from the library each growing season?",
+        "s8c",
+        1,
+        "The library lends each household one seed kit per growing season."
+      ],
+      [
+        "positive",
+        "Where do I drop off the little metal containers once I've planted everything from the library?",
+        "s8c",
+        1,
+        "Borrowers return empty seed tins through the slot beneath the library noticeboard."
+      ],
+      [
+        "unsupported",
+        "How many tool kits can a household borrow from the library each growing season?"
+      ],
+      [
+        "unsupported",
+        "Where do I drop off the plastic pots once I've planted everything from the library?"
+      ],
+      [
+        "positive",
+        "Who is the last bicycle bay on the island ferry reserved for?",
+        "d2k",
+        1,
+        "Dispatchers reserve the last bicycle bay on the island ferry for the post carrier."
+      ],
+      [
+        "positive",
+        "When can I sail to the island with my freight cycle?",
+        "d2k",
+        1,
+        "The island ferry accepts cargo bikes only on the noon crossing."
+      ],
+      [
+        "unsupported",
+        "Who is the first bicycle bay on the island ferry reserved for?"
+      ],
+      [
+        "unsupported",
+        "When can I sail to the island with my tandem?"
+      ],
+      [
+        "positive",
+        "Which shelf of the electric kiln holds the studio's test tiles?",
+        "z7f",
+        1,
+        "The pottery studio places test tiles on the middle shelf of the electric kiln."
+      ],
+      [
+        "positive",
+        "What identifier should I put on a ceramic sample so I can trace the coating mix after baking?",
+        "z7f",
+        1,
+        "Potters mark each test tile with the glaze batch number before firing."
+      ],
+      [
+        "unsupported",
+        "Which shelf of the gas kiln holds the studio's test tiles?"
+      ],
+      [
+        "unsupported",
+        "What identifier should I put on a ceramic sample so I can trace the clay mix after baking?"
+      ],
+      [
+        "positive",
+        "What is the weekly paper's deadline for birth notices?",
+        "a5r",
+        1,
+        "The weekly paper accepts birth notices until noon on Tuesday."
+      ],
+      [
+        "positive",
+        "Where should I look in the local weekly to find a revised match result?",
+        "a5r",
+        1,
+        "The weekly paper prints corrections to sports scores on the back page."
+      ],
+      [
+        "unsupported",
+        "What is the weekly paper's deadline for engagement notices?"
+      ],
+      [
+        "unsupported",
+        "Where should I look in the local weekly to find a revised match schedule?"
+      ],
+      [
+        "positive",
+        "When is sewing machine day at the repair cafe?",
+        "t4g",
+        1,
+        "The repair cafe sets aside the first Saturday of each month for sewing machines."
+      ],
+      [
+        "positive",
+        "What fabric should I take along so the volunteers can check whether my machine sews properly?",
+        "t4g",
+        1,
+        "The repair cafe asks visitors to bring a scrap of cotton for testing stitches."
+      ],
+      [
+        "unsupported",
+        "When is knitting machine day at the repair cafe?"
+      ],
+      [
+        "unsupported",
+        "What thread should I take along so the volunteers can check whether my machine sews properly?"
+      ],
+      [
+        "positive",
+        "Who should dog shelter volunteers tell about a worn collar?",
+        "v9n",
+        1,
+        "Dog shelter volunteers report worn collars to the kennel supervisor."
+      ],
+      [
+        "positive",
+        "How do I recognise a rescue dog that must go out without other dogs?",
+        "v9n",
+        1,
+        "At the dog shelter, a striped lead means the dog needs a solo walk."
+      ],
+      [
+        "unsupported",
+        "Who should dog shelter volunteers tell about a broken gate latch?"
+      ],
+      [
+        "unsupported",
+        "How do I recognise a rescue dog that must go out with two handlers?"
+      ],
+      [
+        "positive",
+        "Why does the museum keep the map gallery dim?",
+        "g1j",
+        1,
+        "The museum dims the map gallery lights to reduce fading of the ink."
+      ],
+      [
+        "positive",
+        "How often does the exhibition team swap out the geographical charts visitors can see?",
+        "g1j",
+        1,
+        "The museum rotates the maps on display every four months."
+      ],
+      [
+        "unsupported",
+        "Why does the museum keep the textile gallery dim?"
+      ],
+      [
+        "unsupported",
+        "How often does the exhibition team swap out the navigation instruments visitors can see?"
+      ],
+      [
+        "positive",
+        "Who hands out greenhouse keys to allotment holders?",
+        "p3b",
+        1,
+        "Allotment holders collect greenhouse keys from the treasurer against a signed receipt."
+      ],
+      [
+        "positive",
+        "How early can gardeners get into the shared glasshouse in April?",
+        "p3b",
+        1,
+        "The allotment committee opens the communal greenhouse at sunrise in April."
+      ],
+      [
+        "unsupported",
+        "Who hands out tool shed keys to allotment holders?"
+      ],
+      [
+        "unsupported",
+        "How early can gardeners get into the shared glasshouse in May?"
+      ],
+      [
+        "positive",
+        "After how many days does the hotel donate unclaimed umbrellas?",
+        "h6x",
+        1,
+        "The hotel sends unclaimed umbrellas to the charity shop after thirty days."
+      ],
+      [
+        "positive",
+        "What place should a hotel cleaner write on the tag for an umbrella left in a communal space?",
+        "h6x",
+        1,
+        "Housekeeping labels each found umbrella with the room number or the name of the public area."
+      ],
+      [
+        "unsupported",
+        "After how many days does the hotel donate unclaimed coats?"
+      ],
+      [
+        "unsupported",
+        "What time should a hotel cleaner write on the tag for an umbrella left in a communal space?"
+      ],
+      [
+        "positive",
+        "What does the coffee roastery use to cool a batch of beans?",
+        "w8u",
+        1,
+        "The coffee roastery cools each batch of beans in a perforated steel tray."
+      ],
+      [
+        "positive",
+        "Which figure serves as the denominator when the coffee team calculates the percentage drop in mass from heating the beans?",
+        "w8u",
+        1,
+        "The roastery records the weight lost during roasting as a percentage of the starting weight."
+      ],
+      [
+        "unsupported",
+        "What does the coffee roastery use to cool a batch of cocoa nibs?"
+      ],
+      [
+        "unsupported",
+        "Which figure serves as the denominator when the coffee team calculates the percentage drop in mass from grinding the beans?"
+      ],
+      [
+        "positive",
+        "Why does the brass foundry put polished handles in felt sleeves?",
+        "r2q",
+        1,
+        "The brass foundry packs polished handles in felt sleeves to prevent scratches."
+      ],
+      [
+        "positive",
+        "Which mark tells me a brass fitting was cast using recycled material?",
+        "r2q",
+        1,
+        "The brass foundry puts a triangular stamp on castings made from reclaimed metal."
+      ],
+      [
+        "unsupported",
+        "Why does the brass foundry put unfinished handles in paper sleeves?"
+      ],
+      [
+        "unsupported",
+        "Which mark tells me a brass fitting passed its final inspection?"
+      ],
+      [
+        "positive",
+        "When does the market weigh the empty produce crates?",
+        "e7t",
+        1,
+        "The market weighs stallholders' empty produce crates before trading begins."
+      ],
+      [
+        "positive",
+        "Why does the market subtract the mass of the containers when working out what farmers owe?",
+        "e7t",
+        1,
+        "The market deducts the empty crate weight so growers pay fees only on the produce."
+      ],
+      [
+        "unsupported",
+        "When does the market weigh the full produce crates?"
+      ],
+      [
+        "unsupported",
+        "Why does the market subtract the mass of damaged fruit when working out what farmers owe?"
+      ],
+      [
+        "positive",
+        "How soon before the quiet show does the planetarium open its side entrance?",
+        "l4z",
+        1,
+        "The planetarium unlocks the side entrance ten minutes before the quiet show."
+      ],
+      [
+        "positive",
+        "Which lights stay lit even during the low-sensory star projection?",
+        "l4z",
+        1,
+        "The planetarium leaves the aisle lights on throughout the quiet show."
+      ],
+      [
+        "unsupported",
+        "How soon before the quiet show does the planetarium open its main entrance?"
+      ],
+      [
+        "unsupported",
+        "Which lights stay lit even during the standard star projection?"
+      ],
+      [
+        "positive",
+        "What does the chess club give the junior league winner?",
+        "y6a",
+        1,
+        "The chess club awards the junior league winner a year's free membership."
+      ],
+      [
+        "positive",
+        "If two young chess players finish level in the league, how is first place settled?",
+        "y6a",
+        1,
+        "The chess club breaks a tie in the junior league with a single rapid game."
+      ],
+      [
+        "unsupported",
+        "What does the chess club give the junior league runner-up?"
+      ],
+      [
+        "unsupported",
+        "If two adult chess players finish level in the league, how is first place settled?"
+      ],
+      [
+        "positive",
+        "How many lessons do new language tutors spend with a mentor?",
+        "c9s",
+        1,
+        "The language school pairs new tutors with a mentor for their first six lessons."
+      ],
+      [
+        "positive",
+        "How late does a pupil have to call off a language class for the teacher to still get paid?",
+        "c9s",
+        1,
+        "The language school pays tutors for cancelled lessons if students give less than twelve hours of notice."
+      ],
+      [
+        "unsupported",
+        "How many lessons do new language tutors spend observing the head teacher?"
+      ],
+      [
+        "unsupported",
+        "How late does a pupil have to call off a language class to lose the right to a refund?"
+      ],
+      [
+        "positive",
+        "Why does the boatyard paint the rental skiffs' oar blades orange?",
+        "o5v",
+        1,
+        "The boatyard paints the hire skiffs' oar blades orange for visibility in fog."
+      ],
+      [
+        "positive",
+        "Where on a rowing boat can I check the number to find the right pair of oars?",
+        "o5v",
+        1,
+        "The boatyard numbers each pair of oars to match the skiff's stern plate."
+      ],
+      [
+        "unsupported",
+        "Why does the boatyard paint the rental skiffs' seats blue?"
+      ],
+      [
+        "unsupported",
+        "Where on a rowing boat can I check the number to see which trailer belongs with it?"
+      ],
+      [
+        "positive",
+        "What airs immediately before the radio station's farm report?",
+        "i8m",
+        1,
+        "The radio station broadcasts the farm report immediately after the six o'clock news."
+      ],
+      [
+        "positive",
+        "Where does the broadcaster get the going rates for cattle and sheep?",
+        "i8m",
+        1,
+        "The radio station takes livestock prices from the county auction bulletin."
+      ],
+      [
+        "unsupported",
+        "What airs immediately after the radio station's farm report?"
+      ],
+      [
+        "unsupported",
+        "Where does the broadcaster get the going rates for wheat and barley?"
+      ],
+      [
+        "positive",
+        "How are meals grouped in the community freezer?",
+        "b2l",
+        1,
+        "The community freezer groups meals by the date they were cooked."
+      ],
+      [
+        "positive",
+        "What shape sticker shows that a local dining establishment gave us a frozen dinner?",
+        "b2l",
+        1,
+        "The community freezer uses square labels for meals donated by restaurants."
+      ],
+      [
+        "unsupported",
+        "How are drinks grouped in the community freezer?"
+      ],
+      [
+        "unsupported",
+        "What shape sticker shows that a home cook gave us a frozen dinner?"
+      ],
+      [
+        "positive",
+        "How many frames are in each strip of negatives returned by the photo lab?",
+        "n7e",
+        1,
+        "The photo lab returns developed negatives in strips of six frames."
+      ],
+      [
+        "positive",
+        "Which part of my name will the staff look under to find the photographs I haven't picked up?",
+        "n7e",
+        1,
+        "The photo lab files uncollected prints under the customer's surname."
+      ],
+      [
+        "unsupported",
+        "How many frames are in each strip of slides returned by the photo lab?"
+      ],
+      [
+        "unsupported",
+        "Which part of my name will the staff look under to find the film I left for processing?"
+      ],
+      [
+        "positive",
+        "Which lanes are reserved for walkers at the town pool in the morning?",
+        "f4d",
+        1,
+        "The town pool reserves lanes one and two for walkers during the morning session."
+      ],
+      [
+        "positive",
+        "Where can I get a buoyancy aid to wear around my waist while exercising in the water?",
+        "f4d",
+        1,
+        "The town pool lends flotation belts from the lifeguard desk beside the shallow end."
+      ],
+      [
+        "unsupported",
+        "Which lanes are reserved for walkers at the town pool in the evening?"
+      ],
+      [
+        "unsupported",
+        "Where can I get a buoyancy aid to wear on my arms while exercising in the water?"
+      ],
+      [
+        "positive",
+        "How many missed connections at the depot trigger the courier's delayed status?",
+        "u3w",
+        1,
+        "The courier marks a parcel as delayed after two missed connections at the depot."
+      ],
+      [
+        "positive",
+        "Who gets a phone message once a package held up in transit starts moving again?",
+        "u3w",
+        1,
+        "The courier alerts the sender by text when a delayed parcel resumes its journey."
+      ],
+      [
+        "unsupported",
+        "How many missed connections at the depot trigger the courier's lost status?"
+      ],
+      [
+        "unsupported",
+        "Who gets a phone message when a package first gets held up in transit?"
+      ],
+      [
+        "positive",
+        "Which sheep wear bells on the hill farm?",
+        "s5p",
+        1,
+        "The hill farm fits bells to the oldest ewe in each flock."
+      ],
+      [
+        "positive",
+        "What change in the upland water supply prompts the farmer to take the flock downhill?",
+        "s5p",
+        1,
+        "The hill farm moves the sheep to the lower meadow when the ridge spring runs dry."
+      ],
+      [
+        "unsupported",
+        "Which sheep wear coloured ear tags on the hill farm?"
+      ],
+      [
+        "unsupported",
+        "What change in the upland water supply prompts the farmer to take the flock back uphill?"
+      ],
+      [
+        "positive",
+        "At what resolution does the records office scan council minutes?",
+        "x1k",
+        1,
+        "The records office scans council minutes at three hundred dots per inch."
+      ],
+      [
+        "positive",
+        "In what order should I put the local area identifier and the date in a filename for a digitised council meeting record?",
+        "x1k",
+        1,
+        "The records office names each digital copy of council minutes with the meeting date followed by the ward code."
+      ],
+      [
+        "unsupported",
+        "At what resolution does the records office scan planning maps?"
+      ],
+      [
+        "unsupported",
+        "In what order should I put the local area identifier and the date in a filename for a digitised council tax register?"
+      ],
+      [
+        "positive",
+        "When does the observatory run its telescope raffle?",
+        "a9g",
+        1,
+        "The observatory holds its telescope raffle on the final Friday in September."
+      ],
+      [
+        "positive",
+        "What does the money raised by the prize draw at the stargazing centre help pay for?",
+        "a9g",
+        1,
+        "The observatory spends the telescope raffle proceeds on school travel grants."
+      ],
+      [
+        "unsupported",
+        "When does the observatory start selling telescope raffle tickets?"
+      ],
+      [
+        "unsupported",
+        "What does the money raised by admission fees at the stargazing centre help pay for?"
+      ],
+      [
+        "positive",
+        "How does the shoemaker sort leather offcuts?",
+        "k3y",
+        1,
+        "The shoemaker stores leather offcuts in canvas sacks sorted by thickness."
+      ],
+      [
+        "positive",
+        "What material does the cobbler add to strengthen the back of footwear made for dancers?",
+        "k3y",
+        1,
+        "The shoemaker uses narrow leather strips to reinforce the heels of dance shoes."
+      ],
+      [
+        "unsupported",
+        "How does the shoemaker sort rubber offcuts?"
+      ],
+      [
+        "unsupported",
+        "What material does the cobbler add to strengthen the toes of footwear made for dancers?"
+      ],
+      [
+        "positive",
+        "Where do the street cleaners begin on market mornings?",
+        "m8r",
+        1,
+        "The street cleaning crew starts at the railway bridge on market mornings."
+      ],
+      [
+        "positive",
+        "What tools do the sweepers use to get autumn foliage off the grates over street drains?",
+        "m8r",
+        1,
+        "The street cleaning crew clears fallen leaves from drain covers with hand brushes."
+      ],
+      [
+        "unsupported",
+        "Where do the street cleaners finish on market mornings?"
+      ],
+      [
+        "unsupported",
+        "What tools do the sweepers use to get autumn foliage out of the drains below street level?"
+      ],
+      [
+        "positive",
+        "When does the guesthouse serve breakfast on the terrace?",
+        "v2c",
+        1,
+        "The guesthouse serves breakfast on the terrace whenever the courtyard is dry."
+      ],
+      [
+        "positive",
+        "How can guests request a midday meal to take with them when they go out?",
+        "v2c",
+        1,
+        "Guesthouse visitors order packed lunches by ticking a box on the breakfast menu."
+      ],
+      [
+        "unsupported",
+        "When does the guesthouse serve afternoon tea on the terrace?"
+      ],
+      [
+        "unsupported",
+        "How can guests request an evening meal to take with them when they go out?"
+      ],
+      [
+        "positive",
+        "When does the theatre's balcony bar close?",
+        "d6h",
+        1,
+        "The theatre closes the balcony bar at the end of the first interval."
+      ],
+      [
+        "positive",
+        "Where can I hand back my washable drink container once the play is over?",
+        "d6h",
+        1,
+        "The theatre accepts reusable cups at the cloakroom after the final curtain."
+      ],
+      [
+        "unsupported",
+        "When does the theatre's foyer bar close?"
+      ],
+      [
+        "unsupported",
+        "Where can I hand back my washable drink container before the play starts?"
+      ],
+      [
+        "positive",
+        "How does the cycle workshop charge for wheel builds?",
+        "p7j",
+        1,
+        "The cycle workshop bills wheel builds at a flat rate per wheel."
+      ],
+      [
+        "positive",
+        "How far should I ride before the mechanic rechecks how tight the spokes are?",
+        "p7j",
+        1,
+        "The cycle workshop checks spoke tension again after the customer's first hundred miles."
+      ],
+      [
+        "unsupported",
+        "How does the cycle workshop charge for wheel repairs?"
+      ],
+      [
+        "unsupported",
+        "How far should I ride before the mechanic rechecks how tight the chain is?"
+      ],
+      [
+        "positive",
+        "How long does the school bus wait outside the village hall on snowy days?",
+        "g5u",
+        1,
+        "The school bus waits outside the village hall for five minutes on snowy days."
+      ],
+      [
+        "positive",
+        "Where should families look to see if the bus taking children to class will follow a different road?",
+        "g5u",
+        1,
+        "The driver posts changes to the school bus route on the parents' message board."
+      ],
+      [
+        "unsupported",
+        "How long does the school bus wait outside the village hall on foggy days?"
+      ],
+      [
+        "unsupported",
+        "Where should families look to see if the bus taking children to class will have a different driver?"
+      ],
+      [
+        "positive",
+        "How many times does the parish clock strike on the half hour?",
+        "t9b",
+        1,
+        "The parish clock strikes twice at half past each hour."
+      ],
+      [
+        "positive",
+        "What does the timekeeper do to keep the bells from being heard on audio tracks made inside the church?",
+        "t9b",
+        1,
+        "The clock keeper silences the parish chimes during recordings in the church."
+      ],
+      [
+        "unsupported",
+        "How many times does the parish clock strike at quarter past the hour?"
+      ],
+      [
+        "unsupported",
+        "What does the timekeeper do to keep the bells from being heard on audio tracks made in the churchyard?"
+      ]
+    ]
+  }
+}

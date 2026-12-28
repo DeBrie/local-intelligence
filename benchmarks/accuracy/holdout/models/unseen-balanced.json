@@ -1,0 +1,292 @@
+{
+  "by_label": {
+    "account_number": {
+      "exposed_units": 0,
+      "fully_hidden": 145,
+      "values": 145
+    },
+    "age": {
+      "exposed_units": 2,
+      "fully_hidden": 39,
+      "values": 40
+    },
+    "api_key": {
+      "exposed_units": 0,
+      "fully_hidden": 31,
+      "values": 31
+    },
+    "bank_routing_number": {
+      "exposed_units": 0,
+      "fully_hidden": 58,
+      "values": 58
+    },
+    "biometric_identifier": {
+      "exposed_units": 0,
+      "fully_hidden": 116,
+      "values": 116
+    },
+    "blood_type": {
+      "exposed_units": 0,
+      "fully_hidden": 72,
+      "values": 72
+    },
+    "certificate_license_number": {
+      "exposed_units": 0,
+      "fully_hidden": 21,
+      "values": 21
+    },
+    "city": {
+      "exposed_units": 0,
+      "fully_hidden": 144,
+      "values": 144
+    },
+    "company_name": {
+      "exposed_units": 28,
+      "fully_hidden": 145,
+      "values": 147
+    },
+    "coordinate": {
+      "exposed_units": 0,
+      "fully_hidden": 34,
+      "values": 34
+    },
+    "country": {
+      "exposed_units": 0,
+      "fully_hidden": 93,
+      "values": 93
+    },
+    "county": {
+      "exposed_units": 0,
+      "fully_hidden": 63,
+      "values": 63
+    },
+    "credit_debit_card": {
+      "exposed_units": 0,
+      "fully_hidden": 122,
+      "values": 122
+    },
+    "customer_id": {
+      "exposed_units": 0,
+      "fully_hidden": 147,
+      "values": 147
+    },
+    "cvv": {
+      "exposed_units": 6,
+      "fully_hidden": 48,
+      "values": 50
+    },
+    "date": {
+      "exposed_units": 242,
+      "fully_hidden": 463,
+      "values": 478
+    },
+    "date_of_birth": {
+      "exposed_units": 0,
+      "fully_hidden": 279,
+      "values": 279
+    },
+    "date_time": {
+      "exposed_units": 20,
+      "fully_hidden": 112,
+      "values": 113
+    },
+    "device_identifier": {
+      "exposed_units": 0,
+      "fully_hidden": 18,
+      "values": 18
+    },
+    "education_level": {
+      "exposed_units": 38,
+      "fully_hidden": 40,
+      "values": 43
+    },
+    "email": {
+      "exposed_units": 19,
+      "fully_hidden": 317,
+      "values": 319
+    },
+    "employee_id": {
+      "exposed_units": 0,
+      "fully_hidden": 50,
+      "values": 50
+    },
+    "employment_status": {
+      "exposed_units": 24,
+      "fully_hidden": 99,
+      "values": 102
+    },
+    "fax_number": {
+      "exposed_units": 0,
+      "fully_hidden": 47,
+      "values": 47
+    },
+    "first_name": {
+      "exposed_units": 10,
+      "fully_hidden": 854,
+      "values": 857
+    },
+    "gender": {
+      "exposed_units": 0,
+      "fully_hidden": 55,
+      "values": 55
+    },
+    "health_plan_beneficiary_number": {
+      "exposed_units": 0,
+      "fully_hidden": 97,
+      "values": 97
+    },
+    "http_cookie": {
+      "exposed_units": 0,
+      "fully_hidden": 17,
+      "values": 17
+    },
+    "ipv4": {
+      "exposed_units": 0,
+      "fully_hidden": 33,
+      "values": 33
+    },
+    "ipv6": {
+      "exposed_units": 0,
+      "fully_hidden": 9,
+      "values": 9
+    },
+    "language": {
+      "exposed_units": 8,
+      "fully_hidden": 39,
+      "values": 40
+    },
+    "last_name": {
+      "exposed_units": 12,
+      "fully_hidden": 612,
+      "values": 615
+    },
+    "license_plate": {
+      "exposed_units": 0,
+      "fully_hidden": 51,
+      "values": 51
+    },
+    "mac_address": {
+      "exposed_units": 0,
+      "fully_hidden": 14,
+      "values": 14
+    },
+    "medical_record_number": {
+      "exposed_units": 0,
+      "fully_hidden": 149,
+      "values": 149
+    },
+    "national_id": {
+      "exposed_units": 0,
+      "fully_hidden": 16,
+      "values": 16
+    },
+    "occupation": {
+      "exposed_units": 475,
+      "fully_hidden": 120,
+      "values": 161
+    },
+    "password": {
+      "exposed_units": 0,
+      "fully_hidden": 43,
+      "values": 43
+    },
+    "phone_number": {
+      "exposed_units": 0,
+      "fully_hidden": 185,
+      "values": 185
+    },
+    "pin": {
+      "exposed_units": 0,
+      "fully_hidden": 66,
+      "values": 66
+    },
+    "political_view": {
+      "exposed_units": 0,
+      "fully_hidden": 35,
+      "values": 35
+    },
+    "postcode": {
+      "exposed_units": 0,
+      "fully_hidden": 63,
+      "values": 63
+    },
+    "race_ethnicity": {
+      "exposed_units": 0,
+      "fully_hidden": 60,
+      "values": 60
+    },
+    "religious_belief": {
+      "exposed_units": 5,
+      "fully_hidden": 39,
+      "values": 40
+    },
+    "sexuality": {
+      "exposed_units": 0,
+      "fully_hidden": 13,
+      "values": 13
+    },
+    "ssn": {
+      "exposed_units": 0,
+      "fully_hidden": 68,
+      "values": 68
+    },
+    "state": {
+      "exposed_units": 4,
+      "fully_hidden": 129,
+      "values": 131
+    },
+    "street_address": {
+      "exposed_units": 20,
+      "fully_hidden": 241,
+      "values": 243
+    },
+    "swift_bic": {
+      "exposed_units": 0,
+      "fully_hidden": 32,
+      "values": 32
+    },
+    "tax_id": {
+      "exposed_units": 0,
+      "fully_hidden": 9,
+      "values": 9
+    },
+    "time": {
+      "exposed_units": 114,
+      "fully_hidden": 145,
+      "values": 152
+    },
+    "unique_id": {
+      "exposed_units": 0,
+      "fully_hidden": 35,
+      "values": 35
+    },
+    "url": {
+      "exposed_units": 0,
+      "fully_hidden": 119,
+      "values": 119
+    },
+    "user_name": {
+      "exposed_units": 0,
+      "fully_hidden": 86,
+      "values": 86
+    },
+    "vehicle_identifier": {
+      "exposed_units": 0,
+      "fully_hidden": 50,
+      "values": 50
+    }
+  },
+  "entity_model_sha256": "533314186a714345b8b8c7d60ee8fc5be1e15c4d04a458c2eda9753bd24f579c",
+  "offset": 24000,
+  "overall": {
+    "exposed_units": 1027,
+    "fully_hidden": 6187,
+    "records": 1000,
+    "records_with_leaks": 70,
+    "sensitive_units": 76374,
+    "total_units": 348548,
+    "unlabelled_units_masked": 5552,
+    "values": 6276
+  },
+  "policy": "enhanced"
+}

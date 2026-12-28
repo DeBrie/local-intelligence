@@ -76,6 +76,9 @@ pub(super) fn unsupported(text: &str) -> bool {
     }
     [
         "to be determined",
+        "under review",
+        "under discussion",
+        "to be confirmed",
         "no longer",
         "before the increase",
         "before the change",
@@ -199,6 +202,296 @@ pub(super) fn channel(word: &str) -> bool {
             | "courier"
             | "hand"
     )
+}
+
+/// A recipient must follow the instruction. "Report X to avoid a fine"
+/// expresses a purpose, and "by Friday" or "by email" gives no recipient.
+pub(super) fn recipient(clause: &str, required: &BTreeSet<String>) -> bool {
+    let Some((instruction, recipient)) = clause.split_once(" to ") else {
+        return false;
+    };
+    let passive =
+        instruction.ends_with(" must be reported") || instruction.ends_with(" should be reported");
+    if !required.is_subset(&keywords(instruction))
+        || !passive
+            && ![
+                "report ",
+                "you must report ",
+                "you should report ",
+                "you can report ",
+            ]
+            .iter()
+            .any(|p| instruction.starts_with(p))
+    {
+        return false;
+    }
+    recipient_role(recipient)
+}
+
+pub(super) fn recipient_role(recipient: &str) -> bool {
+    let mut recipient = recipient
+        .split_whitespace()
+        .take_while(|w| {
+            !matches!(
+                w.trim_end_matches(['.', ',', ';', '!']),
+                "by" | "for"
+                    | "at"
+                    | "on"
+                    | "of"
+                    | "from"
+                    | "before"
+                    | "after"
+                    | "in"
+                    | "via"
+                    | "within"
+                    | "immediately"
+                    | "promptly"
+                    | "directly"
+            )
+        })
+        .peekable();
+    if !matches!(
+        recipient.peek(),
+        Some(&"the" | &"a" | &"an" | &"your" | &"our")
+    ) {
+        return false;
+    }
+    // Require the head noun to identify a recipient. An "office mailbox"
+    // or a "security portal" only describes a reporting channel.
+    recipient.last().is_some_and(|w| {
+        matches!(
+            lemma(w.trim_end_matches(['.', ',', ';', '!'])),
+            "police"
+                | "client"
+                | "supervisor"
+                | "manager"
+                | "coordinator"
+                | "operator"
+                | "officer"
+                | "director"
+                | "administrator"
+                | "team"
+                | "department"
+                | "security"
+                | "staff"
+                | "member"
+                | "reception"
+                | "office"
+                | "desk"
+                | "agent"
+                | "representative"
+                | "superintendent"
+                | "hotline"
+        )
+    })
+}
+
+pub(super) fn temperature(clause: &str, required: &BTreeSet<String>) -> bool {
+    let mut words = clause
+        .split_whitespace()
+        .map(|w| w.trim_end_matches(['.', ',', ';', '!']))
+        .peekable();
+    // "Reaches full speed at 40°C" gives a condition, not a peak.
+    if required.contains("reach") {
+        if !words.any(|w| lemma(w) == "reach") {
+            return false;
+        }
+        while matches!(
+            words.peek(),
+            Some(
+                &"a" | &"the"
+                    | &"peak"
+                    | &"maximum"
+                    | &"temperature"
+                    | &"of"
+                    | &"up"
+                    | &"to"
+                    | &"about"
+                    | &"approximately"
+            )
+        ) {
+            words.next();
+        }
+    }
+    while let Some(word) = words.next() {
+        let number = |s: &str| is_number(s) || s.parse::<f64>().is_ok_and(f64::is_finite);
+        if let Some((value, unit)) = word.split_once('°') {
+            if number(value) && matches!(unit, "c" | "f") {
+                return true;
+            }
+        }
+        if number(word)
+            && (matches!(
+                words.peek(),
+                Some(&"°c" | &"°f" | &"kelvin" | &"celsius" | &"fahrenheit")
+            ) || matches!(words.peek(), Some(&"degree" | &"degrees"))
+                && matches!(
+                    words.clone().nth(1),
+                    Some("celsius" | "fahrenheit" | "c" | "f")
+                ))
+        {
+            return true;
+        }
+        if required.contains("reach") {
+            return false;
+        }
+    }
+    false
+}
+
+/// Bind the accepted object to the merchant. Complaints about payments
+/// and payment receipts are different objects even when they name a card.
+pub(super) fn payment_method(clause: &str, required: &BTreeSet<String>) -> bool {
+    let clause = clause.trim_end_matches(['.', ',', ';', '!']);
+    if clause.contains(" used to ") || clause.contains(" stopped ") {
+        return false;
+    }
+    let (merchant, method) = if let Some((merchant, method)) = clause
+        .split_once(" accepts ")
+        .or_else(|| clause.split_once(" accept "))
+    {
+        (merchant, method)
+    } else if let Some((method, merchant)) = clause
+        .strip_prefix("we take ")
+        .and_then(|s| s.split_once(" at "))
+    {
+        (merchant, method)
+    } else if let Some((method, merchant)) = clause.split_once(" are accepted") {
+        (merchant, method)
+    } else {
+        return false;
+    };
+    let mut subject = keywords(merchant);
+    if subject.contains("outdoor") {
+        subject.insert("outside".into());
+    }
+    if !required
+        .iter()
+        .all(|k| matches!(k.as_str(), "pay" | "accept") || subject.contains(k))
+    {
+        return false;
+    }
+    let method = method
+        .strip_suffix(" only")
+        .or_else(|| method.strip_prefix("only "))
+        .unwrap_or(method);
+    let method = method
+        .strip_prefix("payment by ")
+        .or_else(|| method.strip_prefix("payments by "))
+        .or_else(|| method.strip_suffix(" payments"))
+        .or_else(|| method.strip_suffix(" payment"))
+        .unwrap_or(method);
+    matches!(
+        method,
+        "cash"
+            | "card"
+            | "cards"
+            | "cheque"
+            | "cheques"
+            | "paypal"
+            | "contactless"
+            | "bank transfer"
+            | "direct debit"
+            | "credit card"
+            | "debit card"
+            | "credit cards"
+            | "debit cards"
+    )
+}
+
+pub(super) fn schedule(clause: &str, required: &BTreeSet<String>) -> bool {
+    // A billing department's opening hours give no billing schedule.
+    if required.contains("billing") {
+        let mut words = clause.split_whitespace();
+        if words.any(|w| w == "billing") {
+            const CUES: &[&str] = &[
+                "is", "on", "for", "at", "occurs", "takes", "starts", "begins", "every", "each",
+                "will", "runs", "date", "cycle",
+            ];
+            if words
+                .next()
+                .is_some_and(|w| !CUES.contains(&w) && !required.contains(lemma(w)))
+            {
+                return false;
+            }
+        }
+    }
+    // An obligation after a closing time does not establish a deadline.
+    if required.contains("deadline")
+        && (clause.contains(" after ") || clause.contains(" starting "))
+        && ![" within ", " due ", "deadline ", " before "]
+            .iter()
+            .any(|cue| clause.contains(cue))
+        && !clause.split_once(" by ").is_some_and(|(_, tail)| {
+            !tail.split_whitespace().next().is_some_and(channel)
+                && has_number_or_time(tail, required, true)
+        })
+    {
+        return false;
+    }
+    true
+}
+
+/// A timetable mentioning both stations can describe the reverse trip.
+/// Match each named endpoint immediately after its requested preposition.
+pub(super) fn route(clause: &str, question: &str) -> bool {
+    if !question.starts_with("what time is the first ")
+        && !question.starts_with("what time is the last ")
+    {
+        return true;
+    }
+    let order = if question.starts_with("what time is the first ") {
+        "first"
+    } else {
+        "last"
+    };
+    let mut seen_order = false;
+    for word in clause.split_whitespace() {
+        seen_order |= word == order;
+        match lemma(word.trim_end_matches(['.', ','])) {
+            "cancel" => return false,
+            "arrive" if !question.contains("arriv") => return false,
+            "rail" | "bus" | "boat" | "sailing" | "ferry" | "tram" if !seen_order => return false,
+            _ => {}
+        }
+    }
+    for preposition in [" from ", " to "] {
+        let Some((_, endpoint)) = question.split_once(preposition) else {
+            continue;
+        };
+        let mut names = endpoint
+            .split_whitespace()
+            .take_while(|w| !matches!(*w, "to" | "from" | "on" | "at" | "via" | "during"));
+        let Some((_, place)) = clause.split_once(preposition) else {
+            return false;
+        };
+        let mut place = place.split_whitespace().peekable();
+        if !names.all(|name| {
+            place
+                .next()
+                .is_some_and(|word| word.trim_end_matches(['.', ',']) == name)
+        }) {
+            return false;
+        }
+        // A facility label may follow its place name, but a directional
+        // qualifier can identify a different station ("East Bay West").
+        place.next_if(|w| {
+            matches!(
+                w.trim_end_matches(['.', ',']),
+                "pier" | "station" | "terminal" | "airport" | "port"
+            )
+        });
+        if place.next().is_some_and(|word| {
+            ![
+                "from", "to", "on", "at", "via", "during", "is", "was", "will", "leaves",
+                "departs", "runs", "sails", "every", "each", "daily",
+            ]
+            .contains(&word)
+        }) {
+            return false;
+        }
+    }
+    true
 }
 
 pub(super) fn location(clause: &str, required: &BTreeSet<String>) -> bool {
@@ -326,6 +619,9 @@ pub(super) fn modifier(clause: &str, required: &BTreeSet<String>, test: fn(&str)
 }
 
 pub(super) fn selection(clause: &str, target: &str, required: &BTreeSet<String>) -> bool {
+    if target == "way" && required.contains("turn") && direction(clause) {
+        return true;
+    }
     let mut words = clause.split_whitespace().peekable();
     let mut previous = "";
     while let Some(word) = words.next() {
@@ -402,6 +698,24 @@ pub(super) fn frequency(clause: &str, required: &BTreeSet<String>) -> bool {
 /// identify a reason before the predicate. Do not accept the same passive
 /// sentence with merely an extra time or place.
 pub(super) fn cause(clause: &str, required: &BTreeSet<String>) -> bool {
+    // A bare "to" may be a destination. Recognize only unambiguous
+    // purpose markers introducing a goal after the requested event.
+    if [
+        " in order to ",
+        " so that ",
+        " to avoid ",
+        " to prevent ",
+        " to reduce ",
+        " to protect ",
+    ]
+    .iter()
+    .any(|cue| {
+        clause.split_once(cue).is_some_and(|(event, purpose)| {
+            required.is_subset(&keywords(event)) && !keywords(purpose).is_subset(required)
+        })
+    }) {
+        return true;
+    }
     if let Some((_, purpose)) = [" pour ", " por ", " for "]
         .iter()
         .find_map(|p| clause.split_once(p))
@@ -505,6 +819,16 @@ pub(super) fn priced(clause: &str, required: &BTreeSet<String>) -> bool {
 /// A label can govern an explicit period ("notice period is ...") or
 /// a duration can modify the subject directly ("six-month contract").
 pub(super) fn period(clause: &str, required: &BTreeSet<String>) -> bool {
+    // A review interval or an extension is not the length of a loan.
+    if required.contains("loan") && required.contains("period") {
+        return clause
+            .split_whitespace()
+            .zip(clause.split_whitespace().skip(1))
+            .any(|(cue, value)| {
+                (matches!(cue, "is" | "was" | "of" | "lasts" | "to") || cue.ends_with(':'))
+                    && is_number(value.split('-').next().unwrap_or(value))
+            });
+    }
     let mut words = clause.split_whitespace().peekable();
     while let Some(word) = words.next() {
         if word.contains('-')
@@ -537,7 +861,7 @@ pub(super) fn period(clause: &str, required: &BTreeSet<String>) -> bool {
     false
 }
 
-pub(super) fn assertion(clause: &str) -> bool {
+pub(super) fn assertion(clause: &str, reason: bool) -> bool {
     let mut words = clause.split_whitespace().peekable();
     if matches!(
         words.peek(),
@@ -561,6 +885,7 @@ pub(super) fn assertion(clause: &str) -> bool {
         // An event used as a modifier ("opening ceremony") is not a
         // claim about the event itself.
         if matches!(word, "opening" | "closing" | "expiry" | "expiration")
+            && !(reason && next == "of")
             && !matches!(
                 next,
                 "date" | "time" | "is" | "at" | "on" | "in" | "will" | "hours"
@@ -626,4 +951,179 @@ pub(super) fn rate_supported(text: &str, units: &BTreeSet<String>) -> bool {
                 )
             })
     })
+}
+
+/// An acceptance window supplies a cutoff, but expiry of a discount or
+/// storage of an already placed order does not. Check the boundary itself.
+pub(super) fn cutoff(sentence: &str) -> bool {
+    let lower = sentence.to_lowercase();
+    let Some((claim, end)) = lower.split_once(" until ") else {
+        return false;
+    };
+    let Some(boundary) = end.split_whitespace().next() else {
+        return false;
+    };
+    if !has_number_or_time(&format!("until {boundary}"), &BTreeSet::new(), true) {
+        return false;
+    }
+    [" accepts ", " accept ", " takes ", " take "]
+        .iter()
+        .any(|verb| {
+            claim.split_once(verb).is_some_and(|(_, item)| {
+                !item.contains(" with ")
+                    && !item.contains(" at ")
+                    && !item.contains(" by ")
+                    && item.split_whitespace().any(|w| {
+                        matches!(
+                            lemma(w),
+                            "order"
+                                | "booking"
+                                | "reservation"
+                                | "apply"
+                                | "submit"
+                                | "entry"
+                                | "request"
+                        )
+                    })
+            })
+        })
+}
+
+/// A per-slot duration is the length of the interval itself. A wait for
+/// a reservation, an advance notice period, or the length of the day is not.
+pub(super) fn booking_interval(sentence: &str) -> bool {
+    let lower = sentence.to_lowercase();
+    let Some((_, span)) = lower.trim_end_matches(['.', '!', ';']).rsplit_once(" in ") else {
+        return false;
+    };
+    let Some((value, unit)) = span.rsplit_once(' ') else {
+        return false;
+    };
+    matches!(
+        lemma(unit),
+        "block" | "interval" | "slot" | "session" | "increment"
+    ) && value.split([' ', '-']).count() == 2
+        && has_number_or_time(value, &BTreeSet::new(), false)
+}
+
+pub(super) fn direction(clause: &str) -> bool {
+    clause.to_lowercase().split_whitespace().any(|word| {
+        matches!(
+            word.trim_end_matches(['.', '!', ',']),
+            "clockwise"
+                | "counterclockwise"
+                | "anticlockwise"
+                | "counter-clockwise"
+                | "anti-clockwise"
+        )
+    })
+}
+
+pub(super) fn pricing_unit(clause: &str) -> bool {
+    [" per ", " by the ", " for each "].iter().any(|prep| {
+        clause.split_once(prep).is_some_and(|(transaction, rest)| {
+            let words = keywords(transaction);
+            (words.contains("price") || words.contains("charge") || words.contains("bill"))
+                && rest.split_whitespace().next().is_some_and(|unit| {
+                    matches!(
+                        lemma(unit.trim_end_matches(['.', '!', ','])),
+                        "metre"
+                            | "meter"
+                            | "yard"
+                            | "foot"
+                            | "inch"
+                            | "mile"
+                            | "kilometre"
+                            | "kilometer"
+                            | "gram"
+                            | "kilogram"
+                            | "kilo"
+                            | "pound"
+                            | "litre"
+                            | "liter"
+                            | "minute"
+                            | "hour"
+                            | "day"
+                            | "week"
+                            | "month"
+                            | "year"
+                            | "item"
+                            | "person"
+                            | "unit"
+                            | "piece"
+                    )
+                })
+        })
+    })
+}
+
+pub(super) fn contents(clause: &str, required: &BTreeSet<String>) -> bool {
+    [" includes ", " include ", " comes with ", " come with "]
+        .iter()
+        .any(|verb| {
+            clause.split_once(verb).is_some_and(|(subject, items)| {
+                let scope = keywords(subject);
+                required.iter().all(|w| {
+                    w == "include"
+                        || scope.contains(w)
+                        || matches!(w.as_str(), "price" | "fee" | "cost" | "charge")
+                            && scope
+                                .iter()
+                                .any(|s| matches!(s.as_str(), "price" | "fee" | "cost" | "charge"))
+                }) && !keywords(items).is_subset(required)
+            })
+        })
+}
+
+/// Match the sender before the verb and a communication channel
+/// immediately after it. A message sent to the named actor is reversed.
+pub(super) fn notification(clause: &str, question: &str) -> bool {
+    let Some(body) = question
+        .split_once(' ')
+        .and_then(|(_, s)| s.split_once(' '))
+        .map(|(_, s)| s)
+    else {
+        return false;
+    };
+    let Some((actor, _)) = [" let me know ", " notify me ", " inform me "]
+        .iter()
+        .find_map(|link| body.split_once(link))
+    else {
+        return false;
+    };
+    let actor = keywords(actor);
+    if actor.is_empty() {
+        return false;
+    }
+    [" sends ", " send ", " notifies you by ", " informs you by "]
+        .iter()
+        .any(|verb| {
+            let Some((sender, message)) = clause.split_once(verb) else {
+                return false;
+            };
+            if !actor.is_subset(&keywords(sender)) {
+                return false;
+            }
+            let message = message.strip_prefix("you ").unwrap_or(message);
+            let mut words = message
+                .strip_prefix("a ")
+                .or_else(|| message.strip_prefix("an "))
+                .unwrap_or(message)
+                .split_whitespace();
+            let Some(medium) = words.next() else {
+                return false;
+            };
+            let communication = if verb.ends_with(" by ") {
+                channel(medium)
+            } else {
+                matches!(
+                    medium.trim_end_matches('.'),
+                    "sms" | "text" | "e-mail" | "email" | "fax"
+                )
+            };
+            communication
+                && words.next().is_none_or(|next| {
+                    matches!(next, "when" | "once" | "that" | "after" | "about" | "as")
+                })
+        })
 }

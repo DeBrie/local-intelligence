@@ -11,7 +11,11 @@ pub(super) fn singular(word: &str) -> &str {
             .all(|c| c.is_ascii_lowercase() || c == b'0' || c == b'1')
         && !word.ends_with("ss")
     {
-        word.strip_suffix('s').unwrap_or(word)
+        if word.ends_with("sses") || word.ends_with("xes") || word.ends_with("shes") {
+            &word[..word.len() - 2]
+        } else {
+            word.strip_suffix('s').unwrap_or(word)
+        }
     } else {
         word
     }
@@ -26,10 +30,60 @@ pub(super) fn lemma(word: &str) -> &str {
         "expire" | "expired" | "expiring" | "expiration" | "expiry" => "expire",
         "delivered" | "deliveries" => "delivery",
         "departures" | "departure" | "departed" => "depart",
+        "reaches" | "reached" | "reaching" => "reach",
+        "billed" | "billing" => "billing",
+        "canceled" | "cancelled" | "cancelling" | "canceling" => "cancel",
+        "discovered" | "discovering" | "discovers" => "discover",
+        "fired" | "firing" => "fire",
+        "assigned" | "assigning" => "assign",
+        "accepted" | "accepting" => "accept",
+        "issued" | "issuing" => "issue",
+        "submitted" | "submitting" | "submission" | "submissions" => "submit",
+        "travelling" | "traveling" | "traveled" | "travelled" => "travel",
+        "finished" | "finishes" | "finishing" => "finish",
+        "began" | "beginning" | "starting" => "start",
+        "ending" | "ended" => "end",
         "arrivals" | "arrival" | "arrived" => "arrive",
         "ordered" | "ordering" => "order",
+        "selling" | "sold" => "sell",
+        "cutoff" => "deadline",
+        "refunded" | "refunding" => "refund",
+        "borrowed" | "borrowing" => "borrow",
+        "lent" | "lending" => "lend",
+        "reserved" | "reserving" => "reserve",
+        "booked" => "book",
+        "packed" | "packing" => "pack",
+        "fed" | "feeding" => "feed",
+        "emptied" | "emptying" => "empty",
+        "washed" | "washing" => "wash",
+        "changed" | "changing" => "change",
+        "sent" | "sending" => "send",
+        "provided" | "providing" => "provide",
+        "checked" | "checking" => "check",
+        "assessed" | "assessing" => "assess",
+        "reviewed" | "reviewing" => "review",
+        "took" | "taking" | "taken" => "take",
+        "brought" | "bringing" => "bring",
+        "carried" | "carrying" => "carry",
+        "dropped" | "dropping" => "drop",
+        "restarting" | "restarted" => "restart",
+        "showed" | "shown" | "showing" => "show",
         "requested" | "requesting" => "request",
         "collected" | "collecting" => "collect",
+        "distributed" | "distributing" | "distribution" => "distribute",
+        "practises" | "practise" | "practising" | "practicing" => "practice",
+        "rehearsed" | "rehearsing" | "rehearsals" | "rehearsal" => "rehearse",
+        "repaired" | "repairing" => "repair",
+        "marked" | "marking" => "mark",
+        "performed" | "performing" => "perform",
+        "moved" | "moving" | "relocate" | "relocated" | "relocates" | "relocating" => "move",
+        "purchased" | "buying" | "purchasing" | "bought" => "purchase",
+        "exchanged" | "exchanging" | "swapped" | "swapping" | "swap" | "swaps" => "exchange",
+        "dripping" | "dripped" => "drip",
+        "connecting" | "connection" => "connect",
+        "priced" | "pricing" => "price",
+        "used" | "using" => "use",
+        "raised" | "raising" => "raise",
         "stored" | "storing" => "store",
         "tested" | "testing" => "test",
         "kept" | "keeping" => "keep",
@@ -58,7 +112,7 @@ pub(super) fn lemma(word: &str) -> &str {
         // retained as keys, rather than accepting any verb in context.
         "chose" | "chosen" | "chooses" | "choosing" | "select" | "selects" | "selected" => "choose",
         "approve" | "approved" | "approving" | "approval" => "approve",
-        "accepts" | "accepted" | "acceptance" => "accept",
+        "accepts" | "acceptance" => "accept",
         "indicate" | "indicates" | "indicated" | "means" | "meaning" | "signifies" => "mean",
         "flash" | "flashes" | "flashing" | "blinking" | "blinks" => "blink",
         "rent" | "rental" | "rented" | "renting" | "hired" | "hiring" => "hire",
@@ -86,6 +140,20 @@ pub(super) fn keywords(text: &str) -> BTreeSet<String> {
     let mut normalized = format!(" {normalized} ");
     for (phrase, relation) in [
         (" pick up ", " collect "),
+        (" picks up ", " collect "),
+        (" picked up ", " collect "),
+        (" picking up ", " collect "),
+        (" hand out ", " distribute "),
+        (" hands out ", " distribute "),
+        (" handed out ", " distribute "),
+        (" give out ", " distribute "),
+        (" gives out ", " distribute "),
+        (" gave out ", " distribute "),
+        (" sign off on ", " approve "),
+        (" signs off on ", " approve "),
+        (" signed off on ", " approve "),
+        (" checks over ", " inspect "),
+        (" checked over ", " inspect "),
         (" drop off ", " dropoff "),
         (" due back ", " due return "),
         (" for the whole ", " throughout "),
@@ -149,7 +217,184 @@ pub(super) fn keywords(text: &str) -> BTreeSet<String> {
         }
         previous = word;
     }
+    // Preserve the distinction between an instrument ("marked X with Y")
+    // and the marked object itself. This key is local to colour questions.
+    if lower
+        .split_once(" marked ")
+        .is_some_and(|(_, rest)| rest.contains(" with "))
+    {
+        keys.insert("#instrument".into());
+    }
+    if let Some((_, rest)) = lower.split_once(" raised ") {
+        if let Some((value, _)) = rest.split_once(" for ") {
+            if super::values::is_money(value) {
+                keys.insert("#proceeds".into());
+            }
+        }
+    }
+    constructions(&lower, &mut keys);
     keys
+}
+
+/// Bind arguments which a plain bag of words would interchange. These
+/// keys verify a clause locally and are not persisted as index terms.
+fn noun(phrase: &str) -> &str {
+    let phrase = phrase.trim();
+    phrase.strip_prefix("the ").unwrap_or(phrase)
+}
+
+pub(super) fn transition(subject: &str, state: &str) -> String {
+    format!("#until:{}:{state}", noun(subject))
+}
+
+pub(super) fn retention(actor: &str) -> String {
+    format!("#keeps:{}", noun(actor))
+}
+
+pub(super) fn loan(lender: &str, item: &str, borrower: &str) -> String {
+    format!("#loan:{}:{}:{}", noun(lender), noun(item), noun(borrower))
+}
+
+fn constructions(text: &str, keys: &mut BTreeSet<String>) {
+    let text = text.trim_end_matches([' ', '.', ',', '!', ';']);
+    if [
+        " must submit ",
+        " required to submit ",
+        " must file ",
+        " have to file ",
+        " has to file ",
+    ]
+    .iter()
+    .any(|p| text.contains(p))
+    {
+        keys.insert("#must-submit".into());
+    }
+    for verb in [" keeps ", " keep ", " hold ", " holds "] {
+        if let Some((actor, rest)) = text.split_once(verb) {
+            if actor.len() < 150 && rest.contains(" for ") {
+                keys.insert(retention(actor.strip_suffix(" will").unwrap_or(actor)));
+            }
+        }
+    }
+    // "By Thursday" is a deadline. Require an actual delivery medium
+    // immediately following the delivery or arrival predicate.
+    for verb in [" delivered ", " arrives ", " arrive ", " sent "] {
+        if let Some((_, rest)) = text.split_once(verb) {
+            if let Some(method) = rest
+                .strip_prefix("by ")
+                .or_else(|| rest.strip_prefix("via "))
+            {
+                let method = method
+                    .strip_prefix("registered ")
+                    .or_else(|| method.strip_prefix("recorded "))
+                    .unwrap_or(method);
+                if method
+                    .split_whitespace()
+                    .next()
+                    .is_some_and(super::guard::channel)
+                {
+                    keys.insert("#delivery-method".into());
+                }
+            }
+        }
+    }
+    if text
+        .split_once(" performs ")
+        .or_else(|| text.split_once(" perform "))
+        .is_some_and(|(_, rest)| {
+            rest.starts_with("in ") || rest.starts_with("at ") || rest.starts_with("on ")
+        })
+    {
+        keys.insert("#performance".into());
+    }
+    if let Some((lender, rest)) = text
+        .split_once(" lends ")
+        .or_else(|| text.split_once(" lend "))
+    {
+        if let Some((item, tail)) = rest.split_once(" to ") {
+            if let Some((borrower, period)) = tail.split_once(" for ") {
+                if lender.len() + item.len() + borrower.len() < 200
+                    && period
+                        .split_whitespace()
+                        .next()
+                        .is_some_and(super::is_number)
+                {
+                    keys.insert(loan(lender, item, borrower));
+                }
+            }
+        }
+    }
+    // Direct loans may also name the institution through membership.
+    // Preserve the eligibility condition in the quote, and never apply
+    // such terms to a named borrower or another organisation.
+    if let Some((actor, rest)) = text
+        .trim()
+        .split_once(" can borrow ")
+        .or_else(|| text.trim().split_once(" may borrow "))
+    {
+        if let Some((item, period)) = rest.split_once(" for ") {
+            if let Some(lender) = actor.strip_prefix("members of ") {
+                let period = period.strip_prefix("up to ").unwrap_or(period);
+                if lender.len() + item.len() < 200
+                    && period.split_whitespace().count() <= 3
+                    && super::has_number_or_time(period, &BTreeSet::new(), false)
+                {
+                    keys.insert(loan(lender, item, "i"));
+                }
+            }
+        }
+    }
+    if let Some((borrower, rest)) = text.split_once(" can keep ") {
+        if let Some((item, tail)) = rest.split_once(" from ") {
+            if let Some((lender, period)) = tail.split_once(" for ") {
+                if lender.len() + item.len() + borrower.len() < 200
+                    && period
+                        .split_whitespace()
+                        .next()
+                        .is_some_and(super::is_number)
+                {
+                    keys.insert(loan(lender, item, borrower));
+                }
+            }
+        }
+    }
+    // "Takes N hours to cool" describes cooling time. A separate
+    // duration elsewhere in a sentence naming cooling cannot qualify.
+    if let Some((subject, rest)) = text
+        .split_once(" takes ")
+        .or_else(|| text.split_once(" take "))
+        .or_else(|| text.split_once(" needs "))
+        .or_else(|| text.split_once(" need "))
+    {
+        if let Some((period, end)) = rest.split_once(" to ") {
+            if period.split_whitespace().count() <= 3
+                && super::has_number_or_time(period, &BTreeSet::new(), false)
+            {
+                let state = end.strip_prefix("be ").unwrap_or(end);
+                let state = state.split_once(" before ").map_or(state, |(verb, _)| verb);
+                if subject.len() < 150 && state.len() < 40 && state.chars().all(char::is_alphabetic)
+                {
+                    keys.insert(transition(subject, state));
+                }
+            }
+        }
+    }
+    if let Some((passengers, _)) = text.split_once(" can ride in ") {
+        if let Some(noun) = passengers.split_whitespace().next_back() {
+            keys.insert(format!("#capacity:{}", lemma(noun)));
+        }
+    }
+    if let Some((_, tail)) = text
+        .split_once(" seats ")
+        .or_else(|| text.split_once(" seat "))
+    {
+        let mut words = tail.split_whitespace();
+        if words.next().is_some_and(super::is_number) {
+            if let Some(noun) = words.next() {
+                keys.insert(format!("#capacity:{}", lemma(noun)));
+            }
+        }
+    }
 }
 
 fn east_asian(c: char) -> bool {
@@ -161,6 +406,9 @@ fn east_asian(c: char) -> bool {
 pub(crate) fn evidence_keys(text: &str) -> BTreeSet<String> {
     let mut result = BTreeSet::new();
     for key in keywords(text) {
+        if key.starts_with('#') {
+            continue;
+        }
         if key.chars().any(east_asian) {
             for (a, b) in key.chars().zip(key.chars().skip(1)) {
                 if east_asian(a) && east_asian(b) {
@@ -289,6 +537,20 @@ pub(super) fn repair_anchor(
         words.remove(&word);
         words.insert(term.clone());
     } else {
+        // Some scanners segment a printed m into rn. Require two
+        // additional anchors and a long word, never a short name or ID.
+        if strong == 2 && term.len() >= 7 {
+            let match_word = words.iter().find(|w| {
+                w.len().abs_diff(term.len()) == 1
+                    && w.is_ascii()
+                    && (w.replacen("rn", "m", 1) == *term || term.replacen("rn", "m", 1) == **w)
+            });
+            if let Some(word) = match_word.cloned() {
+                words.remove(&word);
+                words.insert(term.clone());
+                return words;
+            }
+        }
         let lower = text.to_lowercase();
         let mut previous = "";
         for word in lower.split_whitespace() {

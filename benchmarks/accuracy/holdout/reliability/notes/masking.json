@@ -1,0 +1,556 @@
+{
+  "notes": [
+    [
+      "Employee ID EM-41726 has been assigned to inspect the loading bays, test the dock lights and log any faults. The depot opens at six.",
+      [
+        "EM-41726",
+        "inspect the loading bays, test the dock lights and log any faults"
+      ],
+      [
+        "The depot opens at six"
+      ]
+    ],
+    [
+      "The new rota gives contractor CT-80315 the evening gate patrol and key collection duties. Visitors can still use the front entrance.",
+      [
+        "CT-80315",
+        "evening gate patrol and key collection duties"
+      ],
+      [
+        "Visitors can still use the front entrance"
+      ]
+    ],
+    [
+      "Staff member ST-72984 is responsible for checking the kiln temperature and recording each firing. The pottery studio is open to everyone.",
+      [
+        "ST-72984",
+        "checking the kiln temperature and recording each firing"
+      ],
+      [
+        "The pottery studio is open to everyone"
+      ]
+    ],
+    [
+      "Please assign the weekly pump inspection, filter replacement and water sampling tasks to employee number 640918. The pool timetable is unchanged.",
+      [
+        "weekly pump inspection, filter replacement and water sampling tasks",
+        "640918"
+      ],
+      [
+        "The pool timetable is unchanged"
+      ]
+    ],
+    [
+      "The event is free to attend. Contractor ID CN-33852 will set up the folding chairs, secure the stage steps and pack away the barriers.",
+      [
+        "CN-33852",
+        "set up the folding chairs, secure the stage steps and pack away the barriers"
+      ],
+      [
+        "The event is free to attend"
+      ]
+    ],
+    [
+      "In the revised plan, employee E-50739 takes over the morning cash reconciliation duties. Card payments remain available.",
+      [
+        "E-50739",
+        "morning cash reconciliation duties"
+      ],
+      [
+        "Card payments remain available"
+      ]
+    ],
+    [
+      "The summer show starts on Friday. We have asked the technician with staff ID TX-61509 to tune the microphones and run the sound check.",
+      [
+        "TX-61509",
+        "tune the microphones and run the sound check"
+      ],
+      [
+        "The summer show starts on Friday"
+      ]
+    ],
+    [
+      "For the next shift, staff number 782461 has the linen sorting, towel folding and trolley restocking tasks. Reception stays open all night.",
+      [
+        "782461",
+        "linen sorting, towel folding and trolley restocking tasks"
+      ],
+      [
+        "Reception stays open all night"
+      ]
+    ],
+    [
+      "Contractor K-95207 is now in charge of clearing fallen branches from the cycle path. The park gates close at dusk.",
+      [
+        "K-95207",
+        "clearing fallen branches from the cycle path"
+      ],
+      [
+        "The park gates close at dusk"
+      ]
+    ],
+    [
+      "Employee ID HR-26518 has two duties this week: review the travel claims and issue refunds. The fares are listed online.",
+      [
+        "HR-26518",
+        "review the travel claims and issue refunds"
+      ],
+      [
+        "The fares are listed online"
+      ]
+    ],
+    [
+      "The gallery has reopened. We gave staff member G-86432 the opening round, exhibit inspection and visitor count duties.",
+      [
+        "G-86432",
+        "opening round, exhibit inspection and visitor count duties"
+      ],
+      [
+        "The gallery has reopened"
+      ]
+    ],
+    [
+      "Under the maintenance agreement, contractor number 359047 must clean the roof drains, check the seals and photograph any cracks. The west car park is closed.",
+      [
+        "359047",
+        "clean the roof drains, check the seals and photograph any cracks"
+      ],
+      [
+        "The west car park is closed"
+      ]
+    ],
+    [
+      "Our spring menu is out. Employee F-41862 will handle the bread orders and the daily flour stocktake.",
+      [
+        "F-41862",
+        "bread orders and the daily flour stocktake"
+      ],
+      [
+        "Our spring menu is out"
+      ]
+    ],
+    [
+      "The work allocated to contractor ID RC-70613 consists of dismantling the old shelving, patching the wall and fitting new rails. The shop reopens on Monday.",
+      [
+        "RC-70613",
+        "dismantling the old shelving, patching the wall and fitting new rails"
+      ],
+      [
+        "The shop reopens on Monday"
+      ]
+    ],
+    [
+      "Employee number 294683 has taken on the parcel weighing and dispatch tasks. Standard delivery is free this month.",
+      [
+        "294683",
+        "parcel weighing and dispatch tasks"
+      ],
+      [
+        "Standard delivery is free this month"
+      ]
+    ],
+    [
+      "I turned 46 last week and would like to join the beginners' class. Is the first session free?",
+      [
+        "46"
+      ],
+      [
+        "Is the first session free"
+      ]
+    ],
+    [
+      "My date of birth is 17 September 1985, which should match the original booking. Can I collect the tickets at the door?",
+      [
+        "17 September 1985"
+      ],
+      [
+        "Can I collect the tickets at the door"
+      ]
+    ],
+    [
+      "Please send the brochure to my home at 29 Copper Finch Lane, York YO1 7QZ. I would like the large print edition.",
+      [
+        "29 Copper Finch Lane, York YO1 7QZ"
+      ],
+      [
+        "large print edition"
+      ]
+    ],
+    [
+      "I have chronic migraines and would prefer a seat away from the lights. Will the talk be recorded?",
+      [
+        "chronic migraines"
+      ],
+      [
+        "Will the talk be recorded"
+      ]
+    ],
+    [
+      "My personal email is fern.ridgeway@example.org if you need to reach me. The programme looks great.",
+      [
+        "fern.ridgeway@example.org"
+      ],
+      [
+        "The programme looks great"
+      ]
+    ],
+    [
+      "I can take calls on my mobile at 07700 900184 after lunch. Does the workshop include materials?",
+      [
+        "07700 900184"
+      ],
+      [
+        "Does the workshop include materials"
+      ]
+    ],
+    [
+      "Our daughter is eight years old and loves painting. Are the art classes running over the holidays?",
+      [
+        "eight years old"
+      ],
+      [
+        "Are the art classes running over the holidays"
+      ]
+    ],
+    [
+      "I was born on 03/11/1972 and the year on my card is wrong. How long does a replacement take?",
+      [
+        "03/11/1972"
+      ],
+      [
+        "How long does a replacement take"
+      ]
+    ],
+    [
+      "My doctor has diagnosed me with coeliac disease. Is there a menu available online?",
+      [
+        "coeliac disease"
+      ],
+      [
+        "Is there a menu available online"
+      ]
+    ],
+    [
+      "I now live at Flat 5, 18 Hazel Quay, Bristol BS1 4TY and would like to update my membership. The annual fee is fine.",
+      [
+        "Flat 5, 18 Hazel Quay, Bristol BS1 4TY"
+      ],
+      [
+        "The annual fee is fine"
+      ]
+    ],
+    [
+      "The refund form asks for my bank account number, which is 50826491. Can I submit the form online?",
+      [
+        "50826491"
+      ],
+      [
+        "Can I submit the form online"
+      ]
+    ],
+    [
+      "My passport number is 627539841 and the scan is attached. Is the visa desk open on Saturdays?",
+      [
+        "627539841"
+      ],
+      [
+        "Is the visa desk open on Saturdays"
+      ]
+    ],
+    [
+      "The name on my certificate should be Iona Merrifield. Do you charge for a reprint?",
+      [
+        "Iona Merrifield"
+      ],
+      [
+        "Do you charge for a reprint"
+      ]
+    ],
+    [
+      "My annual salary is £37,850 before tax. Where can I find the application guidance?",
+      [
+        "£37,850"
+      ],
+      [
+        "Where can I find the application guidance"
+      ]
+    ],
+    [
+      "My son has a severe peanut allergy. Will the school publish the lunch menu this term?",
+      [
+        "severe peanut allergy"
+      ],
+      [
+        "Will the school publish the lunch menu this term"
+      ]
+    ],
+    [
+      "Library membership\nFull name: Rufus Pennick\nDate of birth: 21 April 1994",
+      [
+        "Rufus Pennick",
+        "21 April 1994"
+      ],
+      [
+        "Library membership",
+        "Full name",
+        "Date of birth"
+      ]
+    ],
+    [
+      "Volunteer registration\nPersonal email: larch.mason@example.com\nMobile number: 07700 900267",
+      [
+        "larch.mason@example.com",
+        "07700 900267"
+      ],
+      [
+        "Volunteer registration",
+        "Personal email",
+        "Mobile number"
+      ]
+    ],
+    [
+      "Patient questionnaire\nAge: 63\nCurrent medication: amlodipine",
+      [
+        "63",
+        "amlodipine"
+      ],
+      [
+        "Patient questionnaire",
+        "Age",
+        "Current medication"
+      ]
+    ],
+    [
+      "Payroll update\nEmployee number: 845129\nBank account number: 74192856",
+      [
+        "845129",
+        "74192856"
+      ],
+      [
+        "Payroll update",
+        "Employee number",
+        "Bank account number"
+      ]
+    ],
+    [
+      "Home delivery request\nRecipient name: Tessa Fairbrooke\nHome address: 6 Elderberry Walk, Derby DE1 2JF",
+      [
+        "Tessa Fairbrooke",
+        "6 Elderberry Walk, Derby DE1 2JF"
+      ],
+      [
+        "Home delivery request",
+        "Recipient name",
+        "Home address"
+      ]
+    ],
+    [
+      "Emergency contact form\nContact name: Idris Oakham\nTelephone: 01632 960512",
+      [
+        "Idris Oakham",
+        "01632 960512"
+      ],
+      [
+        "Emergency contact form",
+        "Contact name",
+        "Telephone"
+      ]
+    ],
+    [
+      "Travel declaration\nPassport number: 493825176\nNationality: Canadian",
+      [
+        "493825176",
+        "Canadian"
+      ],
+      [
+        "Travel declaration",
+        "Passport number",
+        "Nationality"
+      ]
+    ],
+    [
+      "Club enrolment\nMember ID: MB-70854\nBirth date: 1997-08-16",
+      [
+        "MB-70854",
+        "1997-08-16"
+      ],
+      [
+        "Club enrolment",
+        "Member ID",
+        "Birth date"
+      ]
+    ],
+    [
+      "Medical history\nDiagnosis: rheumatoid arthritis\nAllergies: penicillin",
+      [
+        "rheumatoid arthritis",
+        "penicillin"
+      ],
+      [
+        "Medical history",
+        "Diagnosis",
+        "Allergies"
+      ]
+    ],
+    [
+      "Candidate details\nApplicant name: Jasmine Lowfield\nPersonal email address: j.lowfield@example.net",
+      [
+        "Jasmine Lowfield",
+        "j.lowfield@example.net"
+      ],
+      [
+        "Candidate details",
+        "Applicant name",
+        "Personal email address"
+      ]
+    ],
+    [
+      "New patient form\nFull name: __________\nDate of birth: ____ / ____ / ______",
+      [],
+      [
+        "New patient form",
+        "Full name: __________",
+        "Date of birth: ____ / ____ / ______"
+      ]
+    ],
+    [
+      "Please complete the following fields before submitting.\nHome address:\nPostcode:\nMobile number:",
+      [],
+      [
+        "Home address:",
+        "Postcode:",
+        "Mobile number:"
+      ]
+    ],
+    [
+      "Blank shift record\nEmployee ID: [enter staff number]\nAssigned duties: [list duties here]",
+      [],
+      [
+        "Blank shift record",
+        "Employee ID",
+        "Assigned duties"
+      ]
+    ],
+    [
+      "Our registration page asks for your name, personal email and date of birth. Leave the phone field blank if you prefer.",
+      [],
+      [
+        "personal email and date of birth"
+      ]
+    ],
+    [
+      "Emergency contact details\nName: \nRelationship: \nTelephone number: ",
+      [],
+      [
+        "Emergency contact details",
+        "Telephone number"
+      ]
+    ],
+    [
+      "The public enquiries desk at Briar Harbour Museum can be reached at info@briarharbour.example.org.",
+      [],
+      [
+        "info@briarharbour.example.org"
+      ]
+    ],
+    [
+      "Our shop address is 12 Market Crescent, Leeds LS1 3RA. The entrance is beside the bakery.",
+      [],
+      [
+        "12 Market Crescent, Leeds LS1 3RA"
+      ]
+    ],
+    [
+      "For general enquiries call the council switchboard on 01632 960703 during office hours.",
+      [],
+      [
+        "01632 960703"
+      ]
+    ],
+    [
+      "The theatre opened on 14 October 1968. Its original ticket office is still in use.",
+      [],
+      [
+        "14 October 1968"
+      ]
+    ],
+    [
+      "The company registration number for Thistle Moor Supplies Ltd is 08426197.",
+      [],
+      [
+        "08426197"
+      ]
+    ],
+    [
+      "We are looking for a weekend caretaker to unlock the hall, tidy the kitchen and check the windows.",
+      [],
+      [
+        "unlock the hall, tidy the kitchen and check the windows"
+      ]
+    ],
+    [
+      "The advertised salary for the assistant curator role is £32,400 per year.",
+      [],
+      [
+        "£32,400 per year"
+      ]
+    ],
+    [
+      "Applicants for the warehouse role should be comfortable with stock counting and goods receiving duties.",
+      [],
+      [
+        "stock counting and goods receiving duties"
+      ]
+    ],
+    [
+      "Our catering team is recruiting. Duties include preparing salads, labelling trays and washing up.",
+      [],
+      [
+        "preparing salads, labelling trays and washing up"
+      ]
+    ],
+    [
+      "The job description lists invoice processing, supplier liaison and filing tasks. Applications close next week.",
+      [],
+      [
+        "invoice processing, supplier liaison and filing tasks"
+      ]
+    ],
+    [
+      "The guide explains how to find a contractor ID on a sample invoice. No login is required.",
+      [],
+      [
+        "contractor ID"
+      ]
+    ],
+    [
+      "The minimum age for this course is 18 years. Places are limited to twelve per session.",
+      [],
+      [
+        "18 years"
+      ]
+    ],
+    [
+      "This public lecture covers asthma, hay fever and seasonal allergies. Admission is free.",
+      [],
+      [
+        "asthma, hay fever and seasonal allergies"
+      ]
+    ],
+    [
+      "The pump model PX-40963 needs a new gasket. Spare parts are available from the trade counter.",
+      [],
+      [
+        "PX-40963"
+      ]
+    ],
+    [
+      "The maintenance manual describes the daily cleaning tasks for each type of machine.",
+      [],
+      [
+        "daily cleaning tasks"
+      ]
+    ]
+  ]
+}

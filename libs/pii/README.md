@@ -90,6 +90,8 @@ const { redactedText, redactions } = await redactLocal(message, {
 });
 ```
 
+To add the optional [local privacy model](https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/accuracy/learn_pii.md), supply `piiEntityModelPath` with the path to its trained binary file. The helper still requires BERT. The optional `piiEntityMode` requires that file path. Its default is `balanced`. Set it to `highRecall` to mask lower-confidence spans at the cost of hiding more ordinary text. Both modes can miss sensitive values.
+
 The default `enhanced` policy combines the model with rules for common identifiers and labeled birth dates. Use `standard` to skip those rules. For human review of contracts, use `contract` to keep explicitly labeled dates such as “Agreement expires on 30 June 2027”. This can reveal sensitive dates in mislabeled documents. Optional `redactTerms` takes 1–64 case-insensitive literal terms, up to 128 UTF-8 bytes each, and overrides the date exception.
 
 Use the [shared SDK model layout](https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md). See [PII protection](https://github.com/DeBrie/local-intelligence/blob/main/sdks/DOCUMENTS.md#protect-a-text-string) for limitations. Review the masked text before sharing it. A scan failure rejects the call.

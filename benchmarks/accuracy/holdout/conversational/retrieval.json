@@ -1,0 +1,24 @@
+{
+  "indirect": {
+    "answerable": 12,
+    "any_highlight_matches_gold": 11,
+    "correct_top_nonnegative_logit": 0,
+    "first_highlight_matches_gold": 10,
+    "top_one_contains_gold": 11,
+    "top_three_contain_gold": 12,
+    "unanswerable": 12,
+    "unanswerable_nonnegative_top_logit": 9,
+    "unanswerable_with_hit": 12
+  },
+  "paraphrase": {
+    "answerable": 24,
+    "any_highlight_matches_gold": 22,
+    "correct_top_nonnegative_logit": 20,
+    "first_highlight_matches_gold": 22,
+    "top_one_contains_gold": 24,
+    "top_three_contain_gold": 24,
+    "unanswerable": 16,
+    "unanswerable_nonnegative_top_logit": 12,
+    "unanswerable_with_hit": 16
+  }
+}

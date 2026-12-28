@@ -131,7 +131,7 @@ impl StrictQuery {
             .to_lowercase();
         let query = Question::parse(&question);
         let required = &query.required;
-        let mut single_answer = None;
+        let mut single_answer = query::Claims::default();
         let mut left = self.options.max_context_chars;
         let mut reason = if left == 0 {
             "context_too_small"
@@ -157,8 +157,15 @@ impl StrictQuery {
                 }
                 let mut selected = None;
                 for sentence in sentences(&text) {
+                    let lower = sentence.to_lowercase();
+                    if query.incompatible(&question, &lower) {
+                        continue;
+                    }
                     let words = query.words_in(sentence);
-                    if !ambiguity.focus.is_subset(&words) || sentence.ends_with(['?', '？']) {
+                    let aligned = query.aligned(&question, sentence, &lower);
+                    if (!aligned && !ambiguity.focus.is_subset(&words))
+                        || sentence.ends_with(['?', '？'])
+                    {
                         continue;
                     }
                     if contains_mask(sentence) {
@@ -173,21 +180,20 @@ impl StrictQuery {
                         reason = "insufficient_evidence";
                         break 'shortlist;
                     }
-                    if !required.is_subset(&words) {
+                    if !aligned && !required.is_subset(&words) {
                         continue;
                     }
                     // A matching heading or repetition of the question cannot
                     // supply an answer. Keep the whole sentence or skip it.
-                    if words.len() == required.len()
-                        || sentence.ends_with(':')
-                        || !query.detail(sentence)
+                    if sentence.ends_with(':')
+                        || !aligned && (words.len() == required.len() || !query.detail(sentence))
                     {
                         continue;
                     }
                     // A conflicting claim can be in the same chunk, or below
                     // the display limit. Inspect the entire bounded shortlist.
                     if conflicts(sentence, required, &mut claims)
-                        || query.conflicts(sentence, &mut single_answer)
+                        || query.conflicts(aligned, sentence, &mut single_answer)
                     {
                         quotes.clear();
                         sources.clear();
@@ -364,7 +370,8 @@ fn conflicts(
     false
 }
 
-pub(crate) fn sentences(mut text: &str) -> impl Iterator<Item = &str> {
+/// Split a passage into verbatim spans for strict evidence and search previews.
+pub fn sentences(mut text: &str) -> impl Iterator<Item = &str> {
     std::iter::from_fn(move || {
         text = text.trim_start();
         if text.is_empty() {
@@ -377,6 +384,22 @@ pub(crate) fn sentences(mut text: &str) -> impl Iterator<Item = &str> {
                 match c {
                     '\n' | '\r' if text[..i].trim_end_matches('\r').ends_with('-') => None,
                     '\n' | '\r' | ';' | '!' | '?' | '。' | '！' | '？' => Some(end),
+                    // In "9 a.m. daily" the final period belongs to the
+                    // time. Keep the rest of the claim in the citation.
+                    '.' if text[end..].starts_with([' ', '\t'])
+                        && text[end..]
+                            .trim_start_matches([' ', '\t'])
+                            .starts_with(char::is_lowercase)
+                        && text[..end]
+                            .split_whitespace()
+                            .next_back()
+                            .is_some_and(|word| {
+                                word.eq_ignore_ascii_case("a.m.")
+                                    || word.eq_ignore_ascii_case("p.m.")
+                            }) =>
+                    {
+                        None
+                    }
                     // Keep decimal values, URLs and dotted identifiers intact.
                     '.' if text[end..].starts_with(char::is_whitespace) => Some(end),
                     _ => None,

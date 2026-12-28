@@ -1,7 +1,18 @@
 //! Recognize a limited set of question forms. Remove the interrogative
 //! phrase only when its constraint is enforced independently below.
+mod actor;
+mod binding;
+mod duration;
 mod forms;
+mod frames;
+mod nominal;
+mod phrasing;
+mod price;
+mod quantity;
 mod relation;
+mod scope;
+mod slots;
+mod transfer;
 use super::guard;
 use super::lexicon::{keywords, lemma, repair_anchor};
 use super::{amount, has_clock, has_number_or_time, is_number};
@@ -11,6 +22,11 @@ use std::collections::BTreeSet;
 enum Detail {
     Any,
     Amount,
+    PaymentMethod,
+    RateUnit,
+    Contents,
+    Notification,
+    Temperature,
     Count,
     Repetitions,
     Identifier,
@@ -22,13 +38,25 @@ enum Detail {
     Size,
     Frequency,
     Person,
+    Recipient,
     Cause,
     Reason,
     Method,
 }
 
+// Preserve the existing multi-extract behavior for generic questions.
+// Once either path supplies a specific field, conflicting candidates must
+// invalidate it regardless of which candidate was ranked first.
+#[derive(Default)]
+pub(super) struct Claims {
+    first: Option<String>,
+    different: bool,
+    specific: bool,
+}
+
 pub(super) struct Question {
     pub required: BTreeSet<String>,
+    frame: Option<frames::Frame>,
     kind: Detail,
     question: String,
     selection: Option<String>,
@@ -42,10 +70,18 @@ pub(super) struct Question {
     enclosing: Option<(String, String)>,
 }
 
+#[rustfmt::skip]
+const UNCONFIRMED: &[&str] = &[
+    "suppose", "supposing", "imagine", "assuming", "hypothetically", "presumably", "perhaps",
+    "maybe", "reportedly", "apparently", "allegedly", "alleges", "suggest", "suggests", "deny",
+    "denies", "denied", "doubt", "doubts", "doubted", "believe", "believes", "believed", "rumours",
+    "rumors", "rumoured", "rumored", "possibly", "probably", "potentially", "ostensibly",
+];
+
 impl Question {
     pub fn parse(question: &str) -> Self {
-        let normalized = question.replace(" d’", " de ").replace(" d'", " de ");
-        let text = normalized.trim_matches(['¿', '?', '？', '.', ' ']);
+        let normalized = phrasing::normalize(question);
+        let text = normalized.as_str();
         if let Some((topic, action)) = text.split_once("何時") {
             return Self::time_slot(topic, action.trim_end_matches('か'));
         }
@@ -63,6 +99,20 @@ impl Question {
         let ordered =
             if text.starts_with("does ") || text.starts_with("do ") || text.starts_with("did ") {
                 guard::ordered(text)
+            } else if let Some(body) = text
+                .strip_prefix("when does ")
+                .or_else(|| text.strip_prefix("when do "))
+                .or_else(|| text.strip_prefix("when did "))
+            {
+                // A date for B sending something to A does not say when
+                // A sends it to B. Bind the sender before the active verb.
+                ["send", "return", "deliver", "give", "lend", "ship", "pay"]
+                    .iter()
+                    .find_map(|verb| {
+                        body.split_once(&format!(" {verb} "))
+                            .map(|(actor, _)| guard::ordered(&format!("{actor} {verb}")))
+                    })
+                    .unwrap_or_default()
             } else {
                 Vec::new()
             };
@@ -80,6 +130,7 @@ impl Question {
             .filter(|w| !matches!(*w, "is" | "are" | "was" | "were" | "does" | "do" | "did"))
             .map(|w| lemma(w).to_owned());
         Self {
+            frame: frames::Frame::parse(text),
             question: text.to_owned(),
             rate_units: if kind == Detail::Amount {
                 guard::rate_units(text)
@@ -100,6 +151,7 @@ impl Question {
     fn time_slot(subject: &str, action: &str) -> Self {
         let required = keywords(subject);
         Self {
+            frame: None,
             question: String::new(),
             rate_units: BTreeSet::new(),
             period: false,
@@ -111,6 +163,68 @@ impl Question {
             required,
             enclosing: Some((subject.into(), action.into())),
         }
+    }
+
+    // These errors also affect the older keyword path. Reject them
+    // before either path can accept the same sentence.
+    pub fn incompatible(&self, question: &str, lower: &str) -> bool {
+        binding::incompatible(self, question, lower)
+            || duration::unsupported(question, lower)
+            || actor::incompatible(question, lower)
+            || price::incompatible(question, lower)
+            || quantity::reversed(question, lower)
+            || slots::incompatible(question, lower)
+            || lower
+                .split_whitespace()
+                .any(|word| UNCONFIRMED.contains(&word.trim_matches([',', '.'])))
+    }
+
+    /// An alternative must match the complete relation, including its
+    /// arguments. Ranking and the number of shared words are insufficient.
+    pub fn aligned(&self, question: &str, sentence: &str, lower: &str) -> bool {
+        if self.enclosing.is_some() || question.len() > 256 || sentence.len() > 384 {
+            return false;
+        }
+        // A previous period is evidence only for a past count explicitly
+        // scoped to that same period. Keep all guards on the assertion.
+        if let Some((period, clause)) = lower.split_once(", ") {
+            if period.starts_with("last ")
+                && question.starts_with("how many ")
+                && question.contains(" did ")
+                && question
+                    .trim_end_matches('?')
+                    .ends_with(&format!(" {period}"))
+                && period.split_whitespace().count() == 2
+                && !guard::unsupported(clause)
+                && guard::assertion(clause, false)
+                && quantity::matches(question, sentence)
+            {
+                return true;
+            }
+        }
+        if guard::unsupported(lower)
+            || !guard::assertion(lower, false)
+            || matches!(&self.frame, Some(frames::Frame::Event(event)) if event.incompatible(lower))
+        {
+            return false;
+        }
+        if matches!(&self.frame, Some(frames::Frame::Event(event)) if event.reject_fallback(sentence))
+        {
+            // The fallback rejects a patient preceding the verb. A
+            // passive can still prove a named agent and a separate site.
+            return question.starts_with("where ")
+                && lower.contains(" by ")
+                && slots::matches(question.trim_end_matches('?'), sentence);
+        }
+        binding::effect(&self.question, lower.trim_end_matches(['.', '!'])) == Some(true)
+            || duration::matches(question, sentence)
+            || nominal::matches(question, sentence, lower)
+            || transfer::matches(question, sentence, lower)
+            || actor::matches(question, sentence)
+            || price::matches(question, lower)
+            || quantity::matches(question, sentence)
+            || slots::matches(question.trim_end_matches('?'), sentence)
+            || scope::matches(question, sentence, lower)
     }
 
     pub fn words_in(&self, sentence: &str) -> BTreeSet<String> {
@@ -136,9 +250,28 @@ impl Question {
             }
             return BTreeSet::new();
         }
+        if matches!(&self.frame, Some(frames::Frame::Event(event)) if event.incompatible(&sentence.to_lowercase()))
+        {
+            return BTreeSet::new();
+        }
         let mut words = keywords(sentence);
+        if self
+            .frame
+            .as_ref()
+            .is_some_and(|frame| frame.matches(sentence))
+        {
+            words.extend(self.required.iter().cloned());
+            words.insert("#frame".to_owned());
+            return words;
+        }
+        if matches!(self.frame, Some(frames::Frame::Location(_)))
+            || matches!(&self.frame, Some(frames::Frame::Event(event)) if event.reject_fallback(sentence))
+        {
+            return BTreeSet::new();
+        }
         relation::align(
             self.kind,
+            sentence,
             self.selection.as_deref(),
             &self.required,
             &mut words,
@@ -150,11 +283,16 @@ impl Question {
         use Detail::*;
         let text = sentence.to_lowercase();
         if guard::unsupported(&text)
+            || slots::requires_binding(&self.question, &text)
+            || nominal::requires_binding(&self.question, &text)
             || self.kind == Time
                 && self.required.contains("close")
+                && !self.question.contains(" closed ")
                 && (text.contains(" is closed ") || text.contains(" are closed "))
-            || matches!(self.kind, Time | Clock)
-                && text.contains(" may ")
+            || matches!(
+                self.kind,
+                Time | Clock | Temperature | PaymentMethod | Recipient
+            ) && text.contains(" may ")
                 && !text.split_once(" may ").is_some_and(|(pre, post)| {
                     pre.ends_with("in")
                         || pre.ends_with("on")
@@ -166,6 +304,13 @@ impl Question {
         }
         if self.enclosing.is_some() {
             return true;
+        }
+        if self
+            .frame
+            .as_ref()
+            .is_some_and(|frame| frame.matches(&text))
+        {
+            return guard::assertion(&text, false);
         }
         // A question spanning several unrelated clauses cannot borrow a
         // quantity from a different subject in the same sentence.
@@ -216,8 +361,14 @@ impl Question {
                 if clause.len() != text.len() && !self.required.is_subset(&self.words_in(clause)) {
                     return false;
                 }
-                if !guard::assertion(clause)
+                if !guard::assertion(clause, self.kind == Reason)
                     || self.period && !guard::period(clause, &self.required)
+                    || matches!(self.kind, Clock | Time) && !guard::schedule(clause, &self.required)
+                    || matches!(self.kind, Clock | Time)
+                        && self.required.contains("put")
+                        && self.required.contains("out")
+                        && !clause.contains("must be out by ")
+                        && !keywords(clause).contains("put")
                     || !guard::in_order(clause, &self.ordered)
                     || self
                         .selection
@@ -228,6 +379,11 @@ impl Question {
                 }
                 match self.kind {
                     Any => true,
+                    Temperature => guard::temperature(clause, &self.required),
+                    RateUnit => guard::pricing_unit(clause),
+                    Contents => guard::contents(clause, &self.required),
+                    Notification => guard::notification(clause, &self.question),
+                    PaymentMethod => guard::payment_method(clause, &self.required),
                     Method => {
                         [
                             " par ",
@@ -273,7 +429,8 @@ impl Question {
                             || guard::cause(clause, &self.required)
                     }
                     Person => has_actor(clause, &self.required, self.predicate.as_deref()),
-                    Clock => has_clock(clause),
+                    Recipient => guard::recipient(clause, &self.required),
+                    Clock => has_clock(clause) && guard::route(clause, &self.question),
                     Place => guard::location(clause, &self.required),
                     Identifier => guard::identifier(clause),
                     Repetitions => guard::repetitions(clause),
@@ -292,45 +449,17 @@ impl Question {
                         })
                     }
                     Frequency => guard::frequency(clause, &self.required),
-                    Color => guard::modifier(clause, &self.target, |word| {
-                        [
-                            "red",
-                            "orange",
-                            "yellow",
-                            "green",
-                            "blue",
-                            "purple",
-                            "pink",
-                            "brown",
-                            "grey",
-                            "gray",
-                            "black",
-                            "white",
-                            "amber",
-                            "silver",
-                            "gold",
-                            "violet",
-                            "cyan",
-                            "charcoal",
-                            "teal",
-                            "navy",
-                            "scarlet",
-                            "ivory",
-                            "beige",
-                            "maroon",
-                            "magenta",
-                            "lime",
-                            "olive",
-                            "indigo",
-                            "tan",
-                            "turquoise",
-                        ]
-                        .contains(&word)
-                    }),
+                    Color => guard::modifier(clause, &self.target, color),
                     Amount => {
                         guard::priced(clause, &self.required)
                             && guard::rate_supported(clause, &self.rate_units)
-                            && amount(clause).is_some()
+                            && if self.required.contains("give") && self.required.contains("back")
+                                || self.required.contains("refund") && clause.contains(" give")
+                            {
+                                super::values::refund(clause, &self.required)
+                            } else {
+                                amount(clause).is_some()
+                            }
                     }
                     Duration | Time => {
                         has_number_or_time(clause, &self.required, self.kind == Time)
@@ -341,10 +470,8 @@ impl Question {
 
     /// Absent an unambiguous answer, abstain rather than choosing between
     /// competing statements using only the retrieval score.
-    pub fn conflicts(&self, text: &str, first: &mut Option<String>) -> bool {
-        if matches!(self.kind, Detail::Any) {
-            return false;
-        }
+    pub fn conflicts(&self, aligned: bool, text: &str, claims: &mut Claims) -> bool {
+        claims.specific |= aligned || !matches!(self.kind, Detail::Any) || self.frame.is_some();
         let lower = text.to_lowercase();
         let value = if self.kind == Detail::Amount {
             amount(&lower).unwrap_or(lower)
@@ -355,11 +482,12 @@ impl Question {
                 .trim_end_matches(['.', '!', ';'])
                 .to_owned()
         };
-        if let Some(prior) = first {
-            return *prior != value;
+        if let Some(prior) = &claims.first {
+            claims.different |= *prior != value;
+        } else {
+            claims.first = Some(value);
         }
-        *first = Some(value);
-        false
+        claims.specific && claims.different
     }
 }
 
@@ -434,4 +562,15 @@ fn has_actor(clause: &str, required: &BTreeSet<String>, predicate: Option<&str>)
         return false;
     }
     actor_words(clause)
+}
+
+#[rustfmt::skip]
+const COLORS: &[&str] = &[
+    "red", "orange", "yellow", "green", "blue", "purple", "pink", "brown", "grey", "gray", "black",
+    "white", "amber", "silver", "gold", "violet", "cyan", "charcoal", "teal", "navy", "scarlet",
+    "ivory", "beige", "maroon", "magenta", "lime", "olive", "indigo", "tan", "turquoise",
+];
+
+fn color(word: &str) -> bool {
+    COLORS.contains(&word)
 }

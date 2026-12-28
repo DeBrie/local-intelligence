@@ -113,7 +113,8 @@
       },
       "questions": 18,
       "reasons": {
-        "insufficient_evidence": 9,
+        "insufficient_evidence": 8,
+        "masked": 1,
         "supported": 9
       }
     },
@@ -274,7 +275,7 @@
         ],
         "rows_with_misses": [],
         "sensitive_units": 0,
-        "unlabelled_units_masked": 104,
+        "unlabelled_units_masked": 112,
         "values": 0
       }
     },
@@ -347,7 +348,7 @@
         ],
         "rows_with_misses": [],
         "sensitive_units": 0,
-        "unlabelled_units_masked": 104,
+        "unlabelled_units_masked": 112,
         "values": 0
       }
     },
@@ -420,7 +421,7 @@
         ],
         "rows_with_misses": [],
         "sensitive_units": 0,
-        "unlabelled_units_masked": 104,
+        "unlabelled_units_masked": 112,
         "values": 0
       }
     },

@@ -1,0 +1,458 @@
+{
+  "natural": {
+    "documents": {
+      "r6w": [
+        "A burst pipe has put the downstairs washroom out of action. The caretaker will unlock the upstairs bathroom for visitors during rehearsals."
+      ],
+      "t2y": [
+        "The bakery sets aside six rye loaves for walk-in customers each Saturday. Any unsold bread goes to the soup kitchen after closing."
+      ],
+      "g5a": [
+        "Please leave muddy boots in the tray by the porch swing. We keep a basket of spare slippers under the hall bench."
+      ],
+      "u9j": [
+        "A loose chain kept the ferry at the dock until noon. Passengers on the cancelled morning crossings can claim a refund at the ticket window."
+      ],
+      "e4x": [
+        "The junior team practises on the grass behind the library on Tuesdays. Training moves to the school gym if the field is waterlogged."
+      ],
+      "n7b": [
+        "The potter charges a flat fee of eight pounds to fire a tray of tiles. Glazing is included in the price of the evening course."
+      ],
+      "h3q": [
+        "The dog walker found a silver bracelet beside the canal gate. The parks office holds lost jewellery for thirty days before donating it."
+      ],
+      "m8p": [
+        "The red batteries in the kitchen drawer are fully charged. Drop spent batteries into the green tub on the garage shelf."
+      ],
+      "s2z": [
+        "A local choir will open the street fair with three sea shanties. The puppet show was moved to the bandstand because of high winds."
+      ],
+      "k4v": [
+        "Members can borrow a sewing machine for up to a fortnight. The tool library supplies a printed threading guide with every machine."
+      ],
+      "d9t": [
+        "The flat upstairs gets its milk delivered on alternate Mondays. The milkman collects empty bottles from the stone step outside the kitchen."
+      ],
+      "j6l": [
+        "The campsite shop sells bags of ice until dusk. Campers need a brass token from reception to run the laundry dryers."
+      ],
+      "c8r": [
+        "I moved the basil to the bedroom windowsill to keep it away from the cat. The mint needs watering every other day in hot weather."
+      ],
+      "a1f": [
+        "The cinema dims the aisle lights halfway through the trailers. Late arrivals must wait in the lobby until the first scene ends."
+      ],
+      "y5n": [
+        "The mechanic traced the rattle to a loose heat shield. A replacement part is due on Thursday afternoon."
+      ],
+      "b7m": [
+        "Each stallholder gets two folding chairs at the craft market. The organisers lend out tablecloths in exchange for a five-pound deposit."
+      ],
+      "w3g": [
+        "The bus stop opposite the museum is closed for pavement repairs. Eastbound buses are picking people up outside the old post office."
+      ],
+      "p2h": [
+        "Our book group chose a detective novel for the March meeting. The host will bring a large-print copy for anyone who struggles with small type."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Which bathroom can visitors use during rehearsals?",
+        "r6w",
+        1,
+        "The caretaker will unlock the upstairs bathroom for visitors during rehearsals."
+      ],
+      [
+        "positive",
+        "What forced the closure of the ground floor toilet?",
+        "r6w",
+        1,
+        "A burst pipe has put the downstairs washroom out of action."
+      ],
+      [
+        "unsupported",
+        "When will the downstairs washroom reopen?"
+      ],
+      [
+        "unsupported",
+        "Who unlocks the upstairs bathroom during performances?"
+      ],
+      [
+        "positive",
+        "How many rye loaves does the bakery reserve for Saturday customers without orders?",
+        "t2y",
+        1,
+        "The bakery sets aside six rye loaves for walk-in customers each Saturday."
+      ],
+      [
+        "positive",
+        "Where do the day’s leftover baked goods end up?",
+        "t2y",
+        1,
+        "Any unsold bread goes to the soup kitchen after closing."
+      ],
+      [
+        "unsupported",
+        "How many rye loaves are available to walk-ins on Fridays?"
+      ],
+      [
+        "unsupported",
+        "Who delivers the leftover bread to the soup kitchen?"
+      ],
+      [
+        "positive",
+        "Where should guests put boots covered in mud?",
+        "g5a",
+        1,
+        "Please leave muddy boots in the tray by the porch swing."
+      ],
+      [
+        "positive",
+        "Where can I find something to wear on my feet indoors?",
+        "g5a",
+        1,
+        "We keep a basket of spare slippers under the hall bench."
+      ],
+      [
+        "unsupported",
+        "Where should I hang a wet coat near the porch?"
+      ],
+      [
+        "unsupported",
+        "What sizes are the spare slippers?"
+      ],
+      [
+        "positive",
+        "What delayed the ferry departure until midday?",
+        "u9j",
+        1,
+        "A loose chain kept the ferry at the dock until noon."
+      ],
+      [
+        "positive",
+        "Where can people who missed out on a morning sailing get their money back?",
+        "u9j",
+        1,
+        "Passengers on the cancelled morning crossings can claim a refund at the ticket window."
+      ],
+      [
+        "unsupported",
+        "What time did the ferry reach the opposite dock?"
+      ],
+      [
+        "unsupported",
+        "Can passengers on cancelled evening crossings get a refund?"
+      ],
+      [
+        "positive",
+        "Where do the juniors usually train on Tuesdays?",
+        "e4x",
+        1,
+        "The junior team practises on the grass behind the library on Tuesdays."
+      ],
+      [
+        "positive",
+        "Which indoor venue do the players use when the pitch is too soggy?",
+        "e4x",
+        1,
+        "Training moves to the school gym if the field is waterlogged."
+      ],
+      [
+        "unsupported",
+        "When does Tuesday practice finish?"
+      ],
+      [
+        "unsupported",
+        "Where does the senior team train in wet weather?"
+      ],
+      [
+        "positive",
+        "How much does the potter charge for firing a tray of tiles?",
+        "n7b",
+        1,
+        "The potter charges a flat fee of eight pounds to fire a tray of tiles."
+      ],
+      [
+        "positive",
+        "Which surface finishing process do night students get at no extra cost?",
+        "n7b",
+        1,
+        "Glazing is included in the price of the evening course."
+      ],
+      [
+        "unsupported",
+        "How many tiles can fit on one firing tray?"
+      ],
+      [
+        "unsupported",
+        "Is glazing included in the weekend course fee?"
+      ],
+      [
+        "positive",
+        "Where did the dog walker discover the silver bracelet?",
+        "h3q",
+        1,
+        "The dog walker found a silver bracelet beside the canal gate."
+      ],
+      [
+        "positive",
+        "How long does the parks office keep missing rings and necklaces before giving them away?",
+        "h3q",
+        1,
+        "The parks office holds lost jewellery for thirty days before donating it."
+      ],
+      [
+        "unsupported",
+        "What time was the bracelet found by the canal?"
+      ],
+      [
+        "unsupported",
+        "Which charity receives unclaimed jewellery?"
+      ],
+      [
+        "positive",
+        "Which batteries in the kitchen drawer have a full charge?",
+        "m8p",
+        1,
+        "The red batteries in the kitchen drawer are fully charged."
+      ],
+      [
+        "positive",
+        "Where should I put the dead cells from my torch?",
+        "m8p",
+        1,
+        "Drop spent batteries into the green tub on the garage shelf."
+      ],
+      [
+        "unsupported",
+        "Are the blue batteries in the drawer charged?"
+      ],
+      [
+        "unsupported",
+        "When will the green tub be emptied?"
+      ],
+      [
+        "positive",
+        "How many sea shanties will the choir sing to start the fair?",
+        "s2z",
+        1,
+        "A local choir will open the street fair with three sea shanties."
+      ],
+      [
+        "positive",
+        "Why did the organisers change the venue for the puppets?",
+        "s2z",
+        1,
+        "The puppet show was moved to the bandstand because of high winds."
+      ],
+      [
+        "unsupported",
+        "Which song will the choir sing first?"
+      ],
+      [
+        "unsupported",
+        "Where was the puppet show originally scheduled to take place?"
+      ],
+      [
+        "positive",
+        "How long can members keep a borrowed sewing machine?",
+        "k4v",
+        1,
+        "Members can borrow a sewing machine for up to a fortnight."
+      ],
+      [
+        "positive",
+        "What paperwork helps a borrower get the thread in place?",
+        "k4v",
+        1,
+        "The tool library supplies a printed threading guide with every machine."
+      ],
+      [
+        "unsupported",
+        "How much does it cost to extend a sewing machine loan?"
+      ],
+      [
+        "unsupported",
+        "Does the tool library include a video guide with each machine?"
+      ],
+      [
+        "positive",
+        "How often does the upstairs flat get a Monday milk delivery?",
+        "d9t",
+        1,
+        "The flat upstairs gets its milk delivered on alternate Mondays."
+      ],
+      [
+        "positive",
+        "Where should I leave the glass returns for the dairy round?",
+        "d9t",
+        1,
+        "The milkman collects empty bottles from the stone step outside the kitchen."
+      ],
+      [
+        "unsupported",
+        "Which Monday is the next milk delivery?"
+      ],
+      [
+        "unsupported",
+        "Where does the milkman leave the full bottles?"
+      ],
+      [
+        "positive",
+        "When does the campsite shop stop selling ice?",
+        "j6l",
+        1,
+        "The campsite shop sells bags of ice until dusk."
+      ],
+      [
+        "positive",
+        "What do guests have to pick up at the front desk to dry their washing?",
+        "j6l",
+        1,
+        "Campers need a brass token from reception to run the laundry dryers."
+      ],
+      [
+        "unsupported",
+        "How much is a bag of ice at the shop?"
+      ],
+      [
+        "unsupported",
+        "What do campers need to run the washing machines?"
+      ],
+      [
+        "positive",
+        "Why did you move the basil to the bedroom window?",
+        "c8r",
+        1,
+        "I moved the basil to the bedroom windowsill to keep it away from the cat."
+      ],
+      [
+        "positive",
+        "How often should I give the mint a drink during a heatwave?",
+        "c8r",
+        1,
+        "The mint needs watering every other day in hot weather."
+      ],
+      [
+        "unsupported",
+        "How often should I water the basil in hot weather?"
+      ],
+      [
+        "unsupported",
+        "Where do you keep the mint now?"
+      ],
+      [
+        "positive",
+        "When are the cinema aisle lights turned down?",
+        "a1f",
+        1,
+        "The cinema dims the aisle lights halfway through the trailers."
+      ],
+      [
+        "positive",
+        "At what point in the film can viewers who turn up late leave the lobby to join the audience?",
+        "a1f",
+        1,
+        "Late arrivals must wait in the lobby until the first scene ends."
+      ],
+      [
+        "unsupported",
+        "When do the aisle lights return to full brightness?"
+      ],
+      [
+        "unsupported",
+        "Who escorts late arrivals from the lobby?"
+      ],
+      [
+        "positive",
+        "What did the mechanic identify as the source of the rattling?",
+        "y5n",
+        1,
+        "The mechanic traced the rattle to a loose heat shield."
+      ],
+      [
+        "positive",
+        "When is the new component expected to turn up?",
+        "y5n",
+        1,
+        "A replacement part is due on Thursday afternoon."
+      ],
+      [
+        "unsupported",
+        "How much will it cost to fix the loose heat shield?"
+      ],
+      [
+        "unsupported",
+        "When will the repaired car be ready to collect?"
+      ],
+      [
+        "positive",
+        "How many folding chairs are provided for each seller?",
+        "b7m",
+        1,
+        "Each stallholder gets two folding chairs at the craft market."
+      ],
+      [
+        "positive",
+        "What sum must a trader leave as security to borrow a table covering?",
+        "b7m",
+        1,
+        "The organisers lend out tablecloths in exchange for a five-pound deposit."
+      ],
+      [
+        "unsupported",
+        "How many tables are provided per stall?"
+      ],
+      [
+        "unsupported",
+        "What colour are the tablecloths available to borrow?"
+      ],
+      [
+        "positive",
+        "Why is the stop across from the museum shut?",
+        "w3g",
+        1,
+        "The bus stop opposite the museum is closed for pavement repairs."
+      ],
+      [
+        "positive",
+        "Where can I board a bus heading east?",
+        "w3g",
+        1,
+        "Eastbound buses are picking people up outside the old post office."
+      ],
+      [
+        "unsupported",
+        "Where do westbound buses pick people up during the repairs?"
+      ],
+      [
+        "unsupported",
+        "How long will the museum stop be closed?"
+      ],
+      [
+        "positive",
+        "What kind of novel did the group pick for March?",
+        "p2h",
+        1,
+        "Our book group chose a detective novel for the March meeting."
+      ],
+      [
+        "positive",
+        "What provision has the host made for readers who find ordinary lettering hard to see?",
+        "p2h",
+        1,
+        "The host will bring a large-print copy for anyone who struggles with small type."
+      ],
+      [
+        "unsupported",
+        "Who wrote the detective novel chosen for March?"
+      ],
+      [
+        "unsupported",
+        "How many audiobook copies will the host bring?"
+      ]
+    ]
+  }
+}
