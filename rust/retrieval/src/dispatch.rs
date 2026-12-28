@@ -54,11 +54,35 @@ pub fn dispatch_with(
     directory: &str,
     hybrid: Option<&mut Hybrid<'_>>,
 ) -> Result<Value> {
-    let op = string(req, "op")?;
-    if let Some(strict) = crate::StrictQuery::parse(req)? {
-        let candidates = dispatch_with(module, strict.request(), directory, hybrid)?;
-        return Ok(strict.finish(candidates));
+    dispatch_inner(module, req, directory, hybrid, false)
+}
+
+impl crate::StrictQuery {
+    /// Retrieve a shortlist without treating a clipped passage as evidence.
+    /// The SDK applies finish only after scoring this shortlist.
+    pub fn shortlist(
+        &self,
+        module: Option<&Retrieval>,
+        req: &Value,
+        directory: &str,
+        hybrid: Option<&mut Hybrid<'_>>,
+    ) -> Result<Value> {
+        if req["op"] != "rag.retrieve" {
+            return Err(Error::Invalid("Expected a retrieval shortlist"));
+        }
+        dispatch_inner(module, req, directory, hybrid, true)
     }
+}
+
+fn dispatch_inner(
+    module: Option<&Retrieval>,
+    req: &Value,
+    directory: &str,
+    hybrid: Option<&mut Hybrid<'_>>,
+    shortlist: bool,
+) -> Result<Value> {
+    let op = string(req, "op")?;
+    let strict = crate::StrictQuery::parse(req)?;
     if req["hybrid"].get("rerankerPath").is_some()
         || req["hybrid"].get("minRerankScore").is_some()
         || req.get("minRerankScore").is_some()
@@ -75,7 +99,18 @@ pub fn dispatch_with(
     if hybrid.is_some() && !matches!(op, "rag.index" | "rag.retrieve" | "rag.answer") {
         return Err(Error::Invalid("Unsupported hybrid operation"));
     }
+    let run = |store: &mut Store| {
+        let req = strict.as_ref().map_or(req, crate::StrictQuery::request);
+        let result = store.execute(op, req, hybrid, shortlist || strict.is_some())?;
+        Ok::<_, Error>(match strict {
+            Some(filter) => filter.finish(result),
+            None => result,
+        })
+    };
     if let Some(handle) = req.get("handle") {
+        if req.get("databasePath").is_some() {
+            return Err(Error::Invalid("Specify a handle or databasePath, not both"));
+        }
         let id = u64::deserialize(handle)?;
         let mut stores = module
             .ok_or(Error::Invalid("Handles require a mobile session"))?
@@ -94,39 +129,37 @@ pub fn dispatch_with(
         let mut store = store
             .lock()
             .map_err(|_| Error::Invalid("Index unavailable"))?;
-        return store.execute(op, req, hybrid);
+        return run(&mut store);
     }
 
-    let name = string(req, "databasePath")?;
+    let directory = Path::new(directory);
+    if matches!(op, "rag.backup" | "vector.backup") {
+        crate::vector::register_vec()?;
+        crate::database::backup(&req["databasePath"], &req["destination"], directory)?;
+        return Ok(Value::Null);
+    }
     let open = matches!(op, "vector.open" | "rag.open");
     if open && module.is_none() {
         return Err(Error::Invalid("Handles require a mobile session"));
     }
-    let path = if name == ":memory:" {
-        if !open {
-            return Err(Error::Invalid(
-                "Use a persistent databasePath across bridge calls",
-            ));
-        }
-        name.into()
-    } else {
-        // Path::join preserves an absolute path supplied by the app.
-        Path::new(directory).join(name)
-    };
+    let database = || crate::database::Database::open(&req["databasePath"], directory, open);
     let mut store = if op.starts_with("vector.") {
-        Store::Vector(VectorStore::open(path, IndexConfig::deserialize(req)?)?)
+        Store::Vector(VectorStore::open_with(
+            IndexConfig::deserialize(req)?,
+            database,
+        )?)
     } else if op.starts_with("rag.") {
         let table = req
             .get("tableName")
             .map(<&str>::deserialize)
             .transpose()?
             .unwrap_or("rag_index");
-        Store::Rag(Rag::open(path, table)?)
+        Store::Rag(Rag::open_with(table, database)?)
     } else {
         return Err(Error::Invalid("Unknown retrieval operation"));
     };
     if !open {
-        return store.execute(op, req, hybrid);
+        return run(&mut store);
     }
     let module = module.ok_or(Error::Invalid("Handles require a mobile session"))?;
     let id = module.next.fetch_add(1, Ordering::Relaxed);
@@ -146,7 +179,13 @@ fn string<'a>(req: &'a Value, key: &str) -> Result<&'a str> {
 }
 
 impl Store {
-    fn execute(&mut self, op: &str, req: &Value, hybrid: Option<&mut Hybrid<'_>>) -> Result<Value> {
+    fn execute(
+        &mut self,
+        op: &str,
+        req: &Value,
+        hybrid: Option<&mut Hybrid<'_>>,
+        strict: bool,
+    ) -> Result<Value> {
         Ok(match (self, op) {
             (Self::Vector(store), "vector.upsert") => {
                 let entries = Vec::<Entry>::deserialize(&req["entries"])?;
@@ -189,6 +228,11 @@ impl Store {
                 let parts = [(string(req, "text")?, req["metadata"].clone())];
                 json!({"chunks":rag.index_parts(string(req,"id")?,parts,size,hybrid)?})
             }
+            (Self::Rag(rag), "rag.stats") => rag.stats()?,
+            (Self::Rag(rag), "rag.clear") => {
+                rag.clear()?;
+                Value::Null
+            }
             (Self::Rag(rag), "rag.remove") => json!(rag.remove(string(req, "id")?)?),
             (Self::Rag(rag), "rag.retrieve" | "rag.answer") => {
                 let question = string(req, "question")?;
@@ -197,7 +241,9 @@ impl Store {
                     if req.get("minSimilarity").is_none() {
                         options.min_similarity = 0.45;
                     }
-                    rag.retrieve_hybrid(question, options, engine)?
+                    rag.retrieve_hybrid_candidates(question, options, engine, strict)?
+                } else if strict {
+                    rag.retrieve_candidates(question, options, true)?
                 } else {
                     rag.retrieve(question, options)?
                 };

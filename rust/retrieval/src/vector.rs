@@ -1,5 +1,5 @@
 use crate::{validate_table, Error, Result};
-use rusqlite::{auto_extension, params, Connection, OptionalExtension, TransactionBehavior};
+use rusqlite::{auto_extension, params, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::Path;
@@ -86,7 +86,7 @@ pub struct Stats {
 
 /// Uses the document and vec0 table layout of React Native's SemanticIndex.
 pub struct VectorStore {
-    db: Connection,
+    db: crate::database::Database,
     config: IndexConfig,
     cosine: bool,
 }
@@ -108,6 +108,13 @@ pub(crate) fn register_vec() -> Result<()> {
 
 impl VectorStore {
     pub fn open(path: impl AsRef<Path>, config: IndexConfig) -> Result<Self> {
+        Self::open_with(config, || crate::database::Database::plain(path))
+    }
+
+    pub(crate) fn open_with(
+        config: IndexConfig,
+        open: impl FnOnce() -> Result<crate::database::Database>,
+    ) -> Result<Self> {
         let t = &config.table_name;
         validate_table(t)?;
         let dim = config.embedding_dimensions;
@@ -121,8 +128,11 @@ impl VectorStore {
             ));
         }
         register_vec()?;
-        let mut db = Connection::open(path)?;
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mut db = open()?;
+        let version = db.schema_version()?;
+        let tx = db
+            .write()?
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let had_vec_table: bool = tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name=? COLLATE NOCASE)",
             [format!("{t}_vec")],
@@ -188,6 +198,7 @@ impl VectorStore {
             )?;
         }
         tx.commit()?;
+        db.save_schema_changes(version)?;
         Ok(Self {
             db,
             config,
@@ -210,6 +221,7 @@ impl VectorStore {
         let t = &self.config.table_name;
         let tx = self
             .db
+            .write()?
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let mut count = 0;
         for entry in entries {
@@ -243,6 +255,7 @@ impl VectorStore {
             count += 1;
         }
         tx.commit()?;
+        self.db.save()?;
         Ok(count)
     }
 
@@ -261,7 +274,7 @@ impl VectorStore {
             // Legacy vec0 tables are ordered by L2. Re-score their stored embeddings.
             format!("SELECT rowid,vec_distance_cosine(embedding,?) AS distance FROM {t} ORDER BY distance LIMIT ?")
         };
-        let mut stmt = self.db.prepare(&format!(
+        let mut stmt = self.db.read()?.prepare(&format!(
             "SELECT d.doc_id,d.text,d.metadata,n.distance FROM ({nearest}) n
              JOIN {t} d ON d.rowid=n.rowid ORDER BY n.distance,d.doc_id"
         ))?;
@@ -295,7 +308,7 @@ impl VectorStore {
 
     pub(crate) fn get_with_timestamp(&self, id: &str) -> Result<Option<(Entry, Option<i64>)>> {
         let t = &self.config.table_name;
-        let mut stmt = self.db.prepare(&format!(
+        let mut stmt = self.db.read()?.prepare(&format!(
             "SELECT text,embedding,metadata,created_at FROM {t} WHERE doc_id=?"
         ))?;
         let mut rows = stmt.query([id])?;
@@ -315,21 +328,23 @@ impl VectorStore {
 
     pub fn remove(&mut self, id: &str) -> Result<bool> {
         let t = &self.config.table_name;
-        let tx = self.db.transaction()?;
+        let tx = self.db.write()?.transaction()?;
         tx.execute(
             &format!("DELETE FROM {t}_vec WHERE rowid=(SELECT rowid FROM {t} WHERE doc_id=?)"),
             [id],
         )?;
         let removed = tx.execute(&format!("DELETE FROM {t} WHERE doc_id=?"), [id])?;
         tx.commit()?;
+        self.db.save()?;
         Ok(removed > 0)
     }
 
     pub fn clear(&mut self) -> Result<()> {
         let t = &self.config.table_name;
-        let tx = self.db.transaction()?;
+        let tx = self.db.write()?.transaction()?;
         tx.execute_batch(&format!("DELETE FROM {t}_vec; DELETE FROM {t};"))?;
         tx.commit()?;
+        self.db.save()?;
         Ok(())
     }
 
@@ -338,10 +353,12 @@ impl VectorStore {
         Ok(Stats {
             table_name: t.clone(),
             embedding_dimensions: self.config.embedding_dimensions,
-            total_entries: self
-                .db
-                .query_row(&format!("SELECT COUNT(*) FROM {t}"), [], |r| r.get(0))?,
-            database_size_bytes: self.db.query_row(
+            total_entries: self.db.read()?.query_row(
+                &format!("SELECT COUNT(*) FROM {t}"),
+                [],
+                |r| r.get(0),
+            )?,
+            database_size_bytes: self.db.read()?.query_row(
                 "SELECT page_size*page_count FROM pragma_page_size, pragma_page_count",
                 [],
                 |r| r.get(0),

@@ -11,6 +11,29 @@ Each React Native core module owns a `Retrieval` instance. Its `dispatch_in(requ
 
 Call `vector.open` or `rag.open` with the database path and index configuration. Supply the returned numeric `handle` in subsequent requests in place of that configuration. Sending `{"op":"close","handle":0}` releases handle 0. Dropping the module releases all remaining connections. Each `:memory:` index has its own connection and loses its data on close.
 
+## Encrypted indexes
+
+For private indexes, pass an object as `databasePath` to `document.ingest`, RAG or vector operations. A string still selects ordinary SQLite. Older native builds that require a string will reject the object. Use an application-controlled directory and a fresh 32-byte random key stored in the platform keychain or keystore. Supply it as 64 hexadecimal digits. Keep keys out of logs, source control and analytics, including logs of complete requests.
+
+```ts
+// keyHex comes from the application's secure storage.
+const databasePath = { encryptedPath: '/private/app/review.li', keyHex };
+execute({ op: 'document.ingest', databasePath, id: 'ref', reviewedPages });
+const result = execute({
+  op: 'rag.answer', databasePath, answerMode: 'strict',
+  question: 'What is the renewal fee?',
+});
+const counts = execute({ op: 'rag.stats', databasePath });
+```
+
+The same location works with React Native's `new Rag({ databasePath })` and `new VectorStore({ databasePath, modelId, embeddingDimensions })`. Only one encrypted handle can open a file at a time. Close it before accessing the same file via another handle or a one-shot SDK call. Keep the adjacent empty `.li-lock` file in place. A failed save invalidates the handle. Close and reopen it to read the last persisted snapshot.
+
+- `rag.stats` returns `tableName`, `documents` and `chunks`. `rag.remove` deletes one document. `rag.clear` clears the chosen table's passages and retrieval data. The React Native methods are `getStats()`, `remove(id)` and `clear()`. Vector indexes have corresponding operations.
+- To migrate an existing database, call `execute({ op: 'rag.backup', databasePath: oldPath, destination: { encryptedPath: newPath, keyHex } })`. The equivalent `vector.backup` copies the same **whole database**, including other tables. The destination must be new. For key rotation, pass the old encrypted location as the source and a fresh key for the destination.
+- Verify the new index before switching paths. The original, its journals and previous backups remain intact. Migration does not erase old plaintext. Keep the key available for as long as any copy is needed.
+
+This option is intended for small indexes up to 64 MiB of SQLite pages. It keeps the database, journal and temporary tables in memory, authenticates the entire file on open, and atomically replaces an AES-256-GCM snapshot after each write. Each save uses a fresh random nonce with `ring`. Allow memory for several copies and batch vector updates. Authentication failures stop the request. This protects the stored database only. It cannot protect source files, application memory or logs, prevent rollback to an older valid snapshot, or recover a lost key.
+
 ## Testing
 
 Run from the repository root with installed npm dependencies and Node 22.13 or later. Jest uses the Rust example in `--stream` mode to exercise the mobile request protocol. It also checks interoperability with stateless requests and seeds legacy databases with Node’s SQLite driver. The tests build the example automatically unless `LI_RETRIEVE_BIN` points to a prebuilt executable.
@@ -142,4 +165,7 @@ The answer is `[1] The service agreement expires on 30 June 2027.` The quote aft
 - A strict request bypasses chat, including when you supply a model. A stream delivers the final numbered text once or emits nothing on abstention. Omit `answerMode` for the usual full passages or generated response.
 - The check works with lexical and hybrid retrieval, including neural reranking. When using `hybrid.minRerankScore`, `evidence.reason` describes the earlier score check. A high score can still yield `no_match`. Use `status` and `grounding.reason` for the final outcome.
 - The reasons are `supported` for returned quotes, `masked` for matching text containing `[REDACTED]` or `***`, `context_too_small` when quotes exceed the budget, and `insufficient_evidence` otherwise. Set `limit` to at most 32. The filter examines a bounded shortlist and quotes at most one matching sentence per chunk. Only complete quotes count toward `maxContextChars`.
-- This conservative English word filter requires the content words of the question to appear together, with additional words supplying detail. It handles simple plurals and checks common time and quantity cues. It can miss synonyms and answers spanning chunks. Indexed chunks can themselves contain partial sentences. The match does not establish truth or resolve conflicting statements. Display the quotes with their sources for review before taking action.
+- The filter continues checking eligible sentences in the shortlist after reaching the display limit. It abstains on some conflicting values assigned to the same subject or otherwise identical claims with different numbers or negation. For questions about cost, price or charge, it can flag competing amounts for the same item even when the second passage uses a different price term. It can miss paraphrases, qualifiers and evidence outside the shortlist. It may abstain on equivalent values written differently. See [conflicting clauses and simulated OCR errors](../../benchmarks/accuracy/holdout/README.md).
+- Matching uses normalized words, a limited set of inflections and paraphrases, and cues for the expected answer type. For example, a payment deadline alone cannot answer a fee question. A small set of question forms in other languages is supported. The filter does not translate, join facts across sentences, or correct digits in the returned text.
+- Reindex existing documents to enable normalized lookup and checks for sentences clipped by chunk boundaries. New indexes store zero-weight lookup terms and boundary flags alongside ordinary term postings. Lexical strict search can use these extra terms at the default zero `minSimilarity`. A positive threshold still requires the original literal score. Ordinary retrieval continues to return full passages. Hybrid search uses its own ranking and checks the same boundary flags before passing text to strict mode.
+- Strict mode skips fragments split across indexed chunks. A claim that spans a page break may still look complete on one page. Language, ambiguous references, conditions, unusual OCR damage and conflicting evidence outside the shortlist can all lead to omissions or incorrect support. Review the original source before taking action. An abstention does not establish that the answer is absent.

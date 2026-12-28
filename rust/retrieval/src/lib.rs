@@ -1,4 +1,5 @@
 //! SQLite-backed local vector storage and source-grounded text retrieval.
+mod database;
 mod dispatch;
 mod grounding;
 mod hybrid;
@@ -6,7 +7,7 @@ mod rag;
 mod vector;
 
 pub use dispatch::{dispatch, dispatch_with, Retrieval};
-pub use grounding::StrictQuery;
+pub use grounding::{contains_mask, StrictQuery};
 pub use hybrid::Hybrid;
 pub use rag::{Answer, Passage, Rag, RetrievalOptions};
 pub use vector::{Entry, IndexConfig, SearchOptions, SearchResult, Stats, VectorStore};
@@ -15,6 +16,8 @@ pub use vector::{Entry, IndexConfig, SearchOptions, SearchResult, Stats, VectorS
 pub enum Error {
     #[error("{0}")]
     Invalid(&'static str),
+    #[error("Index storage: {0}")]
+    Storage(#[from] std::io::Error),
     #[error("Embedding failed: {0}")]
     Embedding(String),
     #[error(transparent)]

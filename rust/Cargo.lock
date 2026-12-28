@@ -1329,12 +1329,15 @@ dependencies = [
 name = "local-intelligence-retrieval"
 version = "0.2.1"
 dependencies = [
+ "ring",
  "rusqlite",
  "serde",
  "serde_json",
  "sqlite-vec",
  "tempfile",
  "thiserror",
+ "unicode-normalization",
+ "zeroize",
 ]
 
 [[package]]

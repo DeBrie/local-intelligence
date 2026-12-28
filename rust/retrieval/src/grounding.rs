@@ -1,9 +1,84 @@
 //! Conservative, extractive answers. Ranking finds candidate chunks, then
 //! each quote must independently cover the content words of the question.
-use crate::{rag::terms, Error, Result, RetrievalOptions};
+mod guard;
+mod lexicon;
+mod query;
+mod values;
+use crate::{Error, Result, RetrievalOptions};
+pub(crate) use lexicon::evidence_keys;
+use lexicon::{keywords, singular};
+use query::Question;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use values::{amount, has_clock, has_number_or_time, is_number};
+
+/// Detect an explicit redaction even if a scanner adds spaces or
+/// substitutes fullwidth characters. Never quote the normalized text.
+pub fn contains_mask(text: &str) -> bool {
+    use unicode_normalization::UnicodeNormalization;
+    let compact = text
+        .nfkc()
+        .filter(|c| {
+            !c.is_whitespace() && !matches!(c, '\u{200b}'..='\u{200d}' | '\u{2060}' | '\u{feff}')
+        })
+        .collect::<String>();
+    if compact.contains("***")
+        || compact.contains("███")
+        || compact.to_ascii_lowercase().contains("xxxx")
+    {
+        return true;
+    }
+    // A bracketed placeholder may be translated by the source application.
+    // Treat unknown all-capital tags as withheld too, leaving short unit
+    // abbreviations and numeric citations alone.
+    for (open, close) in [('[', ']'), ('<', '>'), ('【', '】')] {
+        for rest in compact.split(open).skip(1) {
+            let Some((value, _)) = rest.split_once(close) else {
+                continue;
+            };
+            if value.len() > 96 {
+                continue;
+            }
+            let letters = value.chars().filter(|c| c.is_alphabetic());
+            if (letters.clone().count() >= 4 && letters.clone().all(char::is_uppercase))
+                || matches!(
+                    value.to_lowercase().as_str(),
+                    "removed"
+                        | "withheld"
+                        | "hidden"
+                        | "omitted"
+                        | "redacted"
+                        | "deleted"
+                        | "masked"
+                        | "private"
+                        | "confidential"
+                        | "censored"
+                        | "suppressed"
+                        | "masqué"
+                        | "masquée"
+                        | "supprimé"
+                        | "supprimée"
+                        | "oculto"
+                        | "oculta"
+                        | "eliminado"
+                        | "eliminada"
+                        | "geschwärzt"
+                        | "entfernt"
+                        | "omissis"
+                        | "非公開"
+                        | "已隐藏"
+                        | "已删除"
+                        | "•••"
+                        | "..."
+                )
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
 
 // Private shortlist budget, independent of the user-visible quote budget.
 // Fetch one extra character to detect a possibly truncated final chunk.
@@ -53,8 +128,10 @@ impl StrictQuery {
             .as_str()
             .unwrap_or_default()
             .trim()
-            .to_ascii_lowercase();
-        let required = keywords(question.strip_prefix("how long ").unwrap_or(&question));
+            .to_lowercase();
+        let query = Question::parse(&question);
+        let required = &query.required;
+        let mut single_answer = None;
         let mut left = self.options.max_context_chars;
         let mut reason = if left == 0 {
             "context_too_small"
@@ -64,9 +141,11 @@ impl StrictQuery {
         let mut quotes = vec![];
         let mut sources = vec![];
         let mut seen = 0;
+        let mut claims = BTreeMap::new();
+        let mut ambiguity = Ambiguity::new(&question, required);
         if let Value::Array(candidates) = result["sources"].take() {
-            for mut source in candidates {
-                if required.is_empty() || sources.len() == self.options.limit {
+            'shortlist: for mut source in candidates {
+                if required.is_empty() || self.options.limit == 0 {
                     break;
                 }
                 let Value::String(text) = source["text"].take() else {
@@ -76,23 +155,46 @@ impl StrictQuery {
                 if seen > MAX_CHARS {
                     break;
                 }
+                let mut selected = None;
                 for sentence in sentences(&text) {
-                    let words = keywords(sentence);
-                    if !required.is_subset(&words) || sentence.ends_with(['?', '？']) {
+                    let words = query.words_in(sentence);
+                    if !ambiguity.focus.is_subset(&words) || sentence.ends_with(['?', '？']) {
                         continue;
                     }
-                    if sentence.to_ascii_lowercase().contains("[redacted]")
-                        || sentence.contains("***")
-                    {
+                    if contains_mask(sentence) {
                         reason = "masked";
+                        continue;
+                    }
+                    // A terse affirmative or paraphrased charge can invalidate
+                    // another quote even if it cannot itself supply a quote.
+                    if ambiguity.disagrees(sentence) {
+                        quotes.clear();
+                        sources.clear();
+                        reason = "insufficient_evidence";
+                        break 'shortlist;
+                    }
+                    if !required.is_subset(&words) {
                         continue;
                     }
                     // A matching heading or repetition of the question cannot
                     // supply an answer. Keep the whole sentence or skip it.
                     if words.len() == required.len()
                         || sentence.ends_with(':')
-                        || !has_detail(&question, sentence)
+                        || !query.detail(sentence)
                     {
+                        continue;
+                    }
+                    // A conflicting claim can be in the same chunk, or below
+                    // the display limit. Inspect the entire bounded shortlist.
+                    if conflicts(sentence, required, &mut claims)
+                        || query.conflicts(sentence, &mut single_answer)
+                    {
+                        quotes.clear();
+                        sources.clear();
+                        reason = "insufficient_evidence";
+                        break 'shortlist;
+                    }
+                    if selected.is_some() || sources.len() == self.options.limit {
                         continue;
                     }
                     let size = sentence.chars().count();
@@ -101,10 +203,12 @@ impl StrictQuery {
                         continue;
                     }
                     left -= size;
+                    selected = Some(sentence);
+                }
+                if let Some(sentence) = selected {
                     quotes.push(format!("[{}] {sentence}", sources.len() + 1));
                     source["text"] = json!(sentence);
                     sources.push(source);
-                    break;
                 }
             }
         }
@@ -122,81 +226,145 @@ impl StrictQuery {
     }
 }
 
-// A topical statement ("the store opens late") alone is weak evidence
-// for a requested time or quantity. Prefer missing a paraphrase to
-// presenting unrelated details. This checks textual cues, not entailment.
-fn has_detail(question: &str, sentence: &str) -> bool {
-    let text = sentence.to_ascii_lowercase();
-    if [
-        "not specified",
-        "not stated",
-        "not provided",
-        "to be determined",
-        "unknown",
-    ]
-    .iter()
-    .any(|phrase| text.contains(phrase))
-    {
-        return false;
-    }
-    let when = question.starts_with("when ");
-    let duration = question.starts_with("how long ");
-    let quantity = question.starts_with("how much ") || question.starts_with("how many ");
-    if !when && !duration && !quantity {
-        return true;
-    }
-    let mut time = false;
-    let mut unit = false;
-    let mut number = false;
-    for word in text.split(|c: char| !c.is_alphanumeric()) {
-        match word {
-            "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
-            | "weekend" | "weekends" | "weekday" | "weekdays" | "noon" | "midnight" | "am"
-            | "pm" | "today" | "tomorrow" | "yesterday" | "daily" | "weekly" | "monthly"
-            | "annually" | "january" | "february" | "march" | "april" | "may" | "june" | "july"
-            | "august" | "september" | "october" | "november" | "december" => time = true,
-            "second" | "seconds" | "minute" | "minutes" | "hour" | "hours" | "day" | "days"
-            | "week" | "weeks" | "month" | "months" | "year" | "years" => unit = true,
-            "zero" | "one" | "two" | "three" | "four" | "five" | "six" | "seven" | "eight"
-            | "nine" | "ten" | "eleven" | "twelve" | "hundred" | "thousand" | "million" => {
-                number = true
-            }
-            _ if !word.is_empty() && word.bytes().all(|c| c.is_ascii_digit()) => {
-                number = true;
-                time |= word.len() == 4;
-            }
-            _ => {}
+struct Ambiguity {
+    focus: BTreeSet<String>,
+    price_query: bool,
+    price: Option<String>,
+    polarity: BTreeMap<String, bool>,
+}
+
+fn price_term(word: &str) -> bool {
+    matches!(word, "cost" | "charge" | "price")
+}
+
+impl Ambiguity {
+    fn new(question: &str, required: &BTreeSet<String>) -> Self {
+        let mut focus = required.clone();
+        if question.starts_with("how much ") || question.starts_with("what ") {
+            focus.retain(|word| !price_term(word));
+        }
+        if focus.is_empty() {
+            focus = required.clone();
+        }
+        Self {
+            price_query: focus.len() != required.len(),
+            focus,
+            price: None,
+            polarity: BTreeMap::new(),
         }
     }
-    (quantity && number)
-        || (when && (time || (number && text.contains(':'))))
-        || ((duration || when) && number && unit)
-}
 
-fn keywords(text: &str) -> BTreeSet<String> {
-    terms(text)
-        .into_keys()
-        .filter(|s| {
-            !matches!(
-                s.as_str(),
-                "did" | "much" | "many" | "please" | "was" | "were"
-            )
-        })
-        .map(|mut word| {
-            // Handle common plurals and verb inflections without a dictionary.
-            if word.len() > 3
-                && word.bytes().all(|c| c.is_ascii_lowercase())
-                && word.ends_with('s')
-                && !word.ends_with("ss")
-            {
-                word.pop();
+    fn disagrees(&mut self, sentence: &str) -> bool {
+        let text = sentence.to_lowercase();
+        for clause in text
+            .split(" and ")
+            .flat_map(|s| s.split(" but "))
+            .flat_map(|s| s.split(" while "))
+            .flat_map(|s| s.split(", "))
+        {
+            let words = keywords(clause);
+            if !self.focus.is_subset(&words) {
+                continue;
             }
-            word
-        })
-        .collect()
+            if self.price_query && words.iter().any(|word| price_term(word)) {
+                if let Some(amount) = amount(clause) {
+                    if self
+                        .price
+                        .as_ref()
+                        .is_some_and(|previous| previous != &amount)
+                    {
+                        return true;
+                    }
+                    self.price = Some(amount);
+                }
+            }
+            // Retain word order, subjects and qualifiers. Normalize only
+            // articles, auxiliary do, simple inflections and negation.
+            let mut negative = false;
+            let mut key = String::new();
+            for token in clause.split(|c: char| !c.is_alphanumeric() && c != '\'' && c != '’') {
+                match token {
+                    "" | "a" | "an" | "the" | "do" | "does" | "did" => continue,
+                    "not" | "never" | "don't" | "doesn't" | "didn't" | "don’t" | "doesn’t"
+                    | "didn’t" => {
+                        negative = true;
+                        continue;
+                    }
+                    _ => {}
+                }
+                key.push_str(singular(token));
+                key.push(' ');
+            }
+            if self
+                .polarity
+                .insert(key, negative)
+                .is_some_and(|prior| prior != negative)
+            {
+                return true;
+            }
+        }
+        false
+    }
 }
 
-fn sentences(mut text: &str) -> impl Iterator<Item = &str> {
+// A narrow ambiguity check, not a semantic contradiction detector. Identical
+// subjects assigning different values and otherwise identical claims with
+// different numbers or polarity need review. Keep scope qualifiers intact.
+fn conflicts(
+    sentence: &str,
+    required: &BTreeSet<String>,
+    claims: &mut BTreeMap<String, String>,
+) -> bool {
+    let text = sentence.trim_end_matches(['.', ';', '!']).to_lowercase();
+    for clause in text.split(" and ").flat_map(|part| part.split(" but ")) {
+        if clause != text && !required.is_subset(&keywords(clause)) {
+            continue;
+        }
+        let clause = ["a ", "an ", "the "]
+            .into_iter()
+            .find_map(|prefix| clause.strip_prefix(prefix))
+            .unwrap_or(clause);
+        let mut shape = Vec::new();
+        let mut values = Vec::new();
+        for word in clause.split_whitespace() {
+            if matches!(word, "not" | "never") {
+                values.push(word);
+            } else if word.contains(|c: char| c.is_ascii_digit()) || is_number(word) {
+                shape.push("#");
+                values.push(word);
+            } else {
+                shape.push(word);
+            }
+        }
+        let key = shape.join(" ");
+        let value = values.join(" ");
+        if let Some(previous) = claims.get(&key) {
+            if previous != &value {
+                return true;
+            }
+        } else {
+            claims.insert(key, value);
+        }
+        if let Some((subject, value)) = clause
+            .split_once(" is ")
+            .or_else(|| clause.split_once(": "))
+        {
+            if required.is_subset(&keywords(subject)) {
+                let key = format!("= {subject}");
+                if let Some(previous) = claims.get(&key) {
+                    if previous != value {
+                        return true;
+                    }
+                } else {
+                    claims.insert(key, value.to_owned());
+                }
+            }
+        }
+    }
+    false
+}
+
+pub(crate) fn sentences(mut text: &str) -> impl Iterator<Item = &str> {
     std::iter::from_fn(move || {
         text = text.trim_start();
         if text.is_empty() {
@@ -207,6 +375,7 @@ fn sentences(mut text: &str) -> impl Iterator<Item = &str> {
             .find_map(|(i, c)| {
                 let end = i + c.len_utf8();
                 match c {
+                    '\n' | '\r' if text[..i].trim_end_matches('\r').ends_with('-') => None,
                     '\n' | '\r' | ';' | '!' | '?' | '。' | '！' | '？' => Some(end),
                     // Keep decimal values, URLs and dotted identifiers intact.
                     '.' if text[end..].starts_with(char::is_whitespace) => Some(end),

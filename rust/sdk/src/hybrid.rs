@@ -106,7 +106,11 @@ fn execute(
         // Apply the same sentence filter after neural ranking and its optional
         // cutoff. The internal shortlist is a rag.retrieve request.
         if let Some(strict) = retrieval::StrictQuery::parse(request).map_err(error)? {
-            let candidates = reranker::execute(strict.request(), path, retrieve)?;
+            let candidates = reranker::execute(strict.request(), path, |query| {
+                with_model(query, |engine| {
+                    strict.shortlist(module, query, directory, engine)
+                })
+            })?;
             return Ok(strict.finish(candidates));
         }
         return reranker::execute(request, path, retrieve);

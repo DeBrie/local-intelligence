@@ -125,6 +125,16 @@ impl Rag {
         options: RetrievalOptions,
         engine: &mut Hybrid<'_>,
     ) -> Result<Vec<Passage>> {
+        self.retrieve_hybrid_candidates(question, options, engine, false)
+    }
+
+    pub(crate) fn retrieve_hybrid_candidates(
+        &self,
+        question: &str,
+        options: RetrievalOptions,
+        engine: &mut Hybrid<'_>,
+        strict: bool,
+    ) -> Result<Vec<Passage>> {
         if !(0.0..=1.0).contains(&options.min_similarity) {
             return Err(Error::Invalid("minSimilarity must be between zero and one"));
         }
@@ -136,7 +146,7 @@ impl Rag {
             return Err(Error::Invalid("Question exceeds 400 unique terms"));
         }
         let t = &self.table;
-        let tx = self.db.unchecked_transaction()?;
+        let tx = self.db.read()?.unchecked_transaction()?;
         let empty: bool =
             tx.query_row(&format!("SELECT NOT EXISTS(SELECT 1 FROM {t})"), [], |r| {
                 r.get(0)
@@ -177,6 +187,7 @@ impl Rag {
             .map_err(|_| Error::Invalid("Invalid limit"))?;
         // Rank each bounded pool independently, then fuse the union. Compute
         // cosine again for lexical hits outside the dense pool.
+        let edges = crate::rag::edge_columns(t, strict);
         let mut stmt = tx.prepare(&format!(
             "WITH lex AS (
                SELECT rowid AS id, rank FROM {t}_fts WHERE {t}_fts MATCH ?1
@@ -191,7 +202,7 @@ impl Rag {
              ), fused AS (
                SELECT id, SUM(1.0/(60+pos)) AS rrf FROM ranks GROUP BY id
              )
-             SELECT d.doc_id, d.chunk, d.text, d.metadata, 1-vec_distance_cosine(e.embedding,?3), f.rrf
+             SELECT d.doc_id, d.chunk, d.text, d.metadata, 1-vec_distance_cosine(e.embedding,?3), f.rrf {edges}
              FROM fused f JOIN {t}_dense e ON e.id=f.id JOIN main.{t} d USING(doc_id,chunk)"
         ))?;
         let mut rows = stmt.query(params![expr, depth, vector])?;
@@ -202,6 +213,15 @@ impl Rag {
             if similarity <= 0. || similarity < options.min_similarity {
                 continue;
             }
+            let text = if strict {
+                let whole = crate::rag::complete_statements(&text, row.get(6)?, row.get(7)?);
+                if whole.is_empty() {
+                    continue;
+                }
+                whole.to_owned()
+            } else {
+                text
+            };
             let metadata: Option<String> = row.get(3)?;
             candidates.push((
                 rank,
