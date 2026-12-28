@@ -941,6 +941,11 @@ fn paraphrases_require_the_value_to_describe_the_requested_action() {
 fn frequency_questions_require_recurring_evidence_in_the_same_clause() {
     for (text, supported) in [
         ("The courier arrives (daily).", true),
+        ("The courier arrives (every Friday).", true),
+        ("The courier arrives (twice a day).", true),
+        ("The courier arrives (not daily).", false),
+        ("The courier arrives (unconfirmed weekly).", false),
+        ("The courier arrives (never twice a day).", false),
         ("The courier arrives every Friday.", true),
         ("The courier arrives in two hours.", false),
         ("The courier arrives at noon.", false),

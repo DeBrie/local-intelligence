@@ -8,13 +8,14 @@ pub(super) fn unsupported(text: &str) -> bool {
     // A bound is affirmative evidence. Exempt only the operator, so a
     // second negation elsewhere in the sentence still disqualifies it.
     let normalized = text
+        .replace(['(', ')'], " ")
         .replace("not more than ", "at most ")
         .replace("no more than ", "at most ")
         .replace("no later than ", "by ")
         .replace("no less than ", "at least ");
     let words = normalized
         .split_whitespace()
-        .map(|w| w.trim_matches(['.', ',', ';', '!']));
+        .map(|w| w.trim_matches(['.', ',', ';', '!', ':']));
     if words.clone().any(|word| {
         [
             "not",
@@ -49,9 +50,9 @@ pub(super) fn unsupported(text: &str) -> bool {
     }) {
         return true;
     }
-    if normalized
-        .split_whitespace()
-        .zip(normalized.split_whitespace().skip(1))
+    if words
+        .clone()
+        .zip(words.skip(1))
         .any(|(word, next)| match word {
             "no" => !matches!(
                 next.trim_end_matches(['.', ',']),
@@ -641,9 +642,11 @@ pub(super) fn selection(clause: &str, target: &str, required: &BTreeSet<String>)
 
 /// A one-off date or a duration of the activity is not a cadence.
 pub(super) fn frequency(clause: &str, required: &BTreeSet<String>) -> bool {
+    let cleaned = clause.replace(['(', ')'], " ");
+    let clause = cleaned.as_str();
     let recurrent = clause.split_whitespace().any(|w| {
         matches!(
-            w.trim_matches(['.', '(', ')', ',', ':']),
+            w.trim_matches(['.', ',', ':']),
             "daily"
                 | "hourly"
                 | "nightly"
