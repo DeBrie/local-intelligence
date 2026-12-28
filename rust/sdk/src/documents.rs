@@ -10,6 +10,7 @@ use std::{
     sync::LazyLock,
 };
 
+mod fields;
 mod scans;
 use scans::pdf;
 mod privacy;
@@ -30,6 +31,7 @@ fn field<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
 
 pub(super) fn execute(v: &Value) -> Result<Value> {
     let extract_only = v["op"] == "document.extract";
+    let fields_only = v["op"] == "document.fields";
     let reviewed = v.get("reviewedPages").is_some();
     for key in v
         .as_object()
@@ -38,11 +40,12 @@ pub(super) fn execute(v: &Value) -> Result<Value> {
     {
         let allowed = match key.as_str() {
             "op" | "acceleration" | "intraOpNumThreads" => true,
-            "modelRoot" | "filePath" | "redactPII" | "redactTerms" | "piiProtection" | "pdfOcr" => {
-                !reviewed
-            }
-            "databasePath" | "id" | "tableName" | "chunkSize" | "reviewedPages" | "hybrid" => {
-                !extract_only
+            "modelRoot" | "filePath" | "redactPII" | "redactTerms" | "redactFields"
+            | "piiProtection" | "pdfOcr" => !reviewed,
+            "fields" => fields_only,
+            "reviewedPages" => !extract_only,
+            "databasePath" | "id" | "tableName" | "chunkSize" | "hybrid" => {
+                !extract_only && !fields_only
             }
             _ => false,
         };
@@ -51,6 +54,9 @@ pub(super) fn execute(v: &Value) -> Result<Value> {
         }
     }
 
+    let fields = fields_only
+        .then(|| fields::Query::new(&v["fields"]))
+        .transpose()?;
     let options = session_options(v)?;
     let mut redactions = 0;
     let pages = if reviewed {
@@ -109,9 +115,12 @@ pub(super) fn execute(v: &Value) -> Result<Value> {
     if extract_only {
         return Ok(json!({"pages":pages, "redactions":redactions}));
     }
+    if let Some(fields) = fields {
+        return Ok(fields.run(&pages, redactions));
+    }
 
     let id = field(v, "id")?;
-    let database = field(v, "databasePath")?;
+    let database = &v["databasePath"];
     if database == ":memory:" || id.len() > 512 {
         return Err(error(
             "Expected a persistent database and an id of at most 512 bytes",
@@ -133,7 +142,7 @@ pub(super) fn execute(v: &Value) -> Result<Value> {
     if v.get("hybrid").is_some() && chunk_size < 64 {
         return Err(error("Hybrid document ingestion requires chunkSize >= 64"));
     }
-    let mut rag = Rag::open(database, table).map_err(error)?;
+    let mut rag = Rag::open_location(database, table).map_err(error)?;
     let chunks = crate::hybrid::index_pages(&mut rag, v, id, &pages, chunk_size)?;
     Ok(json!({"id":id, "pages":pages.len(), "chunks":chunks, "redactions":redactions}))
 }
@@ -282,7 +291,18 @@ fn html(text: &str) -> String {
                     hidden -= 1;
                 }
             }
-            Node::Text(s) if hidden == 0 && matches!(edge, Edge::Open(_)) => out.push_str(s),
+            Node::Text(s) if hidden == 0 && matches!(edge, Edge::Open(_)) => {
+                // Pretty-printed table markup often inserts blank lines between
+                // a label and the adjoining cell. Preserve real spaces in cells.
+                let layout = s.trim().is_empty()
+                    && node.parent().is_some_and(|parent| {
+                        matches!(parent.value(), Node::Element(el) if matches!(
+                        el.name(), "tr" | "table" | "tbody" | "thead" | "tfoot"))
+                    });
+                if !layout {
+                    out.push_str(s);
+                }
+            }
             Node::Element(el)
                 if hidden == 0
                     && matches!(
@@ -336,6 +356,7 @@ fn mask(
         .collect();
 
     privacy::mask_names(page, &mut spans);
+    protection.scan_document_labels(page, &mut spans);
     protection.scan(page, |start, end, _| spans.push((start, end)));
 
     // Small overlapping windows keep names and addresses visible across splits.
@@ -355,7 +376,7 @@ fn mask(
             let to = offsets.get(entity.end_index as usize);
             match (from, to) {
                 (Some(&a), Some(&b)) if a < b => {
-                    if entity.kind != "date_time" || !dates.contains(a, b) {
+                    if !protection.retain_model_span(page, &dates, entity.kind, a, b) {
                         spans.push((a, b));
                     }
                 }
@@ -391,6 +412,26 @@ mod tests {
 
     fn send(request: Value) -> Value {
         serde_json::from_str(&crate::execute(request.to_string()).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn encrypted_review_is_readable_only_with_the_matching_key() {
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("docs.li");
+        let db = json!({"encryptedPath":path, "keyHex":"dc".repeat(32)});
+        let mut ingest = json!({"op":"document.ingest","databasePath":db,"id":"doc",
+            "reviewedPages":["Cover","The renewal fee is £450."]});
+        assert_eq!(send(ingest.clone())["chunks"], 2);
+        let bytes = fs::read(&path).unwrap();
+        assert!(!bytes.windows(7).any(|s| s == b"renewal"));
+        ingest["databasePath"]["keyHex"] = json!("01".repeat(32));
+        assert!(crate::execute(ingest.to_string()).is_err());
+        assert_eq!(bytes, fs::read(&path).unwrap());
+        let answer = send(
+            json!({"op":"rag.answer","databasePath":db,"question":"What is the renewal fee?","answerMode":"strict"}),
+        );
+        assert_eq!(answer["answer"], "[1] The renewal fee is £450.");
+        assert_eq!(answer["sources"][0]["metadata"]["page"], 2);
     }
 
     #[test]

@@ -313,7 +313,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
     })?;
     let result = match op {
         #[cfg(feature = "documents")]
-        "document.extract" | "document.ingest" => documents::execute(&v)?,
+        "document.extract" | "document.fields" | "document.ingest" => documents::execute(&v)?,
         #[cfg(feature = "language")]
         "embed" | "translate" => language::execute(op, &v)?,
         #[cfg(feature = "vision")]

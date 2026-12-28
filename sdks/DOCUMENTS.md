@@ -1,6 +1,8 @@
 # Offline document import and masking
 
-The shared SDK accepts `document.extract` and `document.ingest` in SDK 0.2.1 with the Rust `documents` feature, included in `full`. Use the same JSON requests through any binding. Run these calls on a worker thread. Supply local, application-controlled file paths. Document import never downloads models, follows HTML links or fetches DOCX relationships.
+The shared SDK accepts `document.extract`, `document.fields` and `document.ingest` with the Rust `documents` feature, included in `full`. Use the same JSON requests through any binding. Run these calls on a worker thread. Supply local, application-controlled file paths. Document import never downloads models, follows HTML links or fetches DOCX relationships.
+
+Build from this checkout to use `document.fields`, `redactFields` or the `business` preset. SDK 0.2.1 and React Native 0.4.0 support import and masking without those additions.
 
 ## Review before saving
 
@@ -33,7 +35,7 @@ For sensitive material, extract into memory, review every page and index the cor
 }
 ```
 
-The result contains `id`, `pages` (count), `chunks` (count) and `redactions` (zero when indexing reviewed text). The SDK treats `reviewedPages` as approved for storage and saves it verbatim. Combining that field with `filePath`, `redactPII`, `piiProtection`, `redactTerms`, `pdfOcr` or `modelRoot` raises an error.
+The result contains `id`, `pages` (count), `chunks` (count) and `redactions` (zero when indexing reviewed text). The SDK treats `reviewedPages` as approved for storage and saves it verbatim. Combining that field with `filePath`, `redactPII`, `piiProtection`, `redactTerms`, `redactFields`, `pdfOcr` or `modelRoot` raises an error.
 
 4. Query the same SQLite file using any compatible client. For this example the passage containing the expiry date has `id: "ref-042"` and `metadata.page: 2`.
 
@@ -41,11 +43,44 @@ The result contains `id`, `pages` (count), `chunks` (count) and `redactions` (ze
 {
   "op": "rag.answer",
   "databasePath": "./contracts.sqlite",
-  "question": "When does the agreement expire?"
+  "question": "When does the agreement expire?",
+  "answerMode": "strict"
 }
 ```
 
+[Strict mode](../rust/retrieval/README.md#strict-answers-with-verbatim-citations) returns numbered verbatim quotes. Show the source page alongside each quote. A `no_match` result has a null answer and no citations. It can mean the wording is too indirect, the answer was masked, or the evidence is missing or conflicting. Reindex older documents to get normalized lookup and checks for sentences split across chunks.
+
+To help someone review an abstention, offer a separate passage search. Call `rag.retrieve` on the same database with the original question and no `answerMode`. If the index was built with a local embedding model, include the same `hybrid.modelPath` and optionally a `hybrid.rerankerPath`. Label hits as possible passages and keep the original abstention visible. [Tests of indirect questions](../benchmarks/accuracy/holdout/README.md#use-retrieval-to-review-indirect-questions) found relevant hits even when the requested fact was absent.
+
 Indexing replaces all pages under the same ID in a single transaction. Failure leaves an existing document intact. Use `rag.remove` with that ID to remove the document. Database files and their backups may retain earlier content. Avoid placing sensitive originals in a database in the first place.
+
+## Extract labeled fields with citations
+
+Use `document.fields` for forms with one labeled value per line. Supply reviewed pages or the file options for `document.extract`. The SDK looks for a label followed by `:`, `=`, `：` or `＝` and a nonempty value. It ignores case and repeated whitespace between words in a label. Citations preserve the original spacing inside the line. It reads no database and needs no chat model.
+
+```json
+{
+  "op": "document.fields",
+  "fields": ["Total", "Tax"],
+  "reviewedPages": ["", "🌱\nTotal: £25"]
+}
+```
+
+```json
+{
+  "fields": [
+    {"label":"Total","status":"found","value":"£25","citations":[{"page":2,"quote":"Total: £25","startIndex":3,"endIndex":13}]},
+    {"label":"Tax","status":"missing","value":null,"citations":[]}
+  ],
+  "redactions": 0
+}
+```
+
+Each citation points to an exact line in the reviewed or masked text. Verify it with `pages[page - 1].slice(startIndex, endIndex) === quote` in JavaScript. Offsets count UTF-16 units from the start of that page. For a reproducible review, pass the same `reviewedPages` you display.
+
+Repeated identical values share the first citation. Distinct values return `ambiguous` with the first two conflicting citations. If any matching value contains a mask such as `[REDACTED]`, `[hidden]`, `[masked]`, `***`, `XXXX` or `███` (even with spaces inside), the field returns `redacted` with no citations, even if another occurrence is visible. Only `found` returns a non-null value. Treat quotes and values as potentially sensitive.
+
+Supply 1–64 unique labels of up to 128 UTF-8 bytes each, without leading or trailing whitespace, control characters, `:` or `=`. A value is the rest of the line, including any embedded punctuation. The extractor does not interpret prose, tables, wrapped values or data types.
 
 ## Direct import
 
@@ -79,6 +114,20 @@ Use `redactTerms` on a masked file request or with `pii` and `pii.redact` for kn
 
 Supply 1–64 nonblank literal terms, up to 128 UTF-8 bytes each. Matching is case-insensitive, can span whitespace within a page and includes substrings inside larger words. There is no fuzzy OCR correction or Unicode normalization. These terms stay in memory during the request. Do not log request payloads. PII masking changes extracted text only. It leaves the original PDF, images and file metadata intact.
 
+### Mask fields by label
+
+Use `redactFields` when you know a field label but the value changes. This adds masks on every preset, including `standard`. Use it on `pii`, `pii.redact` or file requests with `redactPII: true`.
+
+```json
+{"op":"pii.redact","text":"Case ID: WX-21 MA","redactFields":["case id"],"modelRoot":"./models"}
+```
+
+The rule masks the value after a literal label followed by `:` or `=`, including the fullwidth versions of both delimiters. Matching ignores case and tolerates variable spaces or tabs between words. Single- or double-quoted values may include escaped quotes. Unquoted or unterminated values are masked through the end of the line, including any following fields. Use one field per line or quoted strings in flat JSON. Nested structures and multiline values require separate review.
+
+A file import can split a label from its value, for example in two adjacent HTML table cells. When a configured label occupies a whole line, file masking also protects the immediately following line on the same page. Enhanced, contract and business masking apply this rule to common personal and credential labels. A blank line ends the match. Check adjacent public content when a form contains empty fields.
+
+Supply 1–64 single-line labels of up to 128 UTF-8 bytes each. Include at least one letter or digit and omit quotes, NUL, `:` and `=`. For example, `Case (A+B)` matches those literal characters. Use `redactTerms` alongside these labels to catch known values elsewhere.
+
 ## Review contract dates
 
 The opt-in `contract` preset adds a narrow exception to `enhanced` masking. Use it when your app can show a reviewer the business dates on an agreement. If a business date is itself sensitive, use the regular policy or list the full value in `redactTerms`.
@@ -94,7 +143,11 @@ The opt-in `contract` preset adds a narrow exception to `enhanced` masking. Use 
 }
 ```
 
-In “The service agreement expires on 30 June 2027”, the preset keeps the expiry when the model classifies it as a date. Only explicit English contract, lease or agreement clauses on the same line qualify. Supported forms include `30 June 2027`, `June 30, 2027` and `2027-06-30`. A bare “expires on” or a slash-separated date does not qualify. Other model labels, overlapping identifier rules and literal terms still trigger masking. Both enhanced and contract policies also check labeled birth dates such as “DOB: 1991-04-15”.
+In “The service agreement expires on 30 June 2027”, the preset can keep the expiry when the model classifies it as a date. This exception requires an explicit English agreement, lease or contract clause. It does not cover general schedules.
+
+The separate `"piiProtection":"business"` preset extends `contract` to some explicit business schedules, such as a delivery window or opening time. It can preserve a weekday, a currency term or a relative duration in context. Select it only when a reviewer needs these details. It may leave private information visible, including transaction dates.
+
+Private labels such as a birth date or patient reference can block the exception. Rules for identifiers, configured fields and literal terms still take precedence. A misleading label, unusual formatting or OCR errors can defeat these checks. Use `enhanced` when schedules or other business details may be private.
 
 Use the [review workflow](#review-before-saving) to check every masked page against the original before saving. A mislabeled or malicious document can present a private date as a contract date. The SDK cannot verify the meaning of a label.
 
@@ -149,8 +202,9 @@ Use the `pii.redact` operation with an installed BERT model to avoid returning t
 {"op":"pii.redact","text":"🌱 https://example.test/ABC","modelRoot":"./models"}
 ```
 
-- `pii.redact` defaults to `piiProtection: "enhanced"`. Choose `standard` for model-only text masking or [`contract`](#review-contract-dates) for local review of agreement dates. All three support `redactTerms` as additional literal masks.
-- Existing `pii` calls default to model-only spans. With `enhanced`, `contract` or `redactTerms`, each merged entity reports UTF-16 offsets and a `source` of `model`, `rule` or `mixed`. `minConfidence` filters model detections only. A rule-only confidence of 1 denotes a rule match. It is not a calibrated probability. Overlapping matches can change a returned label or boundary.
+- `pii.redact` defaults to `piiProtection: "enhanced"`. Choose `standard` for model-only text masking or [`contract`](#review-contract-dates) for local review of agreement dates. All four support `redactTerms` and `redactFields` for additional masks.
+- Enhanced, contract and business masking add checks for noisy contact details, explicitly labeled identifiers, grouped payment details, credentials, birth dates, names in several scripts and selected sensitive Markdown table columns. These checks depend on recognizable labels, context and formatting. [Synthetic tests](../benchmarks/accuracy/holdout/README.md) show gaps in both coverage and retention of ordinary business text. Review output before sharing it.
+- Existing `pii` calls default to model-only spans. With `enhanced`, `contract`, `business`, `redactTerms` or `redactFields`, each merged entity reports UTF-16 offsets and a `source` of `model`, `rule` or `mixed`. `minConfidence` filters model detections only. A rule-only confidence of 1 denotes a rule match. It is not a calibrated probability. Overlapping matches can change a returned label or boundary.
 - On `document.extract` and file-based `document.ingest`, add `"piiProtection":"enhanced"` alongside `"redactPII":true`. This augments the existing document rules and caller-supplied `redactTerms`. The option is rejected for unmasked or already reviewed pages.
 
-Enhanced rules recognize common contact details, links, numbered street addresses, IP and MAC addresses, coordinates, selected financial identifiers, UUIDs and labeled fields such as passwords and customer IDs. Coverage depends on format, language and surrounding text. These rules can over-mask ordinary text and still miss sensitive content. Review results before indexing or sharing. See the [synthetic PII evaluation](../benchmarks/accuracy/README.md#measured-pii-accuracy).
+Enhanced rules recognize common contact details, links, numbered street addresses, IP and MAC addresses, coordinates, selected financial identifiers, UUIDs and labeled fields such as capitalized names, medical record numbers, cookies, card security codes, passwords and customer IDs. Coverage depends on format, language and surrounding text. These rules can over-mask ordinary text and still miss sensitive content. Review results before indexing or sharing. See the [synthetic PII evaluation](../benchmarks/accuracy/README.md#measured-pii-accuracy).

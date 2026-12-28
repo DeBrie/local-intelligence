@@ -160,6 +160,27 @@ mod tests {
     }
 
     #[test]
+    fn configured_fields_work_across_windows_and_require_an_active_scan() {
+        let policy = Protection::from_request(&json!({"op":"document.extract",
+            "redactPII":true, "redactFields":["Case ID"]}))
+        .unwrap();
+        let prefix = " ".repeat(443);
+        let page = format!("{prefix}Case ID: WX-21 25\nNext page");
+        let result = super::super::mask(&page, &policy, |_| Ok(vec![])).unwrap();
+        assert_eq!(
+            result,
+            (format!("{prefix}Case ID: [REDACTED]\nNext page"), 1)
+        );
+        for request in [
+            json!({"op":"document.extract","redactPII":false,"redactFields":["Case ID"]}),
+            json!({"op":"document.ingest","reviewedPages":["Case ID: XY"],"redactFields":["Case ID"]}),
+        ] {
+            let err = crate::execute(request.to_string()).unwrap_err().to_string();
+            assert!(err.contains("PII options") || err.contains("conflicting"));
+        }
+    }
+
+    #[test]
     fn rejects_invalid_terms_without_echoing_secrets() {
         for terms in [
             json!([]),
@@ -180,5 +201,45 @@ mod tests {
             &json!({"op":"document.extract","redactPII":false,"redactTerms":["Alex"]})
         )
         .is_err());
+    }
+}
+
+#[cfg(test)]
+mod layout_tests {
+    use crate::pii::Protection;
+    use serde_json::json;
+
+    #[test]
+    fn exported_cells_preserve_mask_boundaries_and_literal_label_policy() {
+        let html = "<table><tr><td>Passphrase</td><td>quiet torch moss orbit</td></tr>\
+                    <tr><td>Secret code:</td>\n  <td>wind lantern</td></tr>\
+                    <tr><td>Fee:</td><td>£45</td></tr></table>";
+        let page = super::super::html(html);
+        for (preset, expected) in [
+            ("standard", "quiet torch moss orbit"),
+            ("enhanced", "[REDACTED]"),
+            ("contract", "[REDACTED]"),
+        ] {
+            let policy = Protection::from_request(&json!({"op":"document.extract",
+                "redactPII":true, "piiProtection":preset, "redactFields":["Secret code"]}))
+            .unwrap();
+            let mask = |text| super::super::mask(text, &policy, |_| Ok(vec![])).unwrap().0;
+            assert_eq!(
+                mask(&page),
+                format!("Passphrase\n{expected}\nSecret code:\n[REDACTED]\nFee:\n£45")
+            );
+            assert_eq!(
+                mask("🧾\r\n Secret  Code：\r\n  印章  \r\nOK"),
+                "🧾\r\n Secret  Code：\r\n  [REDACTED]  \r\nOK"
+            );
+            for plain in [
+                "Secret code:\n\nPublic",
+                "Change your passphrase\nPublic",
+                "PIN\n",
+                "Public",
+            ] {
+                assert_eq!(mask(plain), plain);
+            }
+        }
     }
 }
