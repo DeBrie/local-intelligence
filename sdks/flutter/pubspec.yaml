@@ -1,0 +1,8 @@
+name: local_intelligence
+description: Native Local Intelligence SDK for Flutter and Dart, including offline retrieval and cancellable chat.
+version: 0.1.0
+repository: https://github.com/DeBrie/local-intelligence/tree/main/sdks/flutter
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+dependencies:
+  ffi: ^2.1.3

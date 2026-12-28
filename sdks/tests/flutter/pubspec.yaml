@@ -1,0 +1,12 @@
+name: local_intelligence_flutter_test
+publish_to: none
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  local_intelligence:
+    path: ../../flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
