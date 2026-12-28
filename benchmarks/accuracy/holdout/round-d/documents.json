@@ -1,0 +1,534 @@
+{
+  "application_forms": {
+    "documents": {
+      "allotment-renewal": [
+        "Meadow Row | Annual plot renewal\nPlot number __________   Season __________\nLeave the site stamp box blank.\nThe plot holder must attach a copy of the most recent water bill to the renewal form.\nReturn the completed plot renewal form to the green box inside the seed store.",
+        "Meadow Row | Shared plots\nAdditional grower __________\nA shared plot may have up to three registered growers.\nMark the lead grower with a star."
+      ],
+      "starter-plot": [
+        "Meadow Row | Starter plot application\nPreferred site __________\nThe application fee for a starter plot is twelve pounds.\nUse a separate sheet for access requirements.\nStarter plot applications close on the last Friday of February.",
+        "Induction choices\nTick one slot only.  [ ] Morning   [ ] Afternoon\nAll new growers must bring gardening gloves to the induction session.\nSpades and forks are available in the tool shed."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Which bill should the plot holder include when renewing?",
+        "allotment-renewal",
+        1,
+        "The plot holder must attach a copy of the most recent water bill to the renewal form."
+      ],
+      [
+        "positive",
+        "Where should I drop off the completed plot renewal form?",
+        "allotment-renewal",
+        1,
+        "Return the completed plot renewal form to the green box inside the seed store."
+      ],
+      [
+        "positive",
+        "How many registered growers are allowed on a shared plot?",
+        "allotment-renewal",
+        2,
+        "A shared plot may have up to three registered growers."
+      ],
+      [
+        "positive",
+        "What is the starter plot application fee?",
+        "starter-plot",
+        1,
+        "The application fee for a starter plot is twelve pounds."
+      ],
+      [
+        "positive",
+        "When is the deadline to apply for a starter plot?",
+        "starter-plot",
+        1,
+        "Starter plot applications close on the last Friday of February."
+      ],
+      [
+        "positive",
+        "What do new growers need to take to induction?",
+        "starter-plot",
+        2,
+        "All new growers must bring gardening gloves to the induction session."
+      ],
+      [
+        "negative",
+        "What is the plot renewal fee at Meadow Row?"
+      ],
+      [
+        "negative",
+        "When do annual plot renewals close?"
+      ],
+      [
+        "negative",
+        "What type of bill must accompany a starter plot application?"
+      ],
+      [
+        "negative",
+        "How many starter plots are available this season?"
+      ],
+      [
+        "negative",
+        "Who supplies the gardening gloves for induction?"
+      ]
+    ]
+  },
+  "equipment_agreements": {
+    "documents": {
+      "sound-kit": [
+        "Event equipment agreement | Sound kit\nCollection and custody\nThe hirer must collect the sound kit from the east loading dock.\nEach kit includes two microphone stands.\nThe sound kit deposit is refunded within seven working days of inspection.",
+        "Event equipment agreement | Sound kit\nFaults and repairs\nKeep all protective cases until the end of the hire.\nThe venue technician must approve any repairs to the sound kit in writing."
+      ],
+      "light-rig": [
+        "Event equipment agreement | Lighting rig\nPayment\nThe lighting rig requires a refundable deposit of £180.\nAn invoice will be issued on collection.",
+        "Event equipment agreement | Lighting rig\nReturn and storage\nThe lighting rig must be returned before noon on the next working day.\nThe hirer owes £35 for each missing lighting clamp.\nLeave empty flight cases in the rear store."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where must the hirer collect the sound kit?",
+        "sound-kit",
+        1,
+        "The hirer must collect the sound kit from the east loading dock."
+      ],
+      [
+        "positive",
+        "How long after inspection does it take to refund the sound kit deposit?",
+        "sound-kit",
+        1,
+        "The sound kit deposit is refunded within seven working days of inspection."
+      ],
+      [
+        "positive",
+        "Whose written permission is required to repair the sound kit?",
+        "sound-kit",
+        2,
+        "The venue technician must approve any repairs to the sound kit in writing."
+      ],
+      [
+        "positive",
+        "How much is the refundable deposit for the lighting rig?",
+        "light-rig",
+        1,
+        "The lighting rig requires a refundable deposit of £180."
+      ],
+      [
+        "positive",
+        "When is the lighting rig due back?",
+        "light-rig",
+        2,
+        "The lighting rig must be returned before noon on the next working day."
+      ],
+      [
+        "positive",
+        "What does the hirer pay for each lost lighting clamp?",
+        "light-rig",
+        2,
+        "The hirer owes £35 for each missing lighting clamp."
+      ],
+      [
+        "negative",
+        "How much is the deposit for the sound kit?"
+      ],
+      [
+        "negative",
+        "How many working days does the lighting rig deposit refund take?"
+      ],
+      [
+        "negative",
+        "What does the hirer owe for a missing microphone stand?"
+      ],
+      [
+        "negative",
+        "Where must the hirer collect the lighting rig?"
+      ],
+      [
+        "negative",
+        "Which insurer covers damage to rented equipment?"
+      ]
+    ]
+  },
+  "visitor_information": {
+    "documents": {
+      "marsh-trail": [
+        "Tern Marsh | Exploring on foot\nThe accessible boardwalk starts beside the old pumping station.\nWheelchairs are welcome on the entire route.\nA full circuit of the marsh trail takes about fifty minutes on foot.",
+        "Tern Marsh | Watch the birds\nPlease keep voices low near nesting areas.\nVisitors can borrow binoculars at the ranger hut for free."
+      ],
+      "marsh-launch": [
+        "Tern Marsh | Nature cruises\nThe first wildlife cruise leaves the stone quay at 09:40.\nPlease queue behind the painted line.\nEach wildlife cruise carries a maximum of sixteen passengers.",
+        "Tern Marsh | On the water\nChildren under twelve must wear a life jacket throughout the cruise.\nKeep the central aisle clear for the crew."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where does the accessible boardwalk begin?",
+        "marsh-trail",
+        1,
+        "The accessible boardwalk starts beside the old pumping station."
+      ],
+      [
+        "positive",
+        "How long does it take to walk around the marsh trail?",
+        "marsh-trail",
+        1,
+        "A full circuit of the marsh trail takes about fifty minutes on foot."
+      ],
+      [
+        "positive",
+        "Where can visitors borrow binoculars for free?",
+        "marsh-trail",
+        2,
+        "Visitors can borrow binoculars at the ranger hut for free."
+      ],
+      [
+        "positive",
+        "What time does the first wildlife cruise depart?",
+        "marsh-launch",
+        1,
+        "The first wildlife cruise leaves the stone quay at 09:40."
+      ],
+      [
+        "positive",
+        "How many passengers can travel on one wildlife cruise?",
+        "marsh-launch",
+        1,
+        "Each wildlife cruise carries a maximum of sixteen passengers."
+      ],
+      [
+        "positive",
+        "Which children must wear a life jacket for the whole cruise?",
+        "marsh-launch",
+        2,
+        "Children under twelve must wear a life jacket throughout the cruise."
+      ],
+      [
+        "negative",
+        "How long does a wildlife cruise take?"
+      ],
+      [
+        "negative",
+        "When does the last wildlife cruise leave?"
+      ],
+      [
+        "negative",
+        "What is the maximum number of people allowed on the boardwalk?"
+      ],
+      [
+        "negative",
+        "Where can visitors borrow a wheelchair for free?"
+      ],
+      [
+        "negative",
+        "Can I bring a dog on a wildlife cruise?"
+      ]
+    ]
+  },
+  "public_notices": {
+    "documents": {
+      "tenant-circular": [
+        "Brindle Court residents | Lift replacement\nIssued 6 March\nThe east lift will be out of service from 8 April to 12 April.\nThe contractor will start noisy work at 08:00.\nResidents who need help with shopping should call the concierge.",
+        "Alternative access during the lift works\nKeep the fire doors closed.\nThe rear ramp will remain open throughout the lift replacement."
+      ],
+      "entry-poster": [
+        "Brindle Court | Notice for tenants\nIssued 6 March\nThe contractor will start noisy work at 09:30.\nThe contractor will store spare parts in garage seven.\nLarge deliveries must use the courtyard entrance during the lift works.",
+        "Brindle Court | Access for visitors\nVisitor parking is suspended on 10 April for crane access.\nPlease leave a clear path to the lobby."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "When will the east lift be out of service?",
+        "tenant-circular",
+        1,
+        "The east lift will be out of service from 8 April to 12 April."
+      ],
+      [
+        "positive",
+        "Who should residents call for help with shopping?",
+        "tenant-circular",
+        1,
+        "Residents who need help with shopping should call the concierge."
+      ],
+      [
+        "positive",
+        "Which ramp will stay open throughout the lift replacement?",
+        "tenant-circular",
+        2,
+        "The rear ramp will remain open throughout the lift replacement."
+      ],
+      [
+        "positive",
+        "Where will the contractor store spare parts?",
+        "entry-poster",
+        1,
+        "The contractor will store spare parts in garage seven."
+      ],
+      [
+        "positive",
+        "Which entrance should large deliveries use during the lift works?",
+        "entry-poster",
+        1,
+        "Large deliveries must use the courtyard entrance during the lift works."
+      ],
+      [
+        "positive",
+        "Why is visitor parking suspended on 10 April?",
+        "entry-poster",
+        2,
+        "Visitor parking is suspended on 10 April for crane access."
+      ],
+      [
+        "negative",
+        "What time will the contractor start noisy work?"
+      ],
+      [
+        "negative",
+        "When will the west lift be out of service?"
+      ],
+      [
+        "negative",
+        "Which garage is reserved for visitor parking?"
+      ],
+      [
+        "negative",
+        "Who should residents contact to arrange a large delivery?"
+      ],
+      [
+        "negative",
+        "How much does the concierge charge for shopping assistance?"
+      ]
+    ]
+  },
+  "scanned_guidance": {
+    "documents": {
+      "library-return": [
+        "Ferry Library | Retums and renewals\nSeIf-service loans\nAfter-hours book returns go through the sIot beside the side gate.\nDo not put games in the chute.\nReaders can renew a standard book Ioan twice.",
+        "Ferry Library | SpeciaI collections\nLocal history maps must stay in the upstairs readlng room.\nPlease use the foam supports provided."
+      ],
+      "library-print": [
+        "Ferry Library | Copylng and printing\nColour pr1nting costs 40 pence per sheet.\nPay at the desk before leaving.\nThe public scanner accepts documents up to size A3.",
+        "Ferry Library | Computer booklngs\nComputer sessions are limited to ninety minutes per reader each day.\nSave your fiIes before signing out."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where is the slot for after-hours book returns?",
+        "library-return",
+        1,
+        "After-hours book returns go through the sIot beside the side gate."
+      ],
+      [
+        "positive",
+        "How many times can readers renew a standard book loan?",
+        "library-return",
+        1,
+        "Readers can renew a standard book Ioan twice."
+      ],
+      [
+        "positive",
+        "Where must local history maps stay?",
+        "library-return",
+        2,
+        "Local history maps must stay in the upstairs readlng room."
+      ],
+      [
+        "positive",
+        "What is the cost per sheet for colour printing?",
+        "library-print",
+        1,
+        "Colour pr1nting costs 40 pence per sheet."
+      ],
+      [
+        "positive",
+        "What is the largest document size the public scanner accepts?",
+        "library-print",
+        1,
+        "The public scanner accepts documents up to size A3."
+      ],
+      [
+        "positive",
+        "How much computer time can each reader use per day?",
+        "library-print",
+        2,
+        "Computer sessions are limited to ninety minutes per reader each day."
+      ],
+      [
+        "negative",
+        "How much does black and white printing cost per sheet?"
+      ],
+      [
+        "negative",
+        "How long is a standard book loan?"
+      ],
+      [
+        "negative",
+        "How many times can readers renew a game loan?"
+      ],
+      [
+        "negative",
+        "What size paper does the colour printer accept?"
+      ],
+      [
+        "negative",
+        "When does the upstairs reading room close?"
+      ]
+    ]
+  },
+  "francais": {
+    "documents": {
+      "fiche-atelier": [
+        "Maison des arts | Fiche d’inscription\nAtelier de poterie\nLes séances de poterie ont lieu le mercredi matin.\nPrénom du participant __________________\nChaque participant doit apporter un tablier pour le cours de poterie.",
+        "Maison des arts | Retrait des objets\nLes céramiques sont disponibles quinze jours après la cuisson.\nPrésentez votre reçu au comptoir."
+      ],
+      "stage-ete": [
+        "Maison des arts | Stage de dessin\nLe stage de dessin coûte 65 euros par personne.\nLa salle de dessin se trouve au deuxième étage.\nLes crayons sont fournis sur place.",
+        "Maison des arts | Annulation du stage de dessin\nToute demande de remboursement du stage de dessin doit être envoyée par courrier postal.\nIndiquez le numéro de votre dossier."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Quand ont lieu les séances de poterie ?",
+        "fiche-atelier",
+        1,
+        "Les séances de poterie ont lieu le mercredi matin."
+      ],
+      [
+        "positive",
+        "Que faut-il apporter au cours de poterie ?",
+        "fiche-atelier",
+        1,
+        "Chaque participant doit apporter un tablier pour le cours de poterie."
+      ],
+      [
+        "positive",
+        "Combien de temps après la cuisson peut-on récupérer les céramiques ?",
+        "fiche-atelier",
+        2,
+        "Les céramiques sont disponibles quinze jours après la cuisson."
+      ],
+      [
+        "positive",
+        "Quel est le prix du stage de dessin par personne ?",
+        "stage-ete",
+        1,
+        "Le stage de dessin coûte 65 euros par personne."
+      ],
+      [
+        "positive",
+        "À quel étage se trouve la salle de dessin ?",
+        "stage-ete",
+        1,
+        "La salle de dessin se trouve au deuxième étage."
+      ],
+      [
+        "positive",
+        "Comment envoyer une demande de remboursement du stage de dessin ?",
+        "stage-ete",
+        2,
+        "Toute demande de remboursement du stage de dessin doit être envoyée par courrier postal."
+      ],
+      [
+        "negative",
+        "Quel est le prix du cours de poterie ?"
+      ],
+      [
+        "negative",
+        "À quel étage se trouve la salle de poterie ?"
+      ],
+      [
+        "negative",
+        "Quel jour de la semaine commence le stage de dessin ?"
+      ],
+      [
+        "negative",
+        "Combien de personnes peuvent participer au stage de dessin ?"
+      ],
+      [
+        "negative",
+        "Quel est le délai de remboursement du stage de dessin ?"
+      ]
+    ]
+  },
+  "espanol": {
+    "documents": {
+      "aviso-piscina": [
+        "Centro deportivo | Piscina cubierta\nLa piscina cubierta cierra los lunes por mantenimiento.\nUse las duchas antes de entrar al agua.\nEl alquiler de una taquilla de la piscina cuesta dos euros al día.",
+        "Centro deportivo | Clases de natación\nLa edad mínima para las clases de natación es de seis años.\nSe permite la entrada de un acompañante."
+      ],
+      "aviso-pistas": [
+        "Centro deportivo | Pistas de tenis\nLas pistas de tenis se reservan en la recepción del pabellón.\nCada reserva de tenis dura noventa minutos.\nSe ruega puntualidad.",
+        "Centro deportivo | Material de tenis\nEl préstamo de raquetas requiere una tarjeta de socio.\nDevuelva el material al terminar el partido."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "¿Por qué cierra la piscina cubierta los lunes?",
+        "aviso-piscina",
+        1,
+        "La piscina cubierta cierra los lunes por mantenimiento."
+      ],
+      [
+        "positive",
+        "¿Cuánto cuesta alquilar una taquilla de la piscina por día?",
+        "aviso-piscina",
+        1,
+        "El alquiler de una taquilla de la piscina cuesta dos euros al día."
+      ],
+      [
+        "positive",
+        "¿Cuál es la edad mínima para las clases de natación?",
+        "aviso-piscina",
+        2,
+        "La edad mínima para las clases de natación es de seis años."
+      ],
+      [
+        "positive",
+        "¿Dónde se reservan las pistas de tenis?",
+        "aviso-pistas",
+        1,
+        "Las pistas de tenis se reservan en la recepción del pabellón."
+      ],
+      [
+        "positive",
+        "¿Cuánto tiempo dura cada reserva de tenis?",
+        "aviso-pistas",
+        1,
+        "Cada reserva de tenis dura noventa minutos."
+      ],
+      [
+        "positive",
+        "¿Qué tarjeta se necesita para pedir una raqueta prestada?",
+        "aviso-pistas",
+        2,
+        "El préstamo de raquetas requiere una tarjeta de socio."
+      ],
+      [
+        "negative",
+        "¿Cuánto duran las clases de natación?"
+      ],
+      [
+        "negative",
+        "¿Qué día cierran las pistas de tenis por mantenimiento?"
+      ],
+      [
+        "negative",
+        "¿Cuánto cuesta alquilar una pista de tenis?"
+      ],
+      [
+        "negative",
+        "¿Dónde se reservan las clases de natación?"
+      ],
+      [
+        "negative",
+        "¿Cuál es la edad mínima para pedir una raqueta prestada?"
+      ]
+    ]
+  }
+}

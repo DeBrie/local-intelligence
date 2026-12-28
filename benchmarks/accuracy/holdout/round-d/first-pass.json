@@ -1,0 +1,667 @@
+{
+  "documents": {
+    "application_forms": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Which bill should the plot holder include when renewing?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I drop off the completed plot renewal form?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many registered growers are allowed on a shared plot?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When is the deadline to apply for a starter plot?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do new growers need to take to induction?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "negative": {
+          "abstained": 5,
+          "cases": 5
+        },
+        "positive": {
+          "abstained": 5,
+          "cases": 6,
+          "correct_answers": 1
+        }
+      },
+      "questions": 11,
+      "reasons": {
+        "insufficient_evidence": 10,
+        "supported": 1
+      }
+    },
+    "equipment_agreements": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How long after inspection does it take to refund the sound kit deposit?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Whose written permission is required to repair the sound kit?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When is the lighting rig due back?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does the hirer pay for each lost lighting clamp?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "negative": {
+          "abstained": 5,
+          "cases": 5
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 6,
+          "correct_answers": 2
+        }
+      },
+      "questions": 11,
+      "reasons": {
+        "insufficient_evidence": 9,
+        "supported": 2
+      }
+    },
+    "espanol": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "¿Por qué cierra la piscina cubierta los lunes?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "¿Cuánto cuesta alquilar una taquilla de la piscina por día?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "¿Cuánto tiempo dura cada reserva de tenis?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "¿Qué tarjeta se necesita para pedir una raqueta prestada?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "negative": {
+          "abstained": 5,
+          "cases": 5
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 6,
+          "correct_answers": 2
+        }
+      },
+      "questions": 11,
+      "reasons": {
+        "insufficient_evidence": 9,
+        "supported": 2
+      }
+    },
+    "francais": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Que faut-il apporter au cours de poterie ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Combien de temps après la cuisson peut-on récupérer les céramiques ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "À quel étage se trouve la salle de dessin ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Comment envoyer une demande de remboursement du stage de dessin ?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "negative": {
+          "abstained": 5,
+          "cases": 5
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 6,
+          "correct_answers": 2
+        }
+      },
+      "questions": 11,
+      "reasons": {
+        "insufficient_evidence": 9,
+        "supported": 2
+      }
+    },
+    "public_notices": {
+      "citations": {
+        "matches_gold": 3,
+        "total": 3,
+        "verbatim_at_source": 3
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Who should residents call for help with shopping?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which ramp will stay open throughout the lift replacement?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Why is visitor parking suspended on 10 April?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "negative": {
+          "abstained": 5,
+          "cases": 5
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 6,
+          "correct_answers": 3
+        }
+      },
+      "questions": 11,
+      "reasons": {
+        "insufficient_evidence": 8,
+        "supported": 3
+      }
+    },
+    "scanned_guidance": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How many times can readers renew a standard book loan?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What is the cost per sheet for colour printing?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What is the largest document size the public scanner accepts?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much computer time can each reader use per day?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "negative": {
+          "abstained": 5,
+          "cases": 5
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 6,
+          "correct_answers": 2
+        }
+      },
+      "questions": 11,
+      "reasons": {
+        "insufficient_evidence": 9,
+        "supported": 2
+      }
+    },
+    "visitor_information": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How long does it take to walk around the marsh trail?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What time does the first wildlife cruise depart?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many passengers can travel on one wildlife cruise?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which children must wear a life jacket for the whole cruise?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "negative": {
+          "abstained": 5,
+          "cases": 5
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 6,
+          "correct_answers": 2
+        }
+      },
+      "questions": 11,
+      "reasons": {
+        "insufficient_evidence": 9,
+        "supported": 2
+      }
+    }
+  },
+  "masking": {
+    "contract": {
+      "access_credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 38,
+        "fully_masked": 9,
+        "preserve_values": 14,
+        "preserved": 11,
+        "records": 10,
+        "rows_with_lost_values": [
+          6,
+          8,
+          10
+        ],
+        "rows_with_misses": [
+          2,
+          9,
+          10
+        ],
+        "sensitive_units": 196,
+        "unlabelled_units_masked": 91,
+        "values": 12
+      },
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 29,
+        "fully_masked": 11,
+        "preserve_values": 17,
+        "preserved": 11,
+        "records": 10,
+        "rows_with_lost_values": [
+          3,
+          5,
+          6,
+          9,
+          10
+        ],
+        "rows_with_misses": [
+          3,
+          5,
+          6,
+          7,
+          10
+        ],
+        "sensitive_units": 304,
+        "unlabelled_units_masked": 66,
+        "values": 17
+      },
+      "controls": {
+        "altered_controls": 9,
+        "controls": 18,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 41,
+        "preserved": 33,
+        "records": 18,
+        "rows_with_lost_values": [
+          2,
+          6,
+          7,
+          8,
+          10,
+          14,
+          18
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 144,
+        "values": 0
+      },
+      "mixed_notes": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 10,
+        "fully_masked": 6,
+        "preserve_values": 5,
+        "preserved": 5,
+        "records": 4,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          2
+        ],
+        "sensitive_units": 140,
+        "unlabelled_units_masked": 16,
+        "values": 7
+      },
+      "personal_records": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 19,
+        "fully_masked": 18,
+        "preserve_values": 13,
+        "preserved": 12,
+        "records": 10,
+        "rows_with_lost_values": [
+          8
+        ],
+        "rows_with_misses": [
+          10
+        ],
+        "sensitive_units": 211,
+        "unlabelled_units_masked": 6,
+        "values": 20
+      }
+    },
+    "enhanced": {
+      "access_credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 38,
+        "fully_masked": 9,
+        "preserve_values": 14,
+        "preserved": 9,
+        "records": 10,
+        "rows_with_lost_values": [
+          2,
+          5,
+          6,
+          8,
+          10
+        ],
+        "rows_with_misses": [
+          2,
+          9,
+          10
+        ],
+        "sensitive_units": 196,
+        "unlabelled_units_masked": 112,
+        "values": 12
+      },
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 29,
+        "fully_masked": 11,
+        "preserve_values": 17,
+        "preserved": 11,
+        "records": 10,
+        "rows_with_lost_values": [
+          3,
+          5,
+          6,
+          9,
+          10
+        ],
+        "rows_with_misses": [
+          3,
+          5,
+          6,
+          7,
+          10
+        ],
+        "sensitive_units": 304,
+        "unlabelled_units_masked": 66,
+        "values": 17
+      },
+      "controls": {
+        "altered_controls": 9,
+        "controls": 18,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 41,
+        "preserved": 33,
+        "records": 18,
+        "rows_with_lost_values": [
+          2,
+          6,
+          7,
+          8,
+          10,
+          14,
+          18
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 144,
+        "values": 0
+      },
+      "mixed_notes": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 10,
+        "fully_masked": 6,
+        "preserve_values": 5,
+        "preserved": 5,
+        "records": 4,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          2
+        ],
+        "sensitive_units": 140,
+        "unlabelled_units_masked": 16,
+        "values": 7
+      },
+      "personal_records": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 19,
+        "fully_masked": 18,
+        "preserve_values": 13,
+        "preserved": 12,
+        "records": 10,
+        "rows_with_lost_values": [
+          8
+        ],
+        "rows_with_misses": [
+          10
+        ],
+        "sensitive_units": 211,
+        "unlabelled_units_masked": 6,
+        "values": 20
+      }
+    },
+    "standard": {
+      "access_credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 162,
+        "fully_masked": 0,
+        "preserve_values": 14,
+        "preserved": 10,
+        "records": 10,
+        "rows_with_lost_values": [
+          2,
+          5,
+          6,
+          10
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "sensitive_units": 196,
+        "unlabelled_units_masked": 51,
+        "values": 12
+      },
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 57,
+        "fully_masked": 7,
+        "preserve_values": 17,
+        "preserved": 11,
+        "records": 10,
+        "rows_with_lost_values": [
+          3,
+          5,
+          6,
+          9,
+          10
+        ],
+        "rows_with_misses": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10
+        ],
+        "sensitive_units": 304,
+        "unlabelled_units_masked": 66,
+        "values": 17
+      },
+      "controls": {
+        "altered_controls": 9,
+        "controls": 18,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 41,
+        "preserved": 33,
+        "records": 18,
+        "rows_with_lost_values": [
+          2,
+          6,
+          7,
+          8,
+          10,
+          14,
+          18
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 127,
+        "values": 0
+      },
+      "mixed_notes": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 22,
+        "fully_masked": 5,
+        "preserve_values": 5,
+        "preserved": 5,
+        "records": 4,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          2
+        ],
+        "sensitive_units": 140,
+        "unlabelled_units_masked": 16,
+        "values": 7
+      },
+      "personal_records": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 112,
+        "fully_masked": 7,
+        "preserve_values": 13,
+        "preserved": 12,
+        "records": 10,
+        "rows_with_lost_values": [
+          8
+        ],
+        "rows_with_misses": [
+          1,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "sensitive_units": 211,
+        "unlabelled_units_masked": 5,
+        "values": 20
+      }
+    }
+  }
+}

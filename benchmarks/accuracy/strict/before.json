@@ -1,0 +1,49 @@
+{
+  "citations": {
+    "matches_gold": 16,
+    "total": 16,
+    "verbatim_at_source": 16
+  },
+  "documents": 5,
+  "errors": [
+    {
+      "error": "missed",
+      "question": "What color is the reset switch?",
+      "reason": "insufficient_evidence"
+    },
+    {
+      "error": "missed",
+      "question": "Where can I find lost luggage?",
+      "reason": "insufficient_evidence"
+    }
+  ],
+  "groups": {
+    "mismatch": {
+      "abstained": 6,
+      "cases": 6
+    },
+    "numerical": {
+      "abstained": 9,
+      "cases": 9
+    },
+    "positive": {
+      "abstained": 2,
+      "cases": 18,
+      "correct_answers": 16
+    },
+    "redacted": {
+      "abstained": 6,
+      "cases": 6
+    },
+    "unanswerable": {
+      "abstained": 5,
+      "cases": 5
+    }
+  },
+  "questions": 44,
+  "reasons": {
+    "insufficient_evidence": 22,
+    "masked": 6,
+    "supported": 16
+  }
+}

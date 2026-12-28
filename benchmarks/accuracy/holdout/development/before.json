@@ -1,0 +1,325 @@
+{
+  "documents": {
+    "conflicting_clauses": {
+      "citations": {
+        "matches_gold": 4,
+        "total": 4,
+        "verbatim_at_source": 4
+      },
+      "documents": 2,
+      "errors": [],
+      "groups": {
+        "contradiction": {
+          "abstained": 6,
+          "cases": 6
+        },
+        "positive": {
+          "cases": 4,
+          "correct_answers": 4
+        }
+      },
+      "questions": 10,
+      "reasons": {
+        "insufficient_evidence": 6,
+        "supported": 4
+      }
+    },
+    "multilingual": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 5,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "¿A qué hora abre la sala de lectura?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "¿Cuál es la tarifa del curso?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Où est le matériel?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Wo ist der Lagerraum?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "受付は何時に始まりますか？",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Quando fecha a biblioteca?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 4,
+          "cases": 4
+        },
+        "missing": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "positive": {
+          "abstained": 6,
+          "cases": 8,
+          "correct_answers": 2
+        }
+      },
+      "questions": 14,
+      "reasons": {
+        "insufficient_evidence": 8,
+        "masked": 4,
+        "supported": 2
+      }
+    },
+    "ocr_noise": {
+      "citations": {
+        "matches_gold": 3,
+        "total": 3,
+        "verbatim_at_source": 3
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How much is the overnight mooring fee?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What is the compressor warning light?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "missing": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "positive": {
+          "abstained": 2,
+          "cases": 5,
+          "correct_answers": 3
+        },
+        "uncertain": {
+          "abstained": 3,
+          "cases": 3
+        }
+      },
+      "questions": 10,
+      "reasons": {
+        "insufficient_evidence": 6,
+        "masked": 1,
+        "supported": 3
+      }
+    }
+  },
+  "masking": {
+    "contract": {
+      "mixed_business": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 10,
+        "preserved": 2,
+        "records": 8,
+        "rows_with_lost_values": [
+          1,
+          2,
+          3,
+          5,
+          7,
+          8
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 111,
+        "unlabelled_units_masked": 63,
+        "values": 9
+      },
+      "multilingual": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 14,
+        "preserve_values": 4,
+        "preserved": 2,
+        "records": 8,
+        "rows_with_lost_values": [
+          6,
+          7
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 180,
+        "unlabelled_units_masked": 66,
+        "values": 14
+      },
+      "ocr_noise": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 7,
+        "preserved": 5,
+        "records": 8,
+        "rows_with_lost_values": [
+          3,
+          6
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 145,
+        "unlabelled_units_masked": 22,
+        "values": 9
+      }
+    },
+    "enhanced": {
+      "mixed_business": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 10,
+        "preserved": 1,
+        "records": 8,
+        "rows_with_lost_values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 111,
+        "unlabelled_units_masked": 74,
+        "values": 9
+      },
+      "multilingual": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 14,
+        "preserve_values": 4,
+        "preserved": 2,
+        "records": 8,
+        "rows_with_lost_values": [
+          6,
+          7
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 180,
+        "unlabelled_units_masked": 66,
+        "values": 14
+      },
+      "ocr_noise": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 7,
+        "preserved": 5,
+        "records": 8,
+        "rows_with_lost_values": [
+          3,
+          6
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 145,
+        "unlabelled_units_masked": 22,
+        "values": 9
+      }
+    },
+    "standard": {
+      "mixed_business": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 41,
+        "fully_masked": 3,
+        "preserve_values": 10,
+        "preserved": 1,
+        "records": 8,
+        "rows_with_lost_values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "rows_with_misses": [
+          2,
+          3,
+          6,
+          7,
+          8
+        ],
+        "sensitive_units": 111,
+        "unlabelled_units_masked": 74,
+        "values": 9
+      },
+      "multilingual": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 62,
+        "fully_masked": 5,
+        "preserve_values": 4,
+        "preserved": 2,
+        "records": 8,
+        "rows_with_lost_values": [
+          6,
+          7
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8
+        ],
+        "sensitive_units": 180,
+        "unlabelled_units_masked": 66,
+        "values": 14
+      },
+      "ocr_noise": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 38,
+        "fully_masked": 4,
+        "preserve_values": 7,
+        "preserved": 5,
+        "records": 8,
+        "rows_with_lost_values": [
+          3,
+          6
+        ],
+        "rows_with_misses": [
+          2,
+          4,
+          5,
+          6,
+          8
+        ],
+        "sensitive_units": 145,
+        "unlabelled_units_masked": 22,
+        "values": 9
+      }
+    }
+  }
+}

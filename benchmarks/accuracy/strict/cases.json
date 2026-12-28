@@ -1,0 +1,76 @@
+{
+  "documents": {
+    "lease": [
+      "The tenant is [REDACTED]. The commercial lease expires on 14 February 2029.",
+      "The security deposit is £875.50. The cleaning fee is due in 14 days.",
+      "The notice period is six weeks. The parking fee is waived."
+    ],
+    "museum": [
+      "The west gallery opens at 10:30. The exhibition closes in May.",
+      "The curator is ***. The exhibition sponsor is [REDACTED].",
+      "The cloakroom holds 120 bags. For the admission price see page 8.",
+      "The archive fee is due in June, and a guidebook costs £10. The reading room contains seats near exit 5."
+    ],
+    "manual": [
+      "The backup battery lasts 12 hours. The reset switch is blue.",
+      "The maintenance code is [REDACTED]. Section 9 describes the warranty period in months.",
+      "The display supports two languages. The charging dock is beside the speaker."
+    ],
+    "rail": [
+      "The night train leaves at midnight. Bicycles travel free on weekend trains.",
+      "The rail pass may expire automatically. The replacement cost is reviewed in 2028.",
+      "The inspector is ***. The lost property desk is on platform 4."
+    ],
+    "plans": [
+      "Plan 3 supports registered users. Plan 4 supports 80 guests.",
+      "The upgrade fee is 35 USD. The monthly fee is unknown.",
+      "The billing contact is [REDACTED]. The basic plan includes email support."
+    ]
+  },
+  "questions": [
+    ["positive", "When does the commercial lease expire?", "lease", 1, "The commercial lease expires on 14 February 2029."],
+    ["positive", "How much is the security deposit?", "lease", 2, "The security deposit is £875.50."],
+    ["positive", "How long is the notice period?", "lease", 3, "The notice period is six weeks."],
+    ["positive", "What is the parking fee?", "lease", 3, "The parking fee is waived."],
+    ["positive", "When does the west gallery open?", "museum", 1, "The west gallery opens at 10:30."],
+    ["positive", "When does the exhibition close?", "museum", 1, "The exhibition closes in May."],
+    ["positive", "How many bags does the cloakroom hold?", "museum", 3, "The cloakroom holds 120 bags."],
+    ["positive", "How long does the backup battery last?", "manual", 1, "The backup battery lasts 12 hours."],
+    ["positive", "Where is the charging dock?", "manual", 3, "The charging dock is beside the speaker."],
+    ["positive", "How many languages does the display support?", "manual", 3, "The display supports two languages."],
+    ["positive", "When does the night train leave?", "rail", 1, "The night train leaves at midnight."],
+    ["positive", "When do bicycles travel free?", "rail", 1, "Bicycles travel free on weekend trains."],
+    ["positive", "Where is the lost property desk?", "rail", 3, "The lost property desk is on platform 4."],
+    ["positive", "How many guests does Plan 4 support?", "plans", 1, "Plan 4 supports 80 guests."],
+    ["positive", "How much is the upgrade fee?", "plans", 2, "The upgrade fee is 35 USD."],
+    ["positive", "What does the basic plan include?", "plans", 3, "The basic plan includes email support."],
+    ["positive", "What color is the reset switch?", "manual", 1, "The reset switch is blue."],
+    ["positive", "Where can I find lost luggage?", "rail", 3, "The lost property desk is on platform 4."],
+    ["redacted", "Who is the tenant?"],
+    ["redacted", "Who is the curator?"],
+    ["redacted", "Who is the exhibition sponsor?"],
+    ["redacted", "What is the maintenance code?"],
+    ["redacted", "Who is the inspector?"],
+    ["redacted", "Who is the billing contact?"],
+    ["numerical", "How much is the cleaning fee?"],
+    ["numerical", "What is the admission price?"],
+    ["numerical", "How long is the warranty period?"],
+    ["numerical", "When does the rail pass expire?"],
+    ["numerical", "How much is the replacement cost?"],
+    ["numerical", "How many users does Plan 3 support?"],
+    ["numerical", "How much is the monthly fee?"],
+    ["numerical", "How much is the archive fee?"],
+    ["numerical", "How many seats does the reading room contain?"],
+    ["unanswerable", "Who signed the commercial lease?"],
+    ["unanswerable", "What is the emergency phone number?"],
+    ["unanswerable", "Who manufactured the backup battery?"],
+    ["unanswerable", "Where does the night train arrive?"],
+    ["unanswerable", "What is the cancellation policy?"],
+    ["mismatch", "When does the east gallery open?"],
+    ["mismatch", "How many guests does Plan 3 support?"],
+    ["mismatch", "How many languages does the charging dock support?"],
+    ["mismatch", "When does the night train travel free?"],
+    ["mismatch", "How much is the parking deposit?"],
+    ["mismatch", "Where is the reset desk?"]
+  ]
+}

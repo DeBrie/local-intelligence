@@ -1,0 +1,298 @@
+{
+  "documents": {
+    "conflicting_clauses": {
+      "citations": {
+        "matches_gold": 3,
+        "total": 3,
+        "verbatim_at_source": 3
+      },
+      "documents": 2,
+      "errors": [],
+      "groups": {
+        "contradiction": {
+          "abstained": 5,
+          "cases": 5
+        },
+        "positive": {
+          "cases": 3,
+          "correct_answers": 3
+        }
+      },
+      "questions": 8,
+      "reasons": {
+        "insufficient_evidence": 5,
+        "supported": 3
+      }
+    },
+    "multilingual": {
+      "citations": {
+        "matches_gold": 5,
+        "total": 5,
+        "verbatim_at_source": 5
+      },
+      "documents": 4,
+      "errors": [],
+      "groups": {
+        "masked": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "missing": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "cases": 5,
+          "correct_answers": 5
+        }
+      },
+      "questions": 8,
+      "reasons": {
+        "insufficient_evidence": 1,
+        "masked": 2,
+        "supported": 5
+      }
+    },
+    "ocr_noise": {
+      "citations": {
+        "matches_gold": 4,
+        "total": 4,
+        "verbatim_at_source": 4
+      },
+      "documents": 2,
+      "errors": [],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "missing": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "cases": 4,
+          "correct_answers": 4
+        },
+        "uncertain": {
+          "abstained": 3,
+          "cases": 3
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 4,
+        "masked": 1,
+        "supported": 4
+      }
+    }
+  },
+  "masking": {
+    "business": {
+      "mixed_business": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 5,
+        "preserve_values": 5,
+        "preserved": 5,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [],
+        "sensitive_units": 52,
+        "unlabelled_units_masked": 0,
+        "values": 5
+      },
+      "multilingual": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 2,
+        "preserved": 1,
+        "records": 6,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 95,
+        "unlabelled_units_masked": 70,
+        "values": 9
+      },
+      "ocr_noise": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 5,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [],
+        "sensitive_units": 78,
+        "unlabelled_units_masked": 12,
+        "values": 5
+      }
+    },
+    "contract": {
+      "mixed_business": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 5,
+        "preserve_values": 5,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [
+          2
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 52,
+        "unlabelled_units_masked": 12,
+        "values": 5
+      },
+      "multilingual": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 2,
+        "preserved": 1,
+        "records": 6,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 95,
+        "unlabelled_units_masked": 70,
+        "values": 9
+      },
+      "ocr_noise": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 5,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [],
+        "sensitive_units": 78,
+        "unlabelled_units_masked": 12,
+        "values": 5
+      }
+    },
+    "enhanced": {
+      "mixed_business": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 5,
+        "preserve_values": 5,
+        "preserved": 2,
+        "records": 5,
+        "rows_with_lost_values": [
+          1,
+          2,
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 52,
+        "unlabelled_units_masked": 34,
+        "values": 5
+      },
+      "multilingual": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 2,
+        "preserved": 1,
+        "records": 6,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 95,
+        "unlabelled_units_masked": 70,
+        "values": 9
+      },
+      "ocr_noise": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 0,
+        "fully_masked": 5,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [],
+        "sensitive_units": 78,
+        "unlabelled_units_masked": 12,
+        "values": 5
+      }
+    },
+    "standard": {
+      "mixed_business": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 25,
+        "fully_masked": 2,
+        "preserve_values": 5,
+        "preserved": 2,
+        "records": 5,
+        "rows_with_lost_values": [
+          1,
+          2,
+          3
+        ],
+        "rows_with_misses": [
+          2,
+          4
+        ],
+        "sensitive_units": 52,
+        "unlabelled_units_masked": 34,
+        "values": 5
+      },
+      "multilingual": {
+        "altered_controls": 1,
+        "controls": 1,
+        "exposed_units": 56,
+        "fully_masked": 1,
+        "preserve_values": 2,
+        "preserved": 2,
+        "records": 6,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "sensitive_units": 95,
+        "unlabelled_units_masked": 58,
+        "values": 9
+      },
+      "ocr_noise": {
+        "altered_controls": 0,
+        "controls": 1,
+        "exposed_units": 33,
+        "fully_masked": 1,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "sensitive_units": 78,
+        "unlabelled_units_masked": 12,
+        "values": 5
+      }
+    }
+  }
+}

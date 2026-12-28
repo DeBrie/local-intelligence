@@ -1,0 +1,69 @@
+{
+  "ocr_noise": {
+    "documents": {
+      "reservation": [
+        "Seas0n ticket. The platform opens at 07:10. The elevator closes at 20:OO.",
+        "The seat reservation costs £3.75. Seat changes cost £l2.",
+        "The booking reference is [REDA CTED]. Delays are announced over the loudspeaker."
+      ],
+      "maintenance": [
+        "Repa1r guide. The fan belt requires monthly inspection.",
+        "The spill kit contains f0ur masks. The emergency lamp lasts for six hours."
+      ]
+    },
+    "questions": [
+      ["positive", "When does the platform open?", "reservation", 1, "The platform opens at 07:10."],
+      ["positive", "How much does the seat reservation cost?", "reservation", 2, "The seat reservation costs £3.75."],
+      ["positive", "What does the fan belt require?", "maintenance", 1, "The fan belt requires monthly inspection."],
+      ["positive", "How long does the emergency lamp last?", "maintenance", 2, "The emergency lamp lasts for six hours."],
+      ["uncertain", "When does the elevator close?"],
+      ["uncertain", "How much do seat changes cost?"],
+      ["uncertain", "How many masks does the spill kit contain?"],
+      ["masked", "What is the booking reference?"],
+      ["missing", "Where is the emergency lamp stored?"]
+    ]
+  },
+  "conflicting_clauses": {
+    "documents": {
+      "circular": [
+        "The workshop duration is 45 minutes. The lead instructor is Ruth.",
+        "The visitor entrance opens at 10:00. Visitor entrance opens at 11:00.",
+        "The school admits dogs. The materials fee is £25.",
+        "Late checkout costs £8. The lighting switch is beside the door."
+      ],
+      "directions": [
+        "The workshop duration is 75 minutes. Lead instructor: Karim.",
+        "The school does not admit dogs. The storage room is downstairs.",
+        "A charge of £18 applies to late checkout. The reception closes at 17:30."
+      ]
+    },
+    "questions": [
+      ["contradiction", "What is the workshop duration?"],
+      ["contradiction", "Who is the lead instructor?"],
+      ["contradiction", "When does the visitor entrance open?"],
+      ["contradiction", "Does the school admit dogs?"],
+      ["contradiction", "How much does late checkout cost?"],
+      ["positive", "How much is the materials fee?", "circular", 3, "The materials fee is £25."],
+      ["positive", "Where is the storage room?", "directions", 2, "The storage room is downstairs."],
+      ["positive", "When does the reception close?", "directions", 3, "The reception closes at 17:30."]
+    ]
+  },
+  "multilingual": {
+    "documents": {
+      "municipio": ["La oficina cierra a las 17 horas. El número de expediente es [REDACTED]."],
+      "cours": ["Les vélos sont dans le garage. Les frais de dossier sont de 14 euros."],
+      "biblioteca": ["Il prestito dura 21 giorni. Il codice personale è ***."],
+      "行程": ["集合时间为八点。"]
+    },
+    "questions": [
+      ["positive", "¿Cuándo cierra la oficina?", "municipio", 1, "La oficina cierra a las 17 horas."],
+      ["positive", "Où sont les vélos?", "cours", 1, "Les vélos sont dans le garage."],
+      ["positive", "Frais de dossier?", "cours", 1, "Les frais de dossier sont de 14 euros."],
+      ["positive", "Quanto dura il prestito?", "biblioteca", 1, "Il prestito dura 21 giorni."],
+      ["positive", "集合时间是几点？", "行程", 1, "集合时间为八点。"],
+      ["masked", "Número de expediente?"],
+      ["masked", "Codice personale?"],
+      ["missing", "Quel est le prix des vélos?"]
+    ]
+  }
+}

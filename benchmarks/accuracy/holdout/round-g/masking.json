@@ -1,0 +1,487 @@
+{
+  "contact": [
+    [
+      "Please send the spring catalogue to rhea.quill+print@example.org or call +1 202-555-0142 after lunch.",
+      [
+        "rhea.quill+print@example.org",
+        "+1 202-555-0142"
+      ],
+      [
+        "spring catalogue"
+      ]
+    ],
+    [
+      "The returns desk can reach me on 07700 900184. My backup email is wren_pike@example.net.",
+      [
+        "07700 900184",
+        "wren_pike@example.net"
+      ],
+      [
+        "returns desk"
+      ]
+    ],
+    [
+      "Use studio-bookings@reed.example for studio bookings on Tuesdays.",
+      [
+        "studio-bookings@reed.example"
+      ],
+      [
+        "studio bookings",
+        "Tuesdays"
+      ]
+    ],
+    [
+      "📦 If the loading bay is locked, ring +44 20 7946 0382 and ask for the duty porter.",
+      [
+        "+44 20 7946 0382"
+      ],
+      [
+        "loading bay"
+      ]
+    ],
+    [
+      "The volunteer rota goes to ivy.tern@example.com with a copy to sol.rowan@example.org.",
+      [
+        "ivy.tern@example.com",
+        "sol.rowan@example.org"
+      ],
+      [
+        "volunteer rota"
+      ]
+    ],
+    [
+      "My mobile is (415) 555-0128. Please text when the repair kit ships.",
+      [
+        "(415) 555-0128"
+      ],
+      [
+        "repair kit"
+      ]
+    ],
+    [
+      "Post the sample pack to 84 Fictional Bramble Lane, Mockford, ZZ1 2XX.",
+      [
+        "84 Fictional Bramble Lane",
+        "Mockford",
+        "ZZ1 2XX"
+      ],
+      [
+        "sample pack"
+      ]
+    ],
+    [
+      "For the autumn fair, leave a voicemail at 01632 960583 or email elm.fair@example.com.",
+      [
+        "01632 960583",
+        "elm.fair@example.com"
+      ],
+      [
+        "autumn fair"
+      ]
+    ],
+    [
+      "Send proofs to dusk+galleys@ink.example.org by 16:30.",
+      [
+        "dusk+galleys@ink.example.org"
+      ],
+      [
+        "proofs",
+        "16:30"
+      ]
+    ]
+  ],
+  "identifiers": [
+    [
+      "My employee ID is EMP-734192 and my badge number is B-46291. I joined the night shift.",
+      [
+        "EMP-734192",
+        "B-46291"
+      ],
+      [
+        "night shift"
+      ]
+    ],
+    [
+      "The clinic transfer form lists patient number PT-78195-Q and insurance member ID MBR4952601.",
+      [
+        "PT-78195-Q",
+        "MBR4952601"
+      ],
+      [
+        "clinic transfer"
+      ]
+    ],
+    [
+      "Please check passport number X90782154 before printing the boarding pass.",
+      [
+        "X90782154"
+      ],
+      [
+        "boarding pass"
+      ]
+    ],
+    [
+      "I gave the payroll team my Social Security number, 987-65-4342, during induction.",
+      [
+        "987-65-4342"
+      ],
+      [
+        "payroll team"
+      ]
+    ],
+    [
+      "Use my customer ID CUST-0617284 for the ceramics course. My membership number is ML-830719.",
+      [
+        "CUST-0617284",
+        "ML-830719"
+      ],
+      [
+        "ceramics course"
+      ]
+    ],
+    [
+      "On the bursary form, student ID STU-375028 appears beside date of birth 14 February 1996.",
+      [
+        "STU-375028",
+        "14 February 1996"
+      ],
+      [
+        "bursary form"
+      ]
+    ],
+    [
+      "The temporary permit shows vehicle registration QX67 ZZZ and driver ID DRV-509144.",
+      [
+        "QX67 ZZZ",
+        "DRV-509144"
+      ],
+      [
+        "temporary permit"
+      ]
+    ],
+    [
+      "My tax identification number is 999-87-5421. Please update the annual statement.",
+      [
+        "999-87-5421"
+      ],
+      [
+        "annual statement"
+      ]
+    ]
+  ],
+  "payments": [
+    [
+      "For the prop hire invoice, use account number 00001352 and sort code 00-48-76.",
+      [
+        "00001352",
+        "00-48-76"
+      ],
+      [
+        "prop hire"
+      ]
+    ],
+    [
+      "I paid £18.75 with card number 4242 4242 4242 4242, expiry 04/31, CVV 672.",
+      [
+        "4242 4242 4242 4242",
+        "04/31",
+        "672"
+      ],
+      [
+        "£18.75"
+      ]
+    ],
+    [
+      "The booking deposit went to the test IBAN GB02 FAKE 0000 0000 1862 47.",
+      [
+        "GB02 FAKE 0000 0000 1862 47"
+      ],
+      [
+        "booking deposit"
+      ]
+    ],
+    [
+      "The refund request shows bank routing number 000123456 and checking account 000348217695.",
+      [
+        "000123456",
+        "000348217695"
+      ],
+      [
+        "refund request"
+      ]
+    ],
+    [
+      "I used 5555-5555-5555-4444 for the museum passes. The total was USD 64.00.",
+      [
+        "5555-5555-5555-4444"
+      ],
+      [
+        "museum passes",
+        "USD 64.00"
+      ]
+    ],
+    [
+      "The renewal screen showed card 378282246310005 and security code 8045.",
+      [
+        "378282246310005",
+        "8045"
+      ],
+      [
+        "renewal"
+      ]
+    ],
+    [
+      "Send the materials allowance to IBAN DE69 0000 0000 0000 5962 47 and quote workshop supplies.",
+      [
+        "DE69 0000 0000 0000 5962 47"
+      ],
+      [
+        "materials allowance",
+        "workshop supplies"
+      ]
+    ],
+    [
+      "The gift voucher number is VC-7594-0823-6251 and its PIN is 3846.",
+      [
+        "VC-7594-0823-6251",
+        "3846"
+      ],
+      [
+        "gift voucher"
+      ]
+    ]
+  ],
+  "credentials": [
+    [
+      "The training portal username is juniper_tutor9 and the temporary password is Fable!Basin74#Mist.",
+      [
+        "juniper_tutor9",
+        "Fable!Basin74#Mist"
+      ],
+      [
+        "training portal"
+      ]
+    ],
+    [
+      "The sample importer needs this API key: sk_test_FakeTernX3r7L6p8WsR22Nv4Q.",
+      [
+        "sk_test_FakeTernX3r7L6p8WsR22Nv4Q"
+      ],
+      [
+        "sample importer"
+      ]
+    ],
+    [
+      "My one-time login code is 629841. It expires in five minutes.",
+      [
+        "629841"
+      ],
+      [
+        "five minutes"
+      ]
+    ],
+    [
+      "Set the preview client secret to oak_V7-Lime.i94Kx50m before the demo.",
+      [
+        "oak_V7-Lime.i94Kx50m"
+      ],
+      [
+        "preview client"
+      ]
+    ],
+    [
+      "For the kiosk setup, use Wi-Fi password Fern-Trail!54.Pebble and admin PIN 791206.",
+      [
+        "Fern-Trail!54.Pebble",
+        "791206"
+      ],
+      [
+        "kiosk setup"
+      ]
+    ],
+    [
+      "The test request uses Authorization: Bearer dummy_8zYrK3nX0fR7Qm29Qtu4Jc.",
+      [
+        "dummy_8zYrK3nX0fR7Qm29Qtu4Jc"
+      ],
+      [
+        "test request"
+      ]
+    ],
+    [
+      "My recovery code is HC7P-33QR-TX8K-L5NV. I saved it during onboarding.",
+      [
+        "HC7P-33QR-TX8K-L5NV"
+      ],
+      [
+        "onboarding"
+      ]
+    ],
+    [
+      "The sandbox connection string is postgres://sample_writer:moss%23Field72@db.example.test:5432/catalogue.",
+      [
+        "sample_writer",
+        "moss%23Field72"
+      ],
+      [
+        "sandbox"
+      ]
+    ],
+    [
+      "The demo console printed session token s3ss_XD48Lcq0UT6mR4nA9b2V5 before the timeout.",
+      [
+        "s3ss_XD48Lcq0UT6mR4nA9b2V5"
+      ],
+      [
+        "demo console"
+      ]
+    ]
+  ],
+  "controls": [
+    [
+      "The winter edition runs from 12 December 2032 to 8 January 2033.",
+      [],
+      [
+        "winter edition",
+        "12 December 2032",
+        "8 January 2033"
+      ]
+    ],
+    [
+      "Seats A12 and A13 are reserved for ushers.",
+      [],
+      [
+        "A12",
+        "A13"
+      ]
+    ],
+    [
+      "Our linen blend is 65% cotton and 35% flax.",
+      [],
+      [
+        "linen blend",
+        "65% cotton",
+        "35% flax"
+      ]
+    ],
+    [
+      "The release notes cover version 2.10.14 and build 20260718.",
+      [],
+      [
+        "2.10.14",
+        "20260718"
+      ]
+    ],
+    [
+      "Meet at platform 9 for the 07:45 service.",
+      [],
+      [
+        "platform 9",
+        "07:45"
+      ]
+    ],
+    [
+      "The public catalogue lists the manual under ISBN 978-0-00-000000-2.",
+      [],
+      [
+        "978-0-00-000000-2"
+      ]
+    ],
+    [
+      "Use ISO 8601 dates in column D.",
+      [],
+      [
+        "ISO 8601",
+        "column D"
+      ]
+    ],
+    [
+      "The exhibit displays a 1:25000 map and a 1:72 model.",
+      [],
+      [
+        "1:25000",
+        "1:72"
+      ]
+    ],
+    [
+      "The load limit is 1,250 kg per square metre.",
+      [],
+      [
+        "1,250 kg",
+        "square metre"
+      ]
+    ],
+    [
+      "The festival poster costs £12.50 including 20% VAT.",
+      [],
+      [
+        "£12.50",
+        "20% VAT"
+      ]
+    ],
+    [
+      "Order spare blades by part number BR-4081-257 in packs of six.",
+      [],
+      [
+        "BR-4081-257",
+        "packs of six"
+      ]
+    ],
+    [
+      "The visitor centre opens daily from 09:00–17:30.",
+      [],
+      [
+        "visitor centre",
+        "09:00–17:30"
+      ]
+    ],
+    [
+      "The museum labels this fossil SPEC-0028-117 in its public collection.",
+      [],
+      [
+        "SPEC-0028-117",
+        "public collection"
+      ]
+    ],
+    [
+      "The reading list covers pages 164–182 of volume III.",
+      [],
+      [
+        "pages 164–182",
+        "volume III"
+      ]
+    ],
+    [
+      "Projectors must support 1920 × 1080 at 60 Hz.",
+      [],
+      [
+        "1920 × 1080",
+        "60 Hz"
+      ]
+    ],
+    [
+      "The poster uses #FFCC00 for headings and #333333 for captions.",
+      [],
+      [
+        "#FFCC00",
+        "#333333"
+      ]
+    ],
+    [
+      "The recipe calls for 250 ml of water and 3 g of yeast.",
+      [],
+      [
+        "250 ml",
+        "3 g"
+      ]
+    ],
+    [
+      "Read section 12.4.2 before attempting exercise 15.",
+      [],
+      [
+        "section 12.4.2",
+        "exercise 15"
+      ]
+    ]
+  ]
+}

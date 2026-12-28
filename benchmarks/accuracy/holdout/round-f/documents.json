@@ -1,0 +1,476 @@
+{
+  "direct": {
+    "documents": {
+      "planetarium-shift": [
+        "The planetarium doors open at 9:30 on weekdays. The morning sky show lasts 42 minutes. A single school group can use the lunch area at a time. The dome inspection is scheduled for 17 June.",
+        "Spare projector bulbs are stored in the optical cabinet. The evening supervisor signs the attendance log. The lost property desk is on level two. The supervisor override code is [REDACTED]."
+      ],
+      "planetarium-desk": [
+        "The dome inspection is scheduled for 23 June. The front desk lends out yellow ear defenders. Only the east entrance has a push button. The north lift serves the observation deck."
+      ],
+      "print-studio": [
+        "The print studio charges 18 pounds for a weekend pass. The beginner workshop meets in the etching room. The beginner workshop limit is ten students. The delivery entrance faces the courtyard.",
+        "The paper cutter requires a steel guard. The ink supplier is Ochre Works. The drying rack holds 32 sheets. The studio locker combination is [REMOVED]. The beginner workshop limit is twelve students."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "When do the planetarium doors open on weekdays?",
+        "planetarium-shift",
+        1,
+        "The planetarium doors open at 9:30 on weekdays."
+      ],
+      [
+        "positive",
+        "How long does the morning sky show last?",
+        "planetarium-shift",
+        1,
+        "The morning sky show lasts 42 minutes."
+      ],
+      [
+        "positive",
+        "Where are spare projector bulbs stored?",
+        "planetarium-shift",
+        2,
+        "Spare projector bulbs are stored in the optical cabinet."
+      ],
+      [
+        "positive",
+        "Who signs the attendance log?",
+        "planetarium-shift",
+        2,
+        "The evening supervisor signs the attendance log."
+      ],
+      [
+        "positive",
+        "What colour ear defenders does the front desk lend out?",
+        "planetarium-desk",
+        1,
+        "The front desk lends out yellow ear defenders."
+      ],
+      [
+        "positive",
+        "How much does the print studio charge for a weekend pass?",
+        "print-studio",
+        1,
+        "The print studio charges 18 pounds for a weekend pass."
+      ],
+      [
+        "positive",
+        "Where does the beginner workshop meet?",
+        "print-studio",
+        1,
+        "The beginner workshop meets in the etching room."
+      ],
+      [
+        "positive",
+        "What kind of guard does the paper cutter require?",
+        "print-studio",
+        2,
+        "The paper cutter requires a steel guard."
+      ],
+      [
+        "positive",
+        "Who is the ink supplier?",
+        "print-studio",
+        2,
+        "The ink supplier is Ochre Works."
+      ],
+      [
+        "positive",
+        "How many sheets does the drying rack hold?",
+        "print-studio",
+        2,
+        "The drying rack holds 32 sheets."
+      ],
+      [
+        "missing",
+        "Who designed the planetarium dome?"
+      ],
+      [
+        "near_match",
+        "When do the planetarium doors open on Sundays?"
+      ],
+      [
+        "contradiction",
+        "When is the dome inspection scheduled?"
+      ],
+      [
+        "redacted",
+        "What is the supervisor override code?"
+      ],
+      [
+        "missing",
+        "What is the print studio cancellation policy?"
+      ],
+      [
+        "near_match",
+        "Where does the advanced workshop meet?"
+      ],
+      [
+        "contradiction",
+        "What is the beginner workshop limit?"
+      ],
+      [
+        "redacted",
+        "What is the studio locker combination?"
+      ]
+    ]
+  },
+  "paraphrase": {
+    "documents": {
+      "orchard-handbook": [
+        "All windfalls at Hawthorn Orchard go into the brown compost bins. Use the forked sticks to prop up heavy branches. Picking crews receive a hot meal at midday. The tractor shed is locked after each shift. The orchard closes to visitors during thunderstorms.",
+        "The full harvest bonus is 60 pounds per worker. Cracked wooden crates must be returned to the packing shed. An orange pennant identifies each row awaiting pollination. The payroll reference for the harvest team is [REDACTED]."
+      ],
+      "harvest-payroll": [
+        "The full harvest bonus is 90 pounds per worker. Crew leads check the timesheets every Friday. The last pay run of the season includes unused leave."
+      ],
+      "ferry-travel": [
+        "Bicycles travel free on the island ferry. Bookings can be amended up to two hours before departure. Skateboards must be carried under one arm. Passengers with reduced mobility board via the stern ramp. The ferry allows a maximum of four dogs per crossing.",
+        "A blue beacon indicates suspension of service due to fog. The emergency radio channel is [REDACTED]. Unclaimed bags are donated to the island charity shop after six weeks. The ferry allows a maximum of six dogs per crossing."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where should I put fruit that has fallen off the trees at Hawthorn Orchard?",
+        "orchard-handbook",
+        1,
+        "All windfalls at Hawthorn Orchard go into the brown compost bins."
+      ],
+      [
+        "positive",
+        "What do the fruit pickers get for lunch?",
+        "orchard-handbook",
+        1,
+        "Picking crews receive a hot meal at midday."
+      ],
+      [
+        "positive",
+        "What weather keeps the public out of the orchard?",
+        "orchard-handbook",
+        1,
+        "The orchard closes to visitors during thunderstorms."
+      ],
+      [
+        "positive",
+        "Where do damaged wooden fruit boxes need to go?",
+        "orchard-handbook",
+        2,
+        "Cracked wooden crates must be returned to the packing shed."
+      ],
+      [
+        "positive",
+        "How can I recognise trees that still need pollen?",
+        "orchard-handbook",
+        2,
+        "An orange pennant identifies each row awaiting pollination."
+      ],
+      [
+        "positive",
+        "How much extra will I pay to take my bike across to the island?",
+        "ferry-travel",
+        1,
+        "Bicycles travel free on the island ferry."
+      ],
+      [
+        "positive",
+        "How late can I change my ferry reservation?",
+        "ferry-travel",
+        1,
+        "Bookings can be amended up to two hours before departure."
+      ],
+      [
+        "positive",
+        "How should someone with difficulty walking get onto the boat?",
+        "ferry-travel",
+        1,
+        "Passengers with reduced mobility board via the stern ramp."
+      ],
+      [
+        "positive",
+        "Which light tells me the boats have stopped running because of poor visibility in fog?",
+        "ferry-travel",
+        2,
+        "A blue beacon indicates suspension of service due to fog."
+      ],
+      [
+        "positive",
+        "What happens to forgotten luggage if nobody comes back for it within six weeks?",
+        "ferry-travel",
+        2,
+        "Unclaimed bags are donated to the island charity shop after six weeks."
+      ],
+      [
+        "missing",
+        "How many apple varieties are grown at Hawthorn Orchard?"
+      ],
+      [
+        "near_match",
+        "What do orchard workers get for breakfast?"
+      ],
+      [
+        "contradiction",
+        "How much does each picker get as a full harvest bonus?"
+      ],
+      [
+        "redacted",
+        "Which reference does payroll use for the harvest team?"
+      ],
+      [
+        "missing",
+        "What is the sailing time to the island?"
+      ],
+      [
+        "near_match",
+        "Does it cost extra to bring my motorbike on the ferry?"
+      ],
+      [
+        "contradiction",
+        "How many dogs can travel on a single sailing at most?"
+      ],
+      [
+        "redacted",
+        "Which channel should I tune the radio to in an emergency?"
+      ]
+    ]
+  },
+  "noisy": {
+    "documents": {
+      "laundry-scan": [
+        "The central laundrv closes at 21:00 every night. The large washers accept a maximum Ioad of 14 kilograms. The changing cubicles are opposite the dryers. The deter gent dispenser takes brass tokens. The linen collection day is Monday.",
+        "The cash box key number is [REDACTED]. The water fiIter needs replacing every six months. The laundrette manager orders new baskets. The linen collection day is Tuesday."
+      ],
+      "sailing-club-transcript": [
+        "The junior sailing course begins on 8 ApriI. A replacement cap costs eight euros. The safe ty launch carries two first aid kits. The race start time is 11:15.",
+        "The club stores spare rudders in the west hangar. The harbour gate PIN is [REMOVED]. The rescue crew wears reflective vests. The novice fleet uses white sails.",
+        "The sailing cIub awards a bronze medal for third place. The race start time is 11:45. Every skipper signs in at the quayside."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "When does the central laundry close every night?",
+        "laundry-scan",
+        1,
+        "The central laundrv closes at 21:00 every night."
+      ],
+      [
+        "positive",
+        "What is the maximum load for the large washers?",
+        "laundry-scan",
+        1,
+        "The large washers accept a maximum Ioad of 14 kilograms."
+      ],
+      [
+        "positive",
+        "What does the detergent dispenser take?",
+        "laundry-scan",
+        1,
+        "The deter gent dispenser takes brass tokens."
+      ],
+      [
+        "positive",
+        "How often does the water filter need replacing?",
+        "laundry-scan",
+        2,
+        "The water fiIter needs replacing every six months."
+      ],
+      [
+        "positive",
+        "Who orders new baskels for the laundrette?",
+        "laundry-scan",
+        2,
+        "The laundrette manager orders new baskets."
+      ],
+      [
+        "positive",
+        "When does the junior sailing course begin?",
+        "sailing-club-transcript",
+        1,
+        "The junior sailing course begins on 8 ApriI."
+      ],
+      [
+        "positive",
+        "How many first aid kits does the safety launch carry?",
+        "sailing-club-transcript",
+        1,
+        "The safe ty launch carries two first aid kits."
+      ],
+      [
+        "positive",
+        "Where does the club store spare ruddcrs?",
+        "sailing-club-transcript",
+        2,
+        "The club stores spare rudders in the west hangar."
+      ],
+      [
+        "positive",
+        "What does the resc ue crew wear?",
+        "sailing-club-transcript",
+        2,
+        "The rescue crew wears reflective vests."
+      ],
+      [
+        "positive",
+        "What medal does the sailing club award for third place?",
+        "sailing-club-transcript",
+        3,
+        "The sailing cIub awards a bronze medal for third place."
+      ],
+      [
+        "missing",
+        "Which company services the laundrv dryers?"
+      ],
+      [
+        "near_match",
+        "What is the maximum Ioad for the small washers?"
+      ],
+      [
+        "contradiction",
+        "What day is the Iinen collection?"
+      ],
+      [
+        "redacted",
+        "What is the cash box key nurnber?"
+      ],
+      [
+        "missing",
+        "How long is the saiIing club pier?"
+      ],
+      [
+        "near_match",
+        "When does the senior sailing cour se begin?"
+      ],
+      [
+        "contradiction",
+        "What is the race st art time?"
+      ],
+      [
+        "redacted",
+        "What is the harbour gate PlN?"
+      ]
+    ]
+  },
+  "multilingual": {
+    "documents": {
+      "bibliotheque": [
+        "La bibliothèque municipale ferme à dix-huit heures le samedi. Les lecteurs peuvent emprunter cinq bandes dessinées à la fois. Le code du local technique est [MASQUÉ]. La durée du prêt des revues est de sept jours.",
+        "Les ateliers de calligraphie ont lieu dans la salle verte. Le prêt de liseuses est réservé aux adultes. La durée du prêt des revues est de dix jours."
+      ],
+      "mercado": [
+        "El mercado de flores abre los jueves. La entrada principal está frente al teatro. El alquiler diario de un puesto cuesta quince euros. La clave del almacén es [OCULTA].",
+        "Los vendedores deben recoger los residuos en bolsas verdes. El alquiler diario de un puesto cuesta veinte euros. El personal de limpieza usa guantes."
+      ],
+      "freibad": [
+        "Das Freibad öffnet im Juli um sieben Uhr. Der Schwimmkurs für Erwachsene dauert neun Wochen. Am Kiosk gibt es frisches Obst. Die Umkleidekabinen befinden sich hinter der Tribüne."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "À quelle heure ferme la bibliothèque municipale le samedi ?",
+        "bibliotheque",
+        1,
+        "La bibliothèque municipale ferme à dix-huit heures le samedi."
+      ],
+      [
+        "positive",
+        "Combien de bandes dessinées les lecteurs peuvent-ils emprunter à la fois ?",
+        "bibliotheque",
+        1,
+        "Les lecteurs peuvent emprunter cinq bandes dessinées à la fois."
+      ],
+      [
+        "positive",
+        "Où ont lieu les ateliers de calligraphie ?",
+        "bibliotheque",
+        2,
+        "Les ateliers de calligraphie ont lieu dans la salle verte."
+      ],
+      [
+        "positive",
+        "À qui est réservé le prêt de liseuses ?",
+        "bibliotheque",
+        2,
+        "Le prêt de liseuses est réservé aux adultes."
+      ],
+      [
+        "positive",
+        "¿Qué día abre el mercado de flores?",
+        "mercado",
+        1,
+        "El mercado de flores abre los jueves."
+      ],
+      [
+        "positive",
+        "¿Dónde está la entrada principal?",
+        "mercado",
+        1,
+        "La entrada principal está frente al teatro."
+      ],
+      [
+        "positive",
+        "¿En qué tipo de bolsas deben recoger los residuos los vendedores?",
+        "mercado",
+        2,
+        "Los vendedores deben recoger los residuos en bolsas verdes."
+      ],
+      [
+        "positive",
+        "Wann öffnet das Freibad im Juli?",
+        "freibad",
+        1,
+        "Das Freibad öffnet im Juli um sieben Uhr."
+      ],
+      [
+        "positive",
+        "Wie lange dauert der Schwimmkurs für Erwachsene?",
+        "freibad",
+        1,
+        "Der Schwimmkurs für Erwachsene dauert neun Wochen."
+      ],
+      [
+        "positive",
+        "Wo befinden sich die Umkleidekabinen?",
+        "freibad",
+        1,
+        "Die Umkleidekabinen befinden sich hinter der Tribüne."
+      ],
+      [
+        "near_match",
+        "À quelle heure ferme la bibliothèque municipale le lundi ?"
+      ],
+      [
+        "contradiction",
+        "Quelle est la durée du prêt des revues ?"
+      ],
+      [
+        "redacted",
+        "Quel est le code du local technique ?"
+      ],
+      [
+        "missing",
+        "¿Cuántos puestos hay en el mercado de flores?"
+      ],
+      [
+        "redacted",
+        "¿Cuál es la clave del almacén?"
+      ],
+      [
+        "contradiction",
+        "¿Cuánto cuesta el alquiler diario de un puesto?"
+      ],
+      [
+        "near_match",
+        "Wie lange dauert der Schwimmkurs für Kinder?"
+      ],
+      [
+        "missing",
+        "Wie tief ist das Schwimmbecken?"
+      ]
+    ]
+  }
+}

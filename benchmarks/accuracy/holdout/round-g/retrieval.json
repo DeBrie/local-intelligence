@@ -1,0 +1,9 @@
+{
+  "answerable": 12,
+  "correct_top_nonnegative_logit": 1,
+  "top_one_contains_gold": 11,
+  "top_three_contain_gold": 11,
+  "unanswerable": 6,
+  "unanswerable_nonnegative_top_logit": 0,
+  "unanswerable_with_hit": 6
+}

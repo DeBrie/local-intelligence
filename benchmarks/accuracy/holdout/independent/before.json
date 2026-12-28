@@ -1,0 +1,328 @@
+{
+  "documents": {
+    "contradictory_clauses": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 4,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How much time did the original lease allow to report defects?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What defect reporting period does the signed amendment set?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Under Schedule A, how quickly must urgent faults receive a response?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What is the urgent fault response deadline under Schedule B?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "ambiguous": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "contradictory": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 6,
+          "correct_answers": 2
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 7,
+        "supported": 2
+      }
+    },
+    "multilingual": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 3,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "¿A qué hora abre el taller de bicicletas los sábados?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What test is included in the brake repair?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Combien de temps la bibliothèque prête-t-elle les liseuses ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where must readers return the computers?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Wann beginnt der Aufbau der Messestände?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Wer ist für den Abbau der Messestände zuständig?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "absent": {
+          "abstained": 3,
+          "cases": 3
+        },
+        "positive": {
+          "abstained": 6,
+          "cases": 6
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 9
+      }
+    },
+    "noisy_ocr": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 3,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "When does the north quay receiving gate close?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What is the closing time for the south quay receiving gate?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How often are cold store filters inspected?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which day are loading bay fire doors inspected?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which crate takes returnable glass jars?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "absent": {
+          "abstained": 3,
+          "cases": 3
+        },
+        "positive": {
+          "abstained": 5,
+          "cases": 6,
+          "correct_answers": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 8,
+        "supported": 1
+      }
+    }
+  },
+  "masking": {
+    "contract": {
+      "business_controls": {
+        "altered_controls": 2,
+        "controls": 4,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 11,
+        "preserved": 9,
+        "records": 4,
+        "rows_with_lost_values": [
+          2,
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 15,
+        "values": 0
+      },
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 6,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [
+          3,
+          4
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 105,
+        "unlabelled_units_masked": 40,
+        "values": 6
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 22,
+        "fully_masked": 3,
+        "preserve_values": 5,
+        "preserved": 5,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          4
+        ],
+        "sensitive_units": 62,
+        "unlabelled_units_masked": 1,
+        "values": 5
+      }
+    },
+    "enhanced": {
+      "business_controls": {
+        "altered_controls": 2,
+        "controls": 4,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 11,
+        "preserved": 9,
+        "records": 4,
+        "rows_with_lost_values": [
+          2,
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 15,
+        "values": 0
+      },
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 6,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [
+          3,
+          4
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 105,
+        "unlabelled_units_masked": 40,
+        "values": 6
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 22,
+        "fully_masked": 3,
+        "preserve_values": 5,
+        "preserved": 5,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          4
+        ],
+        "sensitive_units": 62,
+        "unlabelled_units_masked": 1,
+        "values": 5
+      }
+    },
+    "standard": {
+      "business_controls": {
+        "altered_controls": 2,
+        "controls": 4,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 11,
+        "preserved": 9,
+        "records": 4,
+        "rows_with_lost_values": [
+          2,
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 15,
+        "values": 0
+      },
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 49,
+        "fully_masked": 0,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [
+          3,
+          4
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "sensitive_units": 105,
+        "unlabelled_units_masked": 40,
+        "values": 6
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 36,
+        "fully_masked": 1,
+        "preserve_values": 5,
+        "preserved": 5,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "sensitive_units": 62,
+        "unlabelled_units_masked": 0,
+        "values": 5
+      }
+    }
+  }
+}

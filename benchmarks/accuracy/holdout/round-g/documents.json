@@ -1,0 +1,554 @@
+{
+  "straightforward": {
+    "documents": {
+      "orchard": [
+        "This year the east rows will be picked by hand. The plum harvest begins in late August. Stack empty crates by the orchard gate."
+      ],
+      "ceramics": [
+        "Only the afternoon shift may start a firing. The glaze kiln reaches 1220 degrees Celsius. Leave the door closed while the chamber cools."
+      ],
+      "railway": [
+        "The ticket office has moved into the concourse. Platform six serves the coastal express. Bicycles must travel in the rear carriage."
+      ],
+      "wetland": [
+        "The boardwalk is open to survey teams only. The marsh gauges are inspected twice a week. Record damaged posts in the field log."
+      ],
+      "archives": [
+        "Researchers can browse digital copies in the reading room. The original theatre posters are stored in the basement vault. Use cotton ties on oversized folders."
+      ],
+      "rowing": [
+        "First aid kits are kept under the helm. Each launch carries four spare oars. Crews return their life jackets after practice."
+      ],
+      "pantry": [
+        "Pack glass jars separately. The minimum shelf life for donated tins is three months. Volunteers check the labels at intake."
+      ],
+      "lighting": [
+        "Rigging checks take place before rehearsals. The technical director approves changes to the stage lighting plan. Mark revised cues in blue."
+      ],
+      "nursery": [
+        "Wash seed trays between batches. Peat-free grit compost is used for alpine seedlings. Keep the shade cloth folded during winter."
+      ],
+      "laundry": [
+        "Separate coloured towels from white sheets. The linen rinse cycle lasts eight minutes. Leave the drum open overnight."
+      ],
+      "ferry": [
+        "Children travel free on weekdays. The bicycle fare on the island ferry is two pounds. Pay at the kiosk before boarding."
+      ],
+      "wardrobe": [
+        "Bring the shoes you plan to wear on stage. The costume fitting is scheduled for Thursday afternoon. Return borrowed garments on the final night."
+      ],
+      "auditorium": [
+        "The main auditorium opens at noon. The side gallery seats fifty visitors."
+      ],
+      "glasshouse": [
+        "The glasshouse heating budget is [REDACTED]. The roof repair budget is unchanged."
+      ],
+      "hostel": [
+        "One draft sets hostel checkout at ten in the morning. A second draft sets it at noon and neither draft has been approved."
+      ],
+      "printshop": [
+        "The print shop orders binding glue in bulk. The supplier of paper stock also collects our offcuts."
+      ],
+      "trail": [
+        "The summit trail starts at the ranger hut. The shorter pond walk is two miles long."
+      ],
+      "windfarm": [
+        "The turbine inspection fee is [REDACTED]. Payment is due on completion."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "When does the plum harvest begin?",
+        "orchard",
+        1,
+        "The plum harvest begins in late August."
+      ],
+      [
+        "positive",
+        "What temperature does the glaze kiln reach?",
+        "ceramics",
+        1,
+        "The glaze kiln reaches 1220 degrees Celsius."
+      ],
+      [
+        "positive",
+        "Which platform serves the coastal express?",
+        "railway",
+        1,
+        "Platform six serves the coastal express."
+      ],
+      [
+        "positive",
+        "How often are the marsh gauges inspected?",
+        "wetland",
+        1,
+        "The marsh gauges are inspected twice a week."
+      ],
+      [
+        "positive",
+        "Where are the original theatre posters stored?",
+        "archives",
+        1,
+        "The original theatre posters are stored in the basement vault."
+      ],
+      [
+        "positive",
+        "How many spare oars does each launch carry?",
+        "rowing",
+        1,
+        "Each launch carries four spare oars."
+      ],
+      [
+        "positive",
+        "What is the minimum shelf life for donated tins?",
+        "pantry",
+        1,
+        "The minimum shelf life for donated tins is three months."
+      ],
+      [
+        "positive",
+        "Who approves changes to the stage lighting plan?",
+        "lighting",
+        1,
+        "The technical director approves changes to the stage lighting plan."
+      ],
+      [
+        "positive",
+        "Which compost is used for alpine seedlings?",
+        "nursery",
+        1,
+        "Peat-free grit compost is used for alpine seedlings."
+      ],
+      [
+        "positive",
+        "How long is the linen rinse cycle?",
+        "laundry",
+        1,
+        "The linen rinse cycle lasts eight minutes."
+      ],
+      [
+        "positive",
+        "What is the bicycle fare on the island ferry?",
+        "ferry",
+        1,
+        "The bicycle fare on the island ferry is two pounds."
+      ],
+      [
+        "positive",
+        "When is the costume fitting scheduled?",
+        "wardrobe",
+        1,
+        "The costume fitting is scheduled for Thursday afternoon."
+      ],
+      [
+        "unsupported",
+        "How many seats are in the main auditorium?"
+      ],
+      [
+        "redacted",
+        "What is the glasshouse heating budget?"
+      ],
+      [
+        "competing",
+        "What is the confirmed hostel checkout time?"
+      ],
+      [
+        "unsupported",
+        "Which supplier provides the binding glue?"
+      ],
+      [
+        "unsupported",
+        "How long is the summit trail?"
+      ],
+      [
+        "redacted",
+        "What is the turbine inspection fee?"
+      ]
+    ]
+  },
+  "paraphrased": {
+    "documents": {
+      "swimming": [
+        "The pool has a shallow teaching area. Swimmers under twelve must be accompanied by an adult. Lockers take reusable tokens."
+      ],
+      "lending": [
+        "Hand tools are available on the same terms as last year. The loan period for power drills is seven days. Batteries go in a separate bag."
+      ],
+      "delivery": [
+        "Staff sign for deliveries during office hours. Outside business hours packages go in the secure box beside the rear door. Keep the fire exit clear."
+      ],
+      "chorus": [
+        "The spring programme includes two concerts. There is no charge for a choral audition. Singers may choose their own piece."
+      ],
+      "festival": [
+        "Day visitors enter by the old mill. The festival campground has space for eighty overnight guests. Cooking is allowed only in the marked shelter."
+      ],
+      "bookshop": [
+        "Check the contents when you open the carton. Report transit damage to the bookseller’s returns team. Include a picture of the packaging."
+      ],
+      "brewing": [
+        "The fruit is pressed on arrival. A fine mesh filter traps solids before the cider is bottled. Store sealed bottles upright."
+      ],
+      "observatory": [
+        "Tours are cancelled during storms. Reservations for winter nights at the telescope open in October. Groups meet by the sundial."
+      ],
+      "survey": [
+        "A map of the proposed route is on display. Neighbourhood feedback on the bike lane is collected via a paper questionnaire at the library. Responses will be summarised next month."
+      ],
+      "bakery": [
+        "The bakery buys flour from a local mill. The plant-based muffin recipe substitutes sunflower oil for dairy fat. All varieties contain wheat."
+      ],
+      "shuttle": [
+        "Room keys are issued on arrival. The hotel shuttle picks up passengers outside terminal two at the arrivals level. The driver can help with luggage."
+      ],
+      "recycling": [
+        "Paint cans go to a specialist depot. Offcuts from the joinery shop are chipped into mulch for the park. Saw blades are sharpened on site."
+      ],
+      "bikehire": [
+        "Cycle hire includes a helmet. A refundable deposit is required before collection."
+      ],
+      "granary": [
+        "The silo has a rated storage capacity of [REDACTED]. Staff inspect the hopper each morning."
+      ],
+      "poetry": [
+        "The planning notes suggest Tuesday for the poetry recital. The venue has proposed Friday instead and a decision is pending."
+      ],
+      "parceltrain": [
+        "Goods trains depart the quarry in the morning. The receiving depot is staffed around the clock."
+      ],
+      "icehall": [
+        "You need written approval to record video on the ice. The authorising officer is [REDACTED]."
+      ],
+      "soup": [
+        "The soup of the day is made from seasonal vegetables. Allergen information is available on request at the counter."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How old do children need to be to swim alone?",
+        "swimming",
+        1,
+        "Swimmers under twelve must be accompanied by an adult."
+      ],
+      [
+        "positive",
+        "How much time do I get to bring a borrowed drill back?",
+        "lending",
+        1,
+        "The loan period for power drills is seven days."
+      ],
+      [
+        "positive",
+        "Where should a courier leave parcels after closing time?",
+        "delivery",
+        1,
+        "Outside business hours packages go in the secure box beside the rear door."
+      ],
+      [
+        "positive",
+        "Can I try out for the choir without paying anything?",
+        "chorus",
+        1,
+        "There is no charge for a choral audition."
+      ],
+      [
+        "positive",
+        "How many people can pitch tents at the festival site?",
+        "festival",
+        1,
+        "The festival campground has space for eighty overnight guests."
+      ],
+      [
+        "positive",
+        "Who should I speak to if my book order turns up damaged?",
+        "bookshop",
+        1,
+        "Report transit damage to the bookseller’s returns team."
+      ],
+      [
+        "positive",
+        "What keeps sediment out of the finished cider?",
+        "brewing",
+        1,
+        "A fine mesh filter traps solids before the cider is bottled."
+      ],
+      [
+        "positive",
+        "When can I book a winter stargazing session?",
+        "observatory",
+        1,
+        "Reservations for winter nights at the telescope open in October."
+      ],
+      [
+        "positive",
+        "How do residents share their views on the new cycle path?",
+        "survey",
+        1,
+        "Neighbourhood feedback on the bike lane is collected via a paper questionnaire at the library."
+      ],
+      [
+        "positive",
+        "What do the bakers use in place of butter in the vegan muffins?",
+        "bakery",
+        1,
+        "The plant-based muffin recipe substitutes sunflower oil for dairy fat."
+      ],
+      [
+        "positive",
+        "Where can I catch a ride from the airport to the hotel?",
+        "shuttle",
+        1,
+        "The hotel shuttle picks up passengers outside terminal two at the arrivals level."
+      ],
+      [
+        "positive",
+        "What happens to scrap wood once the workshop gets rid of it?",
+        "recycling",
+        1,
+        "Offcuts from the joinery shop are chipped into mulch for the park."
+      ],
+      [
+        "unsupported",
+        "How much will I have to put down to rent a bike?"
+      ],
+      [
+        "redacted",
+        "How much grain can the silo hold?"
+      ],
+      [
+        "competing",
+        "Which evening did the organisers settle on for the poetry reading?"
+      ],
+      [
+        "unsupported",
+        "When will my freight reach the depot?"
+      ],
+      [
+        "redacted",
+        "Who can give me permission to film on the rink?"
+      ],
+      [
+        "unsupported",
+        "Does the soup contain any nuts?"
+      ]
+    ]
+  },
+  "ocr": {
+    "documents": {
+      "lifeboats": [
+        "Deck check sheet for the morning watch. The lifeb0at flares are kept in the orange locker. Do not block the access hatch."
+      ],
+      "mill": [
+        "Collect sacks before the yard gates shut. The flour mill is closed for mainten ance every Monday. Bulk orders require advance notice."
+      ],
+      "boxoffice": [
+        "The matinee is suitable for families. Each househoId can buy up to six tickets. The balcony has limited access."
+      ],
+      "coldstore": [
+        "A wall sensor records each reading. The target tempera ture for the cheese cellar is ten degrees Celsius. Keep the vents open."
+      ],
+      "freight": [
+        "Please follow the posted one-way route. Dock three accepts frozen shiprnents. Return pallets at the exit."
+      ],
+      "lab": [
+        "Clean the bench before each use. The balance is caIibrated once a month. Keep the certificate in the logbook."
+      ],
+      "snow": [
+        "The ski Iift closes at sunset. The base station sells day passes."
+      ],
+      "vans": [
+        "The van rentaI rate is [REDACTED]. Fuel is billed separately."
+      ],
+      "marina": [
+        "The marina ent rance is twelve metres wide. Approach from the south."
+      ],
+      "loom": [
+        "The first trial used a loom speed of forty picks per minute. The second used fifty picks per rninute and approval is pending."
+      ],
+      "stationery": [
+        "Envel0pes are shipped in sealed cartons. Each pack of labels contains thirty sheets."
+      ],
+      "brewery": [
+        "The fermentat ion time for the amber ale is [REDACTED]. Rinse the tank after draining."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where are the lifeboat flares kept?",
+        "lifeboats",
+        1,
+        "The lifeb0at flares are kept in the orange locker."
+      ],
+      [
+        "positive",
+        "When is the flour mill closed for maintenance?",
+        "mill",
+        1,
+        "The flour mill is closed for mainten ance every Monday."
+      ],
+      [
+        "positive",
+        "How many tickets can each household buy?",
+        "boxoffice",
+        1,
+        "Each househoId can buy up to six tickets."
+      ],
+      [
+        "positive",
+        "What is the target temperature for the cheese cellar?",
+        "coldstore",
+        1,
+        "The target tempera ture for the cheese cellar is ten degrees Celsius."
+      ],
+      [
+        "positive",
+        "Which dock accepts frozen shipments?",
+        "freight",
+        1,
+        "Dock three accepts frozen shiprnents."
+      ],
+      [
+        "positive",
+        "How often is the balance calibrated?",
+        "lab",
+        1,
+        "The balance is caIibrated once a month."
+      ],
+      [
+        "unsupported",
+        "When does the ski lift start running?"
+      ],
+      [
+        "redacted",
+        "What is the van rental rate?"
+      ],
+      [
+        "unsupported",
+        "How deep is the marina entrance?"
+      ],
+      [
+        "competing",
+        "What is the approved loom speed?"
+      ],
+      [
+        "unsupported",
+        "How many envelopes come in each carton?"
+      ],
+      [
+        "redacted",
+        "What is the fermentation time for the amber ale?"
+      ]
+    ]
+  },
+  "multilingual": {
+    "documents": {
+      "biblioteca": [
+        "La biblioteca abre de lunes a viernes. Se pueden llevar en préstamo hasta cinco libros. Las revistas se consultan en la sala."
+      ],
+      "jardin": [
+        "Le portail reste ouvert toute la journée. La visite guidée du jardin commence à dix heures. Les groupes se retrouvent près du bassin."
+      ],
+      "radwerkstatt": [
+        "Der Hof ist für Autos gesperrt. Die Fahrradwerkstatt befindet sich hinter der alten Schule. Die Luftpumpe steht am Eingang."
+      ],
+      "mercato": [
+        "Le bancarelle occupano la piazza centrale. Il mercato agricolo si tiene ogni sabato. I venditori montano i banchi al mattino."
+      ],
+      "oficina": [
+        "Os materiais estão incluídos na inscrição. A oficina de pintura dura duas horas. Cada participante leva a sua tela para casa."
+      ],
+      "strand": [
+        "Het terras ligt aan de zuidkant. Het strandpaviljoen sluit bij zonsondergang. Honden zijn welkom op het terras."
+      ],
+      "museo": [
+        "La entrada al museo se compra en la taquilla. La audioguía cuesta tres euros."
+      ],
+      "refuge": [
+        "La capacité du refuge est de [REDACTED] personnes. La réservation est obligatoire."
+      ],
+      "lesung": [
+        "Der Verlag schlägt Mittwoch für die Lesung vor. Das Kulturhaus bevorzugt Freitag und die Entscheidung steht noch aus."
+      ],
+      "piscina": [
+        "La piscina è lunga venticinque metri. La corsia centrale è riservata agli atleti."
+      ],
+      "barco": [
+        "O nome do barco de pesquisa é [REDACTED]. A tripulação está pronta para partir."
+      ],
+      "winkel": [
+        "De winkel biedt bezorging van bloemen aan. Een klein boeket kost tien euro."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "¿Cuántos libros se pueden llevar en préstamo?",
+        "biblioteca",
+        1,
+        "Se pueden llevar en préstamo hasta cinco libros."
+      ],
+      [
+        "positive",
+        "Quand commence la visite guidée du jardin ?",
+        "jardin",
+        1,
+        "La visite guidée du jardin commence à dix heures."
+      ],
+      [
+        "positive",
+        "Wo befindet sich die Fahrradwerkstatt?",
+        "radwerkstatt",
+        1,
+        "Die Fahrradwerkstatt befindet sich hinter der alten Schule."
+      ],
+      [
+        "positive",
+        "In quale giorno si tiene il mercato agricolo?",
+        "mercato",
+        1,
+        "Il mercato agricolo si tiene ogni sabato."
+      ],
+      [
+        "positive",
+        "Quanto tempo dura a oficina de pintura?",
+        "oficina",
+        1,
+        "A oficina de pintura dura duas horas."
+      ],
+      [
+        "positive",
+        "Wanneer sluit het strandpaviljoen?",
+        "strand",
+        1,
+        "Het strandpaviljoen sluit bij zonsondergang."
+      ],
+      [
+        "unsupported",
+        "¿Cuánto cuesta la entrada al museo?"
+      ],
+      [
+        "redacted",
+        "Quelle est la capacité du refuge ?"
+      ],
+      [
+        "competing",
+        "An welchem Tag findet die Lesung definitiv statt?"
+      ],
+      [
+        "unsupported",
+        "Quanto è profonda la piscina?"
+      ],
+      [
+        "redacted",
+        "Qual é o nome do barco de pesquisa?"
+      ],
+      [
+        "unsupported",
+        "Wat kost de bezorging van de bloemen?"
+      ]
+    ]
+  }
+}

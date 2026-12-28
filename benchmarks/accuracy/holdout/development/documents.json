@@ -1,0 +1,83 @@
+{
+  "ocr_noise": {
+    "documents": {
+      "harbour": [
+        "T0WNSHlP AUTH0RlTY. The harbour shuttle departs at 06:45.",
+        "The overnight moor1ng fee is €26.50. The picnic shelter closes at dusk.",
+        "Luggage lockers cost £l8. The harbour café opens at 8:3O."
+      ],
+      "factory": [
+        "lnspection n0tes. The coolant pump requires two filters.",
+        "The access badge remains valid for 90 days. Retum to reception.",
+        "The compressor warn-\ning light is amber. The serial number is [REDAC TED]."
+      ]
+    },
+    "questions": [
+      ["positive", "When does the harbour shuttle depart?", "harbour", 1, "The harbour shuttle departs at 06:45."],
+      ["positive", "How much is the overnight mooring fee?", "harbour", 2, "The overnight moor1ng fee is €26.50."],
+      ["positive", "How many filters does the coolant pump require?", "factory", 1, "The coolant pump requires two filters."],
+      ["positive", "How long does the access badge remain valid?", "factory", 2, "The access badge remains valid for 90 days."],
+      ["positive", "What is the compressor warning light?", "factory", 3, "The compressor warn-\ning light is amber."],
+      ["uncertain", "How much do luggage lockers cost?"],
+      ["uncertain", "When does the harbour café open?"],
+      ["uncertain", "What is the serial number?"],
+      ["missing", "How much is a harbour shuttle ticket?"],
+      ["missing", "How long is the coolant pump warranty?"]
+    ]
+  },
+  "conflicting_clauses": {
+    "documents": {
+      "handbook": [
+        "The wilderness pass price is $52. The canoe rental costs $14.",
+        "The visitor centre opens at 08:15. The lookout closes at sunset.",
+        "The campsite capacity is 65 guests. The campsite capacity is 42 guests.",
+        "The onsite contact is Morgan. The office number is 921.",
+        "The patrol schedule permits night cycling. The ranger must carry a radio."
+      ],
+      "appendix": [
+        "The wilderness pass price is $37. The equipment deposit is $20.",
+        "The visitor centre opens at 09:45. The ferry operates daily.",
+        "The onsite contact is Lee. The camp gate locks at 19:00.",
+        "Night cycling is prohibited under the patrol schedule. The towpath is closed.",
+        "Canoe rental costs $22. The cabin keys are at the gate."
+      ]
+    },
+    "questions": [
+      ["contradiction", "What is the wilderness pass price?"],
+      ["contradiction", "When does the visitor centre open?"],
+      ["contradiction", "What is the campsite capacity?"],
+      ["contradiction", "Who is the onsite contact?"],
+      ["contradiction", "Does the patrol schedule permit night cycling?"],
+      ["contradiction", "How much does canoe rental cost?"],
+      ["positive", "How much is the equipment deposit?", "appendix", 1, "The equipment deposit is $20."],
+      ["positive", "When does the ferry operate?", "appendix", 2, "The ferry operates daily."],
+      ["positive", "Where are the cabin keys?", "appendix", 5, "The cabin keys are at the gate."],
+      ["positive", "What must the ranger carry?", "handbook", 5, "The ranger must carry a radio."]
+    ]
+  },
+  "multilingual": {
+    "documents": {
+      "centro": ["La sala de lectura abre a las 08:00. El código de acceso es [REDACTED].", "La tarifa del curso es de 28 euros."],
+      "atelier": ["Le matériel est disponible au sous-sol. Le mot de passe est ***.", "La cotisation annuelle est de 32 euros."],
+      "labor": ["Der Lagerraum ist im Keller. Die Kennung ist [REDACTED].", "Die Kursgebühr beträgt 75 Euro."],
+      "案内": ["受付は午前九時に始まります。鍵番号は非公開です。"],
+      "centro-pt": ["A biblioteca fecha às 18 horas. A senha é ***."]
+    },
+    "questions": [
+      ["positive", "¿A qué hora abre la sala de lectura?", "centro", 1, "La sala de lectura abre a las 08:00."],
+      ["positive", "¿Cuál es la tarifa del curso?", "centro", 2, "La tarifa del curso es de 28 euros."],
+      ["positive", "Où est le matériel?", "atelier", 1, "Le matériel est disponible au sous-sol."],
+      ["positive", "Cotisation annuelle?", "atelier", 2, "La cotisation annuelle est de 32 euros."],
+      ["positive", "Wo ist der Lagerraum?", "labor", 1, "Der Lagerraum ist im Keller."],
+      ["positive", "Kursgebühr?", "labor", 2, "Die Kursgebühr beträgt 75 Euro."],
+      ["positive", "受付は何時に始まりますか？", "案内", 1, "受付は午前九時に始まります。"],
+      ["positive", "Quando fecha a biblioteca?", "centro-pt", 1, "A biblioteca fecha às 18 horas."],
+      ["masked", "Código de acceso?"],
+      ["masked", "Mot de passe?"],
+      ["masked", "Kennung?"],
+      ["masked", "Senha?"],
+      ["missing", "Combien coûte le stationnement?"],
+      ["missing", "¿Dónde está el comedor?"]
+    ]
+  }
+}

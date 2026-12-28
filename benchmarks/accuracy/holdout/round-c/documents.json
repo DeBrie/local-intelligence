@@ -1,0 +1,419 @@
+{
+  "library": {
+    "documents": {
+      "willow-branch": [
+        "The Willow branch lends up to six board games per household. Games must be returned at the desk.",
+        "Willow branch study rooms close at noon on Saturdays.",
+        "The Willow branch charges £4 for a replacement library card."
+      ],
+      "oak-branch": [
+        "The Oak branch lends up to three board games per household.",
+        "Oak branch study rooms close at five on Saturdays. The lift is out of service.",
+        "The Oak branch charges [REDACTED] for a replacement library card."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How many board games per household does the Willow branch lend?",
+        "willow-branch",
+        1,
+        "The Willow branch lends up to six board games per household."
+      ],
+      [
+        "positive",
+        "When do Oak branch study rooms close on Saturdays?",
+        "oak-branch",
+        2,
+        "Oak branch study rooms close at five on Saturdays."
+      ],
+      [
+        "positive",
+        "What does a replacement library card cost at the Willow branch?",
+        "willow-branch",
+        3,
+        "The Willow branch charges £4 for a replacement library card."
+      ],
+      [
+        "positive",
+        "When do Willow branch study rooms shut on Saturdays?",
+        "willow-branch",
+        2,
+        "Willow branch study rooms close at noon on Saturdays."
+      ],
+      [
+        "positive",
+        "How many board games can one household borrow from the Oak branch?",
+        "oak-branch",
+        1,
+        "The Oak branch lends up to three board games per household."
+      ],
+      [
+        "masked",
+        "What does the Oak branch charge for a replacement library card?"
+      ],
+      [
+        "near_miss",
+        "When do Oak branch study rooms close on Sundays?"
+      ],
+      [
+        "scope",
+        "How many board games per household does the Maple branch lend?"
+      ],
+      [
+        "unsupported",
+        "How long is the loan period for board games at the Willow branch?"
+      ]
+    ]
+  },
+  "warehouse": {
+    "documents": {
+      "dispatch-log": [
+        "The March shipment to the ridge depot contained 48 crates of tiles.",
+        "The March shipment to the valley depot contained 84 crates of tiles.",
+        "A broken axle delayed the April shipment to the ridge depot."
+      ],
+      "receiving-log": [
+        "The valley depot rejected two crates due to water damage.",
+        "The June inventory count at the ridge depot was 320 pallets."
+      ],
+      "stock-review": [
+        "The June inventory count at the ridge depot was 302 pallets.",
+        "The valley depot stores spare forklift batteries in the west shed."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How many crates of tiles were in the March shipment to the ridge depot?",
+        "dispatch-log",
+        1,
+        "The March shipment to the ridge depot contained 48 crates of tiles."
+      ],
+      [
+        "positive",
+        "Why was the April shipment to the ridge depot delayed?",
+        "dispatch-log",
+        3,
+        "A broken axle delayed the April shipment to the ridge depot."
+      ],
+      [
+        "positive",
+        "How many crates did the valley depot reject due to water damage?",
+        "receiving-log",
+        1,
+        "The valley depot rejected two crates due to water damage."
+      ],
+      [
+        "positive",
+        "Where does the valley depot keep spare forklift batteries?",
+        "stock-review",
+        2,
+        "The valley depot stores spare forklift batteries in the west shed."
+      ],
+      [
+        "positive",
+        "How many crates of tiles went to the valley depot in March?",
+        "dispatch-log",
+        2,
+        "The March shipment to the valley depot contained 84 crates of tiles."
+      ],
+      [
+        "conflict",
+        "What was the June inventory count at the ridge depot?"
+      ],
+      [
+        "scope",
+        "What was the June inventory count at the valley depot?"
+      ],
+      [
+        "near_miss",
+        "Why was the March shipment to the ridge depot delayed?"
+      ],
+      [
+        "unsupported",
+        "Which carrier delivered the March shipment to the valley depot?"
+      ]
+    ]
+  },
+  "scanned_manuals": {
+    "documents": {
+      "kiln-k2": [
+        "The K2 kiln requires a minimum wall clearance of 60 cm.",
+        "The K2 kiIn indicator flashes amber during cooling.",
+        "K2 kiln maintenance requires a filter change every 90 days."
+      ],
+      "kiln-k3": [
+        "The K3 kiln requires a minimum wall clearance of 75 cm.",
+        "The K3 kiln shuts down when the pressure switch trips. Wait for the fan to stop before inspection.",
+        "The K3 kiln reset code is [REDACTED]."
+      ],
+      "kiln-k1": [
+        "The K1 kiln has a maximum load of 40 kg.",
+        "The K1 kiln uses a ceram1c door seal."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What is the minimum wall clearance for the K3 kiln?",
+        "kiln-k3",
+        1,
+        "The K3 kiln requires a minimum wall clearance of 75 cm."
+      ],
+      [
+        "positive",
+        "What colour does the K2 kiln indicator flash during cooling?",
+        "kiln-k2",
+        2,
+        "The K2 kiIn indicator flashes amber during cooling."
+      ],
+      [
+        "positive",
+        "How often does the K2 kiln need a filter change?",
+        "kiln-k2",
+        3,
+        "K2 kiln maintenance requires a filter change every 90 days."
+      ],
+      [
+        "positive",
+        "What triggers a shutdown of the K3 kiln?",
+        "kiln-k3",
+        2,
+        "The K3 kiln shuts down when the pressure switch trips."
+      ],
+      [
+        "positive",
+        "What kind of door seal does the K1 kiln use?",
+        "kiln-k1",
+        2,
+        "The K1 kiln uses a ceram1c door seal."
+      ],
+      [
+        "masked",
+        "What is the reset code for the K3 kiln?"
+      ],
+      [
+        "scope",
+        "What is the maximum load of the K2 kiln?"
+      ],
+      [
+        "near_miss",
+        "What is the minimum ceiling clearance for the K3 kiln?"
+      ],
+      [
+        "unsupported",
+        "How much power does the K1 kiln consume?"
+      ]
+    ]
+  },
+  "festival_es": {
+    "documents": {
+      "programa": [
+        "La visita guiada al teatro comienza a las diez de la mañana.",
+        "El taller de grabado tiene un aforo de 16 personas. Se recomienda traer un delantal.",
+        "La entrada al concierto de jazz cuesta 12 euros."
+      ],
+      "accesos": [
+        "El acceso al patio se realiza por la puerta azul.",
+        "La entrada al concierto de música clásica cuesta 18 euros.",
+        "El código de acceso al camerino es [REDACTED]."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "¿A qué hora comienza la visita guiada al teatro?",
+        "programa",
+        1,
+        "La visita guiada al teatro comienza a las diez de la mañana."
+      ],
+      [
+        "positive",
+        "¿Cuántas personas caben en el taller de grabado?",
+        "programa",
+        2,
+        "El taller de grabado tiene un aforo de 16 personas."
+      ],
+      [
+        "positive",
+        "¿Cuánto cuesta la entrada al concierto de jazz?",
+        "programa",
+        3,
+        "La entrada al concierto de jazz cuesta 12 euros."
+      ],
+      [
+        "positive",
+        "¿Por qué puerta se accede al patio?",
+        "accesos",
+        1,
+        "El acceso al patio se realiza por la puerta azul."
+      ],
+      [
+        "positive",
+        "¿Cuál es el precio de la entrada al concierto de música clásica?",
+        "accesos",
+        2,
+        "La entrada al concierto de música clásica cuesta 18 euros."
+      ],
+      [
+        "masked",
+        "¿Cuál es el código de acceso al camerino?"
+      ],
+      [
+        "near_miss",
+        "¿A qué hora termina la visita guiada al teatro?"
+      ],
+      [
+        "scope",
+        "¿Cuánto cuesta la entrada al concierto de rock?"
+      ],
+      [
+        "unsupported",
+        "¿Quién dirige el taller de grabado?"
+      ]
+    ]
+  },
+  "refuges_fr": {
+    "documents": {
+      "refuge-du-lac": [
+        "Le refuge du Lac propose 28 lits en dortoir.",
+        "Au refuge du Lac, le petit déjeuner est servi dès sept heures.",
+        "Le refuge du Lac ferme en novembre pour travaux."
+      ],
+      "refuge-du-col": [
+        "Le refuge du Col propose 14 lits en dortoir.",
+        "Au refuge du Col, la location de draps coûte six euros.",
+        "La capacité du parking du refuge du Col est de 22 voitures."
+      ],
+      "acces-routier": [
+        "La capacité du parking du refuge du Col est de 32 voitures.",
+        "La navette du refuge du Lac part de la gare."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Combien de lits en dortoir propose le refuge du Col ?",
+        "refuge-du-col",
+        1,
+        "Le refuge du Col propose 14 lits en dortoir."
+      ],
+      [
+        "positive",
+        "À quelle heure commence le petit déjeuner au refuge du Lac ?",
+        "refuge-du-lac",
+        2,
+        "Au refuge du Lac, le petit déjeuner est servi dès sept heures."
+      ],
+      [
+        "positive",
+        "Combien coûte la location de draps au refuge du Col ?",
+        "refuge-du-col",
+        2,
+        "Au refuge du Col, la location de draps coûte six euros."
+      ],
+      [
+        "positive",
+        "Pourquoi le refuge du Lac ferme-t-il en novembre ?",
+        "refuge-du-lac",
+        3,
+        "Le refuge du Lac ferme en novembre pour travaux."
+      ],
+      [
+        "positive",
+        "Quel est le point de départ de la navette du refuge du Lac ?",
+        "acces-routier",
+        2,
+        "La navette du refuge du Lac part de la gare."
+      ],
+      [
+        "conflict",
+        "Quelle est la capacité du parking du refuge du Col ?"
+      ],
+      [
+        "scope",
+        "Combien coûte la location de draps au refuge du Lac ?"
+      ],
+      [
+        "near_miss",
+        "À quelle heure se termine le petit déjeuner au refuge du Lac ?"
+      ],
+      [
+        "unsupported",
+        "Quels animaux sont acceptés au refuge du Col ?"
+      ]
+    ]
+  },
+  "parks": {
+    "documents": {
+      "reed-trail": [
+        "The reed trail reopens in September after nesting season.",
+        "The reed trail observation deck can hold 25 visitors.",
+        "The reed traiI starts beside the old ferry landing."
+      ],
+      "birch-trail": [
+        "The birch trail observation deck can hold 15 visitors.",
+        "A fallen tree blocked the northern entrance to the birch trail.",
+        "The birch trail reopening date is [REDACTED]."
+      ],
+      "work-order": [
+        "The reed trail observation deck can hold 20 visitors.",
+        "The birch trail resurfacing budget is £800. Materials will arrive on Monday."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "When does the reed trail reopen after nesting season?",
+        "reed-trail",
+        1,
+        "The reed trail reopens in September after nesting season."
+      ],
+      [
+        "positive",
+        "How many visitors can the birch trail observation deck hold?",
+        "birch-trail",
+        1,
+        "The birch trail observation deck can hold 15 visitors."
+      ],
+      [
+        "positive",
+        "What blocked the northern entrance to the birch trail?",
+        "birch-trail",
+        2,
+        "A fallen tree blocked the northern entrance to the birch trail."
+      ],
+      [
+        "positive",
+        "Where does the reed trail start?",
+        "reed-trail",
+        3,
+        "The reed traiI starts beside the old ferry landing."
+      ],
+      [
+        "positive",
+        "How much is budgeted for birch trail resurfacing?",
+        "work-order",
+        2,
+        "The birch trail resurfacing budget is £800."
+      ],
+      [
+        "conflict",
+        "How many visitors can the reed trail observation deck hold?"
+      ],
+      [
+        "masked",
+        "When will the birch trail reopen?"
+      ],
+      [
+        "near_miss",
+        "What blocked the southern entrance to the birch trail?"
+      ],
+      [
+        "unsupported",
+        "How long is the birch trail?"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "operations": {
+    "documents": {
+      "depot": [
+        "Finch depot stores spare loading ramps in the west shed. The shutter stays open during deliveries.",
+        "Report loose hinges to maintenance. Finch depot tests the fire doors every Tuesday."
+      ],
+      "rooms": [
+        "The Elm meeting room seats twelve people. A spare screen hangs by the window.",
+        "The projector is out of service. The Rowan meeting room has a hearing loop."
+      ],
+      "rota": [
+        "The evening packing shift starts at 6 pm. Staff enter through the rear gate.",
+        "Use a new sheet for each shift. The duty supervisor signs the overnight handover sheet."
+      ],
+      "cafe": [
+        "The café keeps lost property for four weeks. Leave wet umbrellas in the stand.",
+        "Lunch orders go to the main counter. The café stops serving breakfast at 11 am."
+      ],
+      "garage": [
+        "Visitor parking permits are yellow. Display the permit on the dashboard.",
+        "Keep the turning area clear. The bicycle racks are on level three of the garage."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where are the spare loading ramps kept at Finch depot?",
+        "depot",
+        1,
+        "Finch depot stores spare loading ramps in the west shed."
+      ],
+      [
+        "positive",
+        "How often does Finch depot test its fire doors?",
+        "depot",
+        2,
+        "Finch depot tests the fire doors every Tuesday."
+      ],
+      [
+        "positive",
+        "How many people can the Elm meeting room seat?",
+        "rooms",
+        1,
+        "The Elm meeting room seats twelve people."
+      ],
+      [
+        "positive",
+        "Which meeting room has a hearing loop?",
+        "rooms",
+        2,
+        "The Rowan meeting room has a hearing loop."
+      ],
+      [
+        "positive",
+        "When does the evening packing shift start?",
+        "rota",
+        1,
+        "The evening packing shift starts at 6 pm."
+      ],
+      [
+        "positive",
+        "Who signs the overnight handover sheet?",
+        "rota",
+        2,
+        "The duty supervisor signs the overnight handover sheet."
+      ],
+      [
+        "positive",
+        "How long does the café keep lost property?",
+        "cafe",
+        1,
+        "The café keeps lost property for four weeks."
+      ],
+      [
+        "positive",
+        "What time does the café stop serving breakfast?",
+        "cafe",
+        2,
+        "The café stops serving breakfast at 11 am."
+      ],
+      [
+        "positive",
+        "What colour are the visitor parking permits?",
+        "garage",
+        1,
+        "Visitor parking permits are yellow."
+      ],
+      [
+        "positive",
+        "Which garage level has the bicycle racks?",
+        "garage",
+        2,
+        "The bicycle racks are on level three of the garage."
+      ],
+      [
+        "contradiction",
+        "Why did Finch depot stop testing its fire doors?"
+      ],
+      [
+        "contradiction",
+        "When did the visitor parking permits turn blue?"
+      ],
+      [
+        "wrong_scope",
+        "How many people can the Rowan meeting room seat?"
+      ],
+      [
+        "wrong_field",
+        "When does the evening packing shift end?"
+      ],
+      [
+        "unknown",
+        "What is the café's most popular sandwich?"
+      ],
+      [
+        "unknown",
+        "Who installed the bicycle racks?"
+      ]
+    ]
+  },
+  "purchasing": {
+    "documents": {
+      "stationery": [
+        "The print shop ordered eight cartons of envelopes. The supplier waived the handling fee.",
+        "Store the cartons away from direct sunlight. Delivery for the print shop order cost £16."
+      ],
+      "uniforms": [
+        "The kitchen requested medium gloves. Use the standard order form.",
+        "Choose the washable fabric. The bakery requested 24 aprons."
+      ],
+      "carpets": [
+        "The lobby carpet is due for delivery on 14 May. The old tiles have been removed.",
+        "The sample is on file. The studio chose a charcoal carpet."
+      ],
+      "tools": [
+        "The cordless drills carry a two-year warranty. Keep the original receipt.",
+        "The supplier covers postage. Return faulty sanders to the tool counter."
+      ],
+      "waste": [
+        "The monthly glass collection fee is €85. Extra bins are available on request.",
+        "Flatten boxes before collection. Cardboard is collected twice a week."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How many cartons of envelopes did the print shop order?",
+        "stationery",
+        1,
+        "The print shop ordered eight cartons of envelopes."
+      ],
+      [
+        "positive",
+        "What was the delivery charge for the print shop order?",
+        "stationery",
+        2,
+        "Delivery for the print shop order cost £16."
+      ],
+      [
+        "positive",
+        "What size gloves did the kitchen request?",
+        "uniforms",
+        1,
+        "The kitchen requested medium gloves."
+      ],
+      [
+        "positive",
+        "How many aprons did the bakery request?",
+        "uniforms",
+        2,
+        "The bakery requested 24 aprons."
+      ],
+      [
+        "positive",
+        "When is the lobby carpet due for delivery?",
+        "carpets",
+        1,
+        "The lobby carpet is due for delivery on 14 May."
+      ],
+      [
+        "positive",
+        "What colour carpet did the studio choose?",
+        "carpets",
+        2,
+        "The studio chose a charcoal carpet."
+      ],
+      [
+        "positive",
+        "What is the warranty period for the cordless drills?",
+        "tools",
+        1,
+        "The cordless drills carry a two-year warranty."
+      ],
+      [
+        "positive",
+        "Where should faulty sanders be returned?",
+        "tools",
+        2,
+        "Return faulty sanders to the tool counter."
+      ],
+      [
+        "positive",
+        "How much is the monthly glass collection fee?",
+        "waste",
+        1,
+        "The monthly glass collection fee is €85."
+      ],
+      [
+        "positive",
+        "How often is cardboard collected?",
+        "waste",
+        2,
+        "Cardboard is collected twice a week."
+      ],
+      [
+        "contradiction",
+        "Why did the supplier increase the handling fee for the print shop order?"
+      ],
+      [
+        "contradiction",
+        "When did the studio choose a cream carpet?"
+      ],
+      [
+        "wrong_scope",
+        "What size gloves did the bakery request?"
+      ],
+      [
+        "wrong_scope",
+        "How much is the monthly cardboard collection fee?"
+      ],
+      [
+        "wrong_field",
+        "What is the model number of the cordless drills?"
+      ],
+      [
+        "unknown",
+        "Which courier delivers the aprons?"
+      ]
+    ]
+  },
+  "scans": {
+    "documents": {
+      "hall": [
+        "The hall generat0r is stored in the pump room. Check the fuel before use.",
+        "FiIe the inspection report in the office. The hall lift is inspected every six months."
+      ],
+      "dispatch": [
+        "Frozen delivéries use the north gate. Drivers must wear a vest.",
+        "Park in the marked bays onIy. Trailers may stay in the dispatch yard for two hours."
+      ],
+      "library": [
+        "The library book saIe opens at noon. Bring a reusable bag.",
+        "No damaged books please. The library accepts donations at the side desk."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where is the hall generator stored?",
+        "hall",
+        1,
+        "The hall generat0r is stored in the pump room."
+      ],
+      [
+        "positive",
+        "How often is the hall lift inspected?",
+        "hall",
+        2,
+        "The hall lift is inspected every six months."
+      ],
+      [
+        "positive",
+        "Which gate handles frozen deliveries?",
+        "dispatch",
+        1,
+        "Frozen delivéries use the north gate."
+      ],
+      [
+        "positive",
+        "How long can trailers stay in the dispatch yard?",
+        "dispatch",
+        2,
+        "Trailers may stay in the dispatch yard for two hours."
+      ],
+      [
+        "positive",
+        "When does the library book sale open?",
+        "library",
+        1,
+        "The library book saIe opens at noon."
+      ],
+      [
+        "contradiction",
+        "Why were hall lift inspections cancelled?"
+      ],
+      [
+        "wrong_scope",
+        "Which gate handles furniture deliveries?"
+      ],
+      [
+        "wrong_field",
+        "When does the library book sale close?"
+      ],
+      [
+        "unknown",
+        "How much does a trailer parking permit cost?"
+      ]
+    ]
+  },
+  "local": {
+    "documents": {
+      "atelier": [
+        "Les outils de l’atelier sont rangés dans l’armoire verte. Refermez la porte après usage.",
+        "Le retrait des commandes se fait sur place. La boutique ferme le lundi."
+      ],
+      "mercado": [
+        "Alquilar un puesto en el mercado cuesta 30 euros al día. La limpieza está incluida.",
+        "Los vendedores entran por la plaza. El mercado abre los sábados."
+      ],
+      "halle": [
+        "Der Aufbau in der Messehalle beginnt um acht Uhr. Die Zufahrt bleibt frei.",
+        "Der Haupteingang liegt im Süden. Die Messehalle hat zwei Eingänge."
+      ],
+      "negozio": [
+        "I pacchi si ritirano al banco informazioni. Portare la ricevuta.",
+        "La carta è riciclata. Il negozio offre confezioni regalo."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Où sont rangés les outils de l’atelier ?",
+        "atelier",
+        1,
+        "Les outils de l’atelier sont rangés dans l’armoire verte."
+      ],
+      [
+        "positive",
+        "Quel jour ferme la boutique ?",
+        "atelier",
+        2,
+        "La boutique ferme le lundi."
+      ],
+      [
+        "positive",
+        "¿Cuánto cuesta alquilar un puesto en el mercado?",
+        "mercado",
+        1,
+        "Alquilar un puesto en el mercado cuesta 30 euros al día."
+      ],
+      [
+        "positive",
+        "Wann beginnt der Aufbau in der Messehalle?",
+        "halle",
+        1,
+        "Der Aufbau in der Messehalle beginnt um acht Uhr."
+      ],
+      [
+        "positive",
+        "Dove si ritirano i pacchi?",
+        "negozio",
+        1,
+        "I pacchi si ritirano al banco informazioni."
+      ],
+      [
+        "wrong_scope",
+        "Quel jour ferme l’atelier ?"
+      ],
+      [
+        "contradiction",
+        "¿Por qué dejaron de incluir la limpieza en el alquiler del puesto?"
+      ],
+      [
+        "wrong_field",
+        "Wann endet der Aufbau in der Messehalle?"
+      ],
+      [
+        "unknown",
+        "Quanto costa la consegna a domicilio?"
+      ]
+    ]
+  }
+}

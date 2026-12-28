@@ -1,0 +1,24 @@
+{
+  "ocr_noise": [
+    ["Inqu1ries: liora+help @ example.com\nStock: 36 units", ["liora+help @ example.com"], ["36 units"]],
+    ["Helpdesk +44 2O 7946 02O5. Cost per visit £8.", ["+44 2O 7946 02O5"], ["£8"]],
+    ["Pati ent ID: RH-2083\nBirth date: 11.06.2002", ["RH-2083", "11.06.2002"], []],
+    ["C0nfirmation sent to pete.liu@exam ple.net. Order total €90.", ["pete.liu@exam ple.net"], ["€90"]],
+    ["Revised 1nvoice. Rate per hour 26.50 USD.", [], ["26.50 USD"]]
+  ],
+  "multilingual": [
+    ["Nombre: Ángela Díaz. Fecha de nacimiento: 8 de junio de 1979.", ["Ángela Díaz", "8 de junio de 1979"], []],
+    ["密码：风铃-52\n姓名：李优", ["风铃-52", "李优"], []],
+    ["🔑 Mot de passe : printemps_24. Tarif 19 euros.", ["printemps_24"], ["19 euros"]],
+    ["Ім’я: Леся Коваль\nПошта: lesia@example.org", ["Леся Коваль", "lesia@example.org"], []],
+    ["担当者：田中美咲\n電話：+81 3 1234 5678", ["田中美咲", "+81 3 1234 5678"], []],
+    ["Il deposito costa 27 euro al mese.", [], ["27 euro"]]
+  ],
+  "mixed_business": [
+    ["Lease end date: July 4, 2032. Date of birth: March 9, 1992.", ["March 9, 1992"], ["July 4, 2032"]],
+    ["Student number: JI-9420\nTraining dates: 5–7 May 2031", ["JI-9420"], ["5–7 May 2031"]],
+    ["Contract starts on 2032-04-30. Passport number: A61849371", ["A61849371"], ["2032-04-30"]],
+    ["Tax ID: IL-479123\nCall (415) 555-0174 for rates.", ["IL-479123", "(415) 555-0174"], []],
+    ["Standard delivery takes 4 days. Refund period 21 days.", [], ["4 days", "21 days"]]
+  ]
+}

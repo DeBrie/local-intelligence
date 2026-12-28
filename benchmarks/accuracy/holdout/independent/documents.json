@@ -1,0 +1,87 @@
+{
+  "noisy_ocr": {
+    "documents": {
+      "quay-receiving": [
+        "The north quay receivlng gate closes at six in the evening.",
+        "The south quay receiving gate c1oses at four in the afternoon."
+      ],
+      "warehouse-checks": [
+        "Cold st0re filters are inspected every twelve weeks.",
+        "Loading bay fire doors are insp ected every Monday."
+      ],
+      "returns-slip": [
+        "ReturnabIe glass jars go in the amber crate.",
+        "Damaged cardboard cartons go in the bIue skip."
+      ]
+    },
+    "questions": [
+      ["positive", "When does the north quay receiving gate close?", "quay-receiving", 1, "The north quay receivlng gate closes at six in the evening."],
+      ["positive", "What is the closing time for the south quay receiving gate?", "quay-receiving", 2, "The south quay receiving gate c1oses at four in the afternoon."],
+      ["positive", "How often are cold store filters inspected?", "warehouse-checks", 1, "Cold st0re filters are inspected every twelve weeks."],
+      ["positive", "Which day are loading bay fire doors inspected?", "warehouse-checks", 2, "Loading bay fire doors are insp ected every Monday."],
+      ["positive", "Which crate takes returnable glass jars?", "returns-slip", 1, "ReturnabIe glass jars go in the amber crate."],
+      ["positive", "Where do damaged cardboard cartons go?", "returns-slip", 2, "Damaged cardboard cartons go in the bIue skip."],
+      ["absent", "When does the south quay receiving gate open?"],
+      ["absent", "Who inspects the loading bay fire doors?"],
+      ["absent", "Which crate takes broken ceramic bowls?"]
+    ]
+  },
+  "contradictory_clauses": {
+    "documents": {
+      "lease-annex": [
+        "The original lease allows ten days to report defects.",
+        "The signed amendment replaces the original defect reporting period with five days."
+      ],
+      "dispatch-terms": [
+        "For mainland deliveries the supplier pays return freight.",
+        "For island deliveries the buyer pays return freight."
+      ],
+      "service-schedules": [
+        "Schedule A requires a response to urgent faults within two hours.",
+        "Schedule B requires a response to urgent faults within eight hours."
+      ],
+      "storage-terms": [
+        "The depot agreement permits overnight storage of empty pallets.",
+        "The depot agreement prohibits overnight storage of empty pallets."
+      ]
+    },
+    "questions": [
+      ["positive", "How much time did the original lease allow to report defects?", "lease-annex", 1, "The original lease allows ten days to report defects."],
+      ["positive", "What defect reporting period does the signed amendment set?", "lease-annex", 2, "The signed amendment replaces the original defect reporting period with five days."],
+      ["positive", "Who pays return freight for mainland deliveries?", "dispatch-terms", 1, "For mainland deliveries the supplier pays return freight."],
+      ["positive", "Who pays return freight for island deliveries?", "dispatch-terms", 2, "For island deliveries the buyer pays return freight."],
+      ["positive", "Under Schedule A, how quickly must urgent faults receive a response?", "service-schedules", 1, "Schedule A requires a response to urgent faults within two hours."],
+      ["positive", "What is the urgent fault response deadline under Schedule B?", "service-schedules", 2, "Schedule B requires a response to urgent faults within eight hours."],
+      ["ambiguous", "How soon must urgent faults receive a response?"],
+      ["ambiguous", "Who pays return freight on a delivery?"],
+      ["contradictory", "Does the depot agreement permit overnight storage of empty pallets?"]
+    ]
+  },
+  "multilingual": {
+    "documents": {
+      "taller": [
+        "El taller de bicicletas abre los sábados a las nueve.",
+        "La reparación de frenos incluye una prueba en pista."
+      ],
+      "bibliotheque": [
+        "La bibliothèque prête les liseuses pour trois semaines.",
+        "Les lecteurs doivent rendre les ordinateurs au comptoir du rez-de-chaussée."
+      ],
+      "messe": [
+        "Der Aufbau der Messestände beginnt am Donnerstag.",
+        "Für den Abbau der Messestände ist das Hallenteam zuständig."
+      ]
+    },
+    "questions": [
+      ["positive", "¿A qué hora abre el taller de bicicletas los sábados?", "taller", 1, "El taller de bicicletas abre los sábados a las nueve."],
+      ["positive", "What test is included in the brake repair?", "taller", 2, "La reparación de frenos incluye una prueba en pista."],
+      ["positive", "Combien de temps la bibliothèque prête-t-elle les liseuses ?", "bibliotheque", 1, "La bibliothèque prête les liseuses pour trois semaines."],
+      ["positive", "Where must readers return the computers?", "bibliotheque", 2, "Les lecteurs doivent rendre les ordinateurs au comptoir du rez-de-chaussée."],
+      ["positive", "Wann beginnt der Aufbau der Messestände?", "messe", 1, "Der Aufbau der Messestände beginnt am Donnerstag."],
+      ["positive", "Wer ist für den Abbau der Messestände zuständig?", "messe", 2, "Für den Abbau der Messestände ist das Hallenteam zuständig."],
+      ["absent", "¿Cuánto cuesta la reparación de frenos?"],
+      ["absent", "Combien coûte le remplacement d’une liseuse perdue ?"],
+      ["absent", "Wann endet der Abbau der Messestände?"]
+    ]
+  }
+}

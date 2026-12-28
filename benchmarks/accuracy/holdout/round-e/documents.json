@@ -1,0 +1,603 @@
+{
+  "household": {
+    "documents": {
+      "boiler-plan": [
+        "Keep this schedule with the paperwork for the heating system. The annual boiler service is booked for 14 October. The boiler engineer will need access to the airing cupboard. Please make sure the controls are visible and leave the heating switched off for an hour before the visit. The boiler plan covers replacement parts for the circulating pump. Damage caused by frost is excluded.",
+        "Use the member portal to change an existing booking. The fee for a missed boiler appointment is £35. No fee applies if we cancel your booking. If the engineer recommends additional work, we will send a written estimate before ordering any materials. The boiler plan renews automatically in November."
+      ],
+      "washer-care": [
+        "Thank you for registering your washing machine for our home repair service. The washing machine warranty expires on 31 March 2028. Keep the sales receipt in case we ask to see it. The fee for a missed washing machine appointment is £20. The technician cannot move stacked appliances during a callout. Report washing machine faults through the repairs tab in the app."
+      ],
+      "sports-centre": [
+        "Family membership includes use of the pool and running track. Family membership costs £46 per month. Swimming lessons are billed separately at the start of each term. Children must bring their own goggles. The notice period for cancelling family membership is one calendar month. Any unused guest passes will expire on the last day of membership."
+      ],
+      "welcome-pack": [
+        "Please show your membership card when entering the sports centre. The Saturday family swim starts at 9 am. All swimmers must shower before entering the pool. The viewing gallery is on the first floor. Lockers require a pound coin, which is returned after use."
+      ],
+      "pool-flyer": [
+        "The main pool is open to members and guests. The Saturday family swim starts at 10 am. One adult may supervise a maximum of two children under eight. Changing rooms are located between reception and the pool entrance. Please leave pushchairs by the entrance to the viewing gallery."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "When is the annual boiler service booked?",
+        "boiler-plan",
+        1,
+        "The annual boiler service is booked for 14 October."
+      ],
+      [
+        "positive",
+        "Which cupboard does the engineer need to get into?",
+        "boiler-plan",
+        1,
+        "The boiler engineer will need access to the airing cupboard."
+      ],
+      [
+        "positive",
+        "What does the boiler plan cover for the circulating pump?",
+        "boiler-plan",
+        1,
+        "The boiler plan covers replacement parts for the circulating pump."
+      ],
+      [
+        "positive",
+        "How much do I pay if I miss the boiler appointment?",
+        "boiler-plan",
+        2,
+        "The fee for a missed boiler appointment is £35."
+      ],
+      [
+        "positive",
+        "When does the boiler plan renew?",
+        "boiler-plan",
+        2,
+        "The boiler plan renews automatically in November."
+      ],
+      [
+        "positive",
+        "When does the washing machine warranty expire?",
+        "washer-care",
+        1,
+        "The washing machine warranty expires on 31 March 2028."
+      ],
+      [
+        "positive",
+        "What is the fee for a missed washing machine appointment?",
+        "washer-care",
+        1,
+        "The fee for a missed washing machine appointment is £20."
+      ],
+      [
+        "positive",
+        "Where in the app do I report a fault with the washer?",
+        "washer-care",
+        1,
+        "Report washing machine faults through the repairs tab in the app."
+      ],
+      [
+        "positive",
+        "How much is family membership each month?",
+        "sports-centre",
+        1,
+        "Family membership costs £46 per month."
+      ],
+      [
+        "positive",
+        "When will I be billed for swimming lessons?",
+        "sports-centre",
+        1,
+        "Swimming lessons are billed separately at the start of each term."
+      ],
+      [
+        "positive",
+        "How much notice is needed to cancel family membership?",
+        "sports-centre",
+        1,
+        "The notice period for cancelling family membership is one calendar month."
+      ],
+      [
+        "missing",
+        "Who will carry out the annual boiler service?"
+      ],
+      [
+        "missing",
+        "How long will the boiler service take?"
+      ],
+      [
+        "missing",
+        "What is the monthly premium for the boiler plan?"
+      ],
+      [
+        "missing",
+        "What is the serial number of my washing machine?"
+      ],
+      [
+        "missing",
+        "How much do swimming lessons cost per term?"
+      ],
+      [
+        "context",
+        "What is the fee for a missed swimming lesson?"
+      ],
+      [
+        "context",
+        "When does the washing machine repair plan renew?"
+      ],
+      [
+        "context",
+        "What is the notice period for cancelling the boiler plan?"
+      ],
+      [
+        "conflict",
+        "What time does the Saturday family swim start?"
+      ]
+    ]
+  },
+  "public_notices": {
+    "documents": {
+      "east-bank-works": [
+        "Overnight resurfacing will take place in two phases to maintain access to the hospital. East Bank Bridge will close to cars at 8 pm on Monday. Pedestrians can cross East Bank Bridge using the north footpath. Cyclists must dismount before joining the footpath. During the East Bank closure, buses will divert via Canal Square. Allow extra time to reach the station during the works."
+      ],
+      "west-bank-works": [
+        "The new water main is now in service. West Bank Bridge will close to cars at 6 pm on Monday. Access to the towpath will be maintained for the duration of the repairs. The West Bank shuttle will leave from outside the cinema. There is no need to book a seat in advance. The last shuttle leaves at midnight."
+      ],
+      "garden-waste-scan": [
+        "Garden waste coll ection resumes after the winter break. The first garden waste collection is on 7 April. Leave the lid fully closed so that the lifting gear can operate safely. Garden waste bins must be out by 6:30 am. Please rem0ve any plastic bags before putting leaves in your bin. The annual garden waste permit costs £42 per bin."
+      ],
+      "library-bulletin": [
+        "The central library is replacing the carpet on the ground floor. Reserved books can be collected from the museum foyer during the library refurbishment. The temporary returns desk closes at 4 pm on weekdays. All library loans have been extended by three weeks. Digital lending will continue as usual."
+      ],
+      "museum-bulletin": [
+        "Visitors will find a small selection of local history titles on display. The temporary returns desk closes at 5 pm on weekdays. The desk is closed on Sundays. The museum café accepts card payments only. Hot drinks may only be consumed in the café."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What time will East Bank Bridge close to cars on Monday?",
+        "east-bank-works",
+        1,
+        "East Bank Bridge will close to cars at 8 pm on Monday."
+      ],
+      [
+        "positive",
+        "Which path can I use to walk across East Bank Bridge?",
+        "east-bank-works",
+        1,
+        "Pedestrians can cross East Bank Bridge using the north footpath."
+      ],
+      [
+        "positive",
+        "Where will buses divert during the East Bank closure?",
+        "east-bank-works",
+        1,
+        "During the East Bank closure, buses will divert via Canal Square."
+      ],
+      [
+        "positive",
+        "When will West Bank Bridge close to cars?",
+        "west-bank-works",
+        1,
+        "West Bank Bridge will close to cars at 6 pm on Monday."
+      ],
+      [
+        "positive",
+        "Where do I catch the West Bank shuttle?",
+        "west-bank-works",
+        1,
+        "The West Bank shuttle will leave from outside the cinema."
+      ],
+      [
+        "positive",
+        "When is the first garden waste collection?",
+        "garden-waste-scan",
+        1,
+        "The first garden waste collection is on 7 April."
+      ],
+      [
+        "positive",
+        "What time do I need to put my garden waste bin out by?",
+        "garden-waste-scan",
+        1,
+        "Garden waste bins must be out by 6:30 am."
+      ],
+      [
+        "positive",
+        "How much is an annual garden waste permit for one bin?",
+        "garden-waste-scan",
+        1,
+        "The annual garden waste permit costs £42 per bin."
+      ],
+      [
+        "positive",
+        "Where can I pick up my reserved books during the library refurbishment?",
+        "library-bulletin",
+        1,
+        "Reserved books can be collected from the museum foyer during the library refurbishment."
+      ],
+      [
+        "positive",
+        "How long have library loans been extended for?",
+        "library-bulletin",
+        1,
+        "All library loans have been extended by three weeks."
+      ],
+      [
+        "positive",
+        "What payment methods does the museum café accept?",
+        "museum-bulletin",
+        1,
+        "The museum café accepts card payments only."
+      ],
+      [
+        "missing",
+        "When will East Bank Bridge reopen to cars?"
+      ],
+      [
+        "missing",
+        "Why is the central library replacing the carpet?"
+      ],
+      [
+        "missing",
+        "Which number bus normally crosses East Bank Bridge?"
+      ],
+      [
+        "missing",
+        "How often is garden waste collected?"
+      ],
+      [
+        "missing",
+        "How do I pay for a garden waste permit?"
+      ],
+      [
+        "context",
+        "Where will buses divert during the West Bank closure?"
+      ],
+      [
+        "context",
+        "What time does the museum café close on weekdays?"
+      ],
+      [
+        "context",
+        "Where can pedestrians cross West Bank Bridge during repairs?"
+      ],
+      [
+        "conflict",
+        "What time does the temporary returns desk close on weekdays?"
+      ]
+    ]
+  },
+  "staff_handbook": {
+    "documents": {
+      "travel-expenses": [
+        "This guidance applies to staff travelling between client sites. Rail tickets must be booked through the travel desk. The daily meal allowance for domestic travel is £28. Breakfast is excluded if it is already included in the room rate. Submit domestic travel claims within ten working days of returning. Keep itemised receipts until payment has cleared.",
+        "Plan overseas visits with your team lead before making any reservations. The daily meal allowance for overseas travel is £55. The finance director approves overseas travel claims. Use the exchange rate shown on the monthly card statement. Enter currency conversion charges on a separate line."
+      ],
+      "studio-induction": [
+        "Use the west entrance if you arrive before reception opens. Collect your studio access badge from the security office. Wear the badge above the waist while moving between buildings. The studio evacuation point is the gravel courtyard. Wait for the fire marshal to give the all clear before going back inside. The studio alarm test takes place every Friday at noon."
+      ],
+      "facilities-faq": [
+        "Please keep the stairwell clear of boxes and deliveries. The studio alarm test takes place every Thursday at noon. Report a lost badge to the duty manager immediately. Temporary passes must be returned before leaving the building. The warehouse evacuation point is the staff car park. Delivery drivers should follow instructions from the loading supervisor."
+      ],
+      "learning-budget": [
+        "The learning fund is open to permanent employees after probation. The annual training budget is £600 per employee. Unused funds cannot be carried forward. The department head approves course fees above £250. Attach a copy of the course outline to your training request. You can track the status of a request in the staff portal."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How should I book rail tickets?",
+        "travel-expenses",
+        1,
+        "Rail tickets must be booked through the travel desk."
+      ],
+      [
+        "positive",
+        "What is the daily meal allowance for domestic travel?",
+        "travel-expenses",
+        1,
+        "The daily meal allowance for domestic travel is £28."
+      ],
+      [
+        "positive",
+        "How soon after I get back do I have to submit a domestic travel claim?",
+        "travel-expenses",
+        1,
+        "Submit domestic travel claims within ten working days of returning."
+      ],
+      [
+        "positive",
+        "How much can I spend on meals per day when travelling overseas?",
+        "travel-expenses",
+        2,
+        "The daily meal allowance for overseas travel is £55."
+      ],
+      [
+        "positive",
+        "Who approves overseas travel claims?",
+        "travel-expenses",
+        2,
+        "The finance director approves overseas travel claims."
+      ],
+      [
+        "positive",
+        "Where do I collect my studio access badge?",
+        "studio-induction",
+        1,
+        "Collect your studio access badge from the security office."
+      ],
+      [
+        "positive",
+        "Where do we meet if the studio is evacuated?",
+        "studio-induction",
+        1,
+        "The studio evacuation point is the gravel courtyard."
+      ],
+      [
+        "positive",
+        "Who should I tell if I lose my badge?",
+        "facilities-faq",
+        1,
+        "Report a lost badge to the duty manager immediately."
+      ],
+      [
+        "positive",
+        "Where is the warehouse evacuation point?",
+        "facilities-faq",
+        1,
+        "The warehouse evacuation point is the staff car park."
+      ],
+      [
+        "positive",
+        "How much training budget does each employee get per year?",
+        "learning-budget",
+        1,
+        "The annual training budget is £600 per employee."
+      ],
+      [
+        "positive",
+        "Who approves course fees above £250?",
+        "learning-budget",
+        1,
+        "The department head approves course fees above £250."
+      ],
+      [
+        "positive",
+        "What document should I attach to my training request?",
+        "learning-budget",
+        1,
+        "Attach a copy of the course outline to your training request."
+      ],
+      [
+        "missing",
+        "How long is probation for permanent employees?"
+      ],
+      [
+        "missing",
+        "What is the maximum hotel rate for overseas travel?"
+      ],
+      [
+        "missing",
+        "How much does a replacement studio access badge cost?"
+      ],
+      [
+        "missing",
+        "When does the annual training budget reset?"
+      ],
+      [
+        "missing",
+        "What time does reception open?"
+      ],
+      [
+        "context",
+        "Who approves domestic travel claims?"
+      ],
+      [
+        "context",
+        "When is the warehouse alarm test?"
+      ],
+      [
+        "context",
+        "What is the deadline for submitting overseas travel claims?"
+      ],
+      [
+        "context",
+        "Who approves course fees below £250?"
+      ],
+      [
+        "conflict",
+        "On which day of the week is the studio alarm test?"
+      ]
+    ]
+  },
+  "es": {
+    "documents": {
+      "taller-ceramica": [
+        "Gracias por apuntarte al taller de cerámica para principiantes. El taller de cerámica empieza el 12 de mayo. Las clases de cerámica se imparten en el aula azul. La matrícula incluye la arcilla y el uso del horno. Cada participante del taller de cerámica debe traer un delantal. Las piezas terminadas se podrán recoger en recepción al final del curso."
+      ],
+      "taller-grabado": [
+        "Ya está abierto el plazo de inscripción para el próximo trimestre. El taller de grabado empieza el 19 de mayo. Las plazas se asignan por orden de llegada. La matrícula del taller de grabado cuesta 65 euros. El centro proporciona las herramientas durante la clase. No se permite sacar las herramientas del edificio."
+      ],
+      "aviso-patio": [
+        "Se van a pintar las paredes del patio interior. Las obras del patio durarán cuatro días. Durante ese tiempo habrá que mantener las ventanas cerradas. La entrada al garaje permanecerá abierta durante las obras. La reunión de vecinos será el martes a las seis de la tarde."
+      ],
+      "convocatoria": [
+        "Tenemos que decidir el color de las paredes del patio. La reunión de vecinos será el miércoles a las seis de la tarde. Se podrá votar por escrito si no es posible asistir. Dejen sus propuestas en el buzón de la comunidad antes de la reunión."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "¿Cuándo empieza el taller de cerámica?",
+        "taller-ceramica",
+        1,
+        "El taller de cerámica empieza el 12 de mayo."
+      ],
+      [
+        "positive",
+        "¿En qué aula son las clases de cerámica?",
+        "taller-ceramica",
+        1,
+        "Las clases de cerámica se imparten en el aula azul."
+      ],
+      [
+        "positive",
+        "¿Qué tengo que llevar al taller de cerámica?",
+        "taller-ceramica",
+        1,
+        "Cada participante del taller de cerámica debe traer un delantal."
+      ],
+      [
+        "positive",
+        "¿Qué día comienza el taller de grabado?",
+        "taller-grabado",
+        1,
+        "El taller de grabado empieza el 19 de mayo."
+      ],
+      [
+        "positive",
+        "¿Cuánto cuesta la matrícula del taller de grabado?",
+        "taller-grabado",
+        1,
+        "La matrícula del taller de grabado cuesta 65 euros."
+      ],
+      [
+        "positive",
+        "¿Cuánto tiempo durarán las obras del patio?",
+        "aviso-patio",
+        1,
+        "Las obras del patio durarán cuatro días."
+      ],
+      [
+        "positive",
+        "¿Qué pasará con la entrada al garaje durante las obras?",
+        "aviso-patio",
+        1,
+        "La entrada al garaje permanecerá abierta durante las obras."
+      ],
+      [
+        "missing",
+        "¿Cuántas plazas quedan en el taller de grabado?"
+      ],
+      [
+        "missing",
+        "¿De qué color se pintarán las paredes del patio?"
+      ],
+      [
+        "missing",
+        "¿Quién dirige el taller de cerámica?"
+      ],
+      [
+        "context",
+        "¿Cuánto cuesta la matrícula del taller de cerámica?"
+      ],
+      [
+        "context",
+        "¿En qué aula se imparte el taller de grabado?"
+      ],
+      [
+        "conflict",
+        "¿Qué día de la semana será la reunión de vecinos?"
+      ]
+    ]
+  },
+  "fr": {
+    "documents": {
+      "colonie-lac": [
+        "La préparation du séjour au bord du lac touche à sa fin. Le car pour le séjour au lac partira à 7 h 30. Le rendez-vous pour le séjour au lac est fixé devant la gare. Les enfants garderont leur pique-nique avec eux dans le car. Les frais du séjour au lac comprennent la location des vélos. Chaque enfant devra apporter son casque."
+      ],
+      "colonie-mer": [
+        "Voici les dernières informations pratiques pour les familles. Le car pour le séjour à la mer partira à 9 h 15. Les bagages doivent porter une étiquette lisible. Le séjour à la mer dure huit jours. Les enfants pourront envoyer des cartes postales pendant la semaine. Merci de prévoir des timbres."
+      ],
+      "copropriete": [
+        "Les travaux de rénovation du hall se dérouleront en deux étapes. La première étape des travaux du hall concerne le remplacement des boîtes aux lettres. La remise des nouvelles clés aura lieu le 3 juin. Les résidents pourront utiliser la porte de service pendant les travaux. Les poussettes devront rester dans le local à vélos."
+      ],
+      "remise-cles": [
+        "Les nouvelles boîtes aux lettres seront équipées de serrures individuelles. La remise des nouvelles clés aura lieu le 5 juin. Une pièce d’identité sera demandée lors du retrait. Chaque logement recevra deux clés de boîte aux lettres. Le gardien conservera les enveloppes non réclamées."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "À quelle heure part le car pour le séjour au lac ?",
+        "colonie-lac",
+        1,
+        "Le car pour le séjour au lac partira à 7 h 30."
+      ],
+      [
+        "positive",
+        "Où faut-il se retrouver pour le séjour au lac ?",
+        "colonie-lac",
+        1,
+        "Le rendez-vous pour le séjour au lac est fixé devant la gare."
+      ],
+      [
+        "positive",
+        "La location des vélos est-elle comprise dans les frais du séjour au lac ?",
+        "colonie-lac",
+        1,
+        "Les frais du séjour au lac comprennent la location des vélos."
+      ],
+      [
+        "positive",
+        "À quelle heure partira le car pour le séjour à la mer ?",
+        "colonie-mer",
+        1,
+        "Le car pour le séjour à la mer partira à 9 h 15."
+      ],
+      [
+        "positive",
+        "Combien de temps dure le séjour à la mer ?",
+        "colonie-mer",
+        1,
+        "Le séjour à la mer dure huit jours."
+      ],
+      [
+        "positive",
+        "Que prévoit la première étape des travaux du hall ?",
+        "copropriete",
+        1,
+        "La première étape des travaux du hall concerne le remplacement des boîtes aux lettres."
+      ],
+      [
+        "positive",
+        "Quelle porte les résidents pourront-ils utiliser pendant les travaux ?",
+        "copropriete",
+        1,
+        "Les résidents pourront utiliser la porte de service pendant les travaux."
+      ],
+      [
+        "positive",
+        "Combien de clés de boîte aux lettres sont prévues par logement ?",
+        "remise-cles",
+        1,
+        "Chaque logement recevra deux clés de boîte aux lettres."
+      ],
+      [
+        "missing",
+        "Qui conduira le car pour le séjour au lac ?"
+      ],
+      [
+        "missing",
+        "Quelle est la date de fin des travaux du hall ?"
+      ],
+      [
+        "missing",
+        "Combien coûte une clé supplémentaire de boîte aux lettres ?"
+      ],
+      [
+        "context",
+        "Combien de temps dure le séjour au lac ?"
+      ],
+      [
+        "context",
+        "Où est fixé le rendez-vous pour le séjour à la mer ?"
+      ],
+      [
+        "conflict",
+        "Quand aura lieu la remise des nouvelles clés ?"
+      ]
+    ]
+  }
+}

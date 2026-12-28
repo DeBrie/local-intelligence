@@ -1,0 +1,434 @@
+{
+  "equipment_hire": {
+    "documents": {
+      "studio": [
+        "Studio projector hire costs £28 per day. The daily studio projector charge includes a travel case.",
+        "Return studio projectors to the loading bay before noon. The weekend duty number is [REDACTED]."
+      ],
+      "field": [
+        "Field projector hire costs £43 per day. Battery packs are billed separately.",
+        "Field projectors must be returned to the depot by sunset."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How much does studio projector hire cost per day?",
+        "studio",
+        1,
+        "Studio projector hire costs £28 per day."
+      ],
+      [
+        "positive",
+        "What comes with the daily charge for a studio projector?",
+        "studio",
+        1,
+        "The daily studio projector charge includes a travel case."
+      ],
+      [
+        "positive",
+        "How much is it to rent a field projector for a day?",
+        "field",
+        1,
+        "Field projector hire costs £43 per day."
+      ],
+      [
+        "positive",
+        "Where should I return a field projector?",
+        "field",
+        2,
+        "Field projectors must be returned to the depot by sunset."
+      ],
+      [
+        "masked",
+        "What is the weekend duty number for studio returns?"
+      ],
+      [
+        "near_miss",
+        "How much does studio projector hire cost per week?"
+      ],
+      [
+        "unsupported",
+        "Are there discounts for charities?"
+      ]
+    ]
+  },
+  "policy_revisions": {
+    "documents": {
+      "earlier": [
+        "Under the original travel policy, the meal allowance was £16 per shift.",
+        "The original travel policy required paper receipts for rail journeys."
+      ],
+      "revised": [
+        "Under the revised travel policy, the meal allowance is £21 per shift. Snacks do not count as meals.",
+        "The revised travel policy accepts digital receipts for rail journeys. Send receipts to [REDACTED]."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What was the original meal allowance per shift?",
+        "earlier",
+        1,
+        "Under the original travel policy, the meal allowance was £16 per shift."
+      ],
+      [
+        "positive",
+        "How much can I claim for meals each shift under the revised policy?",
+        "revised",
+        1,
+        "Under the revised travel policy, the meal allowance is £21 per shift."
+      ],
+      [
+        "positive",
+        "What kind of receipts did the original travel policy require for rail journeys?",
+        "earlier",
+        2,
+        "The original travel policy required paper receipts for rail journeys."
+      ],
+      [
+        "positive",
+        "What type of train receipt does the revised travel policy accept?",
+        "revised",
+        2,
+        "The revised travel policy accepts digital receipts for rail journeys."
+      ],
+      [
+        "near_miss",
+        "What receipts does the revised policy accept for taxi journeys?"
+      ],
+      [
+        "masked",
+        "Where do I send receipts under the revised policy?"
+      ],
+      [
+        "unsupported",
+        "Who approved the revised travel policy?"
+      ]
+    ]
+  },
+  "service_desk": {
+    "documents": {
+      "printers": [
+        "A flashing amber light on the label printer indicates a paper jam. Open the rear cover to remove trapped labels.",
+        "The label printer reset button is beneath the feed tray."
+      ],
+      "scanners": [
+        "A flashing amber light on the barcode scanner indicates a low battery.",
+        "To pair a barcode scanner, hold both side keys for six seconds. A double beep confirms pairing."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What does a flashing amber light mean on the label printer?",
+        "printers",
+        1,
+        "A flashing amber light on the label printer indicates a paper jam."
+      ],
+      [
+        "positive",
+        "Where is the reset button on a label printer?",
+        "printers",
+        2,
+        "The label printer reset button is beneath the feed tray."
+      ],
+      [
+        "positive",
+        "Why is my barcode scanner blinking amber?",
+        "scanners",
+        1,
+        "A flashing amber light on the barcode scanner indicates a low battery."
+      ],
+      [
+        "positive",
+        "How do I pair a barcode scanner?",
+        "scanners",
+        2,
+        "To pair a barcode scanner, hold both side keys for six seconds."
+      ],
+      [
+        "near_miss",
+        "Where is the reset button on a barcode scanner?"
+      ],
+      [
+        "near_miss",
+        "What does a flashing green light on a label printer mean?"
+      ],
+      [
+        "unsupported",
+        "How long is the barcode scanner warranty?"
+      ]
+    ]
+  },
+  "scan_transcripts": {
+    "documents": {
+      "cold": [
+        "The cold store inspection interval is twel ve days.",
+        "Cold store crews must log the tempera ture at dawn. The alarm override code is [REDACTED]."
+      ],
+      "dry": [
+        "The dry store inspecti0n interval is seven days.",
+        "Dry store crews use a blue bin for dam aged cartons. Broken pallets go outside."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What is the cold store inspection interval?",
+        "cold",
+        1,
+        "The cold store inspection interval is twel ve days."
+      ],
+      [
+        "positive",
+        "When do cold store crews log the temperature?",
+        "cold",
+        2,
+        "Cold store crews must log the tempera ture at dawn."
+      ],
+      [
+        "positive",
+        "How often is the dry store inspected?",
+        "dry",
+        1,
+        "The dry store inspecti0n interval is seven days."
+      ],
+      [
+        "positive",
+        "Which bin do dry store crews use for damaged cartons?",
+        "dry",
+        2,
+        "Dry store crews use a blue bin for dam aged cartons."
+      ],
+      [
+        "near_miss",
+        "Which bin do cold store crews use for damaged cartons?"
+      ],
+      [
+        "masked",
+        "What is the cold store alarm override code?"
+      ],
+      [
+        "unsupported",
+        "How many cartons can the dry store hold?"
+      ]
+    ]
+  },
+  "ferry_bulletins": {
+    "documents": {
+      "east": [
+        "The east ferry carries up to 36 bicycles per crossing. Tandems need two spaces.",
+        "During high winds the east ferry departs from the stone pier."
+      ],
+      "west": [
+        "The west ferry carries up to 18 bicycles per crossing.",
+        "During high winds the west ferry departs from the customs quay. Passengers should arrive early."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How many bicycles can the east ferry carry per crossing?",
+        "east",
+        1,
+        "The east ferry carries up to 36 bicycles per crossing."
+      ],
+      [
+        "positive",
+        "What is the maximum number of bikes on the west ferry?",
+        "west",
+        1,
+        "The west ferry carries up to 18 bicycles per crossing."
+      ],
+      [
+        "positive",
+        "Where does the east ferry leave from in high winds?",
+        "east",
+        2,
+        "During high winds the east ferry departs from the stone pier."
+      ],
+      [
+        "positive",
+        "Where does the west ferry depart from during high winds?",
+        "west",
+        2,
+        "During high winds the west ferry departs from the customs quay."
+      ],
+      [
+        "ambiguous",
+        "How many bicycles can the ferry carry per crossing?"
+      ],
+      [
+        "near_miss",
+        "Where does the west ferry depart from during fog?"
+      ],
+      [
+        "unsupported",
+        "Does the east ferry have a café?"
+      ]
+    ]
+  },
+  "committee_notes": {
+    "documents": {
+      "garden": [
+        "The garden committee approved a budget of £840 for compost. A vote on lighting was postponed.",
+        "Volunteers will plant the orchard in November. The garden gate code is [REDACTED]."
+      ],
+      "hall": [
+        "The hall committee set aside £930 for new curtains. Window repairs will use a separate fund.",
+        "The hall committee chose cork for the rehearsal room floor."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How much did the garden committee approve for compost?",
+        "garden",
+        1,
+        "The garden committee approved a budget of £840 for compost."
+      ],
+      [
+        "positive",
+        "When will volunteers plant the orchard?",
+        "garden",
+        2,
+        "Volunteers will plant the orchard in November."
+      ],
+      [
+        "positive",
+        "What was the hall committee budget for new curtains?",
+        "hall",
+        1,
+        "The hall committee set aside £930 for new curtains."
+      ],
+      [
+        "positive",
+        "What material did the hall committee choose for the rehearsal room floor?",
+        "hall",
+        2,
+        "The hall committee chose cork for the rehearsal room floor."
+      ],
+      [
+        "masked",
+        "What is the garden gate code?"
+      ],
+      [
+        "near_miss",
+        "How much did the hall committee set aside for window repairs?"
+      ],
+      [
+        "unsupported",
+        "How many volunteers will plant the orchard?"
+      ]
+    ]
+  },
+  "biblioteca": {
+    "documents": {
+      "centro": [
+        "La biblioteca central presta novelas durante veinte días. La renovación es gratuita.",
+        "La sala de lectura de la biblioteca central abre a las nueve."
+      ],
+      "puerto": [
+        "La biblioteca del puerto presta novelas durante quince días.",
+        "La biblioteca del puerto organiza talleres de dibujo los jueves. El correo para inscripciones es [REDACTED]."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "¿Cuántos días presta novelas la biblioteca central?",
+        "centro",
+        1,
+        "La biblioteca central presta novelas durante veinte días."
+      ],
+      [
+        "positive",
+        "¿A qué hora abre la sala de lectura de la biblioteca central?",
+        "centro",
+        2,
+        "La sala de lectura de la biblioteca central abre a las nueve."
+      ],
+      [
+        "positive",
+        "¿Cuál es el plazo de préstamo de novelas en la biblioteca del puerto?",
+        "puerto",
+        1,
+        "La biblioteca del puerto presta novelas durante quince días."
+      ],
+      [
+        "positive",
+        "¿Qué día organiza talleres de dibujo la biblioteca del puerto?",
+        "puerto",
+        2,
+        "La biblioteca del puerto organiza talleres de dibujo los jueves."
+      ],
+      [
+        "masked",
+        "¿Cuál es el correo para inscripciones en los talleres de dibujo?"
+      ],
+      [
+        "near_miss",
+        "¿Cuántos días presta revistas la biblioteca central?"
+      ],
+      [
+        "unsupported",
+        "¿Dónde se puede aparcar cerca de la biblioteca del puerto?"
+      ]
+    ]
+  },
+  "ateliers": {
+    "documents": {
+      "bois": [
+        "Le cours de menuiserie coûte 42 euros par personne. Les outils sont fournis.",
+        "Pour le cours de menuiserie, les débutants doivent apporter des gants."
+      ],
+      "terre": [
+        "Le cours de poterie coûte 35 euros par personne.",
+        "Le cours de poterie accueille douze élèves au maximum. La cuisson a lieu le vendredi."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Combien coûte le cours de menuiserie par personne ?",
+        "bois",
+        1,
+        "Le cours de menuiserie coûte 42 euros par personne."
+      ],
+      [
+        "positive",
+        "Que doivent apporter les débutants au cours de menuiserie ?",
+        "bois",
+        2,
+        "Pour le cours de menuiserie, les débutants doivent apporter des gants."
+      ],
+      [
+        "positive",
+        "Quel est le tarif individuel du cours de poterie ?",
+        "terre",
+        1,
+        "Le cours de poterie coûte 35 euros par personne."
+      ],
+      [
+        "positive",
+        "Combien d’élèves peut accueillir le cours de poterie ?",
+        "terre",
+        2,
+        "Le cours de poterie accueille douze élèves au maximum."
+      ],
+      [
+        "ambiguous",
+        "Combien coûte le cours par personne ?"
+      ],
+      [
+        "near_miss",
+        "Combien d’élèves peut accueillir le cours de menuiserie ?"
+      ],
+      [
+        "unsupported",
+        "Quelle est la durée du cours de poterie ?"
+      ]
+    ]
+  }
+}

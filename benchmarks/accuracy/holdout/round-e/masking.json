@@ -1,0 +1,504 @@
+{
+  "contact": [
+    [
+      "📦 Please send the dispatch note for order GL-4130 to emma.test+orders@example.org.",
+      [
+        "emma.test+orders@example.org"
+      ],
+      [
+        "GL-4130"
+      ]
+    ],
+    [
+      "Replacement hinge, size 18 mm. Call the customer on +44 7700 900382 before delivery.",
+      [
+        "+44 7700 900382"
+      ],
+      [
+        "18 mm"
+      ]
+    ],
+    [
+      "Booking SK-9084 was amended by Iris Fernwick. Her email is i.fernwick@example.com.",
+      [
+        "Iris Fernwick",
+        "i.fernwick@example.com"
+      ],
+      [
+        "SK-9084"
+      ]
+    ],
+    [
+      "For the 11:30 fitting, use my mobile (202) 555-0147 or my work line 202-555-0161.",
+      [
+        "(202) 555-0147",
+        "202-555-0161"
+      ],
+      [
+        "11:30"
+      ]
+    ],
+    [
+      "El pedido PX-551 se puede confirmar por correo a luis.prueba@example.net.",
+      [
+        "luis.prueba@example.net"
+      ],
+      [
+        "PX-551"
+      ]
+    ],
+    [
+      "La demande SAV-842 concerne le compte de Maëlle Vignelune, joignable à mv-test@example.org.",
+      [
+        "Maëlle Vignelune",
+        "mv-test@example.org"
+      ],
+      [
+        "SAV-842"
+      ]
+    ],
+    [
+      "Send the 3 replacement sheets to my home address, 18 Paperbell Lane, Brindlewick, BR9 2ZZ.",
+      [
+        "18 Paperbell Lane, Brindlewick, BR9 2ZZ"
+      ],
+      [
+        "3 replacement sheets"
+      ]
+    ],
+    [
+      "The evening shift starts at 17:45. My emergency contact is Theo Brackenmere on 07700 900 279.",
+      [
+        "Theo Brackenmere",
+        "07700 900 279"
+      ],
+      [
+        "17:45"
+      ]
+    ],
+    [
+      "Buyer email\nr-test_56@example.com\nReference\nPO-8421-B",
+      [
+        "r-test_56@example.com"
+      ],
+      [
+        "PO-8421-B"
+      ]
+    ],
+    [
+      "For invoice INV-48, the new billing contact is <finance.mock@example.org> and the old address was <billing.mock@example.org>.",
+      [
+        "finance.mock@example.org",
+        "billing.mock@example.org"
+      ],
+      [
+        "INV-48"
+      ]
+    ]
+  ],
+  "identity": [
+    [
+      "Patient Lila Fairbrook, born 16 February 1986, attended the 10:20 clinic.",
+      [
+        "Lila Fairbrook",
+        "16 February 1986"
+      ],
+      [
+        "10:20"
+      ]
+    ],
+    [
+      "Staff ID: EMP-753018 | Date of birth: 1989-04-27 | Leave remaining: 13 days",
+      [
+        "EMP-753018",
+        "1989-04-27"
+      ],
+      [
+        "13 days"
+      ]
+    ],
+    [
+      "US onboarding form v3.2 recorded SSN 000-27-4186 for the new starter.",
+      [
+        "000-27-4186"
+      ],
+      [
+        "v3.2"
+      ]
+    ],
+    [
+      "Traveller details for booking QZ-418: passport number R6748820, expiry 28 May 2031.",
+      [
+        "R6748820",
+        "28 May 2031"
+      ],
+      [
+        "QZ-418"
+      ]
+    ],
+    [
+      "The patient's hospital number is HN-630902. Request a 20 minute slot in room 5.",
+      [
+        "HN-630902"
+      ],
+      [
+        "20 minute",
+        "room 5"
+      ]
+    ],
+    [
+      "Rental contract RC-1939 lists driving licence number D00587492 for the second driver.",
+      [
+        "D00587492"
+      ],
+      [
+        "RC-1939"
+      ]
+    ],
+    [
+      "The weekly hours are 22.5. My National Insurance number is QQ 12 34 56 C.",
+      [
+        "QQ 12 34 56 C"
+      ],
+      [
+        "22.5"
+      ]
+    ],
+    [
+      "Nom de famille : Luneval\nDate de naissance : 08/12/1994\nDurée du stage : 6 mois",
+      [
+        "Luneval",
+        "08/12/1994"
+      ],
+      [
+        "6 mois"
+      ]
+    ],
+    [
+      "Return the blue folder to student ID STU-490387 before the 14:00 seminar.",
+      [
+        "STU-490387"
+      ],
+      [
+        "14:00"
+      ]
+    ]
+  ],
+  "credentials": [
+    [
+      "Guest Wi-Fi password: Sandhill!8-pebble. The training room seats 16 people.",
+      [
+        "Sandhill!8-pebble"
+      ],
+      [
+        "16 people"
+      ]
+    ],
+    [
+      "Use verification code 784209 to approve the sign-in. This code expires in 10 minutes.",
+      [
+        "784209"
+      ],
+      [
+        "10 minutes"
+      ]
+    ],
+    [
+      "Test account username is comet.readers and the temporary password is V3lvEt$Tide!2 for release 4.7.",
+      [
+        "comet.readers",
+        "V3lvEt$Tide!2"
+      ],
+      [
+        "release 4.7"
+      ]
+    ],
+    [
+      "On port 8443 set Authorization: Bearer demo_7kL0xW28F5Vkd1x4qZ",
+      [
+        "demo_7kL0xW28F5Vkd1x4qZ"
+      ],
+      [
+        "8443"
+      ]
+    ],
+    [
+      "Locker PIN 0716 is valid until 20:30 on the day of hire.",
+      [
+        "0716"
+      ],
+      [
+        "20:30"
+      ]
+    ],
+    [
+      "Staging build 5198 failed with API_KEY=\"mock_6KVk2uWp99Trza67jQ8\" in the environment.",
+      [
+        "mock_6KVk2uWp99Trza67jQ8"
+      ],
+      [
+        "5198"
+      ]
+    ],
+    [
+      "Your recovery code is f2ad-6c40-a90b-c512. This replaces the one from ticket SR-337.",
+      [
+        "f2ad-6c40-a90b-c512"
+      ],
+      [
+        "SR-337"
+      ]
+    ],
+    [
+      "La clave temporal es Río#7395Azul y caduca en 24 horas.",
+      [
+        "Río#7395Azul"
+      ],
+      [
+        "24 horas"
+      ]
+    ]
+  ],
+  "payments": [
+    [
+      "Test payment for £74.50 was made with card 4242 4242 4242 4242, expiry 09/30, CVV 642.",
+      [
+        "4242 4242 4242 4242",
+        "09/30",
+        "642"
+      ],
+      [
+        "£74.50"
+      ]
+    ],
+    [
+      "Please use sort code 00-00-00 and account number 78160254 for the £125 refund.",
+      [
+        "00-00-00",
+        "78160254"
+      ],
+      [
+        "£125"
+      ]
+    ],
+    [
+      "Refund for receipt T-932 goes to card ending in 3821.",
+      [
+        "3821"
+      ],
+      [
+        "T-932"
+      ]
+    ],
+    [
+      "Sandbox receipt 2026-0082 shows a $19.95 charge against Visa 4111111111111111.",
+      [
+        "4111111111111111"
+      ],
+      [
+        "2026-0082",
+        "$19.95"
+      ]
+    ],
+    [
+      "Reimburse €320 to the trainee's IBAN GB82 WEST 1234 5698 7654 32 under claim TR-84.",
+      [
+        "GB82 WEST 1234 5698 7654 32"
+      ],
+      [
+        "€320",
+        "TR-84"
+      ]
+    ],
+    [
+      "Payment declined on terminal 07 for card 5555-5555-5555-4444.",
+      [
+        "5555-5555-5555-4444"
+      ],
+      [
+        "terminal 07"
+      ]
+    ],
+    [
+      "The payroll deposit uses routing number 000000000 and checking account 8809365201. Pay cycle 26 closes Friday.",
+      [
+        "000000000",
+        "8809365201"
+      ],
+      [
+        "cycle 26"
+      ]
+    ],
+    [
+      "Cardholder: Felix Mossvale\nCard: 3782 822463 10005\nOrder total: $62.18",
+      [
+        "Felix Mossvale",
+        "3782 822463 10005"
+      ],
+      [
+        "$62.18"
+      ]
+    ],
+    [
+      "Invoice ST-700 requires a bank transfer of £95 to account 46083279, sort code 00 00 00.",
+      [
+        "46083279",
+        "00 00 00"
+      ],
+      [
+        "ST-700",
+        "£95"
+      ]
+    ]
+  ],
+  "controls": [
+    [
+      "Invoice INV-2026-00948 is payable within 30 days.",
+      [],
+      [
+        "INV-2026-00948",
+        "30 days"
+      ]
+    ],
+    [
+      "The maintenance window runs from 21:00 to 23:30 on 17 October 2027.",
+      [],
+      [
+        "21:00",
+        "23:30",
+        "17 October 2027"
+      ]
+    ],
+    [
+      "Order 7850049216 includes four boxes of A4 labels.",
+      [],
+      [
+        "7850049216",
+        "A4"
+      ]
+    ],
+    [
+      "The new till rolls cost £18.95 per case before VAT.",
+      [],
+      [
+        "£18.95",
+        "VAT"
+      ]
+    ],
+    [
+      "Release 3.11.22 fixes issue BUG-7120 in the print queue.",
+      [],
+      [
+        "3.11.22",
+        "BUG-7120"
+      ]
+    ],
+    [
+      "Product barcode 4006381333931 is printed below the batch number 20261209.",
+      [],
+      [
+        "4006381333931",
+        "20261209"
+      ]
+    ],
+    [
+      "A pallet measures 1200 x 800 mm and supports up to 750 kg.",
+      [],
+      [
+        "1200 x 800 mm",
+        "750 kg"
+      ]
+    ],
+    [
+      "Scan the QR code at gate B12 for the 09:45 departure.",
+      [],
+      [
+        "B12",
+        "09:45"
+      ]
+    ],
+    [
+      "The password policy requires at least 14 characters and was updated on 2026-10-04.",
+      [],
+      [
+        "14 characters",
+        "2026-10-04"
+      ]
+    ],
+    [
+      "Exchange rate for the quarter was 1.0856 against a budget of 1.0900.",
+      [],
+      [
+        "1.0856",
+        "1.0900"
+      ]
+    ],
+    [
+      "El pedido 005-881-009 incluye 240 sobres de papel reciclado.",
+      [],
+      [
+        "005-881-009",
+        "240 sobres"
+      ]
+    ],
+    [
+      "Livraison prévue le 23/04/2027 entre 8 h et 11 h.",
+      [],
+      [
+        "23/04/2027",
+        "8 h",
+        "11 h"
+      ]
+    ],
+    [
+      "Please quote part number 1234-5678-9012-3456 when ordering a spare filter for model CX-4.",
+      [],
+      [
+        "1234-5678-9012-3456",
+        "CX-4"
+      ]
+    ],
+    [
+      "The second print run of ISBN 978-0-306-40615-7 is limited to 500 copies.",
+      [],
+      [
+        "978-0-306-40615-7",
+        "500 copies"
+      ]
+    ],
+    [
+      "Service code 503 appeared after 180 seconds of inactivity.",
+      [],
+      [
+        "503",
+        "180 seconds"
+      ]
+    ],
+    [
+      "Gross sales rose 7.4% to $1,452,900 in Q3.",
+      [],
+      [
+        "7.4%",
+        "$1,452,900",
+        "Q3"
+      ]
+    ],
+    [
+      "The returns counter closes on 31 December and reopens on 2 January.",
+      [],
+      [
+        "31 December",
+        "2 January"
+      ]
+    ],
+    [
+      "Warehouse stock count for SKU 00450219 fell from 28 to 17 units.",
+      [],
+      [
+        "00450219",
+        "28",
+        "17 units"
+      ]
+    ]
+  ]
+}

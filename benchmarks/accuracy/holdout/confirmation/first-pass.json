@@ -1,0 +1,416 @@
+{
+  "documents": {},
+  "masking": {
+    "business": {
+      "configuration": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 22,
+        "preserved": 19,
+        "records": 10,
+        "rows_with_lost_values": [
+          7,
+          8
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 199,
+        "unlabelled_units_masked": 46,
+        "values": 9
+      },
+      "forms": {
+        "altered_controls": 0,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 11,
+        "preserve_values": 17,
+        "preserved": 14,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          2,
+          4
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 153,
+        "unlabelled_units_masked": 34,
+        "values": 11
+      },
+      "messages": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 11,
+        "preserve_values": 17,
+        "preserved": 10,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          2,
+          5,
+          7,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 167,
+        "unlabelled_units_masked": 81,
+        "values": 11
+      },
+      "notes": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 12,
+        "fully_masked": 7,
+        "preserve_values": 14,
+        "preserved": 10,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          6,
+          9
+        ],
+        "rows_with_misses": [
+          4,
+          6
+        ],
+        "sensitive_units": 124,
+        "unlabelled_units_masked": 35,
+        "values": 9
+      },
+      "payments": {
+        "altered_controls": 2,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 12,
+        "preserve_values": 21,
+        "preserved": 19,
+        "records": 10,
+        "rows_with_lost_values": [
+          7,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 177,
+        "unlabelled_units_masked": 23,
+        "values": 12
+      }
+    },
+    "contract": {
+      "configuration": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 22,
+        "preserved": 19,
+        "records": 10,
+        "rows_with_lost_values": [
+          7,
+          8
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 199,
+        "unlabelled_units_masked": 46,
+        "values": 9
+      },
+      "forms": {
+        "altered_controls": 0,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 11,
+        "preserve_values": 17,
+        "preserved": 14,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          2,
+          4
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 153,
+        "unlabelled_units_masked": 34,
+        "values": 11
+      },
+      "messages": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 11,
+        "preserve_values": 17,
+        "preserved": 9,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          2,
+          3,
+          5,
+          7,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 167,
+        "unlabelled_units_masked": 91,
+        "values": 11
+      },
+      "notes": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 12,
+        "fully_masked": 7,
+        "preserve_values": 14,
+        "preserved": 10,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          6,
+          9
+        ],
+        "rows_with_misses": [
+          4,
+          6
+        ],
+        "sensitive_units": 124,
+        "unlabelled_units_masked": 35,
+        "values": 9
+      },
+      "payments": {
+        "altered_controls": 2,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 12,
+        "preserve_values": 21,
+        "preserved": 19,
+        "records": 10,
+        "rows_with_lost_values": [
+          7,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 177,
+        "unlabelled_units_masked": 23,
+        "values": 12
+      }
+    },
+    "enhanced": {
+      "configuration": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 22,
+        "preserved": 19,
+        "records": 10,
+        "rows_with_lost_values": [
+          7,
+          8
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 199,
+        "unlabelled_units_masked": 46,
+        "values": 9
+      },
+      "forms": {
+        "altered_controls": 0,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 11,
+        "preserve_values": 17,
+        "preserved": 14,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          2,
+          4
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 153,
+        "unlabelled_units_masked": 34,
+        "values": 11
+      },
+      "messages": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 11,
+        "preserve_values": 17,
+        "preserved": 9,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          2,
+          3,
+          5,
+          7,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 167,
+        "unlabelled_units_masked": 91,
+        "values": 11
+      },
+      "notes": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 12,
+        "fully_masked": 7,
+        "preserve_values": 14,
+        "preserved": 10,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          6,
+          9
+        ],
+        "rows_with_misses": [
+          4,
+          6
+        ],
+        "sensitive_units": 124,
+        "unlabelled_units_masked": 35,
+        "values": 9
+      },
+      "payments": {
+        "altered_controls": 2,
+        "controls": 3,
+        "exposed_units": 0,
+        "fully_masked": 12,
+        "preserve_values": 21,
+        "preserved": 19,
+        "records": 10,
+        "rows_with_lost_values": [
+          7,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 177,
+        "unlabelled_units_masked": 23,
+        "values": 12
+      }
+    },
+    "standard": {
+      "configuration": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 144,
+        "fully_masked": 2,
+        "preserve_values": 22,
+        "preserved": 20,
+        "records": 10,
+        "rows_with_lost_values": [
+          7,
+          8
+        ],
+        "rows_with_misses": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "sensitive_units": 199,
+        "unlabelled_units_masked": 4,
+        "values": 9
+      },
+      "forms": {
+        "altered_controls": 0,
+        "controls": 3,
+        "exposed_units": 41,
+        "fully_masked": 6,
+        "preserve_values": 17,
+        "preserved": 14,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          2,
+          4
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "sensitive_units": 153,
+        "unlabelled_units_masked": 34,
+        "values": 11
+      },
+      "messages": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 55,
+        "fully_masked": 5,
+        "preserve_values": 17,
+        "preserved": 10,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          2,
+          3,
+          5,
+          9
+        ],
+        "rows_with_misses": [
+          2,
+          3,
+          4,
+          5,
+          7
+        ],
+        "sensitive_units": 167,
+        "unlabelled_units_masked": 42,
+        "values": 11
+      },
+      "notes": {
+        "altered_controls": 1,
+        "controls": 3,
+        "exposed_units": 32,
+        "fully_masked": 4,
+        "preserve_values": 14,
+        "preserved": 10,
+        "records": 10,
+        "rows_with_lost_values": [
+          1,
+          6,
+          9
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          4,
+          6,
+          7
+        ],
+        "sensitive_units": 124,
+        "unlabelled_units_masked": 35,
+        "values": 9
+      },
+      "payments": {
+        "altered_controls": 2,
+        "controls": 3,
+        "exposed_units": 82,
+        "fully_masked": 5,
+        "preserve_values": 21,
+        "preserved": 19,
+        "records": 10,
+        "rows_with_lost_values": [
+          7,
+          9
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7
+        ],
+        "sensitive_units": 177,
+        "unlabelled_units_masked": 23,
+        "values": 12
+      }
+    }
+  }
+}

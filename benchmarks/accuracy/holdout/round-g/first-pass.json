@@ -1,0 +1,628 @@
+{
+  "documents": {
+    "multilingual": {
+      "citations": {
+        "matches_gold": 3,
+        "total": 3,
+        "verbatim_at_source": 3
+      },
+      "documents": 12,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "In quale giorno si tiene il mercato agricolo?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Quanto tempo dura a oficina de pintura?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Wanneer sluit het strandpaviljoen?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "competing": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 6,
+          "correct_answers": 3
+        },
+        "redacted": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "unsupported": {
+          "abstained": 3,
+          "cases": 3
+        }
+      },
+      "questions": 12,
+      "reasons": {
+        "insufficient_evidence": 7,
+        "masked": 2,
+        "supported": 3
+      }
+    },
+    "ocr": {
+      "citations": {
+        "matches_gold": 4,
+        "total": 4,
+        "verbatim_at_source": 4
+      },
+      "documents": 12,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "When is the flour mill closed for maintenance?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which dock accepts frozen shipments?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "competing": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 2,
+          "cases": 6,
+          "correct_answers": 4
+        },
+        "redacted": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "unsupported": {
+          "abstained": 3,
+          "cases": 3
+        }
+      },
+      "questions": 12,
+      "reasons": {
+        "insufficient_evidence": 7,
+        "masked": 1,
+        "supported": 4
+      }
+    },
+    "paraphrased": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 18,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How old do children need to be to swim alone?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much time do I get to bring a borrowed drill back?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should a courier leave parcels after closing time?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Can I try out for the choir without paying anything?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many people can pitch tents at the festival site?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who should I speak to if my book order turns up damaged?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What keeps sediment out of the finished cider?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When can I book a winter stargazing session?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How do residents share their views on the new cycle path?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do the bakers use in place of butter in the vegan muffins?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I catch a ride from the airport to the hotel?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What happens to scrap wood once the workshop gets rid of it?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "competing": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 12,
+          "cases": 12
+        },
+        "redacted": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "unsupported": {
+          "abstained": 3,
+          "cases": 3
+        }
+      },
+      "questions": 18,
+      "reasons": {
+        "insufficient_evidence": 18
+      }
+    },
+    "straightforward": {
+      "citations": {
+        "matches_gold": 11,
+        "total": 11,
+        "verbatim_at_source": 11
+      },
+      "documents": 18,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "What temperature does the glaze kiln reach?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "competing": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 1,
+          "cases": 12,
+          "correct_answers": 11
+        },
+        "redacted": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "unsupported": {
+          "abstained": 3,
+          "cases": 3
+        }
+      },
+      "questions": 18,
+      "reasons": {
+        "insufficient_evidence": 5,
+        "masked": 2,
+        "supported": 11
+      }
+    }
+  },
+  "masking": {
+    "business": {
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 15,
+        "preserve_values": 11,
+        "preserved": 9,
+        "records": 9,
+        "rows_with_lost_values": [
+          5,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 275,
+        "unlabelled_units_masked": 10,
+        "values": 15
+      },
+      "controls": {
+        "altered_controls": 4,
+        "controls": 18,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 37,
+        "preserved": 31,
+        "records": 18,
+        "rows_with_lost_values": [
+          1,
+          5,
+          9,
+          12
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 53,
+        "values": 0
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 63,
+        "fully_masked": 8,
+        "preserve_values": 9,
+        "preserved": 8,
+        "records": 9,
+        "rows_with_lost_values": [
+          7
+        ],
+        "rows_with_misses": [
+          4,
+          5,
+          8,
+          9
+        ],
+        "sensitive_units": 217,
+        "unlabelled_units_masked": 50,
+        "values": 12
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 27,
+        "fully_masked": 10,
+        "preserve_values": 8,
+        "preserved": 8,
+        "records": 8,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          5,
+          7
+        ],
+        "sensitive_units": 133,
+        "unlabelled_units_masked": 0,
+        "values": 13
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 4,
+        "fully_masked": 13,
+        "preserve_values": 10,
+        "preserved": 9,
+        "records": 8,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [
+          8
+        ],
+        "sensitive_units": 177,
+        "unlabelled_units_masked": 19,
+        "values": 14
+      }
+    },
+    "contract": {
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 15,
+        "preserve_values": 11,
+        "preserved": 9,
+        "records": 9,
+        "rows_with_lost_values": [
+          5,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 275,
+        "unlabelled_units_masked": 10,
+        "values": 15
+      },
+      "controls": {
+        "altered_controls": 4,
+        "controls": 18,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 37,
+        "preserved": 31,
+        "records": 18,
+        "rows_with_lost_values": [
+          1,
+          5,
+          9,
+          12
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 53,
+        "values": 0
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 63,
+        "fully_masked": 8,
+        "preserve_values": 9,
+        "preserved": 8,
+        "records": 9,
+        "rows_with_lost_values": [
+          7
+        ],
+        "rows_with_misses": [
+          4,
+          5,
+          8,
+          9
+        ],
+        "sensitive_units": 217,
+        "unlabelled_units_masked": 50,
+        "values": 12
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 27,
+        "fully_masked": 10,
+        "preserve_values": 8,
+        "preserved": 8,
+        "records": 8,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          5,
+          7
+        ],
+        "sensitive_units": 133,
+        "unlabelled_units_masked": 0,
+        "values": 13
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 4,
+        "fully_masked": 13,
+        "preserve_values": 10,
+        "preserved": 9,
+        "records": 8,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [
+          8
+        ],
+        "sensitive_units": 177,
+        "unlabelled_units_masked": 19,
+        "values": 14
+      }
+    },
+    "enhanced": {
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 15,
+        "preserve_values": 11,
+        "preserved": 9,
+        "records": 9,
+        "rows_with_lost_values": [
+          5,
+          9
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 275,
+        "unlabelled_units_masked": 10,
+        "values": 15
+      },
+      "controls": {
+        "altered_controls": 4,
+        "controls": 18,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 37,
+        "preserved": 31,
+        "records": 18,
+        "rows_with_lost_values": [
+          1,
+          5,
+          9,
+          12
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 53,
+        "values": 0
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 63,
+        "fully_masked": 8,
+        "preserve_values": 9,
+        "preserved": 8,
+        "records": 9,
+        "rows_with_lost_values": [
+          7
+        ],
+        "rows_with_misses": [
+          4,
+          5,
+          8,
+          9
+        ],
+        "sensitive_units": 217,
+        "unlabelled_units_masked": 50,
+        "values": 12
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 27,
+        "fully_masked": 10,
+        "preserve_values": 8,
+        "preserved": 8,
+        "records": 8,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          5,
+          7
+        ],
+        "sensitive_units": 133,
+        "unlabelled_units_masked": 0,
+        "values": 13
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 4,
+        "fully_masked": 13,
+        "preserve_values": 10,
+        "preserved": 9,
+        "records": 8,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [
+          8
+        ],
+        "sensitive_units": 177,
+        "unlabelled_units_masked": 19,
+        "values": 14
+      }
+    },
+    "standard": {
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 66,
+        "fully_masked": 7,
+        "preserve_values": 11,
+        "preserved": 9,
+        "records": 9,
+        "rows_with_lost_values": [
+          5,
+          9
+        ],
+        "rows_with_misses": [
+          1,
+          3,
+          4,
+          6,
+          7,
+          9
+        ],
+        "sensitive_units": 275,
+        "unlabelled_units_masked": 8,
+        "values": 15
+      },
+      "controls": {
+        "altered_controls": 3,
+        "controls": 18,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 37,
+        "preserved": 33,
+        "records": 18,
+        "rows_with_lost_values": [
+          1,
+          5,
+          12
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 36,
+        "values": 0
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 174,
+        "fully_masked": 1,
+        "preserve_values": 9,
+        "preserved": 9,
+        "records": 9,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "sensitive_units": 217,
+        "unlabelled_units_masked": 11,
+        "values": 12
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 91,
+        "fully_masked": 3,
+        "preserve_values": 8,
+        "preserved": 8,
+        "records": 8,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          2,
+          5,
+          6,
+          7
+        ],
+        "sensitive_units": 133,
+        "unlabelled_units_masked": 0,
+        "values": 13
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 136,
+        "fully_masked": 2,
+        "preserve_values": 10,
+        "preserved": 9,
+        "records": 8,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "sensitive_units": 177,
+        "unlabelled_units_masked": 18,
+        "values": 14
+      }
+    }
+  }
+}

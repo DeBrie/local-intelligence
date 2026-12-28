@@ -1,0 +1,521 @@
+{
+  "documents": {
+    "local": {
+      "citations": {
+        "matches_gold": 4,
+        "total": 4,
+        "verbatim_at_source": 4
+      },
+      "documents": 4,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Dove si ritirano i pacchi?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "contradiction": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 1,
+          "cases": 5,
+          "correct_answers": 4
+        },
+        "unknown": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "wrong_field": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "wrong_scope": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 5,
+        "supported": 4
+      }
+    },
+    "operations": {
+      "citations": {
+        "matches_gold": 7,
+        "total": 7,
+        "verbatim_at_source": 7
+      },
+      "documents": 5,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Where are the spare loading ramps kept at Finch depot?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How often does Finch depot test its fire doors?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which garage level has the bicycle racks?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "contradiction": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 10,
+          "correct_answers": 7
+        },
+        "unknown": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "wrong_field": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "wrong_scope": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 16,
+      "reasons": {
+        "insufficient_evidence": 9,
+        "supported": 7
+      }
+    },
+    "purchasing": {
+      "citations": {
+        "matches_gold": 3,
+        "total": 3,
+        "verbatim_at_source": 3
+      },
+      "documents": 5,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How many cartons of envelopes did the print shop order?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What was the delivery charge for the print shop order?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What size gloves did the kitchen request?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many aprons did the bakery request?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What colour carpet did the studio choose?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What is the warranty period for the cordless drills?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How often is cardboard collected?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "contradiction": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "positive": {
+          "abstained": 7,
+          "cases": 10,
+          "correct_answers": 3
+        },
+        "unknown": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "wrong_field": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "wrong_scope": {
+          "abstained": 2,
+          "cases": 2
+        }
+      },
+      "questions": 16,
+      "reasons": {
+        "insufficient_evidence": 13,
+        "supported": 3
+      }
+    },
+    "scans": {
+      "citations": {
+        "matches_gold": 4,
+        "total": 4,
+        "verbatim_at_source": 4
+      },
+      "documents": 3,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Which gate handles frozen deliveries?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "contradiction": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 1,
+          "cases": 5,
+          "correct_answers": 4
+        },
+        "unknown": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "wrong_field": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "wrong_scope": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 5,
+        "supported": 4
+      }
+    }
+  },
+  "masking": {
+    "contract": {
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 2,
+        "fully_masked": 9,
+        "preserve_values": 10,
+        "preserved": 9,
+        "records": 8,
+        "rows_with_lost_values": [
+          6
+        ],
+        "rows_with_misses": [
+          8
+        ],
+        "sensitive_units": 197,
+        "unlabelled_units_masked": 20,
+        "values": 10
+      },
+      "controls": {
+        "altered_controls": 4,
+        "controls": 8,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 19,
+        "preserved": 18,
+        "records": 8,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 36,
+        "values": 0
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 9,
+        "preserved": 8,
+        "records": 8,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 110,
+        "unlabelled_units_masked": 10,
+        "values": 9
+      },
+      "personal": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 15,
+        "fully_masked": 11,
+        "preserve_values": 8,
+        "preserved": 4,
+        "records": 8,
+        "rows_with_lost_values": [
+          2,
+          3,
+          6,
+          8
+        ],
+        "rows_with_misses": [
+          3,
+          4
+        ],
+        "sensitive_units": 182,
+        "unlabelled_units_masked": 43,
+        "values": 13
+      },
+      "scans": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 17,
+        "fully_masked": 7,
+        "preserve_values": 8,
+        "preserved": 6,
+        "records": 8,
+        "rows_with_lost_values": [
+          3,
+          5
+        ],
+        "rows_with_misses": [
+          4,
+          6
+        ],
+        "sensitive_units": 136,
+        "unlabelled_units_masked": 46,
+        "values": 9
+      }
+    },
+    "enhanced": {
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 2,
+        "fully_masked": 9,
+        "preserve_values": 10,
+        "preserved": 9,
+        "records": 8,
+        "rows_with_lost_values": [
+          6
+        ],
+        "rows_with_misses": [
+          8
+        ],
+        "sensitive_units": 197,
+        "unlabelled_units_masked": 20,
+        "values": 10
+      },
+      "controls": {
+        "altered_controls": 4,
+        "controls": 8,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 19,
+        "preserved": 18,
+        "records": 8,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 36,
+        "values": 0
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 9,
+        "preserve_values": 9,
+        "preserved": 8,
+        "records": 8,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 110,
+        "unlabelled_units_masked": 10,
+        "values": 9
+      },
+      "personal": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 15,
+        "fully_masked": 11,
+        "preserve_values": 8,
+        "preserved": 4,
+        "records": 8,
+        "rows_with_lost_values": [
+          2,
+          3,
+          6,
+          8
+        ],
+        "rows_with_misses": [
+          3,
+          4
+        ],
+        "sensitive_units": 182,
+        "unlabelled_units_masked": 43,
+        "values": 13
+      },
+      "scans": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 17,
+        "fully_masked": 7,
+        "preserve_values": 8,
+        "preserved": 6,
+        "records": 8,
+        "rows_with_lost_values": [
+          3,
+          5
+        ],
+        "rows_with_misses": [
+          4,
+          6
+        ],
+        "sensitive_units": 136,
+        "unlabelled_units_masked": 46,
+        "values": 9
+      }
+    },
+    "standard": {
+      "contact": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 64,
+        "fully_masked": 2,
+        "preserve_values": 10,
+        "preserved": 9,
+        "records": 8,
+        "rows_with_lost_values": [
+          6
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "sensitive_units": 197,
+        "unlabelled_units_masked": 20,
+        "values": 10
+      },
+      "controls": {
+        "altered_controls": 4,
+        "controls": 8,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 19,
+        "preserved": 18,
+        "records": 8,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 36,
+        "values": 0
+      },
+      "identifiers": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 101,
+        "fully_masked": 1,
+        "preserve_values": 9,
+        "preserved": 8,
+        "records": 8,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8
+        ],
+        "sensitive_units": 110,
+        "unlabelled_units_masked": 10,
+        "values": 9
+      },
+      "personal": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 50,
+        "fully_masked": 7,
+        "preserve_values": 8,
+        "preserved": 4,
+        "records": 8,
+        "rows_with_lost_values": [
+          2,
+          3,
+          6,
+          8
+        ],
+        "rows_with_misses": [
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "sensitive_units": 182,
+        "unlabelled_units_masked": 43,
+        "values": 13
+      },
+      "scans": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 78,
+        "fully_masked": 2,
+        "preserve_values": 8,
+        "preserved": 6,
+        "records": 8,
+        "rows_with_lost_values": [
+          3,
+          5
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          4,
+          6,
+          7,
+          8
+        ],
+        "sensitive_units": 136,
+        "unlabelled_units_masked": 46,
+        "values": 9
+      }
+    }
+  }
+}

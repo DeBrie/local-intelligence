@@ -1,0 +1,504 @@
+{
+  "contacts": [
+    [
+      "Dispatch sheet 17 | Call Mara Quillfern on 07700 900284 before loading Bay 6.",
+      [
+        "Mara Quillfern",
+        "07700 900284"
+      ],
+      [
+        "Dispatch sheet 17",
+        "Bay 6"
+      ]
+    ],
+    [
+      "Please email the revised quote for 48 valves to opal.reed+orders@example.com.",
+      [
+        "opal.reed+orders@example.com"
+      ],
+      [
+        "48 valves"
+      ]
+    ],
+    [
+      "Attendee: Jón Mossvale\nEmail: jon.m@example.org\nSession: Welding Basics, 13:45",
+      [
+        "Jón Mossvale",
+        "jon.m@example.org"
+      ],
+      [
+        "Welding Basics",
+        "13:45"
+      ]
+    ],
+    [
+      "☎️ Urgent callback for Tess Brindlewick at +1 (202) 555-0147. Conveyor fault E-49.",
+      [
+        "Tess Brindlewick",
+        "+1 (202) 555-0147"
+      ],
+      [
+        "Conveyor fault",
+        "E-49"
+      ]
+    ],
+    [
+      "Facture F-276 | À l’attention de Léa Givreval | lea.givreval@example.net | 890,00 €",
+      [
+        "Léa Givreval",
+        "lea.givreval@example.net"
+      ],
+      [
+        "F-276",
+        "890,00 €"
+      ]
+    ],
+    [
+      "Pedido 7734: entregar a Raúl Nubeclara en 82 Calle del Nimbo, Villa Bruma. Son 9 cajas.",
+      [
+        "Raúl Nubeclara",
+        "82 Calle del Nimbo, Villa Bruma"
+      ],
+      [
+        "Pedido 7734",
+        "9 cajas"
+      ]
+    ],
+    [
+      "Parcel B-771 goes to 437 Thistleglass Walk, Quaymere, ZZ8 1XQ by 16:00.",
+      [
+        "437 Thistleglass Walk, Quaymere, ZZ8 1XQ"
+      ],
+      [
+        "B-771",
+        "16:00"
+      ]
+    ],
+    [
+      "Enquiries for stand C12 should go to +44 20 7946 0382 or expo@example.org.",
+      [
+        "+44 20 7946 0382",
+        "expo@example.org"
+      ],
+      [
+        "stand C12"
+      ]
+    ],
+    [
+      "Courier note — 7 pallets. Ask for Ravi Pineharbour at the north entrance.",
+      [
+        "Ravi Pineharbour"
+      ],
+      [
+        "7 pallets",
+        "north entrance"
+      ]
+    ],
+    [
+      "Team: Cold Stores\nExtension: 8246\nMobile: +44 7700 900641",
+      [
+        "8246",
+        "+44 7700 900641"
+      ],
+      [
+        "Cold Stores"
+      ]
+    ]
+  ],
+  "personal_records": [
+    [
+      "Payroll update for Nila Mossforge. National Insurance number: QQ 12 34 56 C. Rate band D.",
+      [
+        "Nila Mossforge",
+        "QQ 12 34 56 C"
+      ],
+      [
+        "Rate band D"
+      ]
+    ],
+    [
+      "Form TR-61 / passport no. XZ8046217 / date of birth 19 March 1988 / single entry",
+      [
+        "XZ8046217",
+        "19 March 1988"
+      ],
+      [
+        "TR-61",
+        "single entry"
+      ]
+    ],
+    [
+      "US tax intake | SSN 000-72-4381 | filing season 2025",
+      [
+        "000-72-4381"
+      ],
+      [
+        "filing season 2025"
+      ]
+    ],
+    [
+      "Permit L3: driver licence no. D000-456-882-997. Vehicle weight limit 3500 kg.",
+      [
+        "D000-456-882-997"
+      ],
+      [
+        "Permit L3",
+        "3500 kg"
+      ]
+    ],
+    [
+      "Course code WK-404. Student ID: STU-482169. Candidate: Eden Hearthglen.",
+      [
+        "STU-482169",
+        "Eden Hearthglen"
+      ],
+      [
+        "WK-404"
+      ]
+    ],
+    [
+      "Invoice no. 834551\nPayee: Kit Foamhill\nSort code: 00-00-00\nAccount number: 00319754",
+      [
+        "Kit Foamhill",
+        "00-00-00",
+        "00319754"
+      ],
+      [
+        "Invoice no. 834551"
+      ]
+    ],
+    [
+      "Refund of $28.90 authorised for card 4242 4242 4242 4242, expiry 11/31, CVV 725.",
+      [
+        "4242 4242 4242 4242",
+        "11/31",
+        "725"
+      ],
+      [
+        "$28.90"
+      ]
+    ],
+    [
+      "Patient ID MRN-005419 | DOB 1971-08-12 | Clinic 7B | Appointment 10:35",
+      [
+        "MRN-005419",
+        "1971-08-12"
+      ],
+      [
+        "Clinic 7B",
+        "10:35"
+      ]
+    ],
+    [
+      "New starter record: badge ID EMP091577, home postcode ZZ2 4HJ. Cost centre CC-32.",
+      [
+        "EMP091577",
+        "ZZ2 4HJ"
+      ],
+      [
+        "CC-32"
+      ]
+    ],
+    [
+      "Membre : Noé Ventbrun. Numéro d’adhérent : M-88951. Cotisation annuelle : 45 euros.",
+      [
+        "Noé Ventbrun",
+        "M-88951"
+      ],
+      [
+        "45 euros"
+      ]
+    ]
+  ],
+  "access_credentials": [
+    [
+      "Build 2841 failed after 3 retries. API key = mock_kZ49yb3yYW0PIn70qj8E.",
+      [
+        "mock_kZ49yb3yYW0PIn70qj8E"
+      ],
+      [
+        "Build 2841",
+        "3 retries"
+      ]
+    ],
+    [
+      "Door code for the archive: 780294. Delivery window 12:00–13:00.",
+      [
+        "780294"
+      ],
+      [
+        "12:00–13:00"
+      ]
+    ],
+    [
+      "Wi-Fi password: mock!Crate-9Lawn#82\nBooth: West 12",
+      [
+        "mock!Crate-9Lawn#82"
+      ],
+      [
+        "West 12"
+      ]
+    ],
+    [
+      "Authorization: Bearer demo_117XZy65smQ9U5nnkFt2\nContent-Length: 512",
+      [
+        "demo_117XZy65smQ9U5nnkFt2"
+      ],
+      [
+        "Content-Length: 512"
+      ]
+    ],
+    [
+      "Receipt R009931. Your verification code is 509238 and expires in 10 minutes.",
+      [
+        "509238"
+      ],
+      [
+        "R009931",
+        "10 minutes"
+      ]
+    ],
+    [
+      "QA handover — username: tessel.demo / password: Wisp^Mock82!Frost / release 8.4.2",
+      [
+        "tessel.demo",
+        "Wisp^Mock82!Frost"
+      ],
+      [
+        "release 8.4.2"
+      ]
+    ],
+    [
+      "Server log 14:21:09 | client IP 192.0.2.84 | session_id=demo-4963-8af2-433d | HTTP 401",
+      [
+        "192.0.2.84",
+        "demo-4963-8af2-433d"
+      ],
+      [
+        "14:21:09",
+        "HTTP 401"
+      ]
+    ],
+    [
+      "Use https://files.example.org/get?token=mock_Yz1sT7g2p1nN0q24 to retrieve batch 284-C.",
+      [
+        "mock_Yz1sT7g2p1nN0q24"
+      ],
+      [
+        "https://files.example.org/get",
+        "batch 284-C"
+      ]
+    ],
+    [
+      "Backup instructions, revision 17\nRecovery key: DEMO-93GQ-5Y4C-0F8K-2A6P",
+      [
+        "DEMO-93GQ-5Y4C-0F8K-2A6P"
+      ],
+      [
+        "revision 17"
+      ]
+    ],
+    [
+      "🔐 La clave temporal es Falso#72bruma. El pedido PV-0148 sigue en espera.",
+      [
+        "Falso#72bruma"
+      ],
+      [
+        "PV-0148"
+      ]
+    ]
+  ],
+  "mixed_notes": [
+    [
+      "Entry form | Next of kin: Laurel Ashcairn | Tel 01632 960128 | Zone D4",
+      [
+        "Laurel Ashcairn",
+        "01632 960128"
+      ],
+      [
+        "Zone D4"
+      ]
+    ],
+    [
+      "Please update the shipping address to 41 Lanternmoss Rise, Driftborough, ZZ1 2RX for order Q8-516.",
+      [
+        "41 Lanternmoss Rise, Driftborough, ZZ1 2RX"
+      ],
+      [
+        "Q8-516"
+      ]
+    ],
+    [
+      "Colleague Nori Cliffwell (nori.cliffwell@example.net) requested 14 cartons of packing tape.",
+      [
+        "Nori Cliffwell",
+        "nori.cliffwell@example.net"
+      ],
+      [
+        "14 cartons",
+        "packing tape"
+      ]
+    ],
+    [
+      "Folio 88120 — fecha de nacimiento: 06/10/1992. Correo personal: sol.abril@example.com.",
+      [
+        "06/10/1992",
+        "sol.abril@example.com"
+      ],
+      [
+        "Folio 88120"
+      ]
+    ]
+  ],
+  "controls": [
+    [
+      "Purchase order PO-2026-00193 covers 480 metres of cable.",
+      [],
+      [
+        "PO-2026-00193",
+        "480 metres"
+      ]
+    ],
+    [
+      "Workshop opens 07:30 and closes at 18:45 on 31 October 2027.",
+      [],
+      [
+        "07:30",
+        "18:45",
+        "31 October 2027"
+      ]
+    ],
+    [
+      "Net £1,825.40 plus VAT at 20%.",
+      [],
+      [
+        "£1,825.40",
+        "20%"
+      ]
+    ],
+    [
+      "Box labels must read NORTH QUAY TOOLS, batch 04309271.",
+      [],
+      [
+        "NORTH QUAY TOOLS",
+        "04309271"
+      ]
+    ],
+    [
+      "Inspect the heat exchanger every 1,500 hours under procedure HX-15-07.",
+      [],
+      [
+        "1,500 hours",
+        "HX-15-07"
+      ]
+    ],
+    [
+      "Inventory: 17 units of part 902-51-8801 are on shelf H4.",
+      [],
+      [
+        "17 units",
+        "902-51-8801",
+        "shelf H4"
+      ]
+    ],
+    [
+      "Visit https://example.com/returns for the 30-day returns policy.",
+      [],
+      [
+        "https://example.com/returns",
+        "30-day"
+      ]
+    ],
+    [
+      "Credit memo CM991832 for €350.00 issued on 2026-04-18.",
+      [],
+      [
+        "CM991832",
+        "€350.00",
+        "2026-04-18"
+      ]
+    ],
+    [
+      "La commande de 320 chaises sera livrée le 14 juin 2028.",
+      [],
+      [
+        "320 chaises",
+        "14 juin 2028"
+      ]
+    ],
+    [
+      "El presupuesto de Obras del Sauce es de 9.600 euros.",
+      [],
+      [
+        "Obras del Sauce",
+        "9.600 euros"
+      ]
+    ],
+    [
+      "Door code changes require approval from Facilities within 24 hours.",
+      [],
+      [
+        "Facilities",
+        "24 hours"
+      ]
+    ],
+    [
+      "Minimum password length increased to 14 characters in version 7.11.0.",
+      [],
+      [
+        "14 characters",
+        "7.11.0"
+      ]
+    ],
+    [
+      "Freight container TSTU 102345 0 is scheduled on route 618.",
+      [],
+      [
+        "TSTU 102345 0",
+        "route 618"
+      ]
+    ],
+    [
+      "Service Level Agreement — 99.95% uptime, quarterly review by Cloud Loom Ltd.",
+      [],
+      [
+        "99.95%",
+        "Cloud Loom Ltd"
+      ]
+    ],
+    [
+      "Stock keeping unit: WH-887620418. Barcode: 5012345678900.",
+      [],
+      [
+        "WH-887620418",
+        "5012345678900"
+      ]
+    ],
+    [
+      "The Red Kite Room seats 25 delegates with 3 projection screens.",
+      [],
+      [
+        "Red Kite Room",
+        "25 delegates",
+        "3 projection screens"
+      ]
+    ],
+    [
+      "For a damaged card, select option 4 on the self-service kiosk.",
+      [],
+      [
+        "option 4",
+        "self-service kiosk"
+      ]
+    ],
+    [
+      "🚚 Dock doors 12–16 close at midnight for Project Silver Birch.",
+      [],
+      [
+        "12–16",
+        "midnight",
+        "Project Silver Birch"
+      ]
+    ]
+  ]
+}

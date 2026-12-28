@@ -1,0 +1,32 @@
+{
+  "ocr_noise": [
+    ["EmaiI: tara.fox@example.org\nInvoice total £66", ["tara.fox@example.org"], ["£66"]],
+    ["Tel +1 (202) 555-O146. Badge valid for 4 weeks.", ["+1 (202) 555-O146"], ["4 weeks"]],
+    ["Please e-mail rose @ example.net by 16:30.", ["rose @ example.net"], ["16:30"]],
+    ["ID card\nName: Hélène Martel\nD0B: 03/07/1988", ["Hélène Martel", "03/07/1988"], []],
+    ["🚲 0rder 6. Receip t sent to ken+parts@example.com", ["ken+parts@example.com"], ["0rder 6"]],
+    ["Passw0rd: Fjord-7_moss\nClass starts on 8 April 2032", ["Fjord-7_moss"], ["8 April 2032"]],
+    ["T0tal: £4,490.50. Third floor, secti0n 8.", [], ["£4,490.50", "secti0n 8"]],
+    ["Acc0unt holder: Tamsin Lake\nE-mail: tamsin.lake@examp1e.org", ["Tamsin Lake", "tamsin.lake@examp1e.org"], []]
+  ],
+  "multilingual": [
+    ["🚲 Contacto: Lucía Navas, lucia.navas@example.es. Precio 36 €.", ["Lucía Navas", "lucia.navas@example.es"], ["36 €"]],
+    ["Nom : Zoé Bernard\nDate de naissance : 17 février 1985", ["Zoé Bernard", "17 février 1985"], []],
+    ["Ansprechpartner: Klaus Winter\nTelefon: +49 30 12345678", ["Klaus Winter", "+49 30 12345678"], []],
+    ["お名前：森川結衣\nメール：yui@example.org", ["森川結衣", "yui@example.org"], []],
+    ["الاسم: ليلى سالم\nالبريد: layla@example.net", ["ليلى سالم", "layla@example.net"], []],
+    ["Nome: Joana Pinto. Senha: Ipê-17-Mar. Prazo 60 dias.", ["Joana Pinto", "Ipê-17-Mar"], ["60 dias"]],
+    ["Le prix est de 18 € pour trois jours.", [], ["18 €", "trois jours"]],
+    ["Почта: mila@example.com\nКонтакт: Мила Волкова", ["mila@example.com", "Мила Волкова"], []]
+  ],
+  "mixed_business": [
+    ["Contract effective date: 2031-06-17\nBirth date: 1998-04-26", ["1998-04-26"], ["2031-06-17"]],
+    ["The warranty ends on 19 November 2034. Phone: (202) 555-0184.", ["(202) 555-0184"], ["19 November 2034"]],
+    ["Employee code: PS-629-A\nRenewal date: 2 March 2033", ["PS-629-A"], ["2 March 2033"]],
+    ["Contact: sanjay.roy@example.net\nThe agreement expires on 10 May 2031.", ["sanjay.roy@example.net"], ["10 May 2031"]],
+    ["The delivery window is 14:00 to 16:00 on 11 March 2032.", [], ["14:00", "16:00", "11 March 2032"]],
+    ["Member ID: WP-1472\nPIN: 4721\nStorage limit: 512 GB", ["WP-1472", "4721"], ["512 GB"]],
+    ["Subscribed on 17 August 2033. Born on 18 December 1987.", ["18 December 1987"], ["17 August 2033"]],
+    ["Account email: n.mercer@example.net\nExpiry: 2032-12-25\nPassword: sand+Oak83", ["n.mercer@example.net", "sand+Oak83"], ["2032-12-25"]]
+  ]
+}

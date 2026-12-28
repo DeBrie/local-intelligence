@@ -1,0 +1,784 @@
+{
+  "documents": {
+    "ateliers": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Que doivent apporter les débutants au cours de menuiserie ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Quel est le tarif individuel du cours de poterie ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Combien d’élèves peut accueillir le cours de poterie ?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "ambiguous": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 4,
+          "correct_answers": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 7,
+      "reasons": {
+        "insufficient_evidence": 6,
+        "supported": 1
+      }
+    },
+    "biblioteca": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "¿Cuántos días presta novelas la biblioteca central?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "¿Cuál es el plazo de préstamo de novelas en la biblioteca del puerto?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "¿Qué día organiza talleres de dibujo la biblioteca del puerto?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 4,
+          "correct_answers": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 7,
+      "reasons": {
+        "insufficient_evidence": 6,
+        "supported": 1
+      }
+    },
+    "committee_notes": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How much did the garden committee approve for compost?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What was the hall committee budget for new curtains?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What material did the hall committee choose for the rehearsal room floor?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 4,
+          "correct_answers": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 7,
+      "reasons": {
+        "insufficient_evidence": 5,
+        "masked": 1,
+        "supported": 1
+      }
+    },
+    "equipment_hire": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "What comes with the daily charge for a studio projector?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much is it to rent a field projector for a day?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I return a field projector?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 4,
+          "correct_answers": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 7,
+      "reasons": {
+        "insufficient_evidence": 6,
+        "supported": 1
+      }
+    },
+    "ferry_bulletins": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How many bicycles can the east ferry carry per crossing?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What is the maximum number of bikes on the west ferry?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the east ferry leave from in high winds?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the west ferry depart from during high winds?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "ambiguous": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 4
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 7,
+      "reasons": {
+        "insufficient_evidence": 7
+      }
+    },
+    "policy_revisions": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "What was the original meal allowance per shift?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much can I claim for meals each shift under the revised policy?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What kind of receipts did the original travel policy require for rail journeys?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What type of train receipt does the revised travel policy accept?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 4
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 7,
+      "reasons": {
+        "insufficient_evidence": 7
+      }
+    },
+    "scan_transcripts": {
+      "citations": {
+        "matches_gold": 3,
+        "total": 3,
+        "verbatim_at_source": 3
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How often is the dry store inspected?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 1,
+          "cases": 4,
+          "correct_answers": 3
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 7,
+      "reasons": {
+        "insufficient_evidence": 4,
+        "supported": 3
+      }
+    },
+    "service_desk": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "What does a flashing amber light mean on the label printer?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where is the reset button on a label printer?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Why is my barcode scanner blinking amber?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "near_miss": {
+          "abstained": 2,
+          "cases": 2
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 4,
+          "correct_answers": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 7,
+      "reasons": {
+        "insufficient_evidence": 6,
+        "supported": 1
+      }
+    }
+  },
+  "masking": {
+    "contract": {
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 7,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          5
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 123,
+        "unlabelled_units_masked": 20,
+        "values": 7
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 6,
+        "fully_masked": 5,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [
+          5
+        ],
+        "sensitive_units": 88,
+        "unlabelled_units_masked": 5,
+        "values": 6
+      },
+      "identity": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 4,
+        "fully_masked": 8,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          2
+        ],
+        "sensitive_units": 104,
+        "unlabelled_units_masked": 2,
+        "values": 9
+      },
+      "mixed": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 13,
+        "fully_masked": 7,
+        "preserve_values": 3,
+        "preserved": 2,
+        "records": 5,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [
+          1,
+          3,
+          5
+        ],
+        "sensitive_units": 165,
+        "unlabelled_units_masked": 11,
+        "values": 10
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 10,
+        "fully_masked": 6,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          5
+        ],
+        "rows_with_misses": [
+          3,
+          5
+        ],
+        "sensitive_units": 95,
+        "unlabelled_units_masked": 3,
+        "values": 8
+      },
+      "public_controls": {
+        "altered_controls": 5,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 25,
+        "preserved": 20,
+        "records": 20,
+        "rows_with_lost_values": [
+          1,
+          3,
+          4,
+          8
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 74,
+        "values": 0
+      },
+      "transcriptions": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 35,
+        "fully_masked": 3,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          2,
+          3,
+          5
+        ],
+        "sensitive_units": 96,
+        "unlabelled_units_masked": 6,
+        "values": 6
+      }
+    },
+    "enhanced": {
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 7,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          5
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 123,
+        "unlabelled_units_masked": 20,
+        "values": 7
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 6,
+        "fully_masked": 5,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [
+          5
+        ],
+        "sensitive_units": 88,
+        "unlabelled_units_masked": 5,
+        "values": 6
+      },
+      "identity": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 4,
+        "fully_masked": 8,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          2
+        ],
+        "sensitive_units": 104,
+        "unlabelled_units_masked": 2,
+        "values": 9
+      },
+      "mixed": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 13,
+        "fully_masked": 7,
+        "preserve_values": 3,
+        "preserved": 2,
+        "records": 5,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [
+          1,
+          3,
+          5
+        ],
+        "sensitive_units": 165,
+        "unlabelled_units_masked": 11,
+        "values": 10
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 10,
+        "fully_masked": 6,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          5
+        ],
+        "rows_with_misses": [
+          3,
+          5
+        ],
+        "sensitive_units": 95,
+        "unlabelled_units_masked": 3,
+        "values": 8
+      },
+      "public_controls": {
+        "altered_controls": 5,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 25,
+        "preserved": 20,
+        "records": 20,
+        "rows_with_lost_values": [
+          1,
+          3,
+          4,
+          8
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 74,
+        "values": 0
+      },
+      "transcriptions": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 35,
+        "fully_masked": 3,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          2,
+          3,
+          5
+        ],
+        "sensitive_units": 96,
+        "unlabelled_units_masked": 6,
+        "values": 6
+      }
+    },
+    "standard": {
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 14,
+        "fully_masked": 4,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          5
+        ],
+        "rows_with_misses": [
+          2,
+          5
+        ],
+        "sensitive_units": 123,
+        "unlabelled_units_masked": 20,
+        "values": 7
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 64,
+        "fully_masked": 2,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          1
+        ],
+        "rows_with_misses": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "sensitive_units": 88,
+        "unlabelled_units_masked": 4,
+        "values": 6
+      },
+      "identity": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 23,
+        "fully_masked": 6,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          1,
+          2,
+          4
+        ],
+        "sensitive_units": 104,
+        "unlabelled_units_masked": 0,
+        "values": 9
+      },
+      "mixed": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 20,
+        "fully_masked": 6,
+        "preserve_values": 3,
+        "preserved": 2,
+        "records": 5,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [
+          1,
+          3,
+          5
+        ],
+        "sensitive_units": 165,
+        "unlabelled_units_masked": 11,
+        "values": 10
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 43,
+        "fully_masked": 2,
+        "preserve_values": 4,
+        "preserved": 3,
+        "records": 5,
+        "rows_with_lost_values": [
+          5
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "sensitive_units": 95,
+        "unlabelled_units_masked": 3,
+        "values": 8
+      },
+      "public_controls": {
+        "altered_controls": 4,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 25,
+        "preserved": 21,
+        "records": 20,
+        "rows_with_lost_values": [
+          1,
+          4,
+          8
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 62,
+        "values": 0
+      },
+      "transcriptions": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 35,
+        "fully_masked": 3,
+        "preserve_values": 4,
+        "preserved": 4,
+        "records": 5,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          2,
+          3,
+          5
+        ],
+        "sensitive_units": 96,
+        "unlabelled_units_masked": 6,
+        "values": 6
+      }
+    }
+  }
+}

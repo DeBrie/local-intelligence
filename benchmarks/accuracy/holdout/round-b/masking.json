@@ -1,0 +1,379 @@
+{
+  "contact": [
+    [
+      "Please send the March invoice to bills.fern@example.org by 12 April.",
+      [
+        "bills.fern@example.org"
+      ],
+      [
+        "March",
+        "12 April"
+      ]
+    ],
+    [
+      "Call +44 7700 900263 after 15:30 about the £42 refund.",
+      [
+        "+44 7700 900263"
+      ],
+      [
+        "15:30",
+        "£42"
+      ]
+    ],
+    [
+      "📦 Courier contact (202) 555-0146. Leave 3 crates at reception.",
+      [
+        "(202) 555-0146"
+      ],
+      [
+        "3 crates"
+      ]
+    ],
+    [
+      "Pour le devis de 380 €, écrire à atelier+devis@example.net.",
+      [
+        "atelier+devis@example.net"
+      ],
+      [
+        "380 €"
+      ]
+    ],
+    [
+      "Desk line 020 7946 0183, mobile 07700 900524. Open until 6 pm.",
+      [
+        "020 7946 0183",
+        "07700 900524"
+      ],
+      [
+        "6 pm"
+      ]
+    ],
+    [
+      "Resend to n.river@example.com and copy reed-lane@example.org before 1 June.",
+      [
+        "n.river@example.com",
+        "reed-lane@example.org"
+      ],
+      [
+        "1 June"
+      ]
+    ],
+    [
+      "Fax the signed agreement to +1-415-555-0184. Fee $19.50.",
+      [
+        "+1-415-555-0184"
+      ],
+      [
+        "$19.50"
+      ]
+    ],
+    [
+      "Return address 14 Mockberry Crescent, Sampleton, ZZ1 9ZZ. Parcel weight 4 kg.",
+      [
+        "14 Mockberry Crescent, Sampleton, ZZ1 9ZZ"
+      ],
+      [
+        "4 kg"
+      ]
+    ]
+  ],
+  "identifiers": [
+    [
+      "Employee ID STF-736291. Annual leave balance 12 days.",
+      [
+        "STF-736291"
+      ],
+      [
+        "12 days"
+      ]
+    ],
+    [
+      "SSN 000-48-1637 recorded on 2025-03-10.",
+      [
+        "000-48-1637"
+      ],
+      [
+        "2025-03-10"
+      ]
+    ],
+    [
+      "Card number 4242 4242 4242 4242, payment £63.40 on 15 May.",
+      [
+        "4242 4242 4242 4242"
+      ],
+      [
+        "£63.40",
+        "15 May"
+      ]
+    ],
+    [
+      "Passport number XJ3407281 was checked at gate 4.",
+      [
+        "XJ3407281"
+      ],
+      [
+        "gate 4"
+      ]
+    ],
+    [
+      "IBAN GB00 TEST 1234 5678 9012 34. Monthly rent £975.",
+      [
+        "GB00 TEST 1234 5678 9012 34"
+      ],
+      [
+        "£975"
+      ]
+    ],
+    [
+      "Patient ID PT-0174368. Appointment moved to 22 October.",
+      [
+        "PT-0174368"
+      ],
+      [
+        "22 October"
+      ]
+    ],
+    [
+      "Account number 00013852, sort code 00-00-00. Transfer £260.",
+      [
+        "00013852",
+        "00-00-00"
+      ],
+      [
+        "£260"
+      ]
+    ],
+    [
+      "Member number 84692107 pays €18 per month.",
+      [
+        "84692107"
+      ],
+      [
+        "€18"
+      ]
+    ]
+  ],
+  "personal": [
+    [
+      "Customer name Tilda Fenwick. Order total £86.20.",
+      [
+        "Tilda Fenwick"
+      ],
+      [
+        "£86.20"
+      ]
+    ],
+    [
+      "Date of birth 18/07/1986. Interview scheduled for 03/02/2026.",
+      [
+        "18/07/1986"
+      ],
+      [
+        "03/02/2026"
+      ]
+    ],
+    [
+      "New tenant Orin Willowby can be reached at orin.w@example.org. Rent starts on 1 July.",
+      [
+        "Orin Willowby",
+        "orin.w@example.org"
+      ],
+      [
+        "1 July"
+      ]
+    ],
+    [
+      "Nom du client Émile Vernel. Acompte reçu le 17 mars.",
+      [
+        "Émile Vernel"
+      ],
+      [
+        "17 mars"
+      ]
+    ],
+    [
+      "Patient Mira Pell, born 8 September 1972, arrived at 09:45.",
+      [
+        "Mira Pell",
+        "8 September 1972"
+      ],
+      [
+        "09:45"
+      ]
+    ],
+    [
+      "Applicant Rosa Flintwood lives at 7 Testgrove Lane, Exampleford. Inspection on 9 May.",
+      [
+        "Rosa Flintwood",
+        "7 Testgrove Lane, Exampleford"
+      ],
+      [
+        "9 May"
+      ]
+    ],
+    [
+      "👤 Employee name Nola Briar. Payroll ID EMP-710428. Overtime 6 hours.",
+      [
+        "Nola Briar",
+        "EMP-710428"
+      ],
+      [
+        "6 hours"
+      ]
+    ],
+    [
+      "Emergency contact Hugo Ternwood, +1 212 555 0161. Shift begins at 07:00.",
+      [
+        "Hugo Ternwood",
+        "+1 212 555 0161"
+      ],
+      [
+        "07:00"
+      ]
+    ]
+  ],
+  "scans": [
+    [
+      "E-maiI   marta.pine @ example.org   Amount £145.80",
+      [
+        "marta.pine @ example.org"
+      ],
+      [
+        "£145.80"
+      ]
+    ],
+    [
+      "Moblle +44 77OO 900 512  |  Quote £210",
+      [
+        "+44 77OO 900 512"
+      ],
+      [
+        "£210"
+      ]
+    ],
+    [
+      "Cust0mer name  Ada Mossley\nBooking date  16 June",
+      [
+        "Ada Mossley"
+      ],
+      [
+        "16 June"
+      ]
+    ],
+    [
+      "Passp0rt No.  QZ441O723\nLuggage  18 kg",
+      [
+        "QZ441O723"
+      ],
+      [
+        "18 kg"
+      ]
+    ],
+    [
+      "Date of birth  05 / 11 / 1984\nPrlnted  06 / 10 / 2025",
+      [
+        "05 / 11 / 1984"
+      ],
+      [
+        "06 / 10 / 2025"
+      ]
+    ],
+    [
+      "Payr0ll ID E-003891  Tel. 020 7946 0274  Week 14",
+      [
+        "E-003891",
+        "020 7946 0274"
+      ],
+      [
+        "Week 14"
+      ]
+    ],
+    [
+      "Receipts to fern.snow@exam ple.net\nTotaI  €70.00",
+      [
+        "fern.snow@exam ple.net"
+      ],
+      [
+        "€70.00"
+      ]
+    ],
+    [
+      "Card N0  4111 1111\n1111 1111    Paid $32.70",
+      [
+        "4111 1111\n1111 1111"
+      ],
+      [
+        "$32.70"
+      ]
+    ]
+  ],
+  "controls": [
+    [
+      "Estimated delivery 2026-04-18 between 08:30 and 12:00.",
+      [],
+      [
+        "2026-04-18",
+        "08:30",
+        "12:00"
+      ]
+    ],
+    [
+      "Balance brought forward £1,278.55. Discount 10%.",
+      [],
+      [
+        "£1,278.55",
+        "10%"
+      ]
+    ],
+    [
+      "Stock code CT-291046, shelf 12A, quantity 84.",
+      [],
+      [
+        "CT-291046",
+        "12A",
+        "84"
+      ]
+    ],
+    [
+      "The hall measures 12.5 m by 7.5 m and seats 90.",
+      [],
+      [
+        "12.5 m",
+        "7.5 m",
+        "90"
+      ]
+    ],
+    [
+      "Prix unitaire 14,90 € avant le 23 juin.",
+      [],
+      [
+        "14,90 €",
+        "23 juin"
+      ]
+    ],
+    [
+      "Please return borrowed tools to the front desk.",
+      [],
+      [
+        "borrowed tools",
+        "front desk"
+      ]
+    ],
+    [
+      "T0tal  2 407,50 EUR\nDáte  18 / 04 / 2026",
+      [],
+      [
+        "2 407,50 EUR",
+        "18 / 04 / 2026"
+      ]
+    ],
+    [
+      "Standard shipping takes 3–5 working days. Free over $100.",
+      [],
+      [
+        "3–5 working days",
+        "$100"
+      ]
+    ]
+  ]
+}

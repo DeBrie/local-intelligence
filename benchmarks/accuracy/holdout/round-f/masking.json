@@ -1,0 +1,369 @@
+{
+  "contact": [
+    [
+      "Workshop registration for Anita Ridley, anita.ridley@example.org, in the Saturday session.",
+      [
+        "Anita Ridley",
+        "anita.ridley@example.org"
+      ],
+      [
+        "Saturday session"
+      ]
+    ],
+    [
+      "📦 Delivery contact: Joel West. Call +1 (212) 555-0138 after the loading bay opens.",
+      [
+        "Joel West",
+        "+1 (212) 555-0138"
+      ],
+      [
+        "loading bay"
+      ]
+    ],
+    [
+      "Pour la visite guidée, contacter Maëlle Garnier à maelle+visite@example.net.",
+      [
+        "Maëlle Garnier",
+        "maelle+visite@example.net"
+      ],
+      [
+        "visite guidée"
+      ]
+    ],
+    [
+      "Send the spare filter to 18 Mockingbird Lane, Testville, CA 90210 by ground shipping.",
+      [
+        "18 Mockingbird Lane, Testville, CA 90210"
+      ],
+      [
+        "spare filter",
+        "ground shipping"
+      ]
+    ],
+    [
+      "Los datos de la alumna son Inés Valdés e ines.valdes@example.com para el curso básico.",
+      [
+        "Inés Valdés",
+        "ines.valdes@example.com"
+      ],
+      [
+        "curso básico"
+      ]
+    ],
+    [
+      "Shift swap request from Omar Abbasi (mobile 07700 900342) for Sunday evening.",
+      [
+        "Omar Abbasi",
+        "07700 900342"
+      ],
+      [
+        "Sunday evening"
+      ]
+    ],
+    [
+      "The pottery tutor, Laurel Chan, left a voicemail about the wheel repair. Return number 020 7946 0429.",
+      [
+        "Laurel Chan",
+        "020 7946 0429"
+      ],
+      [
+        "pottery tutor",
+        "wheel repair"
+      ]
+    ],
+    [
+      "Lost bag enquiry | name: Martin O'Neil | reply: m.oneil_43@example.org | item: navy duffel",
+      [
+        "Martin O'Neil",
+        "m.oneil_43@example.org"
+      ],
+      [
+        "Lost bag enquiry",
+        "navy duffel"
+      ]
+    ]
+  ],
+  "financial": [
+    [
+      "Refund the duplicate fare to card 4242 4242 4242 4242, expiry 07/31.",
+      [
+        "4242 4242 4242 4242",
+        "07/31"
+      ],
+      [
+        "duplicate fare"
+      ]
+    ],
+    [
+      "The deposit was paid by Felicity Green with debit card 5555-5555-5555-4444. Balance due £68.",
+      [
+        "Felicity Green",
+        "5555-5555-5555-4444"
+      ],
+      [
+        "£68"
+      ]
+    ],
+    [
+      "Transfer the travel reimbursement to account 00012345, sort code 00-12-34.",
+      [
+        "00012345",
+        "00-12-34"
+      ],
+      [
+        "travel reimbursement"
+      ]
+    ],
+    [
+      "Facture de location de vélo — IBAN FR76 3000 6000 0112 3456 7890 189, total 29 EUR.",
+      [
+        "FR76 3000 6000 0112 3456 7890 189"
+      ],
+      [
+        "location de vélo",
+        "29 EUR"
+      ]
+    ],
+    [
+      "Cardholder: Damien Holloway\nPAN: 378282246310005\nSecurity code: 4062\nProduct: annual pass",
+      [
+        "Damien Holloway",
+        "378282246310005",
+        "4062"
+      ],
+      [
+        "annual pass"
+      ]
+    ],
+    [
+      "For the membership renewal, the bank routing number is 110000000 and the account number is 000123456789.",
+      [
+        "110000000",
+        "000123456789"
+      ],
+      [
+        "membership renewal"
+      ]
+    ],
+    [
+      "Invoice for 12 cartons. The card number for payment is 4000 0566 5566 5556.",
+      [
+        "4000 0566 5566 5556"
+      ],
+      [
+        "12 cartons"
+      ]
+    ],
+    [
+      "Recurring donation of $15 via card 4111111111111111. CVV 309.",
+      [
+        "4111111111111111",
+        "309"
+      ],
+      [
+        "Recurring donation",
+        "$15"
+      ]
+    ]
+  ],
+  "identifiers": [
+    [
+      "Employee ID E-874293 belongs to Kira Solano in the ceramics department.",
+      [
+        "E-874293",
+        "Kira Solano"
+      ],
+      [
+        "ceramics department"
+      ]
+    ],
+    [
+      "Identity check for the sailing permit: US passport no. A00011223, date of birth 1989-05-21.",
+      [
+        "A00011223",
+        "1989-05-21"
+      ],
+      [
+        "sailing permit"
+      ]
+    ],
+    [
+      "The volunteer badge is ready for Hugo Lane, SSN 000-82-4013.",
+      [
+        "Hugo Lane",
+        "000-82-4013"
+      ],
+      [
+        "volunteer badge"
+      ]
+    ],
+    [
+      "Please reset the exhibition tablet. Login: fern_71. Password: Cinder!7_Moss%48",
+      [
+        "fern_71",
+        "Cinder!7_Moss%48"
+      ],
+      [
+        "exhibition tablet"
+      ]
+    ],
+    [
+      "The temporary entry PIN is 631947 for the equipment cage. Expires at closing time.",
+      [
+        "631947"
+      ],
+      [
+        "equipment cage",
+        "closing time"
+      ]
+    ],
+    [
+      "Staging webhook failed with HTTP 403. Authorization: Bearer test_T4mjhk26Qw083bXer4R1Fj8v",
+      [
+        "test_T4mjhk26Qw083bXer4R1Fj8v"
+      ],
+      [
+        "Staging webhook",
+        "HTTP 403"
+      ]
+    ],
+    [
+      "📋 Patient number MRN-077415 belongs to Finn Bellamy. Clinic wing B opens at noon.",
+      [
+        "MRN-077415",
+        "Finn Bellamy"
+      ],
+      [
+        "wing B",
+        "noon"
+      ]
+    ],
+    [
+      "For private archive access use API_KEY=demo_Q8wkp928XdgTqK8nTCg0 and recovery code LMR8-4Z99-PP37.",
+      [
+        "demo_Q8wkp928XdgTqK8nTCg0",
+        "LMR8-4Z99-PP37"
+      ],
+      [
+        "archive access"
+      ]
+    ]
+  ],
+  "public": [
+    [
+      "The evening lecture starts on 2027-04-13 at 18:30.",
+      [],
+      [
+        "2027-04-13",
+        "18:30"
+      ]
+    ],
+    [
+      "Concert tickets cost £24.50 for adults and £9 for children.",
+      [],
+      [
+        "£24.50",
+        "£9"
+      ]
+    ],
+    [
+      "The festival route goes from Bristol to Bath via the old railway trail.",
+      [],
+      [
+        "Bristol",
+        "Bath",
+        "old railway trail"
+      ]
+    ],
+    [
+      "Paper sizes in stock: A4 (210 × 297 mm) and A3 (297 × 420 mm).",
+      [],
+      [
+        "210 × 297 mm",
+        "297 × 420 mm"
+      ]
+    ],
+    [
+      "Public catalogue entry ISBN 978-0-306-40615-7 is available in hardback.",
+      [],
+      [
+        "978-0-306-40615-7",
+        "hardback"
+      ]
+    ],
+    [
+      "Le musée ouvre à 10 h 30 tous les dimanches.",
+      [],
+      [
+        "10 h 30",
+        "dimanches"
+      ]
+    ],
+    [
+      "Download version 3.14.159 from https://example.org/releases/v3 for offline use.",
+      [],
+      [
+        "3.14.159",
+        "https://example.org/releases/v3"
+      ]
+    ],
+    [
+      "The train leaves platform 11 for Manchester at 07:42.",
+      [],
+      [
+        "platform 11",
+        "Manchester",
+        "07:42"
+      ]
+    ],
+    [
+      "Mix 2 litres of water with 500 g of dry clay.",
+      [],
+      [
+        "2 litres",
+        "500 g"
+      ]
+    ],
+    [
+      "The 2025–2026 public works budget was $1,250,000.",
+      [],
+      [
+        "2025–2026",
+        "$1,250,000"
+      ]
+    ],
+    [
+      "Paint shades include Rose Gold, Forest Green and Ocean Blue.",
+      [],
+      [
+        "Rose Gold",
+        "Forest Green",
+        "Ocean Blue"
+      ]
+    ],
+    [
+      "The public weather station recorded 1013 hPa and 72% humidity.",
+      [],
+      [
+        "1013 hPa",
+        "72%"
+      ]
+    ],
+    [
+      "Use part number 773-42-3819 when ordering the ceramic hinge.",
+      [],
+      [
+        "773-42-3819",
+        "ceramic hinge"
+      ]
+    ],
+    [
+      "The charity run covers 10 km and ends at Victoria Park.",
+      [],
+      [
+        "10 km",
+        "Victoria Park"
+      ]
+    ]
+  ]
+}

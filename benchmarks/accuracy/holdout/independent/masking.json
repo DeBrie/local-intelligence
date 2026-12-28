@@ -1,0 +1,22 @@
+{
+  "contact": [
+    ["Send the revised quote for 36 panels to reed+quotes@example.org.", ["reed+quotes@example.org"], ["36 panels"]],
+    ["☎ Call (202) 555-0146 before the 14:30 collection.", ["(202) 555-0146"], ["14:30"]],
+    ["For the west entrance, ring +44 7700 900327 or write to gate.desk@example.net.", ["+44 7700 900327", "gate.desk@example.net"], ["west entrance"]],
+    ["📦 Envoyez le reçu de 85 € à depot@example.com avant vendredi.", ["depot@example.com"], ["85 €", "vendredi"]],
+    ["The callback number is +1 415 555 0178. Quote the product code ZR-640.", ["+1 415 555 0178"], ["ZR-640"]]
+  ],
+  "identifiers": [
+    ["Employee ID EMP-004821 was issued a size 42 jacket.", ["EMP-004821"], ["size 42"]],
+    ["On the payroll form, SSN 000-37-8492 appears next to the hourly rate of $23.50.", ["000-37-8492"], ["$23.50"]],
+    ["The patient's medical record number is MRN-609217. The clinic has 12 chairs.", ["MRN-609217"], ["12 chairs"]],
+    ["Customer account number AC-7031-5924 qualifies for the 8% discount.", ["AC-7031-5924"], ["8%"]],
+    ["The test card number is 4111 1111 1111 1111 for a purchase of £39.95.", ["4111 1111 1111 1111"], ["£39.95"]]
+  ],
+  "business_controls": [
+    ["Stock check: 640 units of SKU TW-3105 remain in aisle 7.", [], ["640 units", "TW-3105", "aisle 7"]],
+    ["The annual maintenance fee rises from £1,250 to £1,375 on 1 April 2028.", [], ["£1,250", "£1,375", "1 April 2028"]],
+    ["Batch 2026-04-B passed inspection at 09:45 with a yield of 98.6%.", [], ["2026-04-B", "09:45", "98.6%"]],
+    ["Each carton measures 30 × 24 × 18 cm and weighs 4.2 kg.", [], ["30 × 24 × 18 cm", "4.2 kg"]]
+  ]
+}

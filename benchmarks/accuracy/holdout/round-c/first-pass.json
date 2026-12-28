@@ -1,0 +1,678 @@
+{
+  "documents": {
+    "festival_es": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "¿Cuántas personas caben en el taller de grabado?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "¿Por qué puerta se accede al patio?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "¿Cuál es el precio de la entrada al concierto de música clásica?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 5,
+          "correct_answers": 2
+        },
+        "scope": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 6,
+        "masked": 1,
+        "supported": 2
+      }
+    },
+    "library": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 2,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "What does a replacement library card cost at the Willow branch?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When do Willow branch study rooms shut on Saturdays?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many board games can one household borrow from the Oak branch?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 5,
+          "correct_answers": 2
+        },
+        "scope": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 6,
+        "masked": 1,
+        "supported": 2
+      }
+    },
+    "parks": {
+      "citations": {
+        "matches_gold": 5,
+        "total": 5,
+        "verbatim_at_source": 5
+      },
+      "documents": 3,
+      "errors": [],
+      "groups": {
+        "conflict": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "cases": 5,
+          "correct_answers": 5
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 3,
+        "masked": 1,
+        "supported": 5
+      }
+    },
+    "refuges_fr": {
+      "citations": {
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
+      },
+      "documents": 3,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "À quelle heure commence le petit déjeuner au refuge du Lac ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Combien coûte la location de draps au refuge du Col ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Pourquoi le refuge du Lac ferme-t-il en novembre ?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Quel est le point de départ de la navette du refuge du Lac ?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "conflict": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 4,
+          "cases": 5,
+          "correct_answers": 1
+        },
+        "scope": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 8,
+        "supported": 1
+      }
+    },
+    "scanned_manuals": {
+      "citations": {
+        "matches_gold": 3,
+        "total": 3,
+        "verbatim_at_source": 3
+      },
+      "documents": 3,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How often does the K2 kiln need a filter change?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What triggers a shutdown of the K3 kiln?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "masked": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 2,
+          "cases": 5,
+          "correct_answers": 3
+        },
+        "scope": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 5,
+        "masked": 1,
+        "supported": 3
+      }
+    },
+    "warehouse": {
+      "citations": {
+        "matches_gold": 2,
+        "total": 2,
+        "verbatim_at_source": 2
+      },
+      "documents": 3,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Why was the April shipment to the ridge depot delayed?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many crates did the valley depot reject due to water damage?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many crates of tiles went to the valley depot in March?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "conflict": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "near_miss": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "positive": {
+          "abstained": 3,
+          "cases": 5,
+          "correct_answers": 2
+        },
+        "scope": {
+          "abstained": 1,
+          "cases": 1
+        },
+        "unsupported": {
+          "abstained": 1,
+          "cases": 1
+        }
+      },
+      "questions": 9,
+      "reasons": {
+        "insufficient_evidence": 7,
+        "supported": 2
+      }
+    }
+  },
+  "masking": {
+    "contract": {
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 10,
+        "preserve_values": 5,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 210,
+        "unlabelled_units_masked": 18,
+        "values": 10
+      },
+      "controls": {
+        "altered_controls": 7,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 38,
+        "preserved": 31,
+        "records": 20,
+        "rows_with_lost_values": [
+          1,
+          4,
+          7,
+          8,
+          17,
+          18
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 89,
+        "values": 0
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 20,
+        "fully_masked": 6,
+        "preserve_values": 6,
+        "preserved": 3,
+        "records": 6,
+        "rows_with_lost_values": [
+          3,
+          5,
+          6
+        ],
+        "rows_with_misses": [
+          1,
+          3
+        ],
+        "sensitive_units": 126,
+        "unlabelled_units_masked": 50,
+        "values": 8
+      },
+      "identity": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 11,
+        "preserve_values": 6,
+        "preserved": 5,
+        "records": 6,
+        "rows_with_lost_values": [
+          2
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 123,
+        "unlabelled_units_masked": 15,
+        "values": 11
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 7,
+        "fully_masked": 8,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          3,
+          5
+        ],
+        "rows_with_misses": [
+          1,
+          3
+        ],
+        "sensitive_units": 124,
+        "unlabelled_units_masked": 32,
+        "values": 10
+      },
+      "scans": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 8,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          4,
+          5
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 134,
+        "unlabelled_units_masked": 20,
+        "values": 8
+      }
+    },
+    "enhanced": {
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 10,
+        "preserve_values": 5,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 210,
+        "unlabelled_units_masked": 18,
+        "values": 10
+      },
+      "controls": {
+        "altered_controls": 8,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 38,
+        "preserved": 30,
+        "records": 20,
+        "rows_with_lost_values": [
+          1,
+          3,
+          4,
+          7,
+          8,
+          17,
+          18
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 105,
+        "values": 0
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 20,
+        "fully_masked": 6,
+        "preserve_values": 6,
+        "preserved": 3,
+        "records": 6,
+        "rows_with_lost_values": [
+          3,
+          5,
+          6
+        ],
+        "rows_with_misses": [
+          1,
+          3
+        ],
+        "sensitive_units": 126,
+        "unlabelled_units_masked": 50,
+        "values": 8
+      },
+      "identity": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 11,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          1,
+          2
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 123,
+        "unlabelled_units_masked": 25,
+        "values": 11
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 7,
+        "fully_masked": 8,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          3,
+          5
+        ],
+        "rows_with_misses": [
+          1,
+          3
+        ],
+        "sensitive_units": 124,
+        "unlabelled_units_masked": 32,
+        "values": 10
+      },
+      "scans": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 0,
+        "fully_masked": 8,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          4,
+          5
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 134,
+        "unlabelled_units_masked": 20,
+        "values": 8
+      }
+    },
+    "standard": {
+      "contacts": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 61,
+        "fully_masked": 3,
+        "preserve_values": 5,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          3
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          5,
+          6
+        ],
+        "sensitive_units": 210,
+        "unlabelled_units_masked": 18,
+        "values": 10
+      },
+      "controls": {
+        "altered_controls": 8,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 0,
+        "preserve_values": 38,
+        "preserved": 30,
+        "records": 20,
+        "rows_with_lost_values": [
+          1,
+          3,
+          4,
+          7,
+          8,
+          17,
+          18
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 0,
+        "unlabelled_units_masked": 105,
+        "values": 0
+      },
+      "credentials": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 126,
+        "fully_masked": 0,
+        "preserve_values": 6,
+        "preserved": 3,
+        "records": 6,
+        "rows_with_lost_values": [
+          3,
+          5,
+          6
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sensitive_units": 126,
+        "unlabelled_units_masked": 19,
+        "values": 8
+      },
+      "identity": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 57,
+        "fully_masked": 5,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          1,
+          2
+        ],
+        "rows_with_misses": [
+          2,
+          3,
+          5,
+          6
+        ],
+        "sensitive_units": 123,
+        "unlabelled_units_masked": 25,
+        "values": 11
+      },
+      "payments": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 85,
+        "fully_masked": 2,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          3,
+          5
+        ],
+        "rows_with_misses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sensitive_units": 124,
+        "unlabelled_units_masked": 32,
+        "values": 10
+      },
+      "scans": {
+        "altered_controls": 0,
+        "controls": 0,
+        "exposed_units": 62,
+        "fully_masked": 3,
+        "preserve_values": 6,
+        "preserved": 4,
+        "records": 6,
+        "rows_with_lost_values": [
+          4,
+          5
+        ],
+        "rows_with_misses": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "sensitive_units": 134,
+        "unlabelled_units_masked": 20,
+        "values": 8
+      }
+    }
+  }
+}

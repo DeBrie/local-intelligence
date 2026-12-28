@@ -1,0 +1,490 @@
+{
+  "forms": [
+    [
+      "Workshop enrolment / Pottery 2\nFull name: Iona Merewick\nEmail: iona.merewick+clay@example.org\nPreferred session: Saturday morning",
+      [
+        "Iona Merewick",
+        "iona.merewick+clay@example.org"
+      ],
+      [
+        "Pottery 2",
+        "Saturday morning"
+      ]
+    ],
+    [
+      "Library renewal\nMember ID: LBR-5081736\nDate of birth (DD/MM/YYYY): 23/11/1986\nLoan period: 21 days",
+      [
+        "LBR-5081736",
+        "23/11/1986"
+      ],
+      [
+        "21 days"
+      ]
+    ],
+    [
+      "Emergency contact — Parent or guardian\nName: Tavi Rillford\nMobile: 07700 900418\nCan collect after rehearsal: Yes",
+      [
+        "Tavi Rillford",
+        "07700 900418"
+      ],
+      [
+        "after rehearsal"
+      ]
+    ],
+    [
+      "Payroll intake / SSN: 000-64-7319 / Pay cycle: fortnightly / Department: Fulfilment",
+      [
+        "000-64-7319"
+      ],
+      [
+        "fortnightly",
+        "Fulfilment"
+      ]
+    ],
+    [
+      "Temporary pass application\nPassport number: X00073542\nVisit type: guided tour\nEntry gate: C4",
+      [
+        "X00073542"
+      ],
+      [
+        "guided tour",
+        "C4"
+      ]
+    ],
+    [
+      "Shipping details\nStreet address: 18 Quillfern Lane\nDelivery instructions: Leave in the parcel box.\nContact number: (212) 555-0146",
+      [
+        "18 Quillfern Lane",
+        "(212) 555-0146"
+      ],
+      [
+        "parcel box"
+      ]
+    ],
+    [
+      "Apprenticeship record\nNational Insurance number: QQ 62 48 17 C\nCourse: Toolmaking\nLevel: 3",
+      [
+        "QQ 62 48 17 C"
+      ],
+      [
+        "Toolmaking"
+      ]
+    ],
+    [
+      "Venue booking / Capacity: 180 / Doors open: 18:30 / Finish: 22:00",
+      [],
+      [
+        "180",
+        "18:30",
+        "22:00"
+      ]
+    ],
+    [
+      "Equipment request\nItem code: TRL-4092481\nColour: slate grey\nQuantity: 12",
+      [],
+      [
+        "TRL-4092481",
+        "slate grey"
+      ]
+    ],
+    [
+      "Choose a contact method: phone / email / letter. Leave the address field blank for digital delivery.",
+      [],
+      [
+        "phone / email / letter",
+        "digital delivery"
+      ]
+    ]
+  ],
+  "notes": [
+    [
+      "📌 Ring +44 20 7946 0548 before moving the piano. The lift is reserved from 09:15.",
+      [
+        "+44 20 7946 0548"
+      ],
+      [
+        "09:15"
+      ]
+    ],
+    [
+      "Clinic handover — patient number MRN-804329. Arrange a call back on 312-555-0121 after lunch.",
+      [
+        "MRN-804329",
+        "312-555-0121"
+      ],
+      [
+        "after lunch"
+      ]
+    ],
+    [
+      "New starter has two logins. Personal email is lark_42@example.net and work email is lark@studio.example.org.",
+      [
+        "lark_42@example.net",
+        "lark@studio.example.org"
+      ],
+      [
+        "two logins"
+      ]
+    ],
+    [
+      "Lost property: a blue backpack. The student ID on the inside tag reads STU0097814. Store in bin B-12.",
+      [
+        "STU0097814"
+      ],
+      [
+        "blue backpack",
+        "B-12"
+      ]
+    ],
+    [
+      "House sitting 🐾\nKey safe code: 6219\nFeed the cat twice a day, one scoop each time.",
+      [
+        "6219"
+      ],
+      [
+        "twice a day"
+      ]
+    ],
+    [
+      "Correct the birth date to 4 February 1993 on the membership record. The new season begins 12 April 2028.",
+      [
+        "4 February 1993"
+      ],
+      [
+        "12 April 2028"
+      ]
+    ],
+    [
+      "Packing list for the coach: print the roster, then text the driver at +1 415 555 0179. We need 36 seats.",
+      [
+        "+1 415 555 0179"
+      ],
+      [
+        "36 seats"
+      ]
+    ],
+    [
+      "Replace the filter every 90 days. The spare is a 20 × 25 × 1 inch panel.",
+      [],
+      [
+        "90 days",
+        "20 × 25 × 1"
+      ]
+    ],
+    [
+      "Meeting notes, 2027-03-18. The exhibition runs through 2027-04-30. No admission fee.",
+      [],
+      [
+        "2027-03-18",
+        "2027-04-30"
+      ]
+    ],
+    [
+      "Shelf check: ISBN 978-0-306-40615-7 is filed under physics. Print run: 2,500 copies.",
+      [],
+      [
+        "978-0-306-40615-7",
+        "2,500"
+      ]
+    ]
+  ],
+  "payments": [
+    [
+      "Receipt 58022\nCanvas tote   $14.00\nVisa card: 4111 1111 1111 1111\nTotal paid   $15.12",
+      [
+        "4111 1111 1111 1111"
+      ],
+      [
+        "58022",
+        "$15.12"
+      ]
+    ],
+    [
+      "Telephone order — Mastercard 5555-5555-5555-4444, expiry 09/31, CVV 783. Amount due: £47.50.",
+      [
+        "5555-5555-5555-4444",
+        "09/31",
+        "783"
+      ],
+      [
+        "£47.50"
+      ]
+    ],
+    [
+      "Café receipt 🧾 / Card number 378282246310005 / Gratuity $3.80 / Table 19",
+      [
+        "378282246310005"
+      ],
+      [
+        "$3.80",
+        "Table 19"
+      ]
+    ],
+    [
+      "Refund request for order RC-79081\nAccount number: 00018429\nSort code: 00-13-62\nReason: damaged packaging",
+      [
+        "00018429",
+        "00-13-62"
+      ],
+      [
+        "RC-79081",
+        "damaged packaging"
+      ]
+    ],
+    [
+      "Payment confirmation: $125.40 charged to 4242424242424242. Send a PDF copy to receipt.box+17@example.com.",
+      [
+        "4242424242424242",
+        "receipt.box+17@example.com"
+      ],
+      [
+        "$125.40"
+      ]
+    ],
+    [
+      "Standing order / piano lessons\nBeneficiary IBAN: GB82 WEST 1234 5698 7654 32\nRepeat monthly on day 8.",
+      [
+        "GB82 WEST 1234 5698 7654 32"
+      ],
+      [
+        "piano lessons",
+        "monthly"
+      ]
+    ],
+    [
+      "Till 03 — Payment declined\nCard: 6011 1111 1111 1117\nFor a digital receipt, text 202.555.0162\nBalance: $8.95",
+      [
+        "6011 1111 1111 1117",
+        "202.555.0162"
+      ],
+      [
+        "Till 03",
+        "$8.95"
+      ]
+    ],
+    [
+      "Cash sale / Receipt no. 00004681 / Subtotal £12.50 / VAT £2.50 / Total £15.00",
+      [],
+      [
+        "00004681",
+        "£12.50",
+        "£2.50",
+        "£15.00"
+      ]
+    ],
+    [
+      "Warehouse transfer\nBarcode (EAN-13): 4006381333931\nUnits per carton: 24\nNo payment required.",
+      [],
+      [
+        "4006381333931",
+        "24"
+      ]
+    ],
+    [
+      "Weekend offer: use coupon code SPRING25 for 25% off orders over $60. Valid until 31 May.",
+      [],
+      [
+        "SPRING25",
+        "25%",
+        "$60"
+      ]
+    ]
+  ],
+  "messages": [
+    [
+      "From: Mina Quillbrook <mina.q@example.com>\nSubject: Garden club\nCould we borrow the folding tables on Sunday?",
+      [
+        "Mina Quillbrook",
+        "mina.q@example.com"
+      ],
+      [
+        "Garden club",
+        "Sunday"
+      ]
+    ],
+    [
+      "I’ve changed numbers. Save +44 7700 900672 and remove 07700 900126 from the rota.",
+      [
+        "+44 7700 900672",
+        "07700 900126"
+      ],
+      [
+        "rota"
+      ]
+    ],
+    [
+      "Your verification code is 047291. It expires in 10 minutes. Please keep this message private.",
+      [
+        "047291"
+      ],
+      [
+        "10 minutes"
+      ]
+    ],
+    [
+      "Can you email the mockups to proofs-2@drafts.example.net? Please copy bindery@example.org too. A4 is fine.",
+      [
+        "proofs-2@drafts.example.net",
+        "bindery@example.org"
+      ],
+      [
+        "A4"
+      ]
+    ],
+    [
+      "Re: weekend shift\nPlease use employee number E-460912 when you clock in. The loading bay opens at 07:45.",
+      [
+        "E-460912"
+      ],
+      [
+        "weekend shift",
+        "07:45"
+      ]
+    ],
+    [
+      "🚲 When you reach 74 Lanternmoss Crescent, call me on 646 555 0108. The bike is in the courtyard.",
+      [
+        "74 Lanternmoss Crescent",
+        "646 555 0108"
+      ],
+      [
+        "courtyard"
+      ]
+    ],
+    [
+      "Your temporary password is Finch!9_wave. Sign in within 24 hours to finish registration.",
+      [
+        "Finch!9_wave"
+      ],
+      [
+        "24 hours"
+      ]
+    ],
+    [
+      "Re: Tuesday rehearsal — bring a music stand and a pencil. The hall has 42 chairs.",
+      [],
+      [
+        "Tuesday",
+        "42 chairs"
+      ]
+    ],
+    [
+      "The public timetable is up. Route 508 leaves platform 11 at 06:55 and returns at 15:10.",
+      [],
+      [
+        "Route 508",
+        "06:55",
+        "15:10"
+      ]
+    ],
+    [
+      "Please update the email template. Put the @ symbol in bold and remove the phone icon.",
+      [],
+      [
+        "email template",
+        "@ symbol",
+        "phone icon"
+      ]
+    ]
+  ],
+  "configuration": [
+    [
+      "# Local settings\nAPP_MODE=preview\nAPI_KEY=mock_Ur18nTW0Vkw5d3yHk92B\nPORT=8181",
+      [
+        "mock_Ur18nTW0Vkw5d3yHk92B"
+      ],
+      [
+        "preview",
+        "8181"
+      ]
+    ],
+    [
+      "{\"smtp_port\": 587, \"username\": \"mailer@example.net\", \"password\": \"Kelp#4.Lantern\", \"tls\": true}",
+      [
+        "mailer@example.net",
+        "Kelp#4.Lantern"
+      ],
+      [
+        "587",
+        "true"
+      ]
+    ],
+    [
+      "[wireless]\nchannel=11\nwifi_password=Mint-Tea-84!\nsecurity=WPA2",
+      [
+        "Mint-Tea-84!"
+      ],
+      [
+        "channel=11",
+        "WPA2"
+      ]
+    ],
+    [
+      "GET /v2/calendar HTTP/1.1\nAuthorization: Bearer demo_F6wHqQ1kT3yRj92nX5vP\nAccept: application/json",
+      [
+        "demo_F6wHqQ1kT3yRj92nX5vP"
+      ],
+      [
+        "/v2/calendar",
+        "application/json"
+      ]
+    ],
+    [
+      "database:\n  engine: postgres\n  password: 'Pebble=Frost!86'\n  pool_size: 12",
+      [
+        "Pebble=Frost!86"
+      ],
+      [
+        "postgres",
+        "12"
+      ]
+    ],
+    [
+      "# Weekly exports\nEXPORT_FORMAT=csv\nNOTIFY_EMAIL=ops.archive+weekly@example.org\nCLIENT_SECRET=demo-Xa29_yQ8WbKz-40rsP7",
+      [
+        "ops.archive+weekly@example.org",
+        "demo-Xa29_yQ8WbKz-40rsP7"
+      ],
+      [
+        "csv"
+      ]
+    ],
+    [
+      "Cookie: sessionid=demo41ceae35f96d8f0b317c52b9e1ba74af; theme=light; locale=en-GB",
+      [
+        "demo41ceae35f96d8f0b317c52b9e1ba74af"
+      ],
+      [
+        "theme=light",
+        "en-GB"
+      ]
+    ],
+    [
+      "[server]\nbind=127.0.0.1\nport=8080\nread_timeout_ms=30000",
+      [],
+      [
+        "127.0.0.1",
+        "8080",
+        "30000"
+      ]
+    ],
+    [
+      "{\"password_min_length\": 14, \"token_ttl_seconds\": 3600, \"require_mfa\": true}",
+      [],
+      [
+        "14",
+        "3600",
+        "true"
+      ]
+    ],
+    [
+      "# Build settings\nRELEASE_VERSION=3.11.12\nBUILD_NUMBER=202703140915\nLOG_LEVEL=info",
+      [],
+      [
+        "3.11.12",
+        "202703140915",
+        "info"
+      ]
+    ]
+  ]
+}

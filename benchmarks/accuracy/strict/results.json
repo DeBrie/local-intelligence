@@ -1,0 +1,44 @@
+{
+  "citations": {
+    "matches_gold": 17,
+    "total": 17,
+    "verbatim_at_source": 17
+  },
+  "documents": 5,
+  "errors": [
+    {
+      "error": "missed",
+      "question": "Where can I find lost luggage?",
+      "reason": "insufficient_evidence"
+    }
+  ],
+  "groups": {
+    "mismatch": {
+      "abstained": 6,
+      "cases": 6
+    },
+    "numerical": {
+      "abstained": 9,
+      "cases": 9
+    },
+    "positive": {
+      "abstained": 1,
+      "cases": 18,
+      "correct_answers": 17
+    },
+    "redacted": {
+      "abstained": 6,
+      "cases": 6
+    },
+    "unanswerable": {
+      "abstained": 5,
+      "cases": 5
+    }
+  },
+  "questions": 44,
+  "reasons": {
+    "insufficient_evidence": 21,
+    "masked": 6,
+    "supported": 17
+  }
+}

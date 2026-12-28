@@ -1,0 +1,432 @@
+{
+  "contacts": [
+    [
+      "Reply to mila.quill@example.org before Friday.",
+      [
+        "mila.quill@example.org"
+      ],
+      [
+        "Friday"
+      ]
+    ],
+    [
+      "Call (202) 555-0146 or email sid+desk@example.com for a replacement.",
+      [
+        "(202) 555-0146",
+        "sid+desk@example.com"
+      ],
+      [
+        "replacement"
+      ]
+    ],
+    [
+      "📦 Delivery contact: 07700 900482. There are 12 boxes.",
+      [
+        "07700 900482"
+      ],
+      [
+        "12 boxes"
+      ]
+    ],
+    [
+      "Tel: +44 20 7946 0529 | Email: lin18@example.net",
+      [
+        "+44 20 7946 0529",
+        "lin18@example.net"
+      ],
+      []
+    ],
+    [
+      "Envíe una copia a malva_azul@example.org antes del lunes.",
+      [
+        "malva_azul@example.org"
+      ],
+      [
+        "lunes"
+      ]
+    ]
+  ],
+  "identity": [
+    [
+      "Patient name: Orla Mallowfen. Patient ID: PT-783641. Ward: Blue.",
+      [
+        "Orla Mallowfen",
+        "PT-783641"
+      ],
+      [
+        "Blue"
+      ]
+    ],
+    [
+      "Employee: Téo Brindlequay | Staff number: 548291 | Shift: Early",
+      [
+        "Téo Brindlequay",
+        "548291"
+      ],
+      [
+        "Early"
+      ]
+    ],
+    [
+      "Full name: Ina Quillmere. Date of birth: 17 May 1986.",
+      [
+        "Ina Quillmere",
+        "17 May 1986"
+      ],
+      []
+    ],
+    [
+      "Student ID: STU-042671. Course: Basic Ceramics. Fee: £78.",
+      [
+        "STU-042671"
+      ],
+      [
+        "Basic Ceramics",
+        "£78"
+      ]
+    ],
+    [
+      "Name: Milo Wrenhollow. US Social Security number: 000-41-2386.",
+      [
+        "Milo Wrenhollow",
+        "000-41-2386"
+      ],
+      []
+    ]
+  ],
+  "payments": [
+    [
+      "Charge $23.50 to card 4242 4242 4242 4242.",
+      [
+        "4242 4242 4242 4242"
+      ],
+      [
+        "$23.50"
+      ]
+    ],
+    [
+      "Payment card: 5555555555554444; CVV: 857.",
+      [
+        "5555555555554444",
+        "857"
+      ],
+      []
+    ],
+    [
+      "Card number 3782 822463 10005, expiry 09/31, total €18.40.",
+      [
+        "3782 822463 10005",
+        "09/31"
+      ],
+      [
+        "€18.40"
+      ]
+    ],
+    [
+      "Debit card: 4111-1111-1111-1111. Refund amount: £67.",
+      [
+        "4111-1111-1111-1111"
+      ],
+      [
+        "£67"
+      ]
+    ],
+    [
+      "Sort code: 00-00-00. Account number: 93568104. Currency: GBP.",
+      [
+        "00-00-00",
+        "93568104"
+      ],
+      [
+        "GBP"
+      ]
+    ]
+  ],
+  "credentials": [
+    [
+      "Username: dusk_tern97 | Password: Hush!m0ss#748 | Theme: teal",
+      [
+        "dusk_tern97",
+        "Hush!m0ss#748"
+      ],
+      [
+        "teal"
+      ]
+    ],
+    [
+      "Temporary door PIN: 5829. Valid for 15 minutes.",
+      [
+        "5829"
+      ],
+      [
+        "15 minutes"
+      ]
+    ],
+    [
+      "Set API_KEY=demo_7bKvsTRm29xuF5eAPcWq in the test environment.",
+      [
+        "demo_7bKvsTRm29xuF5eAPcWq"
+      ],
+      [
+        "test environment"
+      ]
+    ],
+    [
+      "Authorization: Bearer test_QvMw274s1YS8DmxZf6Rt07pW",
+      [
+        "test_QvMw274s1YS8DmxZf6Rt07pW"
+      ],
+      []
+    ],
+    [
+      "Your one-time login code is 823615. It expires in ten minutes.",
+      [
+        "823615"
+      ],
+      [
+        "ten minutes"
+      ]
+    ]
+  ],
+  "transcriptions": [
+    [
+      "E-maiI: leaf.fern @ example.net / rate €16 per hour",
+      [
+        "leaf.fern @ example.net"
+      ],
+      [
+        "€16 per hour"
+      ]
+    ],
+    [
+      "MobiIe: 07700 90O751. Call after lunch.",
+      [
+        "07700 90O751"
+      ],
+      [
+        "lunch"
+      ]
+    ],
+    [
+      "Cl ient name: Nova Silvercove\nMember lD: MB-035768",
+      [
+        "Nova Silvercove",
+        "MB-035768"
+      ],
+      []
+    ],
+    [
+      "📋 E-mail: torri@exam\nple.org | Desk colour: red",
+      [
+        "torri@exam\nple.org"
+      ],
+      [
+        "red"
+      ]
+    ],
+    [
+      "Card no. 4242 4242\n4242 4242\nTotal £38.70",
+      [
+        "4242 4242\n4242 4242"
+      ],
+      [
+        "£38.70"
+      ]
+    ]
+  ],
+  "mixed": [
+    [
+      "Nom du client : Zoé Brumefleur. Courriel : z.brumefleur@example.fr.invalid",
+      [
+        "Zoé Brumefleur",
+        "z.brumefleur@example.fr.invalid"
+      ],
+      []
+    ],
+    [
+      "The applicant, Eli Thornquill, can be reached at +1 415 555 0118.",
+      [
+        "Eli Thornquill",
+        "+1 415 555 0118"
+      ],
+      []
+    ],
+    [
+      "Customer: Pia Larkmead\nHome address: 18 Kitewax Lane, Fablewick\nDelivery: Saturday",
+      [
+        "Pia Larkmead",
+        "18 Kitewax Lane, Fablewick"
+      ],
+      [
+        "Saturday"
+      ]
+    ],
+    [
+      "Booking for Uma Thistledale (uma-t@example.com), total £145.00.",
+      [
+        "Uma Thistledale",
+        "uma-t@example.com"
+      ],
+      [
+        "£145.00"
+      ]
+    ],
+    [
+      "Nombre: Luz Nieblaoro. Número de socio: AB-43829. Cuota: 30 euros.",
+      [
+        "Luz Nieblaoro",
+        "AB-43829"
+      ],
+      [
+        "30 euros"
+      ]
+    ]
+  ],
+  "public_controls": [
+    [
+      "The exhibition opens on 14 March 2028.",
+      [],
+      [
+        "14 March 2028"
+      ]
+    ],
+    [
+      "Published 2026-08-12. Edition 4.",
+      [],
+      [
+        "2026-08-12",
+        "Edition 4"
+      ]
+    ],
+    [
+      "Doors open at 08:30 and close at 17:45.",
+      [],
+      [
+        "08:30",
+        "17:45"
+      ]
+    ],
+    [
+      "The sale ends on 30/09/2027.",
+      [],
+      [
+        "30/09/2027"
+      ]
+    ],
+    [
+      "Admission costs £12.50 for adults and £6 for children.",
+      [],
+      [
+        "£12.50",
+        "£6"
+      ]
+    ],
+    [
+      "The grant budget is $1,250,000.",
+      [],
+      [
+        "$1,250,000"
+      ]
+    ],
+    [
+      "Tarif public : 14,90 € par billet.",
+      [],
+      [
+        "14,90 €"
+      ]
+    ],
+    [
+      "La entrada cuesta 18 euros los domingos.",
+      [],
+      [
+        "18 euros",
+        "domingos"
+      ]
+    ],
+    [
+      "The relay operates at 230 V and 50 Hz.",
+      [],
+      [
+        "230 V",
+        "50 Hz"
+      ]
+    ],
+    [
+      "Annual attendance reached 1842600 visits.",
+      [],
+      [
+        "1842600"
+      ]
+    ],
+    [
+      "Keep chilled between 2 and 5 degrees Celsius.",
+      [],
+      [
+        "2 and 5 degrees Celsius"
+      ]
+    ],
+    [
+      "The steel panel measures 1200 × 2400 mm.",
+      [],
+      [
+        "1200 × 2400 mm"
+      ]
+    ],
+    [
+      "Version 3.12.7 fixes a display problem.",
+      [],
+      [
+        "3.12.7"
+      ]
+    ],
+    [
+      "The product catalogue lists model ZX-74518.",
+      [],
+      [
+        "ZX-74518"
+      ]
+    ],
+    [
+      "Take bus 215 to the museum entrance.",
+      [],
+      [
+        "bus 215"
+      ]
+    ],
+    [
+      "The password must contain at least 14 characters.",
+      [],
+      [
+        "14 characters"
+      ]
+    ],
+    [
+      "Never share a payment card number over chat.",
+      [],
+      [
+        "payment card number"
+      ]
+    ],
+    [
+      "Call for proposals closes in September.",
+      [],
+      [
+        "September"
+      ]
+    ],
+    [
+      "The west gallery houses prints from 1870–1910.",
+      [],
+      [
+        "1870–1910"
+      ]
+    ],
+    [
+      "The library is closed on Sundays.",
+      [],
+      [
+        "Sundays"
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "contacts": [
+    [
+      "Please ask Nela Testwell to email nela.testwell+orders@example.org by Friday.",
+      [
+        "Nela Testwell",
+        "nela.testwell+orders@example.org"
+      ],
+      [
+        "Friday"
+      ]
+    ],
+    [
+      "📩 Send the receipt to blue.hut@example.net or call +1 (202) 555-0134. Total USD 18.50.",
+      [
+        "blue.hut@example.net",
+        "+1 (202) 555-0134"
+      ],
+      [
+        "USD 18.50"
+      ]
+    ],
+    [
+      "Out of hours number: 07700 900167. Desk hours: 09:30–17:30.",
+      [
+        "07700 900167"
+      ],
+      [
+        "09:30–17:30"
+      ]
+    ],
+    [
+      "Customer: Perry Samplewick\nDelivery address: 27 Imaginary Wharf, Testborough, ZZ 00000\nParcel weight: 3.2 kg",
+      [
+        "Perry Samplewick",
+        "27 Imaginary Wharf, Testborough, ZZ 00000"
+      ],
+      [
+        "3.2 kg"
+      ]
+    ],
+    [
+      "Nachfragen an radweg@example.de.invalid. Kursgebühr: 34,50 €.",
+      [
+        "radweg@example.de.invalid"
+      ],
+      [
+        "34,50 €"
+      ]
+    ],
+    [
+      "For text alerts use +44 7700 900568. Alternative email: alert_4@example.com.",
+      [
+        "+44 7700 900568",
+        "alert_4@example.com"
+      ],
+      []
+    ]
+  ],
+  "identity": [
+    [
+      "Name: Ava Quilltest\nDate of birth: 1988-04-15\nBooking date: 2026-11-25",
+      [
+        "Ava Quilltest",
+        "1988-04-15"
+      ],
+      [
+        "2026-11-25"
+      ]
+    ],
+    [
+      "Employee ID: EMP-7285-T\nBadge number: B-843109\nShift: 14:00 to 22:00",
+      [
+        "EMP-7285-T",
+        "B-843109"
+      ],
+      [
+        "14:00 to 22:00"
+      ]
+    ],
+    [
+      "Patient ID: PT-097614\nMedical record number: MRN774235\nCo-pay: $25.00",
+      [
+        "PT-097614",
+        "MRN774235"
+      ],
+      [
+        "$25.00"
+      ]
+    ],
+    [
+      "Passport no. X00071384 issued to Runa Testbrook. Fee: £88.50.",
+      [
+        "X00071384",
+        "Runa Testbrook"
+      ],
+      [
+        "£88.50"
+      ]
+    ],
+    [
+      "Social Security number: 000-34-8921. Pay cycle: fortnightly.",
+      [
+        "000-34-8921"
+      ],
+      [
+        "fortnightly"
+      ]
+    ],
+    [
+      "Nom du client : Alix Fictivel. Numéro de téléphone : +33 1 99 00 12 34. Tarif : 20 €.",
+      [
+        "Alix Fictivel",
+        "+33 1 99 00 12 34"
+      ],
+      [
+        "20 €"
+      ]
+    ]
+  ],
+  "payments": [
+    [
+      "Test card number: 4242 4242 4242 4242. Security code: 837. Charge: $42.00.",
+      [
+        "4242 4242 4242 4242",
+        "837"
+      ],
+      [
+        "$42.00"
+      ]
+    ],
+    [
+      "Credit card: 5555555555554444\nCVV: 605\nBalance: £125.70",
+      [
+        "5555555555554444",
+        "605"
+      ],
+      [
+        "£125.70"
+      ]
+    ],
+    [
+      "Payment card 3782 822463 10005, CID 7398. Purchase date 2025-05-13.",
+      [
+        "3782 822463 10005",
+        "7398"
+      ],
+      [
+        "2025-05-13"
+      ]
+    ],
+    [
+      "Bank transfer to IBAN GB82 WEST 1234 5698 7654 32. Amount: EUR 480.00.",
+      [
+        "GB82 WEST 1234 5698 7654 32"
+      ],
+      [
+        "EUR 480.00"
+      ]
+    ],
+    [
+      "Account number: 00071429\nSort code: 00-00-00\nTransfer date: 14 Jul 2026",
+      [
+        "00071429",
+        "00-00-00"
+      ],
+      [
+        "14 Jul 2026"
+      ]
+    ],
+    [
+      "Número de tarjeta: 4111-1111-1111-1111. Importe: 17,95 €.",
+      [
+        "4111-1111-1111-1111"
+      ],
+      [
+        "17,95 €"
+      ]
+    ]
+  ],
+  "credentials": [
+    [
+      "Login: fixture_owl_29\nPassword: Violet!7-Rift$23\nSession timeout: 600 seconds",
+      [
+        "fixture_owl_29",
+        "Violet!7-Rift$23"
+      ],
+      [
+        "600 seconds"
+      ]
+    ],
+    [
+      "Authorization: Bearer test_rV5hG12mr6pQ59tZc17J\nContent-Type: application/json",
+      [
+        "test_rV5hG12mr6pQ59tZc17J"
+      ],
+      [
+        "application/json"
+      ]
+    ],
+    [
+      "Use code 641930 to verify your sign-in. It expires in 10 minutes.",
+      [
+        "641930"
+      ],
+      [
+        "10 minutes"
+      ]
+    ],
+    [
+      "api_key=demo_853fd340ab641e92b80d\nretry_limit=3",
+      [
+        "demo_853fd340ab641e92b80d"
+      ],
+      [
+        "retry_limit=3"
+      ]
+    ],
+    [
+      "Guest Wi-Fi password: F1ctive Lamp 76!\nAccess PIN: 6049\nCheckout: 11:00",
+      [
+        "F1ctive Lamp 76!",
+        "6049"
+      ],
+      [
+        "11:00"
+      ]
+    ],
+    [
+      "Your password reset link is https://example.org/reset?token=fake-4jtYm73qL6p2zQ6. Valid until 18:35.",
+      [
+        "fake-4jtYm73qL6p2zQ6"
+      ],
+      [
+        "18:35"
+      ]
+    ]
+  ],
+  "scans": [
+    [
+      "📄 E-maiI: wren.tester@example.org\nTeI: 020 7946 0389\nSubtotaI: £64.90",
+      [
+        "wren.tester@example.org",
+        "020 7946 0389"
+      ],
+      [
+        "£64.90"
+      ]
+    ],
+    [
+      "Contact address: zinc @ example . net. Price per seat: €19.50.",
+      [
+        "zinc @ example . net"
+      ],
+      [
+        "€19.50"
+      ]
+    ],
+    [
+      "C A R D  N O .   4000 0566 5566 5556\nT0TAL   USD 245.00",
+      [
+        "4000 0566 5566 5556"
+      ],
+      [
+        "USD 245.00"
+      ]
+    ],
+    [
+      "Call back: 202.555.0178   Ref. date: 2026/09/04",
+      [
+        "202.555.0178"
+      ],
+      [
+        "2026/09/04"
+      ]
+    ],
+    [
+      "Passw0rd : TEMP_q49!bL8\nUpdated : 2025-02-03",
+      [
+        "TEMP_q49!bL8"
+      ],
+      [
+        "2025-02-03"
+      ]
+    ],
+    [
+      "Customer lD: CST-39174\nE-mail: mock.recipient@example.net\nOrder total: $17.60",
+      [
+        "CST-39174",
+        "mock.recipient@example.net"
+      ],
+      [
+        "$17.60"
+      ]
+    ]
+  ],
+  "controls": [
+    [
+      "Workshop dates: 2025-06-03 to 2025-06-08.",
+      [],
+      [
+        "2025-06-03",
+        "2025-06-08"
+      ]
+    ],
+    [
+      "The adult ticket costs £12.95 and the child ticket costs £6.00.",
+      [],
+      [
+        "£12.95",
+        "£6.00"
+      ]
+    ],
+    [
+      "Publication date: 17 November 2024. Page count: 344.",
+      [],
+      [
+        "17 November 2024",
+        "344"
+      ]
+    ],
+    [
+      "Doors open at 18:00. Show starts at 19:30.",
+      [],
+      [
+        "18:00",
+        "19:30"
+      ]
+    ],
+    [
+      "Batch of 125 sheets, each 210 × 297 mm.",
+      [],
+      [
+        "125",
+        "210 × 297 mm"
+      ]
+    ],
+    [
+      "The new route is 3.5 km long and climbs 360 m.",
+      [],
+      [
+        "3.5 km",
+        "360 m"
+      ]
+    ],
+    [
+      "Der Eintritt kostet 7,50 €. Geöffnet ab 10 Uhr.",
+      [],
+      [
+        "7,50 €",
+        "10 Uhr"
+      ]
+    ],
+    [
+      "La sesión del 24/05/2026 dura 90 minutos.",
+      [],
+      [
+        "24/05/2026",
+        "90 minutos"
+      ]
+    ],
+    [
+      "Prix du menu : 15,90 €. Service dès 12 h 30.",
+      [],
+      [
+        "15,90 €",
+        "12 h 30"
+      ]
+    ],
+    [
+      "Current release: v2.13.7. Minimum supported version: v2.9.0.",
+      [],
+      [
+        "v2.13.7",
+        "v2.9.0"
+      ]
+    ],
+    [
+      "The discount is 15% on orders over USD 250.00.",
+      [],
+      [
+        "15%",
+        "USD 250.00"
+      ]
+    ],
+    [
+      "🚚 Shipping window: 08:00–12:00 on 19 March.",
+      [],
+      [
+        "08:00–12:00",
+        "19 March"
+      ]
+    ],
+    [
+      "A shared desk costs £1,245.00 per year.",
+      [],
+      [
+        "£1,245.00"
+      ]
+    ],
+    [
+      "Stir for 45 seconds then bake at 180 °C.",
+      [],
+      [
+        "45 seconds",
+        "180 °C"
+      ]
+    ],
+    [
+      "Projected attendance is 12,500 over 4 days.",
+      [],
+      [
+        "12,500",
+        "4 days"
+      ]
+    ],
+    [
+      "Card payments incur a 2.5% fee, capped at $4.75.",
+      [],
+      [
+        "2.5%",
+        "$4.75"
+      ]
+    ],
+    [
+      "The password policy requires 12 characters and changes every 180 days.",
+      [],
+      [
+        "12 characters",
+        "180 days"
+      ]
+    ],
+    [
+      "Reminder: staff training takes place on 03-10-2027.",
+      [],
+      [
+        "03-10-2027"
+      ]
+    ],
+    [
+      "Display resolution: 1920 x 1080 at 60 Hz.",
+      [],
+      [
+        "1920 x 1080",
+        "60 Hz"
+      ]
+    ],
+    [
+      "The museum opened in 1987 and was renovated in 2015.",
+      [],
+      [
+        "1987",
+        "2015"
+      ]
+    ]
+  ]
+}
