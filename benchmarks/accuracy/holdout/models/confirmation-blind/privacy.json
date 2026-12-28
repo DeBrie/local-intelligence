@@ -1,0 +1,73 @@
+{
+  "combined": {
+    "prose": {
+      "altered_controls": 7,
+      "controls": 20,
+      "exposed_units": 0,
+      "fully_masked": 44,
+      "preserve_values": 60,
+      "preserved": 58,
+      "records": 60,
+      "rows_with_lost_values": [
+        10,
+        36
+      ],
+      "rows_with_misses": [],
+      "sensitive_units": 644,
+      "unlabelled_units_masked": 114,
+      "values": 44
+    }
+  },
+  "enhanced": {
+    "prose": {
+      "altered_controls": 5,
+      "controls": 20,
+      "exposed_units": 67,
+      "fully_masked": 37,
+      "preserve_values": 60,
+      "preserved": 58,
+      "records": 60,
+      "rows_with_lost_values": [
+        10,
+        36
+      ],
+      "rows_with_misses": [
+        6,
+        7,
+        10,
+        14,
+        25,
+        33,
+        36
+      ],
+      "sensitive_units": 644,
+      "unlabelled_units_masked": 80,
+      "values": 44
+    }
+  },
+  "entity_model_sha256": "533314186a714345b8b8c7d60ee8fc5be1e15c4d04a458c2eda9753bd24f579c",
+  "high_recall": {
+    "prose": {
+      "altered_controls": 10,
+      "controls": 20,
+      "exposed_units": 0,
+      "fully_masked": 44,
+      "preserve_values": 60,
+      "preserved": 53,
+      "records": 60,
+      "rows_with_lost_values": [
+        10,
+        16,
+        28,
+        36,
+        39,
+        48,
+        57
+      ],
+      "rows_with_misses": [],
+      "sensitive_units": 644,
+      "unlabelled_units_masked": 279,
+      "values": 44
+    }
+  }
+}

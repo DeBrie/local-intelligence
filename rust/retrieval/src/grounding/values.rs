@@ -2,6 +2,31 @@
 //! only for comparing monetary claims, never to rewrite the quote.
 use std::collections::BTreeSet;
 
+fn currency(word: &str) -> bool {
+    [
+        "usd", "gbp", "eur", "dollars", "pence", "cents", "pounds", "euros", "euro", "$", "£", "€",
+    ]
+    .contains(&word)
+}
+
+/// Only a money literal may intervene in "raised <value> for ...".
+pub(super) fn is_money(value: &str) -> bool {
+    let mut words = value.split_whitespace();
+    let Some(first) = words.next() else {
+        return false;
+    };
+    let amount = match words.next() {
+        Some(word) if currency(first) => word,
+        Some(word) if currency(word) => first,
+        None => match first.strip_prefix(['£', '$', '€', '¥', '₹']) {
+            Some(amount) => amount,
+            None => return false,
+        },
+        _ => return false,
+    };
+    words.next().is_none() && (is_number(amount) || amount.parse::<f64>().is_ok_and(f64::is_finite))
+}
+
 pub(super) fn amount(text: &str) -> Option<String> {
     let mut before_previous = "";
     let mut previous = "";
@@ -15,13 +40,6 @@ pub(super) fn amount(text: &str) -> Option<String> {
         }
         let amount = word.trim_matches(['£', '$', '€', '¥', '₹', '%']);
         let next = words.peek().copied().unwrap_or_default();
-        let currency = |word| {
-            [
-                "usd", "gbp", "eur", "dollars", "pence", "cents", "pounds", "euros", "euro", "$",
-                "£", "€",
-            ]
-            .contains(&word)
-        };
         if !word.starts_with(|c: char| c.is_ascii_digit()) && is_number(word) && currency(next) {
             return Some(format!("{word} {next}"));
         }
@@ -42,7 +60,12 @@ pub(super) fn amount(text: &str) -> Option<String> {
             } else {
                 previous
             };
-            if !(cue.ends_with(':') || PRICE_CUES.contains(&cue)) {
+            // "Raised $50 for X" describes proceeds. "Raised prices by
+            // $50" and "raised $50 fees" do not state the amount raised.
+            let proceeds = cue == "raised"
+                && !word.ends_with('%')
+                && (next == "for" || currency(next) && words.clone().nth(1) == Some("for"));
+            if !(cue.ends_with(':') || PRICE_CUES.contains(&cue) || proceeds) {
                 before_previous = previous;
                 previous = word;
                 continue;
@@ -84,13 +107,13 @@ pub(super) fn has_number_or_time(text: &str, required: &BTreeSet<String>, when: 
         .contains(&previous);
         let number = is_number(word) && !required.contains(word) && !identifier;
         let unit = matches!(next, "business" | "working" | "calendar")
-            && words
-                .clone()
-                .nth(1)
-                .is_some_and(|u| matches!(u, "day" | "days" | "week" | "weeks" | "hours"))
+            && words.clone().nth(1).is_some_and(|u| {
+                matches!(u, "day" | "days" | "week" | "weeks" | "hours")
+                    || next == "calendar" && matches!(u, "month" | "months" | "year" | "years")
+            })
             || matches!(next, "mois" | "mes" | "meses")
             || DURATION_UNITS.contains(&next.strip_suffix('s').unwrap_or(next));
-        if number && unit {
+        if number && unit || word == "a" && next == "fortnight" {
             return true;
         }
         if when {
@@ -100,14 +123,26 @@ pub(super) fn has_number_or_time(text: &str, required: &BTreeSet<String>, when: 
             {
                 return true;
             }
-            let calendar = CALENDAR.contains(&word);
+            // Recurring weekday names have plural inflections, but
+            // arbitrary words with trailing s are not calendar values.
+            let day = word
+                .strip_suffix('s')
+                .filter(|base| base.ends_with("day") && CALENDAR.contains(base))
+                .unwrap_or(word);
+            // A weekday in "with Saturday tickets" qualifies an
+            // object and does not establish when the event occurs.
+            let modifier = day.ends_with("day")
+                && matches!(previous, "with" | "a" | "an" | "the" | "its" | "our")
+                && !next.is_empty()
+                && !matches!(next, "morning" | "afternoon" | "evening" | "night");
+            let calendar = !modifier && CALENDAR.contains(&day);
             // "may expire" and "I am" are not timestamps.
             let date_context = matches!(
                 previous,
                 "in" | "on" | "by" | "until" | "from" | "before" | "after"
             ) || is_number(previous)
                 || is_number(next);
-            if (calendar && !required.contains(word))
+            if (calendar && !required.contains(day))
                 || (date_context
                     && (word == "may" || matches!(word.parse::<u16>(), Ok(1000..=2999))))
                 || (number && matches!(next, "am" | "pm"))
@@ -124,7 +159,7 @@ pub(super) fn has_clock(text: &str) -> bool {
     let mut prior = "";
     text.split_whitespace().any(|token| {
         let token = token.trim_end_matches(['.', ',', ';', '!']);
-        let by_hour = matches!(prior, "at" | "las" | "às" | "alle" | "à" | "um")
+        let by_hour = matches!(prior, "at" | "until" | "las" | "às" | "alle" | "à" | "um")
             && is_number(token)
             && (!token.as_bytes()[0].is_ascii_digit() || matches!(token.parse::<u8>(), Ok(0..=23)));
         let previous = prior;
@@ -165,7 +200,7 @@ const PRICE_CUES: &[&str] = &[
 
 #[rustfmt::skip]
 const DURATION_UNITS: &[&str] = &[
-    "second", "minute", "minuto", "segundo", "hour", "day", "week", "month", "year",
+    "second", "minute", "fortnight", "minuto", "segundo", "hour", "day", "week", "month", "year",
     "heure", "jour", "semaine", "an",
     "hora", "día", "dia", "semana", "mese", "año",
     "uhr", "stunde", "stunden", "tag", "tage", "tagen", "woche", "wochen", "monat", "monate",
@@ -179,6 +214,9 @@ const CALENDAR: &[&str] = &[
     "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "sábados", "domingo",
     "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
     "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag",
+    "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica",
+    "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag",
+    "zonsopgang", "zonsondergang", "middaguur", "middernacht",
     "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
     "weekend", "weekends", "weekday", "weekdays",
     "noon", "midnight", "today", "tomorrow", "yesterday", "daily", "weekly", "monthly",
@@ -208,4 +246,46 @@ const CARDINALS: &[&str] = &[
     "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",
     "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa", "cien",
     "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn",
+    "dois", "duas", "três", "quatro", "seis", "sete", "oito", "nove", "dez",
 ];
+
+/// Bind the payer and money to a return. "Gives a £5 voucher" and a
+/// fee charged to the named payer must not count as a cash refund.
+pub(super) fn refund(clause: &str, required: &BTreeSet<String>) -> bool {
+    let Some((payer, tail)) = [" refunds ", " refund ", " gives ", " give "]
+        .into_iter()
+        .find_map(|v| clause.split_once(v))
+    else {
+        return false;
+    };
+    let payer = super::lexicon::keywords(payer);
+    if payer.is_empty() || !payer.is_subset(required) {
+        return false;
+    }
+    let Some((payment, item)) = tail.split_once(" for ") else {
+        return false;
+    };
+    // A modifier on the payer or recipient cannot stand in for the
+    // returned item. Its own terms must be present after "for".
+    let subject = super::lexicon::keywords(item);
+    if !required
+        .difference(&payer)
+        .all(|key| matches!(key.as_str(), "give" | "back" | "refund") || subject.contains(key))
+    {
+        return false;
+    }
+    let payment = payment.strip_suffix(" back").unwrap_or(payment);
+    let money = is_money(payment)
+        || payment.split_once(' ').is_some_and(|(recipient, value)| {
+            recipient.chars().all(char::is_alphabetic)
+                && !matches!(
+                    recipient,
+                    "a" | "the" | "an" | "under" | "over" | "about" | "only"
+                )
+                && is_money(value)
+        });
+    money
+        && (clause.contains(" refund")
+            || clause.contains(" back for ")
+            || item.trim_end_matches(['.', '!', ';']).ends_with(" back"))
+}

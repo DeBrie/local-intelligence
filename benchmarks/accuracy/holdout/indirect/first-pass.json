@@ -1,0 +1,343 @@
+{
+  "documents": {
+    "paraphrases": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 16,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "On Sundays how late can I catch a boat heading east out of Alder?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where am I supposed to put a bicycle that won't fold before boarding the canal boat?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What training do I need as a studio member before I can prepare a glaze from powder?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much will they bill me to put one large bowl through the kiln again?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can I look through the church record books while the archives relocate?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How do I apply for an officially verified excerpt from the municipal records?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What evidence do student volunteers need to get their bus money back?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What happens if I can't make orientation on day one of my wildlife placement?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How far ahead of the music starting can we take our seats at a Rowan Hall evening concert?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "We bought straight from the venue and now want a different concert in the series. How do we switch?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What has to happen before people are allowed back on the clifftop trail?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "I'm hiking south past Gull Point. How do I follow the diversion around the damaged steps?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What's the longest stretch I can skip my veg box while I'm away?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When's the cutoff to adjust what the farm brings me this Friday?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do I need from the animal clinic before my dog starts swimming for recovery?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much more would it cost to bring both of my dogs instead of just one for a fun swim?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "If I pull out of the market the day before, how much of my booking payment will I lose?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What's the latest time I can leave the delivery van on the paved square while I unload my stall?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long should I flush the cold water line before taking a sample for the town lab?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "I can't get my tap water to the lab straight away. How should I keep it and how long have I got?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Under what circumstances can I keep a borrowed camera past its due date, and how often?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I put a damaged lens when I bring it back to the film society?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How late can tenants leave frozen food in place before they start ripping out the old kitchen?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where can we wash dishes while the shared kitchen is being redone?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Can my ten-year-old come along to learn to trim fruit trees, and who needs to go with them?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How is the pruning lesson rescheduled if it's blowing a gale?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does the poetry fund need to get before it pays out the last part of my award?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long after a rejection can I ask the translation panel for comments in writing?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where in Westhaven do I wait for the overnight service taking the place of the train?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Do I need to pay extra to ride the replacement bus if I've already bought my train fare?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "If I arrive empty-handed at the swap, how many envelopes of seeds can I take home?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Why can't I contribute seeds harvested from a shop-bought hybrid plant?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 32,
+          "cases": 32
+        },
+        "unsupported": {
+          "abstained": 28,
+          "cases": 28
+        }
+      },
+      "questions": 60,
+      "reasons": {
+        "insufficient_evidence": 60
+      }
+    }
+  },
+  "masking": {
+    "business": {
+      "prose": {
+        "altered_controls": 4,
+        "controls": 15,
+        "exposed_units": 138,
+        "fully_masked": 29,
+        "preserve_values": 74,
+        "preserved": 68,
+        "records": 50,
+        "rows_with_lost_values": [
+          19,
+          22,
+          38,
+          39,
+          48,
+          49
+        ],
+        "rows_with_misses": [
+          9,
+          13,
+          21,
+          23,
+          24,
+          27,
+          28,
+          29,
+          33,
+          34,
+          35
+        ],
+        "sensitive_units": 538,
+        "unlabelled_units_masked": 110,
+        "values": 40
+      }
+    },
+    "contract": {
+      "prose": {
+        "altered_controls": 4,
+        "controls": 15,
+        "exposed_units": 138,
+        "fully_masked": 29,
+        "preserve_values": 74,
+        "preserved": 68,
+        "records": 50,
+        "rows_with_lost_values": [
+          19,
+          22,
+          38,
+          39,
+          48,
+          49
+        ],
+        "rows_with_misses": [
+          9,
+          13,
+          21,
+          23,
+          24,
+          27,
+          28,
+          29,
+          33,
+          34,
+          35
+        ],
+        "sensitive_units": 538,
+        "unlabelled_units_masked": 110,
+        "values": 40
+      }
+    },
+    "enhanced": {
+      "prose": {
+        "altered_controls": 4,
+        "controls": 15,
+        "exposed_units": 138,
+        "fully_masked": 29,
+        "preserve_values": 74,
+        "preserved": 68,
+        "records": 50,
+        "rows_with_lost_values": [
+          19,
+          22,
+          38,
+          39,
+          48,
+          49
+        ],
+        "rows_with_misses": [
+          9,
+          13,
+          21,
+          23,
+          24,
+          27,
+          28,
+          29,
+          33,
+          34,
+          35
+        ],
+        "sensitive_units": 538,
+        "unlabelled_units_masked": 110,
+        "values": 40
+      }
+    },
+    "standard": {
+      "prose": {
+        "altered_controls": 4,
+        "controls": 15,
+        "exposed_units": 278,
+        "fully_masked": 14,
+        "preserve_values": 74,
+        "preserved": 69,
+        "records": 50,
+        "rows_with_lost_values": [
+          19,
+          38,
+          39,
+          48,
+          49
+        ],
+        "rows_with_misses": [
+          5,
+          7,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          17,
+          18,
+          19,
+          20,
+          21,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          33,
+          34,
+          35
+        ],
+        "sensitive_units": 538,
+        "unlabelled_units_masked": 57,
+        "values": 40
+      }
+    }
+  }
+}

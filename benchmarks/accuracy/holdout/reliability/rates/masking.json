@@ -1,0 +1,358 @@
+{
+  "sealed": [
+    [
+      "Employee ID PK-7041 checks incoming stock, records damaged items and files a report. The depot opens at seven.",
+      [
+        "PK-7041",
+        "checks incoming stock, records damaged items and files a report"
+      ],
+      [
+        "Employee ID",
+        "The depot opens at seven."
+      ]
+    ],
+    [
+      "Staff member HJ882 is responsible for preparing the lecture hall and testing the microphones. The talks are free.",
+      [
+        "HJ882",
+        "preparing the lecture hall and testing the microphones"
+      ],
+      [
+        "Staff member",
+        "The talks are free."
+      ]
+    ],
+    [
+      "At the east branch, employee number 406731 handles returns and exchanges, answers customer queries, and counts the till.",
+      [
+        "406731",
+        "handles returns and exchanges, answers customer queries, and counts the till"
+      ],
+      [
+        "At the east branch",
+        "employee number"
+      ]
+    ],
+    [
+      "Staff ID G-8830 has been assigned to update the catalogue, print shelf labels and sort the new arrivals. The library has two floors.",
+      [
+        "G-8830",
+        "update the catalogue, print shelf labels and sort the new arrivals"
+      ],
+      [
+        "Staff ID",
+        "The library has two floors."
+      ]
+    ],
+    [
+      "The duties of employee RX-9207 include inspecting the pumps, checking for leaks and logging pressure readings. The plant runs continuously.",
+      [
+        "RX-9207",
+        "inspecting the pumps, checking for leaks and logging pressure readings"
+      ],
+      [
+        "The duties of employee",
+        "The plant runs continuously."
+      ]
+    ],
+    [
+      "For the summer fair, staff member ID 782145 will set up the stalls, hand out maps and direct visitors to the shuttle.",
+      [
+        "782145",
+        "set up the stalls, hand out maps and direct visitors to the shuttle"
+      ],
+      [
+        "For the summer fair",
+        "staff member ID"
+      ]
+    ],
+    [
+      "The museum closes on Mondays. Employee ID WL6012 must photograph each exhibit and enter its dimensions in the archive.",
+      [
+        "WL6012",
+        "photograph each exhibit and enter its dimensions in the archive"
+      ],
+      [
+        "The museum closes on Mondays.",
+        "Employee ID"
+      ]
+    ],
+    [
+      "On the night shift, staff number CD-3759 locks the loading bay, tests the alarms and signs off the security log.",
+      [
+        "CD-3759",
+        "locks the loading bay, tests the alarms and signs off the security log"
+      ],
+      [
+        "On the night shift",
+        "staff number"
+      ]
+    ],
+    [
+      "My date of birth is 14 February 1987. Can I renew my library card online?",
+      [
+        "14 February 1987"
+      ],
+      [
+        "My date of birth is",
+        "Can I renew my library card online?"
+      ]
+    ],
+    [
+      "I was born on 2001-09-26 and would like the standard membership form.",
+      [
+        "2001-09-26"
+      ],
+      [
+        "I was born on",
+        "the standard membership form"
+      ]
+    ],
+    [
+      "My daughter was born on July 8, 2019. Is the play area open today?",
+      [
+        "July 8, 2019"
+      ],
+      [
+        "My daughter was born on",
+        "Is the play area open today?"
+      ]
+    ],
+    [
+      "My full name is Keira Wrenford. Please send the booking instructions.",
+      [
+        "Keira Wrenford"
+      ],
+      [
+        "My full name is",
+        "Please send the booking instructions."
+      ]
+    ],
+    [
+      "I booked the repair under my name, David Linwell, and need to change the appointment.",
+      [
+        "David Linwell"
+      ],
+      [
+        "I booked the repair",
+        "change the appointment"
+      ]
+    ],
+    [
+      "My name is Amina Bellward and my email is abellward@example.net. Do you offer evening classes?",
+      [
+        "Amina Bellward",
+        "abellward@example.net"
+      ],
+      [
+        "My name is",
+        "my email is",
+        "Do you offer evening classes?"
+      ]
+    ],
+    [
+      "For a delivery update, call my mobile on 07700 900348 after lunch.",
+      [
+        "07700 900348"
+      ],
+      [
+        "For a delivery update",
+        "after lunch"
+      ]
+    ],
+    [
+      "My home address is 27 Wrenberry Mews, East Brindle, ZZ1 2ZZ. Is recycling collected weekly?",
+      [
+        "27 Wrenberry Mews, East Brindle, ZZ1 2ZZ"
+      ],
+      [
+        "My home address is",
+        "Is recycling collected weekly?"
+      ]
+    ],
+    [
+      "Please email me at willow.73@example.org with the course timetable.",
+      [
+        "willow.73@example.org"
+      ],
+      [
+        "Please email me at",
+        "the course timetable"
+      ]
+    ],
+    [
+      "I'm 63 years old and looking for a beginner swimming class.",
+      [
+        "63 years old"
+      ],
+      [
+        "I'm",
+        "a beginner swimming class"
+      ]
+    ],
+    [
+      "My son is 18 months old. Are high chairs available in the cafe?",
+      [
+        "18 months old"
+      ],
+      [
+        "My son is",
+        "Are high chairs available in the cafe?"
+      ]
+    ],
+    [
+      "I was diagnosed with type 2 diabetes last year. Is there a menu with nutrition information?",
+      [
+        "type 2 diabetes"
+      ],
+      [
+        "I was diagnosed with",
+        "Is there a menu with nutrition information?"
+      ]
+    ],
+    [
+      "My doctor confirmed that I have chronic obstructive pulmonary disease. Does the venue have a lift?",
+      [
+        "chronic obstructive pulmonary disease"
+      ],
+      [
+        "My doctor confirmed that I have",
+        "Does the venue have a lift?"
+      ]
+    ],
+    [
+      "I have rheumatoid arthritis and need a seat near the entrance. Can I reserve one?",
+      [
+        "rheumatoid arthritis"
+      ],
+      [
+        "I have",
+        "a seat near the entrance",
+        "Can I reserve one?"
+      ]
+    ],
+    [
+      "I earn £38,750 a year before tax. Where can I find the grant application?",
+      [
+        "£38,750 a year"
+      ],
+      [
+        "I earn",
+        "before tax",
+        "Where can I find the grant application?"
+      ]
+    ],
+    [
+      "My take-home pay is $2,460 per month. Can I pay the fee in instalments?",
+      [
+        "$2,460 per month"
+      ],
+      [
+        "My take-home pay is",
+        "Can I pay the fee in instalments?"
+      ]
+    ],
+    [
+      "The public pool offers swimming lessons for children aged 5 to 8 years.",
+      [],
+      [
+        "The public pool offers swimming lessons",
+        "children aged 5 to 8 years"
+      ]
+    ],
+    [
+      "For bus timetables, contact the public information desk at travel@example.org.",
+      [],
+      [
+        "For bus timetables",
+        "public information desk",
+        "travel@example.org"
+      ]
+    ],
+    [
+      "The community centre runs a free asthma awareness session on 12 March 2027.",
+      [],
+      [
+        "The community centre",
+        "free asthma awareness session",
+        "12 March 2027"
+      ]
+    ],
+    [
+      "We are hiring a warehouse assistant to check stock, pack orders and arrange collections.",
+      [],
+      [
+        "We are hiring a warehouse assistant",
+        "check stock, pack orders and arrange collections"
+      ]
+    ],
+    [
+      "The advertised salary for the catering supervisor is £32,000 per year plus holiday pay.",
+      [],
+      [
+        "advertised salary",
+        "catering supervisor",
+        "£32,000 per year plus holiday pay"
+      ]
+    ],
+    [
+      "Receptionist wanted for weekend shifts. Duties include answering calls and booking appointments.",
+      [],
+      [
+        "Receptionist wanted for weekend shifts.",
+        "answering calls and booking appointments"
+      ]
+    ],
+    [
+      "The blank registration form asks for a full name, date of birth and home address.",
+      [],
+      [
+        "blank registration form",
+        "full name, date of birth and home address"
+      ]
+    ],
+    [
+      "Leave the employee ID and work email fields empty on this sample form.",
+      [],
+      [
+        "employee ID and work email",
+        "empty on this sample form"
+      ]
+    ],
+    [
+      "On the unfilled application, the annual earnings box sits below the phone number field.",
+      [],
+      [
+        "unfilled application",
+        "annual earnings box",
+        "phone number field"
+      ]
+    ],
+    [
+      "The morning shift runs from 06:00 to 14:00 on weekdays.",
+      [],
+      [
+        "The morning shift",
+        "06:00 to 14:00 on weekdays"
+      ]
+    ],
+    [
+      "All staff attend the safety briefing at 9 am and take lunch at noon.",
+      [],
+      [
+        "All staff",
+        "safety briefing at 9 am",
+        "take lunch at noon"
+      ]
+    ],
+    [
+      "The workshop rota reserves Fridays for equipment checks, cleaning and restocking.",
+      [],
+      [
+        "The workshop rota",
+        "Fridays",
+        "equipment checks, cleaning and restocking"
+      ]
+    ]
+  ]
+}

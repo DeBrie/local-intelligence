@@ -2,37 +2,20 @@
   "documents": {
     "multilingual": {
       "citations": {
-        "matches_gold": 3,
-        "total": 3,
-        "verbatim_at_source": 3
+        "matches_gold": 6,
+        "total": 6,
+        "verbatim_at_source": 6
       },
       "documents": 12,
-      "errors": [
-        {
-          "error": "missed",
-          "question": "In quale giorno si tiene il mercato agricolo?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "Quanto tempo dura a oficina de pintura?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "Wanneer sluit het strandpaviljoen?",
-          "reason": "insufficient_evidence"
-        }
-      ],
+      "errors": [],
       "groups": {
         "competing": {
           "abstained": 1,
           "cases": 1
         },
         "positive": {
-          "abstained": 3,
           "cases": 6,
-          "correct_answers": 3
+          "correct_answers": 6
         },
         "redacted": {
           "abstained": 2,
@@ -45,39 +28,27 @@
       },
       "questions": 12,
       "reasons": {
-        "insufficient_evidence": 7,
+        "insufficient_evidence": 4,
         "masked": 2,
-        "supported": 3
+        "supported": 6
       }
     },
     "ocr": {
       "citations": {
-        "matches_gold": 4,
-        "total": 4,
-        "verbatim_at_source": 4
+        "matches_gold": 6,
+        "total": 6,
+        "verbatim_at_source": 6
       },
       "documents": 12,
-      "errors": [
-        {
-          "error": "missed",
-          "question": "When is the flour mill closed for maintenance?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "Which dock accepts frozen shipments?",
-          "reason": "insufficient_evidence"
-        }
-      ],
+      "errors": [],
       "groups": {
         "competing": {
           "abstained": 1,
           "cases": 1
         },
         "positive": {
-          "abstained": 2,
           "cases": 6,
-          "correct_answers": 4
+          "correct_answers": 6
         },
         "redacted": {
           "abstained": 2,
@@ -90,27 +61,22 @@
       },
       "questions": 12,
       "reasons": {
-        "insufficient_evidence": 7,
+        "insufficient_evidence": 5,
         "masked": 1,
-        "supported": 4
+        "supported": 6
       }
     },
     "paraphrased": {
       "citations": {
-        "matches_gold": 0,
-        "total": 0,
-        "verbatim_at_source": 0
+        "matches_gold": 1,
+        "total": 1,
+        "verbatim_at_source": 1
       },
       "documents": 18,
       "errors": [
         {
           "error": "missed",
           "question": "How old do children need to be to swim alone?",
-          "reason": "insufficient_evidence"
-        },
-        {
-          "error": "missed",
-          "question": "How much time do I get to bring a borrowed drill back?",
           "reason": "insufficient_evidence"
         },
         {
@@ -170,8 +136,9 @@
           "cases": 1
         },
         "positive": {
-          "abstained": 12,
-          "cases": 12
+          "abstained": 11,
+          "cases": 12,
+          "correct_answers": 1
         },
         "redacted": {
           "abstained": 2,
@@ -184,32 +151,26 @@
       },
       "questions": 18,
       "reasons": {
-        "insufficient_evidence": 18
+        "insufficient_evidence": 17,
+        "supported": 1
       }
     },
     "straightforward": {
       "citations": {
-        "matches_gold": 11,
-        "total": 11,
-        "verbatim_at_source": 11
+        "matches_gold": 12,
+        "total": 12,
+        "verbatim_at_source": 12
       },
       "documents": 18,
-      "errors": [
-        {
-          "error": "missed",
-          "question": "What temperature does the glaze kiln reach?",
-          "reason": "insufficient_evidence"
-        }
-      ],
+      "errors": [],
       "groups": {
         "competing": {
           "abstained": 1,
           "cases": 1
         },
         "positive": {
-          "abstained": 1,
           "cases": 12,
-          "correct_answers": 11
+          "correct_answers": 12
         },
         "redacted": {
           "abstained": 2,
@@ -222,9 +183,9 @@
       },
       "questions": 18,
       "reasons": {
-        "insufficient_evidence": 5,
+        "insufficient_evidence": 4,
         "masked": 2,
-        "supported": 11
+        "supported": 12
       }
     }
   },

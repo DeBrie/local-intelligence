@@ -1,0 +1,383 @@
+{
+  "natural": {
+    "documents": {
+      "d49": [
+        "The bakery takes orders for Saturday bread boxes until noon on Thursday. Drivers leave the boxes at the village hall before nine on Saturday morning."
+      ],
+      "p15": [
+        "Members of the tool library can borrow a ladder for three days. A volunteer checks each ladder for loose rungs before lending it out."
+      ],
+      "q71": [
+        "The print shop keeps a copy of each wedding invitation design for six months. Couples who want extra copies should quote the order number printed on their receipt."
+      ],
+      "b32": [
+        "The community garden sells spare seedlings on the first Sunday in May. All the money from the sale goes towards fixing the greenhouse roof."
+      ],
+      "j88": [
+        "The cycle shop offers a free brake check with every winter service. Customers can collect their bikes from the side gate once the showroom closes."
+      ],
+      "v06": [
+        "At the cafe, staff share cash tips in proportion to the hours they worked that week. The shift supervisor counts the tip jar after the last customer leaves on Friday."
+      ],
+      "a54": [
+        "The youth theatre lends costumes to local schools for a small deposit. Schools get the full deposit back if they return the outfits clean and undamaged."
+      ],
+      "x23": [
+        "The office buys train tickets directly for staff travelling to client meetings. Anyone who needs a taxi from the station must get approval from the project lead first."
+      ],
+      "r47": [
+        "The pottery studio fires work by evening students on Wednesdays. Finished pieces go on the shelves beside the sink once the kiln has cooled."
+      ],
+      "g03": [
+        "The grocer gives shoppers 20 pence for each empty milk bottle they bring back. The cashier takes the refund off the shopper's next purchase."
+      ],
+      "t82": [
+        "The housing co-op books the common room in two-hour blocks. Residents who cancel at least a day ahead can move their booking to a new date for free."
+      ],
+      "w90": [
+        "The market manager sets aside the stalls under the clock tower for first-time traders. New traders can borrow a folding table from the information tent by showing their booking email."
+      ],
+      "c28": [
+        "The landscaping crew photographs each finished job before packing up. The crew leader sends the pictures to the customer with the final invoice."
+      ],
+      "m64": [
+        "The repair cafe accepts small kitchen appliances until half past ten on Saturday mornings. Visitors must stay with their appliance while a volunteer works on it."
+      ],
+      "z11": [
+        "The florist wraps local deliveries in reusable cotton sleeves. Customers can hand the sleeves to the driver next time they receive flowers or drop them at the shop."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What's the deadline for ordering a Saturday bread box?",
+        "d49",
+        1,
+        "The bakery takes orders for Saturday bread boxes until noon on Thursday."
+      ],
+      [
+        "positive",
+        "Where can I find the bread delivery if I arrive at nine?",
+        "d49",
+        1,
+        "Drivers leave the boxes at the village hall before nine on Saturday morning."
+      ],
+      [
+        "unsupported",
+        "When do orders close for Sunday bread boxes?"
+      ],
+      [
+        "unsupported",
+        "What does the bakery charge to deliver a box to my house?"
+      ],
+      [
+        "positive",
+        "How long can I keep a ladder from the tool library?",
+        "p15",
+        1,
+        "Members of the tool library can borrow a ladder for three days."
+      ],
+      [
+        "positive",
+        "Who makes sure the steps on a ladder are secure before it changes hands?",
+        "p15",
+        1,
+        "A volunteer checks each ladder for loose rungs before lending it out."
+      ],
+      [
+        "unsupported",
+        "How many ladders can a household borrow at once?"
+      ],
+      [
+        "unsupported",
+        "What fee does the library charge if I bring a ladder back late?"
+      ],
+      [
+        "positive",
+        "How long does the printer save wedding invitation designs?",
+        "q71",
+        1,
+        "The print shop keeps a copy of each wedding invitation design for six months."
+      ],
+      [
+        "positive",
+        "Which detail on my receipt will help the shop run off another batch of invitations?",
+        "q71",
+        1,
+        "Couples who want extra copies should quote the order number printed on their receipt."
+      ],
+      [
+        "unsupported",
+        "Does the shop keep business card designs for six months too?"
+      ],
+      [
+        "unsupported",
+        "How much would another fifty wedding invitations cost?"
+      ],
+      [
+        "positive",
+        "When is the garden's seedling sale?",
+        "b32",
+        1,
+        "The community garden sells spare seedlings on the first Sunday in May."
+      ],
+      [
+        "positive",
+        "What repair will I help pay for if I buy a young plant at the garden?",
+        "b32",
+        1,
+        "All the money from the sale goes towards fixing the greenhouse roof."
+      ],
+      [
+        "unsupported",
+        "When does the garden start selling spare fruit in May?"
+      ],
+      [
+        "unsupported",
+        "How much did last year's seedling sale bring in?"
+      ],
+      [
+        "positive",
+        "What's included at no charge with a winter bike service?",
+        "j88",
+        1,
+        "The cycle shop offers a free brake check with every winter service."
+      ],
+      [
+        "positive",
+        "Where do I pick up my bike if the front of the shop has shut for the day?",
+        "j88",
+        1,
+        "Customers can collect their bikes from the side gate once the showroom closes."
+      ],
+      [
+        "unsupported",
+        "Is the brake check also free with a summer service?"
+      ],
+      [
+        "unsupported",
+        "How late can I collect my bike from the side gate?"
+      ],
+      [
+        "positive",
+        "How does the cafe divide cash tips among staff?",
+        "v06",
+        1,
+        "At the cafe, staff share cash tips in proportion to the hours they worked that week."
+      ],
+      [
+        "positive",
+        "Whose job is it to work out how much is in the jar at the end of the week?",
+        "v06",
+        1,
+        "The shift supervisor counts the tip jar after the last customer leaves on Friday."
+      ],
+      [
+        "unsupported",
+        "When are card tips paid out to cafe staff?"
+      ],
+      [
+        "unsupported",
+        "Do trainees get a share of the tips during their first shift?"
+      ],
+      [
+        "positive",
+        "Which organisations can borrow costumes from the youth theatre?",
+        "a54",
+        1,
+        "The youth theatre lends costumes to local schools for a small deposit."
+      ],
+      [
+        "positive",
+        "How can a school avoid losing any money when it hands the costumes back?",
+        "a54",
+        1,
+        "Schools get the full deposit back if they return the outfits clean and undamaged."
+      ],
+      [
+        "unsupported",
+        "How much is the deposit for a set of costumes?"
+      ],
+      [
+        "unsupported",
+        "Can a local choir hire costumes on the same terms as a school?"
+      ],
+      [
+        "positive",
+        "Who books rail travel for employees visiting clients?",
+        "x23",
+        1,
+        "The office buys train tickets directly for staff travelling to client meetings."
+      ],
+      [
+        "positive",
+        "Whose permission do I need before I take a cab for the last leg of my trip from the station?",
+        "x23",
+        1,
+        "Anyone who needs a taxi from the station must get approval from the project lead first."
+      ],
+      [
+        "unsupported",
+        "Who books train travel for staff attending a conference?"
+      ],
+      [
+        "unsupported",
+        "What's the maximum taxi fare the project lead can approve?"
+      ],
+      [
+        "positive",
+        "When does the studio fire pieces made in evening classes?",
+        "r47",
+        1,
+        "The pottery studio fires work by evening students on Wednesdays."
+      ],
+      [
+        "positive",
+        "Where should I look for my pot after it comes out of the kiln?",
+        "r47",
+        1,
+        "Finished pieces go on the shelves beside the sink once the kiln has cooled."
+      ],
+      [
+        "unsupported",
+        "What day is reserved for firing the children's workshop pieces?"
+      ],
+      [
+        "unsupported",
+        "How long does the studio hold on to uncollected pots?"
+      ],
+      [
+        "positive",
+        "How much does the grocer give back for an empty milk bottle?",
+        "g03",
+        1,
+        "The grocer gives shoppers 20 pence for each empty milk bottle they bring back."
+      ],
+      [
+        "positive",
+        "How will returning a bottle affect what I pay for my next lot of groceries?",
+        "g03",
+        1,
+        "The cashier takes the refund off the shopper's next purchase."
+      ],
+      [
+        "unsupported",
+        "How much does the grocer pay for empty juice bottles?"
+      ],
+      [
+        "unsupported",
+        "Is there a daily limit on bottle returns?"
+      ],
+      [
+        "positive",
+        "How long is one booking slot in the co-op's common room?",
+        "t82",
+        1,
+        "The housing co-op books the common room in two-hour blocks."
+      ],
+      [
+        "positive",
+        "How much warning should I give to reschedule my common room reservation without paying extra?",
+        "t82",
+        1,
+        "Residents who cancel at least a day ahead can move their booking to a new date for free."
+      ],
+      [
+        "unsupported",
+        "How much is a common room booking on a bank holiday?"
+      ],
+      [
+        "unsupported",
+        "Can residents reserve two consecutive slots for a party?"
+      ],
+      [
+        "positive",
+        "Which market stalls are reserved for newcomers?",
+        "w90",
+        1,
+        "The market manager sets aside the stalls under the clock tower for first-time traders."
+      ],
+      [
+        "positive",
+        "What proof should I bring if I need a table for my first day at the market?",
+        "w90",
+        1,
+        "New traders can borrow a folding table from the information tent by showing their booking email."
+      ],
+      [
+        "unsupported",
+        "Where do returning traders pick up their stall assignments?"
+      ],
+      [
+        "unsupported",
+        "How many folding tables can a new trader borrow?"
+      ],
+      [
+        "positive",
+        "When does the landscaping team take photos of its work?",
+        "c28",
+        1,
+        "The landscaping crew photographs each finished job before packing up."
+      ],
+      [
+        "positive",
+        "Who makes sure the customer sees the results alongside the bill?",
+        "c28",
+        1,
+        "The crew leader sends the pictures to the customer with the final invoice."
+      ],
+      [
+        "unsupported",
+        "Where does the crew store the original photographs?"
+      ],
+      [
+        "unsupported",
+        "Does the crew photograph the garden before the first day of work?"
+      ],
+      [
+        "positive",
+        "What's the Saturday cutoff for bringing a toaster to the repair cafe?",
+        "m64",
+        1,
+        "The repair cafe accepts small kitchen appliances until half past ten on Saturday mornings."
+      ],
+      [
+        "positive",
+        "Can I leave the repair cafe to run errands while someone fixes my kettle?",
+        "m64",
+        1,
+        "Visitors must stay with their appliance while a volunteer works on it."
+      ],
+      [
+        "unsupported",
+        "What time does the repair cafe stop taking laptops on Saturdays?"
+      ],
+      [
+        "unsupported",
+        "Who pays for replacement parts at the repair cafe?"
+      ],
+      [
+        "positive",
+        "What does the florist use to wrap flowers for local delivery?",
+        "z11",
+        1,
+        "The florist wraps local deliveries in reusable cotton sleeves."
+      ],
+      [
+        "positive",
+        "How can I give the wrapping back if I'm not expecting another bouquet?",
+        "z11",
+        1,
+        "Customers can hand the sleeves to the driver next time they receive flowers or drop them at the shop."
+      ],
+      [
+        "unsupported",
+        "What wrapping does the florist use for orders sent overseas?"
+      ],
+      [
+        "unsupported",
+        "Does the florist offer a discount for bringing back cotton sleeves?"
+      ]
+    ]
+  }
+}

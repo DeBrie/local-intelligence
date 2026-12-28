@@ -1,0 +1,557 @@
+{
+  "prose": [
+    [
+      "Please ask Priya Shah to bring the spare keys when she opens the shop.",
+      [
+        "Priya Shah"
+      ],
+      [
+        "spare keys",
+        "opens the shop"
+      ]
+    ],
+    [
+      "If the van is late, ring me on 07700 900184 and I'll let the stallholders know.",
+      [
+        "07700 900184"
+      ],
+      [
+        "van is late",
+        "stallholders"
+      ]
+    ],
+    [
+      "Please put the chalkboard outside before the lunch rush starts.",
+      [],
+      [
+        "the chalkboard",
+        "lunch rush"
+      ]
+    ],
+    [
+      "Could you send the revised estimate to lucy.bell@example.com before you head home?",
+      [
+        "lucy.bell@example.com"
+      ],
+      [
+        "revised estimate"
+      ]
+    ],
+    [
+      "My new flat is at 14 Alderwick Road, Bristol BS1 4ZZ, so the delivery route will need updating.",
+      [
+        "14 Alderwick Road, Bristol BS1 4ZZ"
+      ],
+      [
+        "new flat",
+        "delivery route"
+      ]
+    ],
+    [
+      "The fruit stall sold 36 bags of apples in just under two hours.",
+      [],
+      [
+        "36 bags of apples",
+        "two hours"
+      ]
+    ],
+    [
+      "The customer picking up the oak frame this afternoon is Martin Cole.",
+      [
+        "Martin Cole"
+      ],
+      [
+        "oak frame",
+        "this afternoon"
+      ]
+    ],
+    [
+      "I used to get the rota at ellis+shifts@example.org but that inbox is full.",
+      [
+        "ellis+shifts@example.org"
+      ],
+      [
+        "the rota",
+        "inbox is full"
+      ]
+    ],
+    [
+      "We can fit another eight chairs in the meeting room if we move the desk.",
+      [],
+      [
+        "eight chairs",
+        "meeting room"
+      ]
+    ],
+    [
+      "For the volunteer record, I was born on 17 March 1988 and I joined the group last spring.",
+      [
+        "17 March 1988"
+      ],
+      [
+        "volunteer record",
+        "last spring"
+      ]
+    ],
+    [
+      "The account I use for expense claims has sort code 12-34-56 and account number 10293847.",
+      [
+        "12-34-56",
+        "10293847"
+      ],
+      [
+        "expense claims"
+      ]
+    ],
+    [
+      "The next bus to the exhibition leaves at 10:45 from the main entrance.",
+      [],
+      [
+        "10:45",
+        "main entrance"
+      ]
+    ],
+    [
+      "We've put a bench by the back door for the piano tuner, Rosa Bennett, to rest her tools on.",
+      [
+        "Rosa Bennett"
+      ],
+      [
+        "a bench",
+        "piano tuner"
+      ]
+    ],
+    [
+      "Send a text to (202) 555-0143 when the alterations are ready for collection.",
+      [
+        "(202) 555-0143"
+      ],
+      [
+        "alterations",
+        "ready for collection"
+      ]
+    ],
+    [
+      "Can someone order more blue thread for the sewing circle?",
+      [],
+      [
+        "blue thread",
+        "sewing circle"
+      ]
+    ],
+    [
+      "My brother lives at 86 Juniper Row, Leeds LS6 9ZZ and can take in the parcel if I'm out.",
+      [
+        "86 Juniper Row, Leeds LS6 9ZZ"
+      ],
+      [
+        "My brother",
+        "the parcel"
+      ]
+    ],
+    [
+      "I booked the cooking class under the name Omar Hussein but the receipt still shows my old surname.",
+      [
+        "Omar Hussein"
+      ],
+      [
+        "cooking class",
+        "the receipt"
+      ]
+    ],
+    [
+      "The hall will be closed from 3 June to 7 June while the floor is replaced.",
+      [],
+      [
+        "3 June to 7 June",
+        "the floor"
+      ]
+    ],
+    [
+      "When the payroll clerk asks, my National Insurance number is QQ 12 34 56 C.",
+      [
+        "QQ 12 34 56 C"
+      ],
+      [
+        "payroll clerk"
+      ]
+    ],
+    [
+      "The best way to reach my assistant about the tasting is via kai_chen@example.net.",
+      [
+        "kai_chen@example.net"
+      ],
+      [
+        "my assistant",
+        "the tasting"
+      ]
+    ],
+    [
+      "Drop off any spare jars at the jam stall by midday.",
+      [],
+      [
+        "spare jars",
+        "jam stall"
+      ]
+    ],
+    [
+      "I left my glasses in the fitting room and would appreciate a call back on +44 7700 900267.",
+      [
+        "+44 7700 900267"
+      ],
+      [
+        "my glasses",
+        "fitting room"
+      ]
+    ],
+    [
+      "Please hold a place in the beginners' group for Harriet Jones while her payment clears.",
+      [
+        "Harriet Jones"
+      ],
+      [
+        "beginners' group",
+        "payment clears"
+      ]
+    ],
+    [
+      "The standard delivery charge has gone up to £4.50 for orders under £30.",
+      [],
+      [
+        "£4.50",
+        "orders under £30"
+      ]
+    ],
+    [
+      "My passport number is 000482916 if you still need it for the staff trip.",
+      [
+        "000482916"
+      ],
+      [
+        "staff trip"
+      ]
+    ],
+    [
+      "The tutor can post my certificate to 3 Copper Lane, York YO1 9ZZ after the course ends.",
+      [
+        "3 Copper Lane, York YO1 9ZZ"
+      ],
+      [
+        "my certificate",
+        "course ends"
+      ]
+    ],
+    [
+      "We need to keep the fire exit clear during rehearsals.",
+      [],
+      [
+        "fire exit",
+        "during rehearsals"
+      ]
+    ],
+    [
+      "A customer called Maeve O'Neill wants us to email the fabric samples to maeve.o@example.com.",
+      [
+        "Maeve O'Neill",
+        "maeve.o@example.com"
+      ],
+      [
+        "fabric samples"
+      ]
+    ],
+    [
+      "The delivery driver can use my gate code 8362 to get to the shed.",
+      [
+        "8362"
+      ],
+      [
+        "delivery driver",
+        "the shed"
+      ]
+    ],
+    [
+      "I found a box of unused raffle tickets behind the counter.",
+      [],
+      [
+        "raffle tickets",
+        "behind the counter"
+      ]
+    ],
+    [
+      "My date of birth is 04/11/1976 if that helps you find my membership record.",
+      [
+        "04/11/1976"
+      ],
+      [
+        "membership record"
+      ]
+    ],
+    [
+      "For the refund, the card I paid with was 4111 1111 1111 1111 and I still have the till slip.",
+      [
+        "4111 1111 1111 1111"
+      ],
+      [
+        "the refund",
+        "till slip"
+      ]
+    ],
+    [
+      "The latest batch of paint covers 12 square metres per tin.",
+      [],
+      [
+        "12 square metres",
+        "per tin"
+      ]
+    ],
+    [
+      "I heard from Diego Ramos that the second handrail is ready to fit.",
+      [
+        "Diego Ramos"
+      ],
+      [
+        "second handrail",
+        "ready to fit"
+      ]
+    ],
+    [
+      "Please take my old mobile number, 07700900318, off the weekend contact list.",
+      [
+        "07700900318"
+      ],
+      [
+        "old mobile number",
+        "weekend contact list"
+      ]
+    ],
+    [
+      "We're moving the book swap upstairs because the ground floor is being painted.",
+      [],
+      [
+        "book swap",
+        "ground floor"
+      ]
+    ],
+    [
+      "If the invoice bounces again, try a.mercer-2@example.org instead.",
+      [
+        "a.mercer-2@example.org"
+      ],
+      [
+        "invoice bounces"
+      ]
+    ],
+    [
+      "I work from home at 29 Plover Street, Cardiff CF10 9ZZ and would prefer a morning visit.",
+      [
+        "29 Plover Street, Cardiff CF10 9ZZ"
+      ],
+      [
+        "work from home",
+        "morning visit"
+      ]
+    ],
+    [
+      "Please follow the signs to platform 4 for the shuttle train.",
+      [],
+      [
+        "platform 4",
+        "shuttle train"
+      ]
+    ],
+    [
+      "I need a parking permit for my car, which has the registration AB12 CDE.",
+      [
+        "AB12 CDE"
+      ],
+      [
+        "parking permit"
+      ]
+    ],
+    [
+      "Could you check whether Jean-Luc Martin paid for the extra rehearsal?",
+      [
+        "Jean-Luc Martin"
+      ],
+      [
+        "extra rehearsal"
+      ]
+    ],
+    [
+      "A replacement belt for the old mixer costs twice as much as the new whisk.",
+      [],
+      [
+        "replacement belt",
+        "new whisk"
+      ]
+    ],
+    [
+      "The woman who found the wallet left her number as 01632 960237 in case the owner has questions.",
+      [
+        "01632 960237"
+      ],
+      [
+        "found the wallet",
+        "the owner"
+      ]
+    ],
+    [
+      "I shared the proofs with nadia.frost@example.net yesterday and she's happy with the colours.",
+      [
+        "nadia.frost@example.net"
+      ],
+      [
+        "the proofs",
+        "the colours"
+      ]
+    ],
+    [
+      "The community orchard is open to visitors every weekend in September.",
+      [],
+      [
+        "community orchard",
+        "every weekend in September"
+      ]
+    ],
+    [
+      "My temporary password is Tulip!73cloud and the booking portal keeps rejecting it.",
+      [
+        "Tulip!73cloud"
+      ],
+      [
+        "booking portal",
+        "keeps rejecting it"
+      ]
+    ],
+    [
+      "For the school run, collect my daughter at 7 Fennel Close, Bath BA2 9ZZ just after breakfast.",
+      [
+        "7 Fennel Close, Bath BA2 9ZZ"
+      ],
+      [
+        "school run",
+        "after breakfast"
+      ]
+    ],
+    [
+      "Could we leave a stack of menus beside the water cooler?",
+      [],
+      [
+        "stack of menus",
+        "water cooler"
+      ]
+    ],
+    [
+      "The sponsor wants the cheque made out to Evelyn Park for the cost of the medals.",
+      [
+        "Evelyn Park"
+      ],
+      [
+        "the cheque",
+        "cost of the medals"
+      ]
+    ],
+    [
+      "If you have any trouble unloading the crates, call +1 415 555 0168 and ask for Jonah Wells.",
+      [
+        "+1 415 555 0168",
+        "Jonah Wells"
+      ],
+      [
+        "unloading the crates"
+      ]
+    ],
+    [
+      "The team finished packing all 120 welcome bags before the doors opened.",
+      [],
+      [
+        "120 welcome bags",
+        "doors opened"
+      ]
+    ],
+    [
+      "My birth date was entered as 1992-08-21 on the apprentice register by mistake.",
+      [
+        "1992-08-21"
+      ],
+      [
+        "apprentice register",
+        "by mistake"
+      ]
+    ],
+    [
+      "The payroll team can use my personal email, steph88@example.com, until my work account is active.",
+      [
+        "steph88@example.com"
+      ],
+      [
+        "payroll team",
+        "work account"
+      ]
+    ],
+    [
+      "I think the best spot for the recycling bins is near the car park entrance.",
+      [],
+      [
+        "recycling bins",
+        "car park entrance"
+      ]
+    ],
+    [
+      "My driver's licence number is D1234567 in case the rental desk needs it before pickup.",
+      [
+        "D1234567"
+      ],
+      [
+        "rental desk",
+        "before pickup"
+      ]
+    ],
+    [
+      "I promised Aisha Khan a lift to the food bank after the morning shift.",
+      [
+        "Aisha Khan"
+      ],
+      [
+        "food bank",
+        "morning shift"
+      ]
+    ],
+    [
+      "The workshop runs for 90 minutes and includes a short break.",
+      [],
+      [
+        "90 minutes",
+        "short break"
+      ]
+    ],
+    [
+      "You can reach me on 020 7946 0381 or send the tenancy paperwork to rob.dunn@example.org.",
+      [
+        "020 7946 0381",
+        "rob.dunn@example.org"
+      ],
+      [
+        "tenancy paperwork"
+      ]
+    ],
+    [
+      "The customer wants the replacement kettle delivered to her home at 112 Meadow Walk, Exeter EX1 9ZZ.",
+      [
+        "112 Meadow Walk, Exeter EX1 9ZZ"
+      ],
+      [
+        "replacement kettle",
+        "her home"
+      ]
+    ],
+    [
+      "We'll need a longer extension lead if the sound desk stays at the back.",
+      [],
+      [
+        "extension lead",
+        "sound desk"
+      ]
+    ]
+  ]
+}

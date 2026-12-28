@@ -1,4 +1,5 @@
 //! Shared request validation and literal protections for text and document scans.
+use super::learned::{Mode, Model};
 use crate::{error, SdkError};
 use regex::Regex;
 use serde_json::Value;
@@ -16,6 +17,7 @@ enum Policy {
 #[derive(Default)]
 pub(crate) struct Protection {
     policy: Policy,
+    entity_model: Option<(std::sync::Arc<Model>, Mode)>,
     terms: Vec<Regex>,
     fields: Option<FieldRules>,
 }
@@ -83,6 +85,8 @@ impl Protection {
                         | "acceleration"
                         | "intraOpNumThreads"
                         | "piiProtection"
+                        | "piiEntityModelPath"
+                        | "piiEntityMode"
                         | "redactTerms"
                         | "redactFields"
                 )
@@ -97,9 +101,15 @@ impl Protection {
         ) && v["redactPII"] == true;
         if !text
             && !document
-            && ["piiProtection", "redactTerms", "redactFields"]
-                .iter()
-                .any(|key| v.get(key).is_some())
+            && [
+                "piiProtection",
+                "piiEntityModelPath",
+                "piiEntityMode",
+                "redactTerms",
+                "redactFields",
+            ]
+            .iter()
+            .any(|key| v.get(key).is_some())
         {
             return Err(error("PII options require detection or redaction"));
         }
@@ -118,8 +128,31 @@ impl Protection {
                 }
             },
         };
+        let mode = match v.get("piiEntityMode") {
+            None => Mode::Balanced,
+            Some(_) if v.get("piiEntityModelPath").is_none() => {
+                return Err(error("piiEntityMode requires piiEntityModelPath"))
+            }
+            Some(value) => match value.as_str() {
+                Some("balanced") => Mode::Balanced,
+                Some("highRecall") => Mode::HighRecall,
+                _ => return Err(error("Expected piiEntityMode balanced or highRecall")),
+            },
+        };
         let mut protection = Self {
             policy,
+            entity_model: v
+                .get("piiEntityModelPath")
+                .map(|value| {
+                    let path = value
+                        .as_str()
+                        .filter(|path| !path.trim().is_empty())
+                        .ok_or_else(|| error("Expected a local piiEntityModelPath"))?;
+                    Model::load(std::path::Path::new(path))
+                        .map(|model| (model, mode))
+                        .map_err(|_| error("Could not load local PII entity model"))
+                })
+                .transpose()?,
             terms: vec![],
             fields: v.get("redactFields").map(field_rule).transpose()?,
         };
@@ -151,8 +184,17 @@ impl Protection {
         Ok(protection)
     }
 
-    pub(crate) fn has_rules(&self) -> bool {
-        self.policy != Policy::Standard || !self.terms.is_empty() || self.fields.is_some()
+    pub(crate) fn needs_merge(&self) -> bool {
+        self.entity_model.is_some()
+            || self.policy != Policy::Standard
+            || !self.terms.is_empty()
+            || self.fields.is_some()
+    }
+
+    pub(crate) fn scan_model(&self, text: &str, emit: impl FnMut(usize, usize, &'static str, f32)) {
+        if let Some((model, mode)) = &self.entity_model {
+            model.scan(text, *mode, emit);
+        }
     }
 
     pub(crate) fn scan(&self, text: &str, mut emit: impl FnMut(usize, usize, &'static str)) {
@@ -481,6 +523,8 @@ mod birth_tests {
                 let text = format!("📄 {label}{date} | Status: active");
                 let mut hidden = vec![];
                 policy.scan(&text, |a, b, _| hidden.push(&text[a..b]));
+                // Birth fields and timestamps can independently match the same range.
+                hidden.dedup();
                 assert_eq!(hidden, [date], "{preset} {text}");
             }
         }

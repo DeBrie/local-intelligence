@@ -1,0 +1,397 @@
+{
+  "documents": {
+    "everyday": {
+      "citations": {
+        "matches_gold": 7,
+        "total": 7,
+        "verbatim_at_source": 7
+      },
+      "documents": 12,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Which receipt should I bring to collect my passport?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long will the passport office hold an unclaimed passport?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What is the widest sheet I can put in the studio cutter?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How soon after a trip do employees have to file taxi claims?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who signs off on overseas rail travel?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many garden plots can my household reserve?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When does the garden committee give out gate keys?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How often do the crews empty glass bins?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who should residents contact about missed collections?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What kind of marriage certificate will the credit union accept for a surname change?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How will my updated debit card be delivered?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long should I let the projector cool before packing it?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much training allowance do permanent staff get each year?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who do I tell about a course cancellation?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who has to be in the water with children under eight?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How does the market manager decide stall numbers?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do staff take belongings left overnight in the lockers?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 17,
+          "cases": 24,
+          "correct_answers": 7
+        },
+        "unsupported": {
+          "abstained": 20,
+          "cases": 20
+        }
+      },
+      "questions": 44,
+      "reasons": {
+        "insufficient_evidence": 37,
+        "supported": 7
+      }
+    },
+    "indirect": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 8,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "What does the overnight baker use to log the last heat reading?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who gets the bread left over when the sun goes down?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which document from a power supplier can show where a tenant lives?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What would I pay for another copy of my rental agreement?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How will the audio device tell me it has run out of storage?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long can I capture sound without stopping on new cells?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How much time off with pay can a man take when his baby is born?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which department receives the forms when someone legally takes a child into their family?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "If I miss the opening notes, when can I enter the auditorium?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I check my umbrella before taking my seat at the concert?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What time is the final ride down the mountain each night?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How old do I have to be to ride without paying?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What must the recipient provide in writing for a package valued at three hundred pounds?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long before a shipment that cannot reach its destination goes back to whoever posted it?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who finds a replacement when an unpaid helper cannot come in?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which day of the week can I see next month’s duty schedule posted on the wall?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 16,
+          "cases": 16
+        },
+        "unsupported": {
+          "abstained": 12,
+          "cases": 12
+        }
+      },
+      "questions": 28,
+      "reasons": {
+        "insufficient_evidence": 28
+      }
+    }
+  },
+  "masking": {
+    "business": {
+      "prose": {
+        "altered_controls": 5,
+        "controls": 20,
+        "exposed_units": 173,
+        "fully_masked": 28,
+        "preserve_values": 137,
+        "preserved": 130,
+        "records": 60,
+        "rows_with_lost_values": [
+          38,
+          43,
+          55,
+          58,
+          60
+        ],
+        "rows_with_misses": [
+          4,
+          8,
+          9,
+          14,
+          15,
+          16,
+          17,
+          19,
+          20,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          32,
+          34,
+          39,
+          40
+        ],
+        "sensitive_units": 570,
+        "unlabelled_units_masked": 59,
+        "values": 47
+      }
+    },
+    "contract": {
+      "prose": {
+        "altered_controls": 5,
+        "controls": 20,
+        "exposed_units": 173,
+        "fully_masked": 28,
+        "preserve_values": 137,
+        "preserved": 130,
+        "records": 60,
+        "rows_with_lost_values": [
+          38,
+          43,
+          55,
+          58,
+          60
+        ],
+        "rows_with_misses": [
+          4,
+          8,
+          9,
+          14,
+          15,
+          16,
+          17,
+          19,
+          20,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          32,
+          34,
+          39,
+          40
+        ],
+        "sensitive_units": 570,
+        "unlabelled_units_masked": 59,
+        "values": 47
+      }
+    },
+    "enhanced": {
+      "prose": {
+        "altered_controls": 5,
+        "controls": 20,
+        "exposed_units": 173,
+        "fully_masked": 28,
+        "preserve_values": 137,
+        "preserved": 130,
+        "records": 60,
+        "rows_with_lost_values": [
+          38,
+          43,
+          55,
+          58,
+          60
+        ],
+        "rows_with_misses": [
+          4,
+          8,
+          9,
+          14,
+          15,
+          16,
+          17,
+          19,
+          20,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          32,
+          34,
+          39,
+          40
+        ],
+        "sensitive_units": 570,
+        "unlabelled_units_masked": 59,
+        "values": 47
+      }
+    },
+    "standard": {
+      "prose": {
+        "altered_controls": 5,
+        "controls": 20,
+        "exposed_units": 243,
+        "fully_masked": 20,
+        "preserve_values": 137,
+        "preserved": 130,
+        "records": 60,
+        "rows_with_lost_values": [
+          38,
+          43,
+          55,
+          58,
+          60
+        ],
+        "rows_with_misses": [
+          2,
+          4,
+          7,
+          8,
+          9,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          34,
+          35,
+          39,
+          40
+        ],
+        "sensitive_units": 570,
+        "unlabelled_units_masked": 58,
+        "values": 47
+      }
+    }
+  }
+}

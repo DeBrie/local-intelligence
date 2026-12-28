@@ -1,0 +1,25 @@
+{
+  "transfer": {
+    "search": {
+      "answerable": 32,
+      "correct_after_strict_abstention": 4,
+      "correct_recommendations": 4,
+      "exact_first_highlight": 13,
+      "incorrect_recommendations": 0,
+      "top_three_contain_gold": 32,
+      "unsupported": 32,
+      "unsupported_recommended": 0,
+      "unsupported_with_hit": 32
+    },
+    "strict": {
+      "positive": {
+        "abstained": 32,
+        "cases": 32
+      },
+      "unsupported": {
+        "abstained": 32,
+        "cases": 32
+      }
+    }
+  }
+}

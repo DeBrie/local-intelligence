@@ -58,9 +58,6 @@ static FORMS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         ("custom", r"(?i)\b(?:health plan beneficiary|medical record|national id|tax id|insurance|account)(?:[ \t]+(?:number|id))?(?:[ \t]+(?:is|of))?[ \t:=#|*]+(\d{3,4} \d{3,4} (?:\d{3,4}(?: [a-z]{2})?|\d{2}))\b"),
         ("custom", r"(?i)\b(?:license|licence) plate(?: number)?(?:[ \t]+is)?[ \t:=#|*]+([a-z]{1,4} \d{3,5})\b"),
         ("custom", r"(?i)\b(?:blood[ _-]?(?:type|group))(?:[ \t]+(?:is|of|being|was(?: identified as)?))?[ \t:=#|*]+((?:ab|a|b|o)[ \t]*(?:[+−-]|positive\b|negative\b))"),
-        ("custom", r"(?i)\b(?:employed (?:on (?:a )?|as (?:a |an )?)?|(?:i am|he is|she is|they are) (?:currently )?)((?:part|full)[ -]time|unemployed|self[ -]employed|retired|freelance|casual)\b"),
-        ("custom", r"(?i)\b(?:(?:i|he|she|they|we) work(?:s)? as|(?:i am|he is|she is|they are) employed as|(?:i am|he is|she is) working as) (?:an? )?([\p{L}’'-]+(?: [\p{L}’'-]+){0,4})\b"),
-        ("custom", r#"(?i)\b(?:employment[ _-]?status|occupation|profession|education[ _-]?level|religion|religious[ _-]?beliefs?|sexual(?:[ _-]?orientation|ity)|political[ _-]?(?:view|affiliation)s?|race|ethnicity|gender|marital[ _-]?status|(?:native|preferred|primary)[ _-]?language|mother[ _-]?tongue)\b["']?(?:\*\*)?(?:[ \t]*[:=|](?:\*\*)?[ \t]*|[ \t]+(?:is|are|was|were)[ \t]+)["']?([\p{L}\p{M}’'\-]+(?:[ \t]+[\p{L}\p{M}’'\-]+){0,4})\b"#),
         ("custom", r"(?i)\b(?:biometric (?:identifier|data)|medical record number|health plan beneficiary number|customer id|api key|routing number|cvv|cvc|pin)\b(?:[ \t,]+[\p{L}’'-]+){0,6}[ \t]+(?:is|was|as|of)[ \t]+([\w./+~-]*\d[\w./+~-]{2,})\b"),
         ("custom", r"(?i)\b(?:post[ _-]?code|zip(?:[ _-]?code)?|postal[ _-]?code)[ \t:=#|*]+(\d{4,7}(?:-\d{4})?|[a-z]{1,2}\d[a-z0-9]?[ \t]*\d[a-z]{2}|[a-z]\d[a-z][ \t]*\d[a-z]\d)\b"),
         ("password", r"(?i)\b(?:pin(?:[ _-]?code)?|otp|one[ -]?time (?:login |access |verification |security )?(?:code|passcode|password)|(?:security|verification|confirmation|login|authentication|2fa|mfa|access) code)(?:[ \t]+is)?[ \t:=#]+([0-9]{4,10})\b"),
@@ -128,7 +125,10 @@ pub(super) fn address_end(text: &str, end: usize) -> usize {
             r"(?:,?[ \t]+(?:[A-Z]{1,2}\d[A-Z0-9]?[ \t]+\d[A-Z]{2}|[A-Z]{2}[ \t]+\d{5}(?:-\d{4})?|[A-Z]\d[A-Z][ \t]+\d[A-Z]\d|\d{4,6}))?\b"
         )).unwrap()
     });
-    LOCALITY.find(&text[end..]).map_or(end, |m| end + m.end())
+    LOCALITY
+        .find(&text[end..])
+        .map_or(end, |m| end + m.end())
+        .max(super::identity::locality_end(text, end))
 }
 
 // Preserve byte offsets in the original line. Delimiters at the outside

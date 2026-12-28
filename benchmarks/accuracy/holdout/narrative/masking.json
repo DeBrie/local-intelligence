@@ -1,0 +1,508 @@
+{
+  "narrative": [
+    [
+      "When the curtain fell, I handed my programme to Eliza Fenwick for an autograph.",
+      [
+        "Eliza Fenwick"
+      ],
+      [
+        "programme"
+      ]
+    ],
+    [
+      "The person who found my binoculars introduced himself as Darren Pollard.",
+      [
+        "Darren Pollard"
+      ],
+      [
+        "binoculars"
+      ]
+    ],
+    [
+      "I used to go by Nina Beckett before I changed my surname to Rowell.",
+      [
+        "Nina Beckett",
+        "Rowell"
+      ],
+      [
+        "changed my surname"
+      ]
+    ],
+    [
+      "My flatmate Noor Mahmoud taught me to make lentil soup.",
+      [
+        "Noor Mahmoud"
+      ],
+      [
+        "lentil soup"
+      ]
+    ],
+    [
+      "The dentist can reach me at jules77@example.org if a slot opens up.",
+      [
+        "jules77@example.org"
+      ],
+      [
+        "a slot opens up"
+      ]
+    ],
+    [
+      "Please copy my sister on the festival plans using vera.lake+summer@example.net.",
+      [
+        "vera.lake+summer@example.net"
+      ],
+      [
+        "festival plans"
+      ]
+    ],
+    [
+      "I scribbled my mobile number, 07700 900142, on the back of a till receipt.",
+      [
+        "07700 900142"
+      ],
+      [
+        "till receipt"
+      ]
+    ],
+    [
+      "If the bus breaks down, call me on +1 (202) 555-0143 and I'll bring the van.",
+      [
+        "+1 (202) 555-0143"
+      ],
+      [
+        "bring the van"
+      ]
+    ],
+    [
+      "My home is at 38 Larchmere Way, Eastford, EF2 8QZ and has a bright red gate.",
+      [
+        "38 Larchmere Way, Eastford, EF2 8QZ"
+      ],
+      [
+        "bright red gate"
+      ]
+    ],
+    [
+      "I live in apartment 6B at 712 Violet Terrace above a small bookstore.",
+      [
+        "apartment 6B at 712 Violet Terrace"
+      ],
+      [
+        "small bookstore"
+      ]
+    ],
+    [
+      "I'm staying in room 416 at the Juniper Hotel until the builders finish the roof.",
+      [
+        "room 416 at the Juniper Hotel"
+      ],
+      [
+        "finish the roof"
+      ]
+    ],
+    [
+      "At the moment I'm sheltering from the storm at 51.4687 N, 0.1352 W beside an old oak.",
+      [
+        "51.4687 N, 0.1352 W"
+      ],
+      [
+        "old oak"
+      ]
+    ],
+    [
+      "I was born on 14 February 1987 during a particularly cold winter.",
+      [
+        "14 February 1987"
+      ],
+      [
+        "cold winter"
+      ]
+    ],
+    [
+      "For the family tree, my father's date of birth was 1962-07-23.",
+      [
+        "1962-07-23"
+      ],
+      [
+        "family tree"
+      ]
+    ],
+    [
+      "The tour guide guessed wrong when I asked her how old I was, as I'm actually 63 years old.",
+      [
+        "63 years old"
+      ],
+      [
+        "tour guide"
+      ]
+    ],
+    [
+      "I told the nurse that I have type 2 diabetes during our chat about meal planning.",
+      [
+        "type 2 diabetes"
+      ],
+      [
+        "meal planning"
+      ]
+    ],
+    [
+      "After months of tests, my brother was finally diagnosed with multiple sclerosis. We went for a walk afterwards.",
+      [
+        "multiple sclerosis"
+      ],
+      [
+        "went for a walk"
+      ]
+    ],
+    [
+      "I take 50 mg of sertraline every morning before walking the dog.",
+      [
+        "50 mg of sertraline"
+      ],
+      [
+        "walking the dog"
+      ]
+    ],
+    [
+      "I always tell the waiter about my severe peanut allergy before ordering dessert.",
+      [
+        "severe peanut allergy"
+      ],
+      [
+        "ordering dessert"
+      ]
+    ],
+    [
+      "The nurse checked my blood pressure twice and got 152/96 both times. I sat by the window.",
+      [
+        "152/96"
+      ],
+      [
+        "by the window"
+      ]
+    ],
+    [
+      "I hadn't realised my blood type was O negative until I read the letter in the kitchen.",
+      [
+        "O negative"
+      ],
+      [
+        "the kitchen"
+      ]
+    ],
+    [
+      "My counsellor helped me talk through my panic attacks before the school reunion.",
+      [
+        "panic attacks"
+      ],
+      [
+        "school reunion"
+      ]
+    ],
+    [
+      "I earn £47,850 a year as a set designer and sometimes work weekends.",
+      [
+        "£47,850"
+      ],
+      [
+        "work weekends"
+      ]
+    ],
+    [
+      "There's only $214.76 left in my checking account after paying for the car repairs.",
+      [
+        "$214.76"
+      ],
+      [
+        "car repairs"
+      ]
+    ],
+    [
+      "I still owe the bank €18,400 on the loan for my workshop.",
+      [
+        "€18,400"
+      ],
+      [
+        "my workshop"
+      ]
+    ],
+    [
+      "My bank asked me to confirm that my account number was 70418265 before discussing the transfer.",
+      [
+        "70418265"
+      ],
+      [
+        "discussing the transfer"
+      ]
+    ],
+    [
+      "For my reimbursement, please use my sort code 10-24-39 and account number 81250746 on the new form.",
+      [
+        "10-24-39",
+        "81250746"
+      ],
+      [
+        "new form"
+      ]
+    ],
+    [
+      "I used the card ending in 6843 to pay for the hiking boots.",
+      [
+        "6843"
+      ],
+      [
+        "hiking boots"
+      ]
+    ],
+    [
+      "I nearly forgot that the PIN for my debit card was 7091 as I stood at the checkout.",
+      [
+        "7091"
+      ],
+      [
+        "the checkout"
+      ]
+    ],
+    [
+      "I wrote my passport number, 563840219, on a scrap of paper before the flight.",
+      [
+        "563840219"
+      ],
+      [
+        "scrap of paper"
+      ]
+    ],
+    [
+      "The payroll clerk read my National Insurance number back to me as AB 12 34 56 C over the phone.",
+      [
+        "AB 12 34 56 C"
+      ],
+      [
+        "over the phone"
+      ]
+    ],
+    [
+      "I gave the clinic my patient number PX-824693 so they could find my file.",
+      [
+        "PX-824693"
+      ],
+      [
+        "find my file"
+      ]
+    ],
+    [
+      "My student ID is STU-983641 and I need a new library card.",
+      [
+        "STU-983641"
+      ],
+      [
+        "library card"
+      ]
+    ],
+    [
+      "The van I own has the registration KW18 ZXT and a dent in the tailgate.",
+      [
+        "KW18 ZXT"
+      ],
+      [
+        "dent in the tailgate"
+      ]
+    ],
+    [
+      "I sign in to the chess forum as cloudmason72 with the password Fable!3Cedar?9 before breakfast.",
+      [
+        "cloudmason72",
+        "Fable!3Cedar?9"
+      ],
+      [
+        "before breakfast"
+      ]
+    ],
+    [
+      "The password for my home Wi-Fi is 'spruce river nine' if you want to stream the match.",
+      [
+        "spruce river nine"
+      ],
+      [
+        "stream the match"
+      ]
+    ],
+    [
+      "I got a text saying my one-time login code was 804271 while I was making tea.",
+      [
+        "804271"
+      ],
+      [
+        "making tea"
+      ]
+    ],
+    [
+      "To open the key safe outside my flat, punch in 4398 and pull the lid down.",
+      [
+        "4398"
+      ],
+      [
+        "pull the lid down"
+      ]
+    ],
+    [
+      "I saved my recovery key QVLM-57AD-B9XF-K8NC inside a paperback on the top shelf.",
+      [
+        "QVLM-57AD-B9XF-K8NC"
+      ],
+      [
+        "top shelf"
+      ]
+    ],
+    [
+      "I told the receptionist my name was Greta Marsh and asked her to send the timetable to g.marsh@example.com.",
+      [
+        "Greta Marsh",
+        "g.marsh@example.com"
+      ],
+      [
+        "the timetable"
+      ]
+    ],
+    [
+      "The password workshop starts at ten and runs for 45 minutes.",
+      [],
+      [
+        "45 minutes"
+      ]
+    ],
+    [
+      "Over 600 people attended the public lecture on type 2 diabetes.",
+      [],
+      [
+        "type 2 diabetes"
+      ]
+    ],
+    [
+      "The new footbridge opened on 14 February 1987 to a crowd of cheering spectators.",
+      [],
+      [
+        "14 February 1987"
+      ]
+    ],
+    [
+      "The soup recipe calls for 500 ml of stock and a pinch of salt.",
+      [],
+      [
+        "500 ml"
+      ]
+    ],
+    [
+      "The donated books sold for £3,900 at the charity auction.",
+      [],
+      [
+        "£3,900"
+      ]
+    ],
+    [
+      "A sign on the till says the shop accepts debit cards but no cash.",
+      [],
+      [
+        "debit cards"
+      ]
+    ],
+    [
+      "The parts catalogue lists a replacement hinge under number 70418265.",
+      [],
+      [
+        "70418265"
+      ]
+    ],
+    [
+      "Please read the chapter on blood pressure before the next seminar.",
+      [],
+      [
+        "blood pressure"
+      ]
+    ],
+    [
+      "There are 416 rooms in the new hotel beside the harbour.",
+      [],
+      [
+        "416 rooms"
+      ]
+    ],
+    [
+      "The road crew laid 12 miles of tarmac over the summer.",
+      [],
+      [
+        "12 miles"
+      ]
+    ],
+    [
+      "At the museum, the children learnt how passport photographs used to be printed.",
+      [],
+      [
+        "passport photographs"
+      ]
+    ],
+    [
+      "The login screen asks for a six-digit code after you enter your password.",
+      [],
+      [
+        "six-digit code"
+      ]
+    ],
+    [
+      "The finance committee approved a budget of $214,000 for the playground.",
+      [],
+      [
+        "$214,000"
+      ]
+    ],
+    [
+      "The detective story ends when the missing key turns up in the piano.",
+      [],
+      [
+        "missing key"
+      ]
+    ],
+    [
+      "The first train departs from platform 4 at 07:12 on weekdays.",
+      [],
+      [
+        "07:12"
+      ]
+    ],
+    [
+      "The public exhibition traces the history of street names and house numbers.",
+      [],
+      [
+        "house numbers"
+      ]
+    ],
+    [
+      "All the runners will receive an email about the route on Friday.",
+      [],
+      [
+        "an email"
+      ]
+    ],
+    [
+      "The account of the voyage runs to 358 pages including maps.",
+      [],
+      [
+        "358 pages"
+      ]
+    ],
+    [
+      "The clinic ordered 48 boxes of sterile gloves for the training course.",
+      [],
+      [
+        "48 boxes"
+      ]
+    ],
+    [
+      "The oak in the village square is thought to be 230 years old.",
+      [],
+      [
+        "230 years old"
+      ]
+    ]
+  ]
+}

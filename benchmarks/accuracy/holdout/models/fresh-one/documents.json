@@ -1,0 +1,458 @@
+{
+  "natural": {
+    "documents": {
+      "qu7": [
+        "Residents can borrow a litter picker for seven days from the neighbourhood office. Please bring the tool back to the courtyard hatch even if the office is shut."
+      ],
+      "j2c": [
+        "The caretaker puts fresh towels in the staff shower room on Mondays and Thursdays. Cyclists who need a dry locker key should ask at the security desk."
+      ],
+      "hx3": [
+        "The evening ferry will skip Bell Quay while engineers replace the landing steps. Passengers with tickets to Bell Quay can use the harbour shuttle at no extra cost."
+      ],
+      "b9p": [
+        "We reimburse the cost of prescription safety glasses up to £85 per pair. Send a copy of the optician’s receipt to payroll within six weeks of purchase."
+      ],
+      "rk8": [
+        "Visitors can see the newborn lambs from the upper gallery during feeding time. The farm closes the lower walkway to keep the ewes calm."
+      ],
+      "yn6": [
+        "A second member of staff must check each batch of printed ballot papers before packing. Seal spoiled papers in a red envelope for the returning officer."
+      ],
+      "e5m": [
+        "The council empties street compost bins twice a week in summer. To report a full bin, quote the three letters painted on its lid."
+      ],
+      "w4a": [
+        "Museum volunteers can claim the price of a bus ticket home after a late opening. The duty manager signs travel claims at the end of each shift."
+      ],
+      "pm2": [
+        "The advice centre keeps a quiet room free for people waiting for an interpreter. A flashing light above the door tells the next person to come through."
+      ],
+      "t7s": [
+        "Store opened tins of wood stain in the ventilated cupboard by the workshop sink. Leave oily cloths in the metal drum outside for collection."
+      ],
+      "d6f": [
+        "Library members may renew a borrowed telescope once if nobody else has reserved it. Bring the lens caps and tripod to the loans desk with the telescope when you return it."
+      ],
+      "uv4": [
+        "School kitchens must place orders for bread by noon on the previous working day. The bakery sends a text to the cook if a delivery will be more than half an hour late."
+      ],
+      "m8g": [
+        "Our video team keeps raw interview footage for ninety days after broadcast. Producers who need longer access can request an extension from the archive editor."
+      ],
+      "c3n": [
+        "The pool sets aside the two lanes nearest the windows for adult beginners on Friday mornings. Instructors lend out floats from a trolley beside the shallow end."
+      ],
+      "a5k": [
+        "Market traders can unload beside the clock tower until eight in the morning. Once trading begins, vans must move to the gravel lot behind the station."
+      ],
+      "lf9": [
+        "The housing team offers a free lock change to tenants who have reported a burglary. A police incident number is enough to book the visit."
+      ],
+      "s2z": [
+        "Only the shift supervisor can restart the conveyor after an emergency stop. Record the cause of the stoppage in the blue book beside the loading bay."
+      ],
+      "g6x": [
+        "The community orchard shares surplus apples with the breakfast club at the primary school. Volunteers put bruised fruit in a separate crate for the cider press."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How long can residents keep a borrowed litter picker?",
+        "qu7",
+        1,
+        "Residents can borrow a litter picker for seven days from the neighbourhood office."
+      ],
+      [
+        "positive",
+        "Where can I leave the litter picker if I get back after closing time?",
+        "qu7",
+        1,
+        "Please bring the tool back to the courtyard hatch even if the office is shut."
+      ],
+      [
+        "unsupported",
+        "What is the cost of hiring a litter picker?"
+      ],
+      [
+        "unsupported",
+        "Can businesses borrow litter pickers for a week?"
+      ],
+      [
+        "positive",
+        "Which days does the caretaker restock the staff shower room with towels?",
+        "j2c",
+        1,
+        "The caretaker puts fresh towels in the staff shower room on Mondays and Thursdays."
+      ],
+      [
+        "positive",
+        "I ride in and want to lock up a change of clothes somewhere dry. Who can give me access?",
+        "j2c",
+        1,
+        "Cyclists who need a dry locker key should ask at the security desk."
+      ],
+      [
+        "unsupported",
+        "What time on Monday are the fresh towels delivered?"
+      ],
+      [
+        "unsupported",
+        "Can a visitor get a dry locker key at reception?"
+      ],
+      [
+        "positive",
+        "Why has the evening ferry stopped calling at Bell Quay?",
+        "hx3",
+        1,
+        "The evening ferry will skip Bell Quay while engineers replace the landing steps."
+      ],
+      [
+        "positive",
+        "Do I need to pay again to finish my journey by shuttle if my ferry booking ends at Bell Quay?",
+        "hx3",
+        1,
+        "Passengers with tickets to Bell Quay can use the harbour shuttle at no extra cost."
+      ],
+      [
+        "unsupported",
+        "When will the morning ferry resume calls at Bell Quay?"
+      ],
+      [
+        "unsupported",
+        "How late does the free harbour shuttle run?"
+      ],
+      [
+        "positive",
+        "What is the most the company pays towards a pair of prescription safety glasses?",
+        "b9p",
+        1,
+        "We reimburse the cost of prescription safety glasses up to £85 per pair."
+      ],
+      [
+        "positive",
+        "How long after buying protective eyewear can I still submit proof of what I spent?",
+        "b9p",
+        1,
+        "Send a copy of the optician’s receipt to payroll within six weeks of purchase."
+      ],
+      [
+        "unsupported",
+        "How many pairs of prescription safety glasses can I claim in a year?"
+      ],
+      [
+        "unsupported",
+        "Will payroll cover a replacement case for my safety glasses?"
+      ],
+      [
+        "positive",
+        "Where can visitors watch the lambs being fed?",
+        "rk8",
+        1,
+        "Visitors can see the newborn lambs from the upper gallery during feeding time."
+      ],
+      [
+        "positive",
+        "Why are we kept off the path closest to the sheep?",
+        "rk8",
+        1,
+        "The farm closes the lower walkway to keep the ewes calm."
+      ],
+      [
+        "unsupported",
+        "What time does the first lamb feed start?"
+      ],
+      [
+        "unsupported",
+        "Can wheelchair users reach the upper gallery by lift?"
+      ],
+      [
+        "positive",
+        "Who has to double-check printed ballots before they are packed?",
+        "yn6",
+        1,
+        "A second member of staff must check each batch of printed ballot papers before packing."
+      ],
+      [
+        "positive",
+        "A print run left us with a few ruined voting slips. How should we set those aside?",
+        "yn6",
+        1,
+        "Seal spoiled papers in a red envelope for the returning officer."
+      ],
+      [
+        "unsupported",
+        "How many ballot papers go in each pack?"
+      ],
+      [
+        "unsupported",
+        "When does the returning officer collect the red envelopes?"
+      ],
+      [
+        "positive",
+        "How often are the street compost bins emptied in summer?",
+        "e5m",
+        1,
+        "The council empties street compost bins twice a week in summer."
+      ],
+      [
+        "positive",
+        "Which marking tells the council exactly where to send someone when a compost bin is overflowing?",
+        "e5m",
+        1,
+        "To report a full bin, quote the three letters painted on its lid."
+      ],
+      [
+        "unsupported",
+        "Which days of the week are compost bins emptied in July?"
+      ],
+      [
+        "unsupported",
+        "Does the council collect compost from flats twice a week in winter?"
+      ],
+      [
+        "positive",
+        "What can museum volunteers claim for their trip home after a late opening?",
+        "w4a",
+        1,
+        "Museum volunteers can claim the price of a bus ticket home after a late opening."
+      ],
+      [
+        "positive",
+        "Whose signature should I get on my fare claim before heading home from my shift?",
+        "w4a",
+        1,
+        "The duty manager signs travel claims at the end of each shift."
+      ],
+      [
+        "unsupported",
+        "Can volunteers claim a taxi if the last bus has gone?"
+      ],
+      [
+        "unsupported",
+        "How quickly does the museum pay travel claims?"
+      ],
+      [
+        "positive",
+        "Who is the quiet waiting room at the advice centre reserved for?",
+        "pm2",
+        1,
+        "The advice centre keeps a quiet room free for people waiting for an interpreter."
+      ],
+      [
+        "positive",
+        "How will I know it’s my turn at the advice centre if I can’t hear anyone calling?",
+        "pm2",
+        1,
+        "A flashing light above the door tells the next person to come through."
+      ],
+      [
+        "unsupported",
+        "Can I reserve the quiet room for a private phone call?"
+      ],
+      [
+        "unsupported",
+        "How long is the usual wait for a sign language interpreter?"
+      ],
+      [
+        "positive",
+        "Where do opened tins of wood stain belong?",
+        "t7s",
+        1,
+        "Store opened tins of wood stain in the ventilated cupboard by the workshop sink."
+      ],
+      [
+        "positive",
+        "I’ve wiped oil off the benches. Where should the rags go until someone picks them up?",
+        "t7s",
+        1,
+        "Leave oily cloths in the metal drum outside for collection."
+      ],
+      [
+        "unsupported",
+        "What is the shelf life of wood stain after opening?"
+      ],
+      [
+        "unsupported",
+        "Who collects the drum of oily cloths from the workshop?"
+      ],
+      [
+        "positive",
+        "How many times can I renew a library telescope with no other reservations?",
+        "d6f",
+        1,
+        "Library members may renew a borrowed telescope once if nobody else has reserved it."
+      ],
+      [
+        "positive",
+        "What else should I pack when I take the stargazing kit back to the loans desk?",
+        "d6f",
+        1,
+        "Bring the lens caps and tripod to the loans desk with the telescope when you return it."
+      ],
+      [
+        "unsupported",
+        "Can I renew the telescope through the library app?"
+      ],
+      [
+        "unsupported",
+        "What does the library charge for a lost lens cap?"
+      ],
+      [
+        "positive",
+        "What is the deadline for a school to order bread?",
+        "uv4",
+        1,
+        "School kitchens must place orders for bread by noon on the previous working day."
+      ],
+      [
+        "positive",
+        "How would a school cook find out that the bread van is running forty minutes behind?",
+        "uv4",
+        1,
+        "The bakery sends a text to the cook if a delivery will be more than half an hour late."
+      ],
+      [
+        "unsupported",
+        "Is there a minimum loaf count for school orders?"
+      ],
+      [
+        "unsupported",
+        "Will the bakery notify the head teacher if a bread delivery is cancelled?"
+      ],
+      [
+        "positive",
+        "How long after a programme airs does the team keep the unedited interviews?",
+        "m8g",
+        1,
+        "Our video team keeps raw interview footage for ninety days after broadcast."
+      ],
+      [
+        "positive",
+        "Who can help a producer keep working with the original recordings beyond the usual cut-off?",
+        "m8g",
+        1,
+        "Producers who need longer access can request an extension from the archive editor."
+      ],
+      [
+        "unsupported",
+        "When do you delete interviews that never go on air?"
+      ],
+      [
+        "unsupported",
+        "How many extra days can the archive editor grant?"
+      ],
+      [
+        "positive",
+        "Which lanes are for adults learning to swim on Friday mornings?",
+        "c3n",
+        1,
+        "The pool sets aside the two lanes nearest the windows for adult beginners on Friday mornings."
+      ],
+      [
+        "positive",
+        "I’m struggling to stay afloat in the pool. Where can I pick up a buoyancy aid?",
+        "c3n",
+        1,
+        "Instructors lend out floats from a trolley beside the shallow end."
+      ],
+      [
+        "unsupported",
+        "Which lanes are for children learning to swim on Friday afternoons?"
+      ],
+      [
+        "unsupported",
+        "Does the pool charge a deposit to borrow a float?"
+      ],
+      [
+        "positive",
+        "How late in the morning can traders unload at the clock tower?",
+        "a5k",
+        1,
+        "Market traders can unload beside the clock tower until eight in the morning."
+      ],
+      [
+        "positive",
+        "Where should I leave my van once customers start buying from the stalls?",
+        "a5k",
+        1,
+        "Once trading begins, vans must move to the gravel lot behind the station."
+      ],
+      [
+        "unsupported",
+        "When can traders bring vans back to the clock tower to pack up?"
+      ],
+      [
+        "unsupported",
+        "How much does all-day parking cost in the gravel lot?"
+      ],
+      [
+        "positive",
+        "Who can get their locks changed for free by the housing team?",
+        "lf9",
+        1,
+        "The housing team offers a free lock change to tenants who have reported a burglary."
+      ],
+      [
+        "positive",
+        "I’ve told the police about a break-in. What can I give housing to book a visit?",
+        "lf9",
+        1,
+        "A police incident number is enough to book the visit."
+      ],
+      [
+        "unsupported",
+        "How soon after a burglary will the locksmith arrive?"
+      ],
+      [
+        "unsupported",
+        "Does the free lock change cover a detached garage?"
+      ],
+      [
+        "positive",
+        "Who is authorised to restart the conveyor after someone hits the emergency stop?",
+        "s2z",
+        1,
+        "Only the shift supervisor can restart the conveyor after an emergency stop."
+      ],
+      [
+        "positive",
+        "Where should I write down what brought the belt to a halt?",
+        "s2z",
+        1,
+        "Record the cause of the stoppage in the blue book beside the loading bay."
+      ],
+      [
+        "unsupported",
+        "How long does the supervisor have to wait before restarting the conveyor?"
+      ],
+      [
+        "unsupported",
+        "Which engineer checks the emergency stop button each week?"
+      ],
+      [
+        "positive",
+        "Who gets spare apples from the community orchard?",
+        "g6x",
+        1,
+        "The community orchard shares surplus apples with the breakfast club at the primary school."
+      ],
+      [
+        "positive",
+        "I’ve found some apples with soft patches from falling off the tree. How do I sort them for processing?",
+        "g6x",
+        1,
+        "Volunteers put bruised fruit in a separate crate for the cider press."
+      ],
+      [
+        "unsupported",
+        "Which day does the breakfast club collect the apples?"
+      ],
+      [
+        "unsupported",
+        "Does the orchard also give spare pears to the school?"
+      ]
+    ]
+  }
+}

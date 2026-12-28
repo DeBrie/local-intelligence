@@ -41,7 +41,7 @@ pub(super) fn execute(v: &Value) -> Result<Value> {
         let allowed = match key.as_str() {
             "op" | "acceleration" | "intraOpNumThreads" => true,
             "modelRoot" | "filePath" | "redactPII" | "redactTerms" | "redactFields"
-            | "piiProtection" | "pdfOcr" => !reviewed,
+            | "piiProtection" | "piiEntityModelPath" | "piiEntityMode" | "pdfOcr" => !reviewed,
             "fields" => fields_only,
             "reviewedPages" => !extract_only,
             "databasePath" | "id" | "tableName" | "chunkSize" | "hybrid" => {
@@ -357,6 +357,7 @@ fn mask(
 
     privacy::mask_names(page, &mut spans);
     protection.scan_document_labels(page, &mut spans);
+    protection.scan_model(page, |start, end, _, _| spans.push((start, end)));
     protection.scan(page, |start, end, _| spans.push((start, end)));
 
     // Small overlapping windows keep names and addresses visible across splits.

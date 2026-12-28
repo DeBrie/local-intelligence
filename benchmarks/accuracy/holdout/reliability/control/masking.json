@@ -1,0 +1,426 @@
+{
+  "control": [
+    [
+      "Could you ask Julia Merrick to bring the spare projector cable? Her mobile is 07700 900481.",
+      [
+        "Julia Merrick",
+        "07700 900481"
+      ],
+      [
+        "spare projector cable"
+      ]
+    ],
+    [
+      "The parcel for Elliot Ng went back to the depot. Please confirm the delivery window by email at elliot.ng@example.net.",
+      [
+        "Elliot Ng",
+        "elliot.ng@example.net"
+      ],
+      [
+        "delivery window"
+      ]
+    ],
+    [
+      "Please update my home address to 62 Winterberry Lane, York YO24 7ZZ before the next mailout.",
+      [
+        "62 Winterberry Lane, York YO24 7ZZ"
+      ],
+      [
+        "next mailout"
+      ]
+    ],
+    [
+      "I'm 73 years old and would prefer a seat near the aisle for the lecture.",
+      [
+        "73 years old"
+      ],
+      [
+        "seat near the aisle"
+      ]
+    ],
+    [
+      "My daughter was born on 17 February 2018. Does the family ticket include the craft session?",
+      [
+        "17 February 2018"
+      ],
+      [
+        "family ticket",
+        "craft session"
+      ]
+    ],
+    [
+      "I have a severe sesame allergy. Could the kitchen send me the ingredients for the soup?",
+      [
+        "severe sesame allergy"
+      ],
+      [
+        "ingredients for the soup"
+      ]
+    ],
+    [
+      "Please put a copy of the access guide aside for Farah Iqbal. She has low vision.",
+      [
+        "Farah Iqbal",
+        "low vision"
+      ],
+      [
+        "access guide"
+      ]
+    ],
+    [
+      "I've been diagnosed with rheumatoid arthritis and need a lighter keyboard. What's the equipment request process?",
+      [
+        "rheumatoid arthritis"
+      ],
+      [
+        "equipment request process"
+      ]
+    ],
+    [
+      "We left a blue rucksack in the reading room. Call me on +44 7700 900216 if it turns up.",
+      [
+        "+44 7700 900216"
+      ],
+      [
+        "blue rucksack",
+        "reading room"
+      ]
+    ],
+    [
+      "The online form cut off my surname. My full name is Tomás de Vega and my date of birth is 09/11/1986.",
+      [
+        "Tomás de Vega",
+        "09/11/1986"
+      ],
+      [
+        "online form"
+      ]
+    ],
+    [
+      "Can you resend the booking receipt to ivy+trips@example.org? I no longer use the old inbox.",
+      [
+        "ivy+trips@example.org"
+      ],
+      [
+        "booking receipt"
+      ]
+    ],
+    [
+      "My son Leo Hart is 14 and wants to join the Saturday coding club. Are spaces still available?",
+      [
+        "Leo Hart",
+        "14"
+      ],
+      [
+        "Saturday coding club"
+      ]
+    ],
+    [
+      "Morning handover for staff ID BH-4072. Your duties are to test the fire panel, unlock the side gate and sign out the radios. The key safe is in reception.",
+      [
+        "BH-4072",
+        "test the fire panel, unlock the side gate and sign out the radios"
+      ],
+      [
+        "Morning handover",
+        "The key safe is in reception."
+      ]
+    ],
+    [
+      "Employee ID 601842 has the following tasks today: check returned books; shelve new fiction; clear the holds trolley. Use the usual closing checklist.",
+      [
+        "601842",
+        "check returned books; shelve new fiction; clear the holds trolley"
+      ],
+      [
+        "usual closing checklist"
+      ]
+    ],
+    [
+      "Please amend the rota for staff ID LQ91K. Assigned duties: weigh deliveries / log damaged cartons / print replacement labels. The loading bay is open all day.",
+      [
+        "LQ91K",
+        "weigh deliveries / log damaged cartons / print replacement labels"
+      ],
+      [
+        "amend the rota",
+        "The loading bay is open all day."
+      ]
+    ],
+    [
+      "Workshop cover confirmed. Employee ID MT-00371 will clean the drill press and refill the coolant tank. Gloves are stocked by the door.",
+      [
+        "MT-00371",
+        "clean the drill press and refill the coolant tank"
+      ],
+      [
+        "Workshop cover confirmed.",
+        "Gloves are stocked by the door."
+      ]
+    ],
+    [
+      "Staff ID: ZX2064\nEvening duties:\n- Set out the chairs\n- Check the microphones\n- Lock the green room\nThe hall closes at ten.",
+      [
+        "ZX2064",
+        "- Set out the chairs\n- Check the microphones\n- Lock the green room"
+      ],
+      [
+        "Evening duties",
+        "The hall closes at ten."
+      ]
+    ],
+    [
+      "For employee ID HR/8427, this week's responsibilities are reviewing leave requests, filing starter forms and updating the training register. The shared drive is back online.",
+      [
+        "HR/8427",
+        "reviewing leave requests, filing starter forms and updating the training register"
+      ],
+      [
+        "The shared drive is back online."
+      ]
+    ],
+    [
+      "The café opens as usual. Staff ID 003951 is assigned to count the till float, label the pastries, and restock the milk fridge.",
+      [
+        "003951",
+        "count the till float, label the pastries, and restock the milk fridge"
+      ],
+      [
+        "The café opens as usual."
+      ]
+    ],
+    [
+      "Employee ID GX-827-A | Duties: inspect the nets, rake the sandpit, sweep the pavilion steps | Report hazards through the portal.",
+      [
+        "GX-827-A",
+        "inspect the nets, rake the sandpit, sweep the pavilion steps"
+      ],
+      [
+        "Report hazards through the portal."
+      ]
+    ],
+    [
+      "In the revised call sheet, staff ID AV514 has two jobs: cue the opening track and record the panel discussion. The venue supplies all cables.",
+      [
+        "AV514",
+        "cue the opening track and record the panel discussion"
+      ],
+      [
+        "revised call sheet",
+        "The venue supplies all cables."
+      ]
+    ],
+    [
+      "Could you confirm cover for employee ID 72819? Their duties include sorting the post, scanning invoices and taking parcels upstairs. The lift is working again.",
+      [
+        "72819",
+        "sorting the post, scanning invoices and taking parcels upstairs"
+      ],
+      [
+        "confirm cover",
+        "The lift is working again."
+      ]
+    ],
+    [
+      "My salary has gone up to £38,450 per year. Will the change show on the next payslip?",
+      [
+        "£38,450"
+      ],
+      [
+        "per year",
+        "next payslip"
+      ]
+    ],
+    [
+      "Please correct the offer letter for Nadia Bell. Her starting salary should be $76,200 annually, with the standard holiday allowance.",
+      [
+        "Nadia Bell",
+        "$76,200"
+      ],
+      [
+        "offer letter",
+        "standard holiday allowance"
+      ]
+    ],
+    [
+      "I entered my gross salary as €3,875.50 per month on the application. Can I still edit the supporting documents?",
+      [
+        "€3,875.50"
+      ],
+      [
+        "per month",
+        "supporting documents"
+      ]
+    ],
+    [
+      "The payroll review is complete. Your new base salary is GBP 51,600 a year and the pension terms are unchanged.",
+      [
+        "GBP 51,600"
+      ],
+      [
+        "payroll review",
+        "pension terms"
+      ]
+    ],
+    [
+      "As agreed at my appraisal, my annual salary is now £44,000. Please send the revised contract through the staff portal.",
+      [
+        "£44,000"
+      ],
+      [
+        "revised contract",
+        "staff portal"
+      ]
+    ],
+    [
+      "Can you confirm in writing that I earn CAD 92,500 per annum? The letting agent needs proof of income.",
+      [
+        "CAD 92,500"
+      ],
+      [
+        "per annum",
+        "proof of income"
+      ]
+    ],
+    [
+      "The maintenance contract runs for twelve months and renews only with written approval from both parties.",
+      [],
+      [
+        "The maintenance contract runs for twelve months and renews only with written approval from both parties."
+      ]
+    ],
+    [
+      "Either party may end this agreement by giving 30 days' notice in writing.",
+      [],
+      [
+        "Either party may end this agreement by giving 30 days' notice in writing."
+      ]
+    ],
+    [
+      "The supplier will replace faulty units at its own expense under the standard warranty.",
+      [],
+      [
+        "The supplier will replace faulty units at its own expense under the standard warranty."
+      ]
+    ],
+    [
+      "The annual service fee is £12,400 plus VAT. Payment is due within 14 days of invoice.",
+      [],
+      [
+        "The annual service fee is £12,400 plus VAT. Payment is due within 14 days of invoice."
+      ]
+    ],
+    [
+      "Under the flexible working policy, requests should be reviewed within two weeks.",
+      [],
+      [
+        "Under the flexible working policy, requests should be reviewed within two weeks."
+      ]
+    ],
+    [
+      "All visitors must wear a temporary badge and return it to reception before leaving.",
+      [],
+      [
+        "All visitors must wear a temporary badge and return it to reception before leaving."
+      ]
+    ],
+    [
+      "The allergy policy requires clear ingredient labels on all food sold in the canteen.",
+      [],
+      [
+        "The allergy policy requires clear ingredient labels on all food sold in the canteen."
+      ]
+    ],
+    [
+      "Employees can find the salary bands and pension contribution rates in the published pay policy.",
+      [],
+      [
+        "Employees can find the salary bands and pension contribution rates in the published pay policy."
+      ]
+    ],
+    [
+      "The pool is open from 07:30 to 19:00 on weekdays and closes early on bank holidays.",
+      [],
+      [
+        "The pool is open from 07:30 to 19:00 on weekdays and closes early on bank holidays."
+      ]
+    ],
+    [
+      "Next week's timetable includes a safety briefing on Monday, a stock check on Wednesday and a team meeting on Friday.",
+      [],
+      [
+        "Next week's timetable includes a safety briefing on Monday, a stock check on Wednesday and a team meeting on Friday."
+      ]
+    ],
+    [
+      "The exhibition opens on 12 May 2027. Admission is free for children under 16.",
+      [],
+      [
+        "The exhibition opens on 12 May 2027. Admission is free for children under 16."
+      ]
+    ],
+    [
+      "Planned downtime starts at 22:00 on Saturday. Online booking will resume on Sunday morning.",
+      [],
+      [
+        "Planned downtime starts at 22:00 on Saturday. Online booking will resume on Sunday morning."
+      ]
+    ],
+    [
+      "Registration form\nFull name: __________\nDate of birth: __________\nEmail address: __________",
+      [],
+      [
+        "Registration form\nFull name: __________\nDate of birth: __________\nEmail address: __________"
+      ]
+    ],
+    [
+      "Staff ID: ______ | Department: ______ | Assigned duties: ____________________",
+      [],
+      [
+        "Staff ID: ______ | Department: ______ | Assigned duties: ____________________"
+      ]
+    ],
+    [
+      "Please complete the blank emergency contact form. Leave the phone number field empty if unavailable.",
+      [],
+      [
+        "Please complete the blank emergency contact form. Leave the phone number field empty if unavailable."
+      ]
+    ],
+    [
+      "Annual salary: £________\nPay frequency: ________\nSignature: __________________",
+      [],
+      [
+        "Annual salary: £________\nPay frequency: ________\nSignature: __________________"
+      ]
+    ],
+    [
+      "The quarterly sales report shows an 8% rise in repeat orders across the region.",
+      [],
+      [
+        "The quarterly sales report shows an 8% rise in repeat orders across the region."
+      ]
+    ],
+    [
+      "Please quote order reference PO-48316 on the packing slip and send a copy to accounts.",
+      [],
+      [
+        "Please quote order reference PO-48316 on the packing slip and send a copy to accounts."
+      ]
+    ],
+    [
+      "The new brochure is ready for print. Could we order 500 copies on recycled paper?",
+      [],
+      [
+        "The new brochure is ready for print. Could we order 500 copies on recycled paper?"
+      ]
+    ],
+    [
+      "Closing checklist: switch off the lights, secure the windows and set the alarm. A copy is posted by the exit.",
+      [],
+      [
+        "Closing checklist: switch off the lights, secure the windows and set the alarm. A copy is posted by the exit."
+      ]
+    ]
+  ]
+}

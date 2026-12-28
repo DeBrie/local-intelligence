@@ -1,0 +1,26 @@
+{
+  "natural": {
+    "search": {
+      "answerable": 36,
+      "correct_after_strict_abstention": 5,
+      "correct_recommendations": 5,
+      "exact_first_highlight": 33,
+      "incorrect_recommendations": 0,
+      "top_three_contain_gold": 36,
+      "unsupported": 36,
+      "unsupported_recommended": 3,
+      "unsupported_with_hit": 36
+    },
+    "strict": {
+      "positive": {
+        "abstained": 35,
+        "cases": 36,
+        "correct_answers": 1
+      },
+      "unsupported": {
+        "abstained": 36,
+        "cases": 36
+      }
+    }
+  }
+}

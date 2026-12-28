@@ -1,0 +1,758 @@
+{
+  "natural": {
+    "documents": {
+      "k8n": [
+        "The lab rejects any vial whose seal has lifted. Couriers leave chilled samples in the blue locker beside the pharmacy."
+      ],
+      "d3r": [
+        "Players borrowing a horn must return it before the last bus leaves. The brass band rehearses upstairs on Wednesday evenings."
+      ],
+      "c2x": [
+        "At Stone Pier the ferry crew boards cyclists after foot passengers. Only folding bikes may travel on the upper deck."
+      ],
+      "p4v": [
+        "Counter staff set aside the first two batches of rolls for the school canteen. The bakery marks rye loaves with three diagonal cuts."
+      ],
+      "m9j": [
+        "The wildlife hospital accepts injured bats at the rear entrance. Volunteers record the street where the animal was found so it can be released nearby."
+      ],
+      "h5k": [
+        "Actors leave replica weapons on the red tray between scenes. Only the stage manager may unlock the theatre's prop cupboard."
+      ],
+      "b7q": [
+        "The allotment committee assigns vacant plots by lottery in March. Two consecutive missed workdays cost a tenant a place on the tool sharing scheme."
+      ],
+      "s2g": [
+        "The climbing centre rents shoes at the reception desk. Anyone under sixteen needs a parent on site throughout the session."
+      ],
+      "j6t": [
+        "Employees report missing overtime to the supervisor who approved the shift. Payroll sends corrected payslips by post within five working days."
+      ],
+      "y1h": [
+        "A green sticker on a shelf means its contents have cooled enough to handle. The pottery studio fires glazed bowls every other Friday."
+      ],
+      "w3c": [
+        "Library members can renew a telescope loan once online. Staff check the lenses for scratches before closing the borrower's account for that loan."
+      ],
+      "v6d": [
+        "Visitors with cancelled bookings can swap their tickets for a planetarium show. The observatory cancels rooftop tours when winds exceed forty kilometres per hour."
+      ],
+      "t8m": [
+        "At the kayak race, each team collects its number from the timing tent. Officials add a minute to the finishing time for each buoy a crew misses."
+      ],
+      "q5f": [
+        "The city archive supplies cotton gloves for handling metal medals. Researchers need written permission from the donor to reproduce private letters."
+      ],
+      "x1p": [
+        "The hotel serves breakfast in the courtyard until ten each morning. Guests leaving before dawn can request a packed meal from reception the night before."
+      ],
+      "n4y": [
+        "A striped test page means the operator should clean the print heads before trying again. The print shop keeps spare ink cartridges under the cutting table."
+      ],
+      "f8a": [
+        "At Cedar Farm, pickers fill shallow crates with ripe peaches. Fruit with bruises goes straight to the jam kitchen instead of the market stall."
+      ],
+      "u3l": [
+        "The community pool reserves lane four for beginners on weekday mornings. Swimmers must leave the water as soon as the lifeguard blows three short whistles."
+      ],
+      "a9z": [
+        "The repair cafe takes its last sewing machine booking at three on Saturdays. Owners supply any replacement parts that volunteers cannot salvage from donated machines."
+      ],
+      "l7u": [
+        "The film festival posts daily screening changes on the lobby noticeboard. Ushers release unclaimed seats to the standby queue when the opening credits begin."
+      ],
+      "e2s": [
+        "The rail museum offers guided engine shed visits on the first Sunday of each month. Children shorter than a metre must ride in a closed carriage on the miniature railway."
+      ],
+      "o6b": [
+        "Residents leave a forwarding address with the caretaker when they move out. The housing office issues two gate keys per flat."
+      ],
+      "g9w": [
+        "The orchestra auditions percussionists behind a screen. Candidates draw a numbered slip to determine the order in which they play."
+      ],
+      "r1e": [
+        "The dental clinic confirms appointments by text two days in advance. Parents can collect a child's dental records by showing photo identification at the front desk."
+      ],
+      "i5n": [
+        "The market inspector weighs traders' empty gas cylinders every Monday. Stallholders display a yellow card if their food contains peanuts."
+      ],
+      "z4j": [
+        "The taxi office stores lost umbrellas for thirty days. Passengers claiming a phone must unlock it in front of the dispatcher."
+      ],
+      "k2d": [
+        "The seed bank stores bean seeds in glass jars. Staff discard a batch if fewer than half the seeds sprout during testing."
+      ],
+      "d7x": [
+        "The chess club meets in the town hall basement on Tuesdays. Players tied for first place settle the result with a five-minute game."
+      ],
+      "p8q": [
+        "A knotted corner tells the sorting team that a sheet needs mending. The laundry collects hotel linen in white sacks."
+      ],
+      "m3a": [
+        "Skippers call the bridge keeper fifteen minutes before they need the span raised. The harbour office broadcasts tide times on channel twelve."
+      ]
+    },
+    "questions": [
+      [
+        "unsupported",
+        "What is the time penalty for starting the kayak race early?"
+      ],
+      [
+        "positive",
+        "Where can I find changes to the festival screening schedule?",
+        "l7u",
+        1,
+        "The film festival posts daily screening changes on the lobby noticeboard."
+      ],
+      [
+        "unsupported",
+        "Which lane is reserved for beginners on Sunday mornings?"
+      ],
+      [
+        "positive",
+        "Which entrance should I use to bring in an injured bat?",
+        "m9j",
+        1,
+        "The wildlife hospital accepts injured bats at the rear entrance."
+      ],
+      [
+        "positive",
+        "When does the market inspector weigh empty gas cylinders?",
+        "i5n",
+        1,
+        "The market inspector weighs traders' empty gas cylinders every Monday."
+      ],
+      [
+        "positive",
+        "Where does the chess club gather on Tuesdays?",
+        "d7x",
+        1,
+        "The chess club meets in the town hall basement on Tuesdays."
+      ],
+      [
+        "unsupported",
+        "How do candidates choose which piece to play at the audition?"
+      ],
+      [
+        "unsupported",
+        "Where can I rent a climbing harness?"
+      ],
+      [
+        "positive",
+        "What feature must a bicycle have to be allowed upstairs on the boat?",
+        "c2x",
+        1,
+        "Only folding bikes may travel on the upper deck."
+      ],
+      [
+        "positive",
+        "Where do kayak teams pick up their race numbers?",
+        "t8m",
+        1,
+        "At the kayak race, each team collects its number from the timing tent."
+      ],
+      [
+        "unsupported",
+        "What sort of gloves does the archive provide for handling letters?"
+      ],
+      [
+        "positive",
+        "What germination result makes a whole lot unfit to keep?",
+        "k2d",
+        1,
+        "Staff discard a batch if fewer than half the seeds sprout during testing."
+      ],
+      [
+        "positive",
+        "What containers do workers use for ripe peaches at Cedar Farm?",
+        "f8a",
+        1,
+        "At Cedar Farm, pickers fill shallow crates with ripe peaches."
+      ],
+      [
+        "positive",
+        "What damage does the library look for before marking optical equipment as returned?",
+        "w3c",
+        1,
+        "Staff check the lenses for scratches before closing the borrower's account for that loan."
+      ],
+      [
+        "unsupported",
+        "Where should couriers leave frozen samples?"
+      ],
+      [
+        "unsupported",
+        "How late can I book a sewing machine repair on Friday?"
+      ],
+      [
+        "unsupported",
+        "How many seats does the festival reserve for the standby queue?"
+      ],
+      [
+        "unsupported",
+        "Which deck has racks for folding bikes?"
+      ],
+      [
+        "unsupported",
+        "How many vacant plots are in the March lottery?"
+      ],
+      [
+        "unsupported",
+        "Which entrance should I use to bring in a healthy pet bat?"
+      ],
+      [
+        "unsupported",
+        "What should the operator do if the test page comes out blank?"
+      ],
+      [
+        "positive",
+        "Where can I rent climbing shoes?",
+        "s2g",
+        1,
+        "The climbing centre rents shoes at the reception desk."
+      ],
+      [
+        "positive",
+        "How soon does payroll mail a revised payslip?",
+        "j6t",
+        1,
+        "Payroll sends corrected payslips by post within five working days."
+      ],
+      [
+        "positive",
+        "What proof does a mother need to pick up her son's file from the dentist?",
+        "r1e",
+        1,
+        "Parents can collect a child's dental records by showing photo identification at the front desk."
+      ],
+      [
+        "unsupported",
+        "How frequently do staff test a batch for germination?"
+      ],
+      [
+        "unsupported",
+        "Where does the chess club meet on Thursdays?"
+      ],
+      [
+        "positive",
+        "Which channel carries tide times from the harbour office?",
+        "m3a",
+        1,
+        "The harbour office broadcasts tide times on channel twelve."
+      ],
+      [
+        "positive",
+        "Who should I tell if my extra hours were left out of my pay?",
+        "j6t",
+        1,
+        "Employees report missing overtime to the supervisor who approved the shift."
+      ],
+      [
+        "unsupported",
+        "What does the seed bank use to hold carrot seeds?"
+      ],
+      [
+        "positive",
+        "Who has first claim on the bakery's earliest batches of rolls?",
+        "p4v",
+        1,
+        "Counter staff set aside the first two batches of rolls for the school canteen."
+      ],
+      [
+        "unsupported",
+        "Where does the print shop keep empty ink cartridges?"
+      ],
+      [
+        "unsupported",
+        "When does the market inspector weigh full gas cylinders?"
+      ],
+      [
+        "positive",
+        "How does a rider prove that a recovered mobile belongs to them?",
+        "z4j",
+        1,
+        "Passengers claiming a phone must unlock it in front of the dispatcher."
+      ],
+      [
+        "unsupported",
+        "How does the club break a tie for third place?"
+      ],
+      [
+        "unsupported",
+        "Who can unlock the theatre's costume cupboard?"
+      ],
+      [
+        "positive",
+        "Which lane is set aside for novice swimmers on weekday mornings?",
+        "u3l",
+        1,
+        "The community pool reserves lane four for beginners on weekday mornings."
+      ],
+      [
+        "positive",
+        "What indoor alternative is available to people whose sky viewing trip was called off?",
+        "v6d",
+        1,
+        "Visitors with cancelled bookings can swap their tickets for a planetarium show."
+      ],
+      [
+        "unsupported",
+        "Where does the festival post the daily box office figures?"
+      ],
+      [
+        "unsupported",
+        "Which channel carries storm warnings from the harbour office?"
+      ],
+      [
+        "positive",
+        "How can I tell whether pieces on a rack are safe to pick up after heating?",
+        "y1h",
+        1,
+        "A green sticker on a shelf means its contents have cooled enough to handle."
+      ],
+      [
+        "unsupported",
+        "How many cuts identify a wheat loaf?"
+      ],
+      [
+        "positive",
+        "Who boards the ferry before cyclists at Stone Pier?",
+        "c2x",
+        1,
+        "At Stone Pier the ferry crew boards cyclists after foot passengers."
+      ],
+      [
+        "positive",
+        "How many gate keys does the housing office provide for each apartment?",
+        "o6b",
+        1,
+        "The housing office issues two gate keys per flat."
+      ],
+      [
+        "positive",
+        "Where do performers put imitation arms between appearances on stage?",
+        "h5k",
+        1,
+        "Actors leave replica weapons on the red tray between scenes."
+      ],
+      [
+        "unsupported",
+        "Whose permission is needed to reproduce photographs of medals?"
+      ],
+      [
+        "positive",
+        "Who should be told where to send a departing tenant's future mail?",
+        "o6b",
+        1,
+        "Residents leave a forwarding address with the caretaker when they move out."
+      ],
+      [
+        "positive",
+        "How late can I book a sewing machine repair on Saturday?",
+        "a9z",
+        1,
+        "The repair cafe takes its last sewing machine booking at three on Saturdays."
+      ],
+      [
+        "positive",
+        "What maintenance is needed if bands appear on a trial copy?",
+        "n4y",
+        1,
+        "A striped test page means the operator should clean the print heads before trying again."
+      ],
+      [
+        "positive",
+        "Which type of coach is compulsory for a child who is ninety centimetres tall on the little train?",
+        "e2s",
+        1,
+        "Children shorter than a metre must ride in a closed carriage on the miniature railway."
+      ],
+      [
+        "unsupported",
+        "How long does the taxi office keep lost phones?"
+      ],
+      [
+        "positive",
+        "What damage to a sample container makes the lab refuse it?",
+        "k8n",
+        1,
+        "The lab rejects any vial whose seal has lifted."
+      ],
+      [
+        "positive",
+        "Where is breakfast served at the hotel?",
+        "x1p",
+        1,
+        "The hotel serves breakfast in the courtyard until ten each morning."
+      ],
+      [
+        "unsupported",
+        "Who puts the green stickers on the shelves?"
+      ],
+      [
+        "unsupported",
+        "Who should a skipper call to reserve a berth?"
+      ],
+      [
+        "unsupported",
+        "Where do kayak teams return their race numbers?"
+      ],
+      [
+        "unsupported",
+        "Who sits on the orchestra's percussion audition panel?"
+      ],
+      [
+        "unsupported",
+        "Who delivers rolls to the school canteen?"
+      ],
+      [
+        "unsupported",
+        "When does the hotel start serving breakfast in the courtyard?"
+      ],
+      [
+        "unsupported",
+        "What colour card identifies food containing almonds?"
+      ],
+      [
+        "positive",
+        "What sets the deadline for handing back a loaned instrument?",
+        "d3r",
+        1,
+        "Players borrowing a horn must return it before the last bus leaves."
+      ],
+      [
+        "unsupported",
+        "What containers do workers use for ripe plums at Cedar Farm?"
+      ],
+      [
+        "positive",
+        "How many times can a library member extend a telescope loan online?",
+        "w3c",
+        1,
+        "Library members can renew a telescope loan once online."
+      ],
+      [
+        "positive",
+        "How does the chess club choose a winner when the leaders finish level on points?",
+        "d7x",
+        1,
+        "Players tied for first place settle the result with a five-minute game."
+      ],
+      [
+        "positive",
+        "When do people waiting without tickets get a chance to take empty places in the cinema?",
+        "l7u",
+        1,
+        "Ushers release unclaimed seats to the standby queue when the opening credits begin."
+      ],
+      [
+        "unsupported",
+        "Who buys the jam made from bruised fruit?"
+      ],
+      [
+        "unsupported",
+        "Who gets off the ferry first at Stone Pier?"
+      ],
+      [
+        "positive",
+        "How is it decided who plays first at the orchestra tryouts?",
+        "g9w",
+        1,
+        "Candidates draw a numbered slip to determine the order in which they play."
+      ],
+      [
+        "unsupported",
+        "Who collects donated machines from their owners?"
+      ],
+      [
+        "unsupported",
+        "How much does the hotel charge for a packed meal?"
+      ],
+      [
+        "unsupported",
+        "Does a parent have to climb alongside a child?"
+      ],
+      [
+        "positive",
+        "Where are extra ink cartridges stored at the print shop?",
+        "n4y",
+        1,
+        "The print shop keeps spare ink cartridges under the cutting table."
+      ],
+      [
+        "positive",
+        "Whose consent must a historian obtain in writing to publish a copy of personal correspondence?",
+        "q5f",
+        1,
+        "Researchers need written permission from the donor to reproduce private letters."
+      ],
+      [
+        "positive",
+        "What does the seed bank use to hold bean seeds?",
+        "k2d",
+        1,
+        "The seed bank stores bean seeds in glass jars."
+      ],
+      [
+        "positive",
+        "Can a fifteen-year-old climber stay for the session if both parents leave?",
+        "s2g",
+        1,
+        "Anyone under sixteen needs a parent on site throughout the session."
+      ],
+      [
+        "unsupported",
+        "How old must a child be to ride the miniature railway alone?"
+      ],
+      [
+        "positive",
+        "How can you recognize a rye loaf by its cuts?",
+        "p4v",
+        1,
+        "The bakery marks rye loaves with three diagonal cuts."
+      ],
+      [
+        "positive",
+        "When does the brass band practice upstairs?",
+        "d3r",
+        1,
+        "The brass band rehearses upstairs on Wednesday evenings."
+      ],
+      [
+        "unsupported",
+        "What proof does a babysitter need to collect a child's dental records?"
+      ],
+      [
+        "unsupported",
+        "Who signs off on a change to an employee's hourly rate?"
+      ],
+      [
+        "positive",
+        "What signal tells everyone in the pool to get out immediately?",
+        "u3l",
+        1,
+        "Swimmers must leave the water as soon as the lifeguard blows three short whistles."
+      ],
+      [
+        "unsupported",
+        "How many missed workdays cost a tenant their plot?"
+      ],
+      [
+        "positive",
+        "How can shoppers tell from a vendor's sign that a dish includes groundnuts?",
+        "i5n",
+        1,
+        "Stallholders display a yellow card if their food contains peanuts."
+      ],
+      [
+        "unsupported",
+        "How does the laundry mark a sheet that needs stain removal?"
+      ],
+      [
+        "unsupported",
+        "How much does the library charge for a scratched lens?"
+      ],
+      [
+        "unsupported",
+        "What wind speed triggers cancellation of planetarium shows?"
+      ],
+      [
+        "positive",
+        "Where should couriers drop off refrigerated samples?",
+        "k8n",
+        1,
+        "Couriers leave chilled samples in the blue locker beside the pharmacy."
+      ],
+      [
+        "unsupported",
+        "Where does the brass band perform on Wednesdays?"
+      ],
+      [
+        "positive",
+        "How does skipping one floating marker affect a paddling team's result?",
+        "t8m",
+        1,
+        "Officials add a minute to the finishing time for each buoy a crew misses."
+      ],
+      [
+        "unsupported",
+        "How many garage keys does the housing office issue per flat?"
+      ],
+      [
+        "unsupported",
+        "How much is the deposit on a borrowed horn?"
+      ],
+      [
+        "positive",
+        "How can a gardener lose borrowing privileges by skipping communal duties?",
+        "b7q",
+        1,
+        "Two consecutive missed workdays cost a tenant a place on the tool sharing scheme."
+      ],
+      [
+        "unsupported",
+        "Who collects the gate keys when a tenant moves out?"
+      ],
+      [
+        "positive",
+        "How do workers flag damaged bedding for the people who separate the wash?",
+        "p8q",
+        1,
+        "A knotted corner tells the sorting team that a sheet needs mending."
+      ],
+      [
+        "positive",
+        "How often are glazed bowls fired at the pottery studio?",
+        "y1h",
+        1,
+        "The pottery studio fires glazed bowls every other Friday."
+      ],
+      [
+        "unsupported",
+        "How often does the studio fire unglazed bowls?"
+      ],
+      [
+        "positive",
+        "How much warning must a boat captain give to arrange overhead clearance?",
+        "m3a",
+        1,
+        "Skippers call the bridge keeper fifteen minutes before they need the span raised."
+      ],
+      [
+        "positive",
+        "When can visitors tour the engine shed with a guide?",
+        "e2s",
+        1,
+        "The rail museum offers guided engine shed visits on the first Sunday of each month."
+      ],
+      [
+        "positive",
+        "Who is allowed to open the locked prop cupboard?",
+        "h5k",
+        1,
+        "Only the stage manager may unlock the theatre's prop cupboard."
+      ],
+      [
+        "positive",
+        "Which musicians audition behind a screen for the orchestra?",
+        "g9w",
+        1,
+        "The orchestra auditions percussionists behind a screen."
+      ],
+      [
+        "positive",
+        "How far ahead does the dental clinic text appointment confirmations?",
+        "r1e",
+        1,
+        "The dental clinic confirms appointments by text two days in advance."
+      ],
+      [
+        "positive",
+        "What sort of gloves does the archive provide for handling medals?",
+        "q5f",
+        1,
+        "The city archive supplies cotton gloves for handling metal medals."
+      ],
+      [
+        "unsupported",
+        "What colour bags does the laundry use to return hotel linen?"
+      ],
+      [
+        "unsupported",
+        "Where are replica weapons stored overnight?"
+      ],
+      [
+        "positive",
+        "How can someone with a very early checkout arrange to take food with them?",
+        "x1p",
+        1,
+        "Guests leaving before dawn can request a packed meal from reception the night before."
+      ],
+      [
+        "positive",
+        "Who has to provide components when the repair team can't recover them from old machines?",
+        "a9z",
+        1,
+        "Owners supply any replacement parts that volunteers cannot salvage from donated machines."
+      ],
+      [
+        "unsupported",
+        "What signal tells swimmers they can get back into the water?"
+      ],
+      [
+        "unsupported",
+        "How often can a library member renew a microscope loan online?"
+      ],
+      [
+        "positive",
+        "At what wind speed are rooftop tours called off?",
+        "v6d",
+        1,
+        "The observatory cancels rooftop tours when winds exceed forty kilometres per hour."
+      ],
+      [
+        "unsupported",
+        "Can I get a cash refund for a cancelled rooftop tour?"
+      ],
+      [
+        "unsupported",
+        "When can visitors enter the engine shed without a guide?"
+      ],
+      [
+        "positive",
+        "When does the allotment committee draw lots for empty plots?",
+        "b7q",
+        1,
+        "The allotment committee assigns vacant plots by lottery in March."
+      ],
+      [
+        "positive",
+        "What colour bags does the laundry use to collect hotel linen?",
+        "p8q",
+        1,
+        "The laundry collects hotel linen in white sacks."
+      ],
+      [
+        "unsupported",
+        "Who decides when a bat is ready for release?"
+      ],
+      [
+        "positive",
+        "How long does the taxi office keep umbrellas left in cabs?",
+        "z4j",
+        1,
+        "The taxi office stores lost umbrellas for thirty days."
+      ],
+      [
+        "unsupported",
+        "Who gets unclaimed umbrellas after thirty days?"
+      ],
+      [
+        "unsupported",
+        "How far ahead must I cancel a dental appointment?"
+      ],
+      [
+        "unsupported",
+        "Who replaces a vial with a broken seal?"
+      ],
+      [
+        "positive",
+        "Where does the farm send produce with pressure marks for processing?",
+        "f8a",
+        1,
+        "Fruit with bruises goes straight to the jam kitchen instead of the market stall."
+      ],
+      [
+        "unsupported",
+        "How soon does payroll deposit corrected wages?"
+      ],
+      [
+        "positive",
+        "Why do rescuers need the original location of a wildlife patient?",
+        "m9j",
+        1,
+        "Volunteers record the street where the animal was found so it can be released nearby."
+      ]
+    ]
+  }
+}

@@ -1,0 +1,634 @@
+{
+  "prose": [
+    [
+      "Please tell Lena Harcourt the attic hatch is sticking again.",
+      [
+        "Lena Harcourt"
+      ],
+      [
+        "attic hatch"
+      ]
+    ],
+    [
+      "Could you send the photos from camp to tina.ren+camp@example.org tonight?",
+      [
+        "tina.ren+camp@example.org"
+      ],
+      [
+        "photos from camp"
+      ]
+    ],
+    [
+      "The plumber can ring me on 07700 900213 if the side gate is locked.",
+      [
+        "07700 900213"
+      ],
+      [
+        "side gate"
+      ]
+    ],
+    [
+      "Our new place is at 17 Cloverhurst Lane, Leeds, LS8 4QZ and the kettle is already unpacked.",
+      [
+        "17 Cloverhurst Lane, Leeds, LS8 4QZ"
+      ],
+      [
+        "kettle"
+      ]
+    ],
+    [
+      "Leave my guitar stand with Imran Fenton in the flat upstairs.",
+      [
+        "Imran Fenton"
+      ],
+      [
+        "guitar stand"
+      ]
+    ],
+    [
+      "My birthday is 16 March 1988, in case you need it for the family tree.",
+      [
+        "16 March 1988"
+      ],
+      [
+        "family tree"
+      ]
+    ],
+    [
+      "The back door keypad accepts 5942 until we get the lock changed.",
+      [
+        "5942"
+      ],
+      [
+        "back door"
+      ]
+    ],
+    [
+      "My son Theo Wickham has choir practice on the same night as the twins.",
+      [
+        "Theo Wickham"
+      ],
+      [
+        "choir practice"
+      ]
+    ],
+    [
+      "Can you call Nadia Park on +44 7700 900451 about sharing the taxi home?",
+      [
+        "Nadia Park",
+        "+44 7700 900451"
+      ],
+      [
+        "taxi home"
+      ]
+    ],
+    [
+      "The guest network password at our house is TulipBird!387.",
+      [
+        "TulipBird!387"
+      ],
+      [
+        "guest network"
+      ]
+    ],
+    [
+      "The office rota still lists my old mailbox, so please switch it to a.wolf@example.net.",
+      [
+        "a.wolf@example.net"
+      ],
+      [
+        "office rota"
+      ]
+    ],
+    [
+      "I lent the display adapter to Holly Sinclair after lunch.",
+      [
+        "Holly Sinclair"
+      ],
+      [
+        "display adapter"
+      ]
+    ],
+    [
+      "My employee number is EMP-38712 if you need to look up my holiday balance.",
+      [
+        "EMP-38712"
+      ],
+      [
+        "holiday balance"
+      ]
+    ],
+    [
+      "Please take my courier deliveries to 42 Fernbush Walk, York, YO1 7LX while the studio is shut.",
+      [
+        "42 Fernbush Walk, York, YO1 7LX"
+      ],
+      [
+        "courier deliveries"
+      ]
+    ],
+    [
+      "I am on £43,750 a year before the travel allowance kicks in.",
+      [
+        "£43,750"
+      ],
+      [
+        "travel allowance"
+      ]
+    ],
+    [
+      "I changed my name to Sarah Eames last month and need another security badge.",
+      [
+        "Sarah Eames"
+      ],
+      [
+        "security badge"
+      ]
+    ],
+    [
+      "If the press desk needs me this afternoon, my mobile is +1 (202) 555-0148.",
+      [
+        "+1 (202) 555-0148"
+      ],
+      [
+        "press desk"
+      ]
+    ],
+    [
+      "Send my payslip to devon_w@example.com while we sort out the login issue.",
+      [
+        "devon_w@example.com"
+      ],
+      [
+        "payslip"
+      ]
+    ],
+    [
+      "The night supervisor gave me a temporary password of Candle.39-Fox for my first shift.",
+      [
+        "Candle.39-Fox"
+      ],
+      [
+        "night supervisor"
+      ]
+    ],
+    [
+      "I drive the grey van with registration XY67 LKP and need a parking permit for work.",
+      [
+        "XY67 LKP"
+      ],
+      [
+        "parking permit"
+      ]
+    ],
+    [
+      "My parcel has been stuck in transit since Tuesday under tracking number 1Z999AA10123456784.",
+      [
+        "1Z999AA10123456784"
+      ],
+      [
+        "parcel"
+      ]
+    ],
+    [
+      "We booked the window table in the name of Clara Mendis for eight.",
+      [
+        "Clara Mendis"
+      ],
+      [
+        "window table"
+      ]
+    ],
+    [
+      "I paid for the replacement tent with card number 4111 1111 1111 1111.",
+      [
+        "4111 1111 1111 1111"
+      ],
+      [
+        "replacement tent"
+      ]
+    ],
+    [
+      "I used keir87@example.org to sign up for the trial subscription last week.",
+      [
+        "keir87@example.org"
+      ],
+      [
+        "trial subscription"
+      ]
+    ],
+    [
+      "My baggage receipt shows a booking reference of X7Q9LF for the outward flight.",
+      [
+        "X7Q9LF"
+      ],
+      [
+        "baggage receipt"
+      ]
+    ],
+    [
+      "Can you apply my shop credit to order ORD-641205 before dispatch?",
+      [
+        "ORD-641205"
+      ],
+      [
+        "shop credit"
+      ]
+    ],
+    [
+      "Please put the refund into my bank account 84520371 with sort code 20-45-62.",
+      [
+        "84520371",
+        "20-45-62"
+      ],
+      [
+        "refund"
+      ]
+    ],
+    [
+      "The lost suitcase has a tag with my name, Ruth Patel, and my number, 01632 960483.",
+      [
+        "Ruth Patel",
+        "01632 960483"
+      ],
+      [
+        "lost suitcase"
+      ]
+    ],
+    [
+      "My loyalty points have vanished from membership number LC-7091846.",
+      [
+        "LC-7091846"
+      ],
+      [
+        "loyalty points"
+      ]
+    ],
+    [
+      "Please post my repaired glasses to 5 Copper Arch Road, Bristol, BS3 9ZW this week.",
+      [
+        "5 Copper Arch Road, Bristol, BS3 9ZW"
+      ],
+      [
+        "repaired glasses"
+      ]
+    ],
+    [
+      "My National Insurance number is QQ 12 34 56 C for the pension enquiry.",
+      [
+        "QQ 12 34 56 C"
+      ],
+      [
+        "pension enquiry"
+      ]
+    ],
+    [
+      "I need the reading room pass to show my full name, Eliza Northcott.",
+      [
+        "Eliza Northcott"
+      ],
+      [
+        "reading room"
+      ]
+    ],
+    [
+      "My passport number was 582164793 when I made the visa appointment.",
+      [
+        "582164793"
+      ],
+      [
+        "visa appointment"
+      ]
+    ],
+    [
+      "The patient portal has lost my date of birth, which is 04/11/1976.",
+      [
+        "04/11/1976"
+      ],
+      [
+        "patient portal"
+      ]
+    ],
+    [
+      "Could the clinic send my appointment reminder to moss.jules@example.net from now on?",
+      [
+        "moss.jules@example.net"
+      ],
+      [
+        "appointment reminder"
+      ]
+    ],
+    [
+      "My NHS number is 943 476 5919 and I am still waiting for the referral letter.",
+      [
+        "943 476 5919"
+      ],
+      [
+        "referral letter"
+      ]
+    ],
+    [
+      "I had to give up my driving lessons after I was diagnosed with epilepsy.",
+      [
+        "epilepsy"
+      ],
+      [
+        "driving lessons"
+      ]
+    ],
+    [
+      "I take metformin every morning with my porridge and a glass of water.",
+      [
+        "metformin"
+      ],
+      [
+        "porridge"
+      ]
+    ],
+    [
+      "The school kitchen needs to know that my daughter has a severe peanut allergy.",
+      [
+        "peanut allergy"
+      ],
+      [
+        "school kitchen"
+      ]
+    ],
+    [
+      "I rang the housing office about my case number HSG-502184 this morning.",
+      [
+        "HSG-502184"
+      ],
+      [
+        "housing office"
+      ]
+    ],
+    [
+      "You can reach me about the noise complaint at +44 1632 960581 after six.",
+      [
+        "+44 1632 960581"
+      ],
+      [
+        "noise complaint"
+      ]
+    ],
+    [
+      "My council tax bill still has my old postcode of CF11 8TL on it.",
+      [
+        "CF11 8TL"
+      ],
+      [
+        "council tax"
+      ]
+    ],
+    [
+      "I am registered for postal voting as Javed Bains at my current address.",
+      [
+        "Javed Bains"
+      ],
+      [
+        "postal voting"
+      ]
+    ],
+    [
+      "My Social Security number is 000-48-2679 for the benefits review.",
+      [
+        "000-48-2679"
+      ],
+      [
+        "benefits review"
+      ]
+    ],
+    [
+      "I gave the pet sitter my alarm code, 804916, for the weekend.",
+      [
+        "804916"
+      ],
+      [
+        "pet sitter"
+      ]
+    ],
+    [
+      "My video consultation link came through with a joining PIN of 630284.",
+      [
+        "630284"
+      ],
+      [
+        "video consultation"
+      ]
+    ],
+    [
+      "The bus company can find my report under Samira Beck or email me at beck.s@example.com.",
+      [
+        "Samira Beck",
+        "beck.s@example.com"
+      ],
+      [
+        "bus company"
+      ]
+    ],
+    [
+      "Please send the tenancy agreement to both kai-green@example.org and fi.lake@example.net.",
+      [
+        "kai-green@example.org",
+        "fi.lake@example.net"
+      ],
+      [
+        "tenancy agreement"
+      ]
+    ],
+    [
+      "The online checkout keeps rejecting my billing ZIP code, 02139.",
+      [
+        "02139"
+      ],
+      [
+        "online checkout"
+      ]
+    ],
+    [
+      "I used my maiden name, Cara Whitby, on my library application and now I cannot sign in.",
+      [
+        "Cara Whitby"
+      ],
+      [
+        "library application"
+      ]
+    ],
+    [
+      "Our tomatoes are finally turning red after three days of sunshine.",
+      [],
+      [
+        "tomatoes"
+      ]
+    ],
+    [
+      "Are the brown bins going out on the first Monday of every month?",
+      [],
+      [
+        "brown bins"
+      ]
+    ],
+    [
+      "The washing instructions recommend a gentle spin at 800 rpm.",
+      [],
+      [
+        "washing instructions"
+      ]
+    ],
+    [
+      "Use the wooden spoon to scrape the bottom of the pan.",
+      [],
+      [
+        "wooden spoon"
+      ]
+    ],
+    [
+      "The spare light bulbs are rated at 470 lumens each.",
+      [],
+      [
+        "light bulbs"
+      ]
+    ],
+    [
+      "There are reusable cups in the cupboard under the sink.",
+      [],
+      [
+        "reusable cups"
+      ]
+    ],
+    [
+      "We have booked the main hall from 14:30 until 16:00 for rehearsals.",
+      [],
+      [
+        "main hall"
+      ]
+    ],
+    [
+      "The monthly briefing is down to twelve slides including the cover.",
+      [],
+      [
+        "monthly briefing"
+      ]
+    ],
+    [
+      "Can we get the printer to accept A3 paper without jamming?",
+      [],
+      [
+        "printer"
+      ]
+    ],
+    [
+      "The annual report covers the period from April 2023 to March 2024.",
+      [],
+      [
+        "annual report"
+      ]
+    ],
+    [
+      "A box of tiles weighs just over 12 kg with the packaging.",
+      [],
+      [
+        "box of tiles"
+      ]
+    ],
+    [
+      "The canteen serves soup until half past two on Fridays.",
+      [],
+      [
+        "canteen"
+      ]
+    ],
+    [
+      "The station bookshop sells three postcards for £2.50.",
+      [],
+      [
+        "station bookshop"
+      ]
+    ],
+    [
+      "Is the camera lens compatible with a 58 mm filter?",
+      [],
+      [
+        "camera lens"
+      ]
+    ],
+    [
+      "The display model comes with a two-year guarantee.",
+      [],
+      [
+        "display model"
+      ]
+    ],
+    [
+      "Look for the recycling symbol on the underside of the carton.",
+      [],
+      [
+        "recycling symbol"
+      ]
+    ],
+    [
+      "The garden centre has a sale on compost this weekend.",
+      [],
+      [
+        "garden centre"
+      ]
+    ],
+    [
+      "Most of the walking trail runs beside the old railway line.",
+      [],
+      [
+        "walking trail"
+      ]
+    ],
+    [
+      "The town clock has been running five minutes fast since the storm.",
+      [],
+      [
+        "town clock"
+      ]
+    ],
+    [
+      "The exhibition opens to the public on 8 October 2027.",
+      [],
+      [
+        "exhibition"
+      ]
+    ],
+    [
+      "Service 24 stops outside the sports centre every twenty minutes.",
+      [],
+      [
+        "sports centre"
+      ]
+    ],
+    [
+      "The museum café is closed for repairs until further notice.",
+      [],
+      [
+        "museum café"
+      ]
+    ],
+    [
+      "Anyone can join the beach clean and gloves will be provided.",
+      [],
+      [
+        "beach clean"
+      ]
+    ],
+    [
+      "The swimming baths have a separate lane for beginners.",
+      [],
+      [
+        "swimming baths"
+      ]
+    ],
+    [
+      "The footbridge will reopen once the new railings are in place.",
+      [],
+      [
+        "footbridge"
+      ]
+    ]
+  ]
+}

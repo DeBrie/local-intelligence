@@ -96,6 +96,24 @@ try {
 
 This example assumes an existing hybrid index. The cutoff is a raw logit specific to the cross-encoder. Rejected requests skip the generator and the streaming callback. An accepted answer retains its sources and evidence diagnostics. Test the [coverage tradeoff](https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/accuracy/README.md#retrieval-with-an-evidence-cutoff) on your own questions before choosing a cutoff.
 
+## Review a possible source
+
+With a local hybrid index and reranker, display an optional highlight after a strict abstention.
+
+```ts
+const hits = await rag.retrieve(question, { reviewSentences: true });
+for (const hit of hits) {
+  if (!hit.review) continue;
+  const { startIndex, endIndex } = hit.review;
+  const quote = hit.text.slice(startIndex, endIndex);
+  showSource(hit.id, hit.chunk, hit.text, quote, hit.review.recommended === true);
+}
+```
+
+With the supported model pair, the first highlight can include a `supportScore` and a `recommended` flag. The optional flag prioritizes a passage for human inspection. An absent flag means no recommendation is available.
+
+Show the full passage alongside the highlight. A search result can be relevant even when it lacks the requested fact. Keep the strict answer unchanged. The highlight's offsets are relative to the passage and its score is a raw cross-encoder logit.
+
 ## Quote matching sentences and abstain
 
 Pass `answerMode: 'strict'` to `answer` to receive exact quotes with source references. This mode works without models, bypasses any configured generator and calls `onDelta` once for a successful answer. A rejected request emits no text.

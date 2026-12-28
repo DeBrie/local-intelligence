@@ -4,7 +4,11 @@ use regex::Regex;
 use serde_json::{json, Value};
 use std::sync::LazyLock;
 
+mod context;
 mod disclosures;
+mod form_labels;
+mod identity;
+pub(crate) mod learned;
 mod policy;
 mod structured;
 pub(crate) use policy::Protection;
@@ -48,10 +52,6 @@ static RULES: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         ),
         // Allow OCR's letter O for zero only on international numbers.
         ("phone_number", r"[+＋][1-9](?:[\p{Zs}\t().‐‑–-]*[0-9Oo]){7,14}\b"),
-        (
-            "coordinate",
-            r"[-+]?\b[0-9]{1,2}\.[0-9]{3,},\s*[-+]?[0-9]{1,3}\.[0-9]{3,}\b",
-        ),
         (
             "custom",
             r"(?i)\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b",
@@ -256,6 +256,9 @@ fn scan(text: &str, mut emit: impl FnMut(usize, usize, &'static str)) {
         emit(birth.start(), birth.end(), "date_time");
     }
     structured::scan(text, &mut emit);
+    form_labels::scan(text, &mut emit);
+    identity::scan(text, &mut emit);
+    context::scan(text, &mut emit);
     disclosures::scan(text, &mut emit);
     scan_cards(text, &mut emit);
     for (kind, pattern) in RULES.iter() {
@@ -275,17 +278,6 @@ fn scan(text: &str, mut emit: impl FnMut(usize, usize, &'static str)) {
                     value
                 }
                 "phone_number" if value.bytes().filter(u8::is_ascii_digit).count() < 7 => continue,
-                "coordinate" => {
-                    let Some((a, b)) = value.split_once(',') else {
-                        continue;
-                    };
-                    if !a.parse::<f64>().is_ok_and(|v| v.abs() <= 90.0)
-                        || !b.trim().parse::<f64>().is_ok_and(|v| v.abs() <= 180.0)
-                    {
-                        continue;
-                    }
-                    value
-                }
                 _ => value,
             };
             let end = m.start() + value.len();
@@ -351,6 +343,14 @@ pub(super) fn respond(
             model: Some((entity.kind, entity.confidence)),
         });
     }
+    protection.scan_model(text, |start, end, kind, confidence| {
+        spans.push(Span {
+            start,
+            end,
+            rule: None,
+            model: Some((kind, confidence)),
+        })
+    });
     protection.scan(text, |start, end, kind| {
         spans.push(Span {
             start,
@@ -366,7 +366,10 @@ pub(super) fn respond(
             last.end = last.end.max(span.end);
             last.rule = last.rule.or(span.rule);
             last.model = match (last.model, span.model) {
-                (Some((k, a)), Some((_, b))) => Some((k, a.min(b))),
+                // A wider binary model span should not erase a known BERT label.
+                (Some((k, a)), Some((other, b))) => {
+                    Some((if k == "custom" { other } else { k }, a.min(b)))
+                }
                 (a, b) => a.or(b),
             };
         } else {
@@ -399,7 +402,8 @@ pub(super) fn respond(
         // Retain the contextual model label while masking the complete range.
         let kind = match (s.rule, s.model) {
             (Some("phone_number"), Some((label, _)))
-                if text[s.start..s.end].bytes().all(|b| b.is_ascii_digit()) =>
+                if label != "custom"
+                    && text[s.start..s.end].bytes().all(|b| b.is_ascii_digit()) =>
             {
                 label
             }
@@ -603,7 +607,7 @@ mod tests {
                 Protection::from_request(&json!({"op":"pii.redact","piiProtection":preset,
                 "redactFields":["case (A+B)", "tag"]}))
                 .unwrap();
-            assert!(policy.has_rules());
+            assert!(policy.needs_merge());
             assert_eq!(
                 respond(text, vec![], &policy, true).unwrap(),
                 json!({
@@ -1095,17 +1099,48 @@ See https://example.net/private";
     }
 
     #[test]
+    fn invalid_entity_models_fail_closed_without_disclosing_the_path() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("private-path.bin");
+        std::fs::write(&path, "not weights").unwrap();
+        for op in [
+            "pii",
+            "pii.redact",
+            "document.extract",
+            "document.ingest",
+            "document.fields",
+        ] {
+            let mut request = json!({"op":op,"piiEntityModelPath":path, "redactPII":true});
+            if op.starts_with("pii") {
+                request.as_object_mut().unwrap().remove("redactPII");
+            }
+            let Err(e) = Protection::from_request(&request) else {
+                panic!("Invalid model ignored");
+            };
+            assert_eq!(e.to_string(), "Could not load local PII entity model");
+        }
+    }
+
+    #[test]
     fn validates_policy_and_keeps_raw_detection_opt_in() {
         assert!(!Protection::from_request(&json!({"op":"pii"}))
             .unwrap()
-            .has_rules());
-        assert!(enhanced().has_rules());
+            .needs_merge());
+        assert!(enhanced().needs_merge());
         assert!(
             !Protection::from_request(&json!({"op":"pii.redact","piiProtection":"standard"}))
                 .unwrap()
-                .has_rules()
+                .needs_merge()
         );
         for v in [
+            json!({"op":"pii.redact","piiEntityMode":"highRecall"}),
+            json!({"op":"pii","piiEntityMode":"unknown","piiEntityModelPath":"unused"}),
+            json!({"op":"pii","piiEntityMode":null,"piiEntityModelPath":"unused"}),
+            json!({"op":"document.extract","redactPII":false,"piiEntityMode":"balanced"}),
+            json!({"op":"pii","piiEntityModelPath":null}),
+            json!({"op":"pii.redact","piiEntityModelPath":" "}),
+            json!({"op":"sentiment","piiEntityModelPath":"ignored"}),
+            json!({"op":"document.extract","redactPII":false,"piiEntityModelPath":"ignored"}),
             json!({"op":"pii","piiProtection":null}),
             json!({"op":"pii","piiProtection":true}),
             json!({"op":"pii","piiProtection":"misspelled"}),

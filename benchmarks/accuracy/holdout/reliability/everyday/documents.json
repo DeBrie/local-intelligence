@@ -1,0 +1,508 @@
+{
+  "natural": {
+    "documents": {
+      "kc8": [
+        "The theatre moved its prop sale to the rehearsal room. The costume swap will stay in the foyer."
+      ],
+      "pa7": [
+        "The bakery delivers rolls to the hostel every Tuesday. The hostel sends empty crates back to the bakery on Thursdays."
+      ],
+      "vh4": [
+        "New volunteers collect a blue apron from the shift leader. A green apron identifies the person trained in first aid."
+      ],
+      "nf5": [
+        "The garage charges a flat fee of twelve pounds for a tyre inspection. Any repairs appear separately on the invoice."
+      ],
+      "ua3": [
+        "The mill replaced its wooden gate in March. A flood in July damaged the new gate but spared the loading bay."
+      ],
+      "zd1": [
+        "The book club votes on its next title by secret ballot. Anyone who misses the meeting can vote by post."
+      ],
+      "er6": [
+        "The warehouse switched from plastic wrap to paper sleeves to reduce waste. The labels still use waterproof ink."
+      ],
+      "io7": [
+        "Guests can borrow fishing rods at the campsite office. The lakeside kiosk sells bait but closes at noon."
+      ],
+      "wy9": [
+        "The council funds the evening bus service. The market traders pay for the extra morning bus on Saturdays."
+      ],
+      "qs2": [
+        "A flashing amber light means the printer is low on toner. A steady amber light indicates a paper jam."
+      ],
+      "by6": [
+        "The choir records each rehearsal for members who cannot attend. The recordings are deleted after fourteen days."
+      ],
+      "ld0": [
+        "The cafe serves breakfast until eleven on weekdays. On Sundays the kitchen only makes soup and sandwiches."
+      ],
+      "ax9": [
+        "The design team must get written approval from the client before printing the brochures. The printer delivers finished copies directly to the sales office."
+      ],
+      "rc4": [
+        "The orchard sets aside the first row of trees for school groups. Visitors with dogs must use the gravel path."
+      ],
+      "fm8": [
+        "The museum replaced the audio tour because visitors struggled to hear the narration. The new version includes a transcript in three languages."
+      ],
+      "sk3": [
+        "A resident can reserve the shared oven for up to two hours. The caretaker keeps the booking sheet beside the mailboxes."
+      ],
+      "gp5": [
+        "The studio refunds the full class fee if the teacher cancels. Students who cancel receive credit for another class."
+      ],
+      "mt1": [
+        "The hotel sends bed linen to a laundry across town. Staff wash towels in the basement each evening."
+      ],
+      "hx6": [
+        "The bike shop lends a pump against a five pound deposit. Customers get the deposit back when they return the pump."
+      ],
+      "jq2": [
+        "The radio station takes song requests by text during the morning show. The evening presenter accepts requests only by phone call."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where will the theatre sell its props?",
+        "kc8",
+        1,
+        "The theatre moved its prop sale to the rehearsal room."
+      ],
+      [
+        "positive",
+        "Which room should I visit to buy something that was used on stage?",
+        "kc8",
+        1,
+        "The theatre moved its prop sale to the rehearsal room."
+      ],
+      [
+        "unsupported",
+        "When will the prop sale start?"
+      ],
+      [
+        "unsupported",
+        "Where did the theatre relocate the costume swap?"
+      ],
+      [
+        "positive",
+        "When does the hostel return the empty crates?",
+        "pa7",
+        1,
+        "The hostel sends empty crates back to the bakery on Thursdays."
+      ],
+      [
+        "positive",
+        "Which day should the bakers expect to get their containers back?",
+        "pa7",
+        1,
+        "The hostel sends empty crates back to the bakery on Thursdays."
+      ],
+      [
+        "unsupported",
+        "How many rolls does the hostel receive each week?"
+      ],
+      [
+        "unsupported",
+        "When does the bakery send empty crates to the hostel?"
+      ],
+      [
+        "positive",
+        "What colour apron does the first aider wear?",
+        "vh4",
+        1,
+        "A green apron identifies the person trained in first aid."
+      ],
+      [
+        "positive",
+        "Which apron should I look for if someone cuts a finger?",
+        "vh4",
+        1,
+        "A green apron identifies the person trained in first aid."
+      ],
+      [
+        "unsupported",
+        "Who trains new volunteers in first aid?"
+      ],
+      [
+        "unsupported",
+        "How long can a volunteer keep a blue apron?"
+      ],
+      [
+        "positive",
+        "How much does it cost to have the tyres checked?",
+        "nf5",
+        1,
+        "The garage charges a flat fee of twelve pounds for a tyre inspection."
+      ],
+      [
+        "positive",
+        "What would I owe for a visit that involved only a tyre check?",
+        "nf5",
+        1,
+        "The garage charges a flat fee of twelve pounds for a tyre inspection."
+      ],
+      [
+        "unsupported",
+        "How much does it cost to repair a puncture?"
+      ],
+      [
+        "unsupported",
+        "What percentage discount applies to a second inspection?"
+      ],
+      [
+        "positive",
+        "What damaged the replacement gate?",
+        "ua3",
+        1,
+        "A flood in July damaged the new gate but spared the loading bay."
+      ],
+      [
+        "positive",
+        "What caused the damage at the mill entrance after the work in March?",
+        "ua3",
+        1,
+        "A flood in July damaged the new gate but spared the loading bay."
+      ],
+      [
+        "unsupported",
+        "What material was used for the new gate?"
+      ],
+      [
+        "unsupported",
+        "What repairs did the loading bay need after the flood?"
+      ],
+      [
+        "positive",
+        "How can absent members cast a vote?",
+        "zd1",
+        1,
+        "Anyone who misses the meeting can vote by post."
+      ],
+      [
+        "positive",
+        "What option lets me have a say in the next book if I am away that evening?",
+        "zd1",
+        1,
+        "Anyone who misses the meeting can vote by post."
+      ],
+      [
+        "unsupported",
+        "Who counts the ballots?"
+      ],
+      [
+        "unsupported",
+        "How many days are allowed for postal votes?"
+      ],
+      [
+        "positive",
+        "Why did the warehouse change its wrapping material?",
+        "er6",
+        1,
+        "The warehouse switched from plastic wrap to paper sleeves to reduce waste."
+      ],
+      [
+        "positive",
+        "What problem were the new sleeves intended to address?",
+        "er6",
+        1,
+        "The warehouse switched from plastic wrap to paper sleeves to reduce waste."
+      ],
+      [
+        "unsupported",
+        "How much paper does the warehouse order each month?"
+      ],
+      [
+        "unsupported",
+        "Why did the warehouse stop using waterproof ink?"
+      ],
+      [
+        "positive",
+        "Where can campers borrow fishing rods?",
+        "io7",
+        1,
+        "Guests can borrow fishing rods at the campsite office."
+      ],
+      [
+        "positive",
+        "Where should I go to get a rod on loan before heading to the lake?",
+        "io7",
+        1,
+        "Guests can borrow fishing rods at the campsite office."
+      ],
+      [
+        "unsupported",
+        "How much is the deposit for a fishing rod?"
+      ],
+      [
+        "unsupported",
+        "What time does the campsite office close?"
+      ],
+      [
+        "positive",
+        "Who covers the cost of the additional Saturday morning bus?",
+        "wy9",
+        1,
+        "The market traders pay for the extra morning bus on Saturdays."
+      ],
+      [
+        "positive",
+        "Whose money pays for the extra trip early on Saturday?",
+        "wy9",
+        1,
+        "The market traders pay for the extra morning bus on Saturdays."
+      ],
+      [
+        "unsupported",
+        "How many passengers use the evening service?"
+      ],
+      [
+        "unsupported",
+        "What does the council pay for the extra Saturday morning bus?"
+      ],
+      [
+        "positive",
+        "What does a solid amber light on the printer mean?",
+        "qs2",
+        1,
+        "A steady amber light indicates a paper jam."
+      ],
+      [
+        "positive",
+        "What has gone wrong if the yellowish light stays on without blinking?",
+        "qs2",
+        1,
+        "A steady amber light indicates a paper jam."
+      ],
+      [
+        "unsupported",
+        "Which light appears when the printer runs out of paper?"
+      ],
+      [
+        "unsupported",
+        "How do I reset the light after replacing the toner?"
+      ],
+      [
+        "positive",
+        "How long are the rehearsal recordings kept?",
+        "by6",
+        1,
+        "The recordings are deleted after fourteen days."
+      ],
+      [
+        "positive",
+        "How much time do I have to listen to a missed practice before the audio disappears?",
+        "by6",
+        1,
+        "The recordings are deleted after fourteen days."
+      ],
+      [
+        "unsupported",
+        "Where are the recordings stored?"
+      ],
+      [
+        "unsupported",
+        "How long does the choir keep recordings of concerts?"
+      ],
+      [
+        "positive",
+        "What food does the kitchen offer on Sundays?",
+        "ld0",
+        1,
+        "On Sundays the kitchen only makes soup and sandwiches."
+      ],
+      [
+        "positive",
+        "What choices would I have for a Sunday lunch at the cafe?",
+        "ld0",
+        1,
+        "On Sundays the kitchen only makes soup and sandwiches."
+      ],
+      [
+        "unsupported",
+        "When does breakfast finish on Saturdays?"
+      ],
+      [
+        "unsupported",
+        "What kind of soup is served on Sundays?"
+      ],
+      [
+        "positive",
+        "Who must sign off on the brochures before printing?",
+        "ax9",
+        1,
+        "The design team must get written approval from the client before printing the brochures."
+      ],
+      [
+        "positive",
+        "Whose written consent lets the designers send the job to press?",
+        "ax9",
+        1,
+        "The design team must get written approval from the client before printing the brochures."
+      ],
+      [
+        "unsupported",
+        "How many brochures did the client request?"
+      ],
+      [
+        "unsupported",
+        "Who delivers the finished brochures to the client?"
+      ],
+      [
+        "positive",
+        "Which trees are reserved for school visits?",
+        "rc4",
+        1,
+        "The orchard sets aside the first row of trees for school groups."
+      ],
+      [
+        "positive",
+        "Where in the orchard is space kept for classes on a trip?",
+        "rc4",
+        1,
+        "The orchard sets aside the first row of trees for school groups."
+      ],
+      [
+        "unsupported",
+        "How many trees are in the first row?"
+      ],
+      [
+        "unsupported",
+        "Which path must cyclists use?"
+      ],
+      [
+        "positive",
+        "Why did the museum replace the recorded tour?",
+        "fm8",
+        1,
+        "The museum replaced the audio tour because visitors struggled to hear the narration."
+      ],
+      [
+        "positive",
+        "What difficulty did people have with the old guide that prompted the change?",
+        "fm8",
+        1,
+        "The museum replaced the audio tour because visitors struggled to hear the narration."
+      ],
+      [
+        "unsupported",
+        "Which languages are available in the transcript?"
+      ],
+      [
+        "unsupported",
+        "Who narrated the original tour?"
+      ],
+      [
+        "positive",
+        "Where does the caretaker keep the oven reservation sheet?",
+        "sk3",
+        1,
+        "The caretaker keeps the booking sheet beside the mailboxes."
+      ],
+      [
+        "positive",
+        "Where can I find the list to put my name down for a turn at baking?",
+        "sk3",
+        1,
+        "The caretaker keeps the booking sheet beside the mailboxes."
+      ],
+      [
+        "unsupported",
+        "How many bookings can one resident make per week?"
+      ],
+      [
+        "unsupported",
+        "Where does the caretaker store the oven keys?"
+      ],
+      [
+        "positive",
+        "What do students get if they cancel their own booking?",
+        "gp5",
+        1,
+        "Students who cancel receive credit for another class."
+      ],
+      [
+        "positive",
+        "How is my payment handled if I decide to drop out of a session?",
+        "gp5",
+        1,
+        "Students who cancel receive credit for another class."
+      ],
+      [
+        "unsupported",
+        "When does a class credit expire?"
+      ],
+      [
+        "unsupported",
+        "How quickly are refunds processed when the teacher cancels?"
+      ],
+      [
+        "positive",
+        "Where are the hotel towels washed?",
+        "mt1",
+        1,
+        "Staff wash towels in the basement each evening."
+      ],
+      [
+        "positive",
+        "Which part of the building is used to clean the towels after guests use them?",
+        "mt1",
+        1,
+        "Staff wash towels in the basement each evening."
+      ],
+      [
+        "unsupported",
+        "What time does the laundry collect the sheets?"
+      ],
+      [
+        "unsupported",
+        "Where in the hotel do staff wash the bed linen?"
+      ],
+      [
+        "positive",
+        "When is the pump deposit refunded?",
+        "hx6",
+        1,
+        "Customers get the deposit back when they return the pump."
+      ],
+      [
+        "positive",
+        "What do I need to do to get my money back after inflating my tyres?",
+        "hx6",
+        1,
+        "Customers get the deposit back when they return the pump."
+      ],
+      [
+        "unsupported",
+        "How long can I borrow the pump?"
+      ],
+      [
+        "unsupported",
+        "How much is the deposit for borrowing a helmet?"
+      ],
+      [
+        "positive",
+        "How can listeners request a song in the morning?",
+        "jq2",
+        1,
+        "The radio station takes song requests by text during the morning show."
+      ],
+      [
+        "positive",
+        "How can I let the station know what I want to hear during its morning slot?",
+        "jq2",
+        1,
+        "The radio station takes song requests by text during the morning show."
+      ],
+      [
+        "unsupported",
+        "Which number should I call in the evening?"
+      ],
+      [
+        "unsupported",
+        "How many requests can each listener make during the morning show?"
+      ]
+    ]
+  }
+}

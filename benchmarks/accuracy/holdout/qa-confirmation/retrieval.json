@@ -1,0 +1,24 @@
+{
+  "everyday": {
+    "answerable": 24,
+    "any_highlight_matches_gold": 24,
+    "correct_top_nonnegative_logit": 23,
+    "first_highlight_matches_gold": 24,
+    "top_one_contains_gold": 24,
+    "top_three_contain_gold": 24,
+    "unanswerable": 20,
+    "unanswerable_nonnegative_top_logit": 14,
+    "unanswerable_with_hit": 20
+  },
+  "indirect": {
+    "answerable": 16,
+    "any_highlight_matches_gold": 16,
+    "correct_top_nonnegative_logit": 1,
+    "first_highlight_matches_gold": 16,
+    "top_one_contains_gold": 16,
+    "top_three_contain_gold": 16,
+    "unanswerable": 12,
+    "unanswerable_nonnegative_top_logit": 1,
+    "unanswerable_with_hit": 12
+  }
+}

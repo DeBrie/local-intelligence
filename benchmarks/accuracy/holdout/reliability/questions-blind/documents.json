@@ -1,0 +1,758 @@
+{
+  "natural": {
+    "documents": {
+      "doc-001": [
+        "The library keeps reserved books on the blue cart by the lift. After four days, uncollected titles go to the next reader in line."
+      ],
+      "doc-002": [
+        "Rosa's bakery takes orders for birthday cakes until noon on Thursday. A neighbour with a bicycle brings the cakes to homes within two miles of the shop."
+      ],
+      "doc-003": [
+        "Pine Court tenants can borrow a drill from the caretaker. Anyone who breaks a bit has to buy a new one."
+      ],
+      "doc-004": [
+        "The Saturday swimming class will meet at the shallow end this week. Parents can watch through the glass from the upstairs café."
+      ],
+      "doc-005": [
+        "For the station run, Amir picks up passengers outside the old post office. He waits five minutes past the agreed time before leaving without them."
+      ],
+      "doc-006": [
+        "The garden club gives each household two packets of seeds in spring. Members who have spare seedlings can swap them at the June picnic."
+      ],
+      "doc-007": [
+        "The cinema has moved the matinee to screen three. Anyone who bought a ticket for the original room can sit wherever they like."
+      ],
+      "doc-008": [
+        "The Hill Street laundrette sells washing powder at the counter. A pound coin releases a trolley and pops back out when you return it."
+      ],
+      "doc-009": [
+        "Mina feeds the cat a spoonful of wet food every evening. She hides the spare front door key inside the empty watering can. The cat likes to sleep under the desk."
+      ],
+      "doc-010": [
+        "The repair shop texts customers when their phones are ready. To collect a handset for someone else, bring the owner's signed note."
+      ],
+      "doc-011": [
+        "The community choir rehearses in the church hall on Tuesdays. New singers spend their first two sessions trying different parts before choosing one."
+      ],
+      "doc-012": [
+        "The florist wraps wedding bouquets in damp paper for the trip home. A cool room away from fruit is the best place to keep the flowers overnight."
+      ],
+      "doc-013": [
+        "The campsite rents out lanterns from the wooden hut beside reception. Campers must hand them back before the breakfast bell on departure day."
+      ],
+      "doc-014": [
+        "The school office puts lost jumpers in a basket by the piano. At the end of term, a local charity takes any clothes still left in the basket."
+      ],
+      "doc-015": [
+        "The Oak Lane market accepts stall applications by email. Vendors who pull out less than a week ahead lose their deposit."
+      ],
+      "doc-016": [
+        "The local radio station plays birthday requests just after the eight o'clock news. Listeners can leave a voice message up to thirty seconds long for the presenter to air."
+      ],
+      "doc-017": [
+        "The bike shop includes one free tune-up with every new bicycle. The offer expires six weeks after the purchase date."
+      ],
+      "doc-018": [
+        "The pottery studio labels finished bowls with the maker's initials. Pieces that crack in the kiln are set aside for the mosaic group."
+      ],
+      "doc-019": [
+        "The park café fills reusable bottles for free at the side window. Dogs get their own water bowl under the bench by the gate."
+      ],
+      "doc-020": [
+        "The book club chose a detective novel for April. To avoid spoilers, the group will discuss only the first six chapters at the opening meeting."
+      ],
+      "doc-021": [
+        "The ferry crew loads bicycles before cars on the morning crossing. Cyclists leave their panniers attached unless a crew member asks for more space."
+      ],
+      "doc-022": [
+        "The neighbourhood theatre lends costumes to schools during the summer break. Teachers must wash everyday fabrics but leave velvet outfits for the wardrobe team to clean."
+      ],
+      "doc-023": [
+        "The apartment building gets its recycling collected on alternate Fridays. Residents flatten cardboard boxes so the bin lid can close."
+      ],
+      "doc-024": [
+        "The hotel desk keeps umbrellas for guests to borrow on rainy days. A missing umbrella adds twelve pounds to the final bill."
+      ],
+      "doc-025": [
+        "The football coach sends weather cancellations to the team chat. If practice ends early, children wait with the assistant coach inside the clubhouse until someone collects them."
+      ],
+      "doc-026": [
+        "The music shop offers a trial period of ten days for rented violins. If you decide to buy the instrument, the shop deducts the first month's rent from the price."
+      ],
+      "doc-027": [
+        "The family photo session starts by the fountain in the town square. If it rains, the photographer will take everyone under the arches of the old town hall."
+      ],
+      "doc-028": [
+        "The climbing gym lends shoes to beginners at the front desk. First-time visitors wear a yellow wristband so instructors know who needs an introduction."
+      ],
+      "doc-029": [
+        "The village hall has folding chairs in the cupboard behind the stage. Anyone booking the hall must stack them in piles of eight before locking up."
+      ],
+      "doc-030": [
+        "The parcel counter accepts returns until half an hour before closing. Staff can print a return label if you show the square code on your phone."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where does the library put reserved books?",
+        "doc-001",
+        1,
+        "The library keeps reserved books on the blue cart by the lift."
+      ],
+      [
+        "positive",
+        "How long can I leave a hold sitting there before somebody else gets a turn?",
+        "doc-001",
+        1,
+        "After four days, uncollected titles go to the next reader in line."
+      ],
+      [
+        "unsupported",
+        "Where does the library keep reserved DVDs?"
+      ],
+      [
+        "unsupported",
+        "How much does the library charge for a missed hold?"
+      ],
+      [
+        "positive",
+        "When is the deadline to order a birthday cake at Rosa's bakery?",
+        "doc-002",
+        1,
+        "Rosa's bakery takes orders for birthday cakes until noon on Thursday."
+      ],
+      [
+        "positive",
+        "How far out will the cyclist go to drop off my cake?",
+        "doc-002",
+        1,
+        "A neighbour with a bicycle brings the cakes to homes within two miles of the shop."
+      ],
+      [
+        "unsupported",
+        "When can I collect a birthday cake from Rosa's on Thursday?"
+      ],
+      [
+        "unsupported",
+        "Does Rosa deliver bread by bicycle?"
+      ],
+      [
+        "positive",
+        "Who lends out the drill at Pine Court?",
+        "doc-003",
+        1,
+        "Pine Court tenants can borrow a drill from the caretaker."
+      ],
+      [
+        "positive",
+        "If I snap the tip while putting up shelves, who's on the hook for replacing it?",
+        "doc-003",
+        1,
+        "Anyone who breaks a bit has to buy a new one."
+      ],
+      [
+        "unsupported",
+        "How long can Pine Court tenants keep the drill?"
+      ],
+      [
+        "unsupported",
+        "Who pays if the drill motor fails?"
+      ],
+      [
+        "positive",
+        "Where will Saturday's swimming class gather this week?",
+        "doc-004",
+        1,
+        "The Saturday swimming class will meet at the shallow end this week."
+      ],
+      [
+        "positive",
+        "Where can I get a view of my kid in the pool without getting my feet wet?",
+        "doc-004",
+        1,
+        "Parents can watch through the glass from the upstairs café."
+      ],
+      [
+        "unsupported",
+        "Where will Saturday's swimming class meet next week?"
+      ],
+      [
+        "unsupported",
+        "Are parents allowed to swim during the lesson?"
+      ],
+      [
+        "positive",
+        "Where does Amir pick people up for the trip to the station?",
+        "doc-005",
+        1,
+        "For the station run, Amir picks up passengers outside the old post office."
+      ],
+      [
+        "positive",
+        "How much wiggle room do I have if I'm running late for my ride with Amir?",
+        "doc-005",
+        1,
+        "He waits five minutes past the agreed time before leaving without them."
+      ],
+      [
+        "unsupported",
+        "Where does Amir collect passengers returning from the station?"
+      ],
+      [
+        "unsupported",
+        "How much does Amir charge for the station run?"
+      ],
+      [
+        "positive",
+        "How many seed packets does each household get from the garden club?",
+        "doc-006",
+        1,
+        "The garden club gives each household two packets of seeds in spring."
+      ],
+      [
+        "positive",
+        "When can I trade the extra little plants I've grown for something different?",
+        "doc-006",
+        1,
+        "Members who have spare seedlings can swap them at the June picnic."
+      ],
+      [
+        "unsupported",
+        "How many packets does the garden club hand out in autumn?"
+      ],
+      [
+        "unsupported",
+        "Can nonmembers swap seeds at the June picnic?"
+      ],
+      [
+        "positive",
+        "Which screen is showing the matinee now?",
+        "doc-007",
+        1,
+        "The cinema has moved the matinee to screen three."
+      ],
+      [
+        "positive",
+        "Am I stuck with the row printed on my old movie ticket after the switch?",
+        "doc-007",
+        1,
+        "Anyone who bought a ticket for the original room can sit wherever they like."
+      ],
+      [
+        "unsupported",
+        "What time does the matinee start in screen three?"
+      ],
+      [
+        "unsupported",
+        "Can evening ticket holders choose any seat?"
+      ],
+      [
+        "positive",
+        "Where can I buy washing powder at the Hill Street laundrette?",
+        "doc-008",
+        1,
+        "The Hill Street laundrette sells washing powder at the counter."
+      ],
+      [
+        "positive",
+        "Will I be out of pocket for using a cart to haul my wet clothes?",
+        "doc-008",
+        1,
+        "A pound coin releases a trolley and pops back out when you return it."
+      ],
+      [
+        "unsupported",
+        "How much is a box of washing powder on Hill Street?"
+      ],
+      [
+        "unsupported",
+        "Do the dryers at the laundrette take pound coins?"
+      ],
+      [
+        "positive",
+        "What does Mina give the cat in the evening?",
+        "doc-009",
+        1,
+        "Mina feeds the cat a spoonful of wet food every evening."
+      ],
+      [
+        "positive",
+        "If I lock myself out while pet sitting for Mina, where should I look to get back in?",
+        "doc-009",
+        1,
+        "She hides the spare front door key inside the empty watering can."
+      ],
+      [
+        "unsupported",
+        "How much dry food does Mina give the cat in the morning?"
+      ],
+      [
+        "unsupported",
+        "Where does Mina keep the key to the garden shed?"
+      ],
+      [
+        "positive",
+        "How does the repair shop let customers know their phones are ready?",
+        "doc-010",
+        1,
+        "The repair shop texts customers when their phones are ready."
+      ],
+      [
+        "positive",
+        "What do I need in writing to pick up my brother's mobile for him?",
+        "doc-010",
+        1,
+        "To collect a handset for someone else, bring the owner's signed note."
+      ],
+      [
+        "unsupported",
+        "Does the repair shop send estimates by text?"
+      ],
+      [
+        "unsupported",
+        "What identification do owners need to pick up their own phones?"
+      ],
+      [
+        "positive",
+        "Where does the community choir practise on Tuesdays?",
+        "doc-011",
+        1,
+        "The community choir rehearses in the church hall on Tuesdays."
+      ],
+      [
+        "positive",
+        "How long do I get to find my range before settling on a section of the choir?",
+        "doc-011",
+        1,
+        "New singers spend their first two sessions trying different parts before choosing one."
+      ],
+      [
+        "unsupported",
+        "What time does choir rehearsal end on Tuesdays?"
+      ],
+      [
+        "unsupported",
+        "Do returning singers have to try different parts each year?"
+      ],
+      [
+        "positive",
+        "What does the florist wrap wedding bouquets in for transport?",
+        "doc-012",
+        1,
+        "The florist wraps wedding bouquets in damp paper for the trip home."
+      ],
+      [
+        "positive",
+        "Where should I stash the bridal blooms so they're still fresh in the morning?",
+        "doc-012",
+        1,
+        "A cool room away from fruit is the best place to keep the flowers overnight."
+      ],
+      [
+        "unsupported",
+        "Does the florist use damp paper for potted plants?"
+      ],
+      [
+        "unsupported",
+        "How far in advance should I book the wedding florist?"
+      ],
+      [
+        "positive",
+        "Where can campers rent lanterns?",
+        "doc-013",
+        1,
+        "The campsite rents out lanterns from the wooden hut beside reception."
+      ],
+      [
+        "positive",
+        "When do I have to give the light back on the day I pack up my tent?",
+        "doc-013",
+        1,
+        "Campers must hand them back before the breakfast bell on departure day."
+      ],
+      [
+        "unsupported",
+        "How much is the deposit for renting a lantern?"
+      ],
+      [
+        "unsupported",
+        "When do campers have to return rented sleeping bags?"
+      ],
+      [
+        "positive",
+        "Where does the school office put lost jumpers?",
+        "doc-014",
+        1,
+        "The school office puts lost jumpers in a basket by the piano."
+      ],
+      [
+        "positive",
+        "Who ends up with the school sweaters nobody claims before the holidays?",
+        "doc-014",
+        1,
+        "At the end of term, a local charity takes any clothes still left in the basket."
+      ],
+      [
+        "unsupported",
+        "Where does the school office store lost lunch boxes?"
+      ],
+      [
+        "unsupported",
+        "Which charity collects the school's unclaimed clothing?"
+      ],
+      [
+        "positive",
+        "How do I apply for a stall at the Oak Lane market?",
+        "doc-015",
+        1,
+        "The Oak Lane market accepts stall applications by email."
+      ],
+      [
+        "positive",
+        "What happens to the money I put down if I back out two days before market day?",
+        "doc-015",
+        1,
+        "Vendors who pull out less than a week ahead lose their deposit."
+      ],
+      [
+        "unsupported",
+        "What is the email address for Oak Lane stall applications?"
+      ],
+      [
+        "unsupported",
+        "Will I get my deposit back if the market organisers cancel?"
+      ],
+      [
+        "positive",
+        "When does the local station play birthday requests?",
+        "doc-016",
+        1,
+        "The local radio station plays birthday requests just after the eight o'clock news."
+      ],
+      [
+        "positive",
+        "How much airtime can I take up with a recorded shout-out?",
+        "doc-016",
+        1,
+        "Listeners can leave a voice message up to thirty seconds long for the presenter to air."
+      ],
+      [
+        "unsupported",
+        "Which presenter reads birthday requests on the radio?"
+      ],
+      [
+        "unsupported",
+        "When does the station play anniversary requests?"
+      ],
+      [
+        "positive",
+        "How many free tune-ups come with a new bike?",
+        "doc-017",
+        1,
+        "The bike shop includes one free tune-up with every new bicycle."
+      ],
+      [
+        "positive",
+        "How soon after buying my wheels do I need to cash in that complimentary service?",
+        "doc-017",
+        1,
+        "The offer expires six weeks after the purchase date."
+      ],
+      [
+        "unsupported",
+        "Does a used bicycle come with a free tune-up?"
+      ],
+      [
+        "unsupported",
+        "How long does the bike shop take to complete a tune-up?"
+      ],
+      [
+        "positive",
+        "How does the pottery studio mark finished bowls?",
+        "doc-018",
+        1,
+        "The pottery studio labels finished bowls with the maker's initials."
+      ],
+      [
+        "positive",
+        "Who gets to make use of the pots that split during firing?",
+        "doc-018",
+        1,
+        "Pieces that crack in the kiln are set aside for the mosaic group."
+      ],
+      [
+        "unsupported",
+        "How does the pottery studio label unfinished bowls?"
+      ],
+      [
+        "unsupported",
+        "Does the studio refund the firing fee for cracked pots?"
+      ],
+      [
+        "positive",
+        "Where does the park café refill reusable bottles at no charge?",
+        "doc-019",
+        1,
+        "The park café fills reusable bottles for free at the side window."
+      ],
+      [
+        "positive",
+        "Where can my thirsty pup have a drink after a walk in the park?",
+        "doc-019",
+        1,
+        "Dogs get their own water bowl under the bench by the gate."
+      ],
+      [
+        "unsupported",
+        "Does the park café sell reusable water bottles?"
+      ],
+      [
+        "unsupported",
+        "Can dogs sit inside the park café?"
+      ],
+      [
+        "positive",
+        "What kind of book did the club pick for April?",
+        "doc-020",
+        1,
+        "The book club chose a detective novel for April."
+      ],
+      [
+        "positive",
+        "Where should I draw the line when talking about the mystery at our first get-together so I don't spoil it?",
+        "doc-020",
+        1,
+        "To avoid spoilers, the group will discuss only the first six chapters at the opening meeting."
+      ],
+      [
+        "unsupported",
+        "Who wrote the book club's April selection?"
+      ],
+      [
+        "unsupported",
+        "How many chapters will the club cover at the second meeting?"
+      ],
+      [
+        "positive",
+        "What gets loaded before cars on the morning ferry?",
+        "doc-021",
+        1,
+        "The ferry crew loads bicycles before cars on the morning crossing."
+      ],
+      [
+        "positive",
+        "When would I have to take the bags off my bike on board?",
+        "doc-021",
+        1,
+        "Cyclists leave their panniers attached unless a crew member asks for more space."
+      ],
+      [
+        "unsupported",
+        "Does the evening ferry load bicycles before cars?"
+      ],
+      [
+        "unsupported",
+        "How much does the ferry charge for a bicycle?"
+      ],
+      [
+        "positive",
+        "When can schools borrow costumes from the neighbourhood theatre?",
+        "doc-022",
+        1,
+        "The neighbourhood theatre lends costumes to schools during the summer break."
+      ],
+      [
+        "positive",
+        "Whose job is it to get a velvet cape clean after the school play?",
+        "doc-022",
+        1,
+        "Teachers must wash everyday fabrics but leave velvet outfits for the wardrobe team to clean."
+      ],
+      [
+        "unsupported",
+        "Can private drama groups borrow costumes during the summer break?"
+      ],
+      [
+        "unsupported",
+        "How much do schools pay if they lose a costume?"
+      ],
+      [
+        "positive",
+        "How often is recycling picked up at the apartment building?",
+        "doc-023",
+        1,
+        "The apartment building gets its recycling collected on alternate Fridays."
+      ],
+      [
+        "positive",
+        "Why do I have to break down my delivery cartons before tossing them in with the recycling?",
+        "doc-023",
+        1,
+        "Residents flatten cardboard boxes so the bin lid can close."
+      ],
+      [
+        "unsupported",
+        "Which Friday is the apartment building's next recycling pickup?"
+      ],
+      [
+        "unsupported",
+        "When does the building have its food waste collected?"
+      ],
+      [
+        "positive",
+        "Where can hotel guests borrow umbrellas when it rains?",
+        "doc-024",
+        1,
+        "The hotel desk keeps umbrellas for guests to borrow on rainy days."
+      ],
+      [
+        "positive",
+        "How much extra will I owe at checkout if I leave the hotel's brolly on the bus?",
+        "doc-024",
+        1,
+        "A missing umbrella adds twelve pounds to the final bill."
+      ],
+      [
+        "unsupported",
+        "How many umbrellas can each hotel guest borrow?"
+      ],
+      [
+        "unsupported",
+        "What does the hotel charge for a damaged umbrella?"
+      ],
+      [
+        "positive",
+        "How does the football coach announce cancellations due to weather?",
+        "doc-025",
+        1,
+        "The football coach sends weather cancellations to the team chat."
+      ],
+      [
+        "positive",
+        "Who keeps an eye on the kids if training wraps up before I can get there?",
+        "doc-025",
+        1,
+        "If practice ends early, children wait with the assistant coach inside the clubhouse until someone collects them."
+      ],
+      [
+        "unsupported",
+        "Who decides whether the football pitch is too wet for practice?"
+      ],
+      [
+        "unsupported",
+        "Where do children wait before football practice starts?"
+      ],
+      [
+        "positive",
+        "How long is the trial for a rented violin?",
+        "doc-026",
+        1,
+        "The music shop offers a trial period of ten days for rented violins."
+      ],
+      [
+        "positive",
+        "What credit do I get for payments I've already made if I keep the fiddle for good?",
+        "doc-026",
+        1,
+        "If you decide to buy the instrument, the shop deducts the first month's rent from the price."
+      ],
+      [
+        "unsupported",
+        "How much does the music shop charge to rent a violin each month?"
+      ],
+      [
+        "unsupported",
+        "Does the shop offer a ten-day trial for rented cellos?"
+      ],
+      [
+        "positive",
+        "Where does the family photo session begin?",
+        "doc-027",
+        1,
+        "The family photo session starts by the fountain in the town square."
+      ],
+      [
+        "positive",
+        "Where will we pose for the camera if the skies open up?",
+        "doc-027",
+        1,
+        "If it rains, the photographer will take everyone under the arches of the old town hall."
+      ],
+      [
+        "unsupported",
+        "How long will the family photo session last?"
+      ],
+      [
+        "unsupported",
+        "Where will the photographer take individual portraits after the group shots?"
+      ],
+      [
+        "positive",
+        "Where can beginners borrow climbing shoes?",
+        "doc-028",
+        1,
+        "The climbing gym lends shoes to beginners at the front desk."
+      ],
+      [
+        "positive",
+        "How can the staff spot someone who still needs to be shown the ropes?",
+        "doc-028",
+        1,
+        "First-time visitors wear a yellow wristband so instructors know who needs an introduction."
+      ],
+      [
+        "unsupported",
+        "What sizes of climbing shoes can beginners borrow?"
+      ],
+      [
+        "unsupported",
+        "What colour wristband do the climbing instructors wear?"
+      ],
+      [
+        "positive",
+        "Where are the folding chairs stored in the village hall?",
+        "doc-029",
+        1,
+        "The village hall has folding chairs in the cupboard behind the stage."
+      ],
+      [
+        "positive",
+        "How high should I pile the seats when I tidy up after my party at the hall?",
+        "doc-029",
+        1,
+        "Anyone booking the hall must stack them in piles of eight before locking up."
+      ],
+      [
+        "unsupported",
+        "How many folding chairs does the village hall have in total?"
+      ],
+      [
+        "unsupported",
+        "Where should I put the folding tables after a party at the hall?"
+      ],
+      [
+        "positive",
+        "When does the parcel counter stop taking returns?",
+        "doc-030",
+        1,
+        "The parcel counter accepts returns until half an hour before closing."
+      ],
+      [
+        "positive",
+        "What can I pull up on my mobile to get the postage sticker made for me?",
+        "doc-030",
+        1,
+        "Staff can print a return label if you show the square code on your phone."
+      ],
+      [
+        "unsupported",
+        "What time does the parcel counter close on Sundays?"
+      ],
+      [
+        "unsupported",
+        "Is there a fee to print a return label at the counter?"
+      ]
+    ]
+  }
+}

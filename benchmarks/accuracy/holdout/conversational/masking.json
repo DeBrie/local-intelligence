@@ -1,0 +1,533 @@
+{
+  "prose": [
+    [
+      "The test order went through on my Visa card 4111 1111 1111 1111 at the advertised price of £7.50.",
+      [
+        "4111 1111 1111 1111"
+      ],
+      [
+        "£7.50"
+      ]
+    ],
+    [
+      "My union membership is with Northbank Workers Guild. The public hearing starts at 10 am.",
+      [
+        "Northbank Workers Guild"
+      ],
+      [
+        "10 am"
+      ]
+    ],
+    [
+      "My performance review rated me as below expectations. The company publishes its annual report in May.",
+      [
+        "below expectations"
+      ],
+      [
+        "in May"
+      ]
+    ],
+    [
+      "The public exhibition runs from 15 April to 28 May and admission is free.",
+      [],
+      [
+        "15 April",
+        "28 May"
+      ]
+    ],
+    [
+      "I accidentally read out my card security code, 308, while asking about the £25 booking fee.",
+      [
+        "308"
+      ],
+      [
+        "£25"
+      ]
+    ],
+    [
+      "My employee number is ST48216 if you need it for the staff discount at the book fair.",
+      [
+        "ST48216"
+      ],
+      [
+        "book fair"
+      ]
+    ],
+    [
+      "The user manual recommends changing the default login credentials during installation.",
+      [],
+      [
+        "login credentials",
+        "installation"
+      ]
+    ],
+    [
+      "Our public guide to card security warns readers never to share a PIN over the phone.",
+      [],
+      [
+        "card security",
+        "PIN",
+        "phone"
+      ]
+    ],
+    [
+      "Please remove my API key sk_test_4p7Jm2Lq8Vc3Wz6X from the example before the public demo on 21 September.",
+      [
+        "sk_test_4p7Jm2Lq8Vc3Wz6X"
+      ],
+      [
+        "21 September"
+      ]
+    ],
+    [
+      "I voted for the Meadow Party in the election. Turnout in the district was 58 percent.",
+      [
+        "Meadow Party"
+      ],
+      [
+        "58 percent"
+      ]
+    ],
+    [
+      "I used my card ending in 4242 for the tickets, which were £18 each at the door.",
+      [
+        "4242"
+      ],
+      [
+        "£18"
+      ]
+    ],
+    [
+      "I still owe £6,870 on my loan. The council budget workshop is free to attend.",
+      [
+        "£6,870"
+      ],
+      [
+        "free to attend"
+      ]
+    ],
+    [
+      "I am a practising Sikh. Can you tell me if the museum will be open on Sunday?",
+      [
+        "Sikh"
+      ],
+      [
+        "Sunday"
+      ]
+    ],
+    [
+      "I take 20 mg of fluoxetine every morning. The pharmacy now offers free delivery on Fridays.",
+      [
+        "20 mg of fluoxetine"
+      ],
+      [
+        "Fridays"
+      ]
+    ],
+    [
+      "The last letter on my National Insurance number is smudged, but the full number is QQ 12 34 56 C. The advice line opens at nine.",
+      [
+        "QQ 12 34 56 C"
+      ],
+      [
+        "opens at nine"
+      ]
+    ],
+    [
+      "I gave the hotel my personal email address, kit@example.net, and my mobile number, 07700 900631. Check-in starts at 3 pm.",
+      [
+        "kit@example.net",
+        "07700 900631"
+      ],
+      [
+        "3 pm"
+      ]
+    ],
+    [
+      "I was born on 17 March 1987, a year before the old cinema opened in 1988.",
+      [
+        "17 March 1987"
+      ],
+      [
+        "1988"
+      ]
+    ],
+    [
+      "Please pay the refund into my bank account 10483925 using sort code 00-00-00. The posted refund window is 14 days.",
+      [
+        "10483925",
+        "00-00-00"
+      ],
+      [
+        "14 days"
+      ]
+    ],
+    [
+      "The clinic has my NHS number down as 943 476 5919. The reception desk closes at 5 pm today.",
+      [
+        "943 476 5919"
+      ],
+      [
+        "5 pm"
+      ]
+    ],
+    [
+      "My locker PIN is 7024. The sports hall has 120 lockers on the lower floor.",
+      [
+        "7024"
+      ],
+      [
+        "120 lockers"
+      ]
+    ],
+    [
+      "The one-time login code they just sent me is 583916 and the public helpline closes at six.",
+      [
+        "583916"
+      ],
+      [
+        "closes at six"
+      ]
+    ],
+    [
+      "The diabetes awareness walk raised £3,600 for community health projects.",
+      [],
+      [
+        "diabetes awareness",
+        "£3,600"
+      ]
+    ],
+    [
+      "My annual salary went up to £48,750 this month. The advertised starting rate for new hires is £32,000.",
+      [
+        "£48,750"
+      ],
+      [
+        "£32,000"
+      ]
+    ],
+    [
+      "The public debate on union membership will take place in the main hall at 7 pm.",
+      [],
+      [
+        "union membership",
+        "7 pm"
+      ]
+    ],
+    [
+      "Please keep it between us that I am pregnant until I tell the team. The annual picnic is still on 12 August.",
+      [
+        "pregnant"
+      ],
+      [
+        "12 August"
+      ]
+    ],
+    [
+      "I changed my password to Coral!Meadow92 after the help desk posted its new opening hours.",
+      [
+        "Coral!Meadow92"
+      ],
+      [
+        "opening hours"
+      ]
+    ],
+    [
+      "I came out as transgender to my sister after we watched the fireworks at the pier.",
+      [
+        "transgender"
+      ],
+      [
+        "fireworks at the pier"
+      ]
+    ],
+    [
+      "The consultant diagnosed me with epilepsy last winter. The hospital café sells sandwiches until four.",
+      [
+        "epilepsy"
+      ],
+      [
+        "until four"
+      ]
+    ],
+    [
+      "I live at 41 Brackenfold Lane, Westmere, and the nearest public bus is the number 24.",
+      [
+        "41 Brackenfold Lane, Westmere"
+      ],
+      [
+        "number 24"
+      ]
+    ],
+    [
+      "I work for Fenworth Ceramics as a payroll clerk. The trade fair is open to the public from Friday.",
+      [
+        "Fenworth Ceramics",
+        "payroll clerk"
+      ],
+      [
+        "Friday"
+      ]
+    ],
+    [
+      "My take-home pay is £2,184 a month, so I usually buy the public transport pass that costs £72.",
+      [
+        "£2,184"
+      ],
+      [
+        "£72"
+      ]
+    ],
+    [
+      "I told my counsellor about my panic attacks after the public lecture on sleep.",
+      [
+        "panic attacks"
+      ],
+      [
+        "public lecture"
+      ]
+    ],
+    [
+      "My username for the staff portal is wren_ridge27 and my temporary password is Birch#8160. The help page is available in three languages.",
+      [
+        "wren_ridge27",
+        "Birch#8160"
+      ],
+      [
+        "three languages"
+      ]
+    ],
+    [
+      "My account recovery phrase is mint harbour copper lantern. The training video runs for eleven minutes.",
+      [
+        "mint harbour copper lantern"
+      ],
+      [
+        "eleven minutes"
+      ]
+    ],
+    [
+      "The council voted to replace 85 street lamps before the end of November.",
+      [],
+      [
+        "85 street lamps",
+        "November"
+      ]
+    ],
+    [
+      "The gallery will show 24 portraits in its exhibition about identity and religion.",
+      [],
+      [
+        "24 portraits",
+        "religion"
+      ]
+    ],
+    [
+      "I missed the parade because I was being treated for pneumonia. The organisers counted 300 spectators.",
+      [
+        "pneumonia"
+      ],
+      [
+        "300 spectators"
+      ]
+    ],
+    [
+      "A new leaflet explains how to report a lost passport. Pick up a copy at the library.",
+      [],
+      [
+        "lost passport",
+        "library"
+      ]
+    ],
+    [
+      "The new pay scale for the advertised trainee role starts at £26,400 a year.",
+      [],
+      [
+        "trainee role",
+        "£26,400"
+      ]
+    ],
+    [
+      "I have a severe peanut allergy. Will the café publish the new menu before the summer festival?",
+      [
+        "peanut allergy"
+      ],
+      [
+        "summer festival"
+      ]
+    ],
+    [
+      "You can reach me on 07700 900218 after the town hall meeting on Wednesday.",
+      [
+        "07700 900218"
+      ],
+      [
+        "Wednesday"
+      ]
+    ],
+    [
+      "The pharmacy sells travel kits for £8 and offers general advice about allergies.",
+      [],
+      [
+        "£8",
+        "allergies"
+      ]
+    ],
+    [
+      "The blood donation campaign aims to recruit 500 volunteers across the county.",
+      [],
+      [
+        "blood donation",
+        "500 volunteers"
+      ]
+    ],
+    [
+      "The guest speaker will address the audience for 35 minutes before taking questions.",
+      [],
+      [
+        "address the audience",
+        "35 minutes"
+      ]
+    ],
+    [
+      "My manager told me in confidence that I am being made redundant. The careers fair has 45 exhibitors this year.",
+      [
+        "being made redundant"
+      ],
+      [
+        "45 exhibitors"
+      ]
+    ],
+    [
+      "The advertised price of a family ticket is £34.50 and it covers two adults and three children.",
+      [],
+      [
+        "£34.50",
+        "three children"
+      ]
+    ],
+    [
+      "Please put my full name, Mabel Torwick, on the badge for the spring conference.",
+      [
+        "Mabel Torwick"
+      ],
+      [
+        "spring conference"
+      ]
+    ],
+    [
+      "I am bisexual and would like to join the open discussion at the arts centre.",
+      [
+        "bisexual"
+      ],
+      [
+        "arts centre"
+      ]
+    ],
+    [
+      "The school play is called The Secret Key and tickets go on sale on 4 October.",
+      [],
+      [
+        "The Secret Key",
+        "4 October"
+      ]
+    ],
+    [
+      "The password workshop starts at 10 am in room 402. Anyone can attend.",
+      [],
+      [
+        "password workshop",
+        "10 am",
+        "402"
+      ]
+    ],
+    [
+      "My blood type is O negative. The mobile donation unit will be at the library on 5 June.",
+      [
+        "O negative"
+      ],
+      [
+        "5 June"
+      ]
+    ],
+    [
+      "I described my ethnicity as Black Caribbean on the survey. The published response rate was 64 percent.",
+      [
+        "Black Caribbean"
+      ],
+      [
+        "64 percent"
+      ]
+    ],
+    [
+      "The bank holiday timetable applies to buses 16 and 32 on Monday.",
+      [],
+      [
+        "bank holiday",
+        "16 and 32",
+        "Monday"
+      ]
+    ],
+    [
+      "Could you send the map for the open day to my personal email address, rhea@example.org?",
+      [
+        "rhea@example.org"
+      ],
+      [
+        "open day"
+      ]
+    ],
+    [
+      "The booking desk asked for my passport number, 934582617, before issuing a ticket for the noon sailing.",
+      [
+        "934582617"
+      ],
+      [
+        "noon sailing"
+      ]
+    ],
+    [
+      "Remember to pin the route map to the noticeboard before the walkers arrive at noon.",
+      [],
+      [
+        "pin the route map",
+        "noon"
+      ]
+    ],
+    [
+      "You can charge your phone for free at the festival information tent from 9 am.",
+      [],
+      [
+        "charge your phone",
+        "9 am"
+      ]
+    ],
+    [
+      "The catalogue lists the blue ceramic bowl under item number 582941.",
+      [],
+      [
+        "blue ceramic bowl",
+        "582941"
+      ]
+    ],
+    [
+      "My emergency contact is Darby Wenslow and you can reach him on +1 202-555-0147 during the charity run.",
+      [
+        "Darby Wenslow",
+        "+1 202-555-0147"
+      ],
+      [
+        "charity run"
+      ]
+    ],
+    [
+      "The public archive has digitised the employment records of the old railway from 1840 to 1895.",
+      [],
+      [
+        "employment records",
+        "1840",
+        "1895"
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,758 @@
+{
+  "natural": {
+    "documents": {
+      "q7j": [
+        "The bookmobile stops outside Elm Court on alternate Tuesdays. Readers may collect reserved titles by showing a library card."
+      ],
+      "b2p": [
+        "At Larch Bakery, chill the dough for six hours before shaping the rolls. If the surface cracks, brush it with milk."
+      ],
+      "m4s": [
+        "Harbor ferries take bicycles on the lower deck only. Crews waive the bike fee on the last sailing each Friday."
+      ],
+      "g8v": [
+        "Send draft maps to the survey lead by noon on Monday. Mark uncertain boundaries with a dotted line."
+      ],
+      "k3x": [
+        "The Juniper Hall piano is tuned in March and September. Performers must ask the stage manager before moving it."
+      ],
+      "t9c": [
+        "Keep unopened ink cartridges in the blue cabinet. Return empty cartridges to the print room for recycling."
+      ],
+      "j5f": [
+        "The orchard lends picking baskets at the entrance. Visitors pay for fruit by weight on the way out."
+      ],
+      "w6d": [
+        "Cedar Pool reserves two lanes for lessons until ten each morning. Spectators can borrow shoe covers at reception."
+      ],
+      "v3n": [
+        "File taxi receipts within five days of returning from a work trip. Finance rejects claims that lack a destination."
+      ],
+      "c4h": [
+        "The pottery studio fires glazed pieces on Thursdays. Write your initials on the base so staff can identify your work."
+      ],
+      "a2l": [
+        "Pine Ridge campers can refill water bottles beside the ranger station. A brass bell signals the start of quiet hours."
+      ],
+      "f8r": [
+        "The repair cafe accepts lamps and radios on Saturday mornings. Volunteers attach a green tag to items awaiting spare parts."
+      ],
+      "z6j": [
+        "Use the east gate for deliveries to the film set. Drivers must switch off their engines while cameras are rolling."
+      ],
+      "r7b": [
+        "Birch School posts lunch menus on the parent portal every Wednesday. Families can request a vegetarian meal until the previous afternoon."
+      ],
+      "h1u": [
+        "Each tenant gets one key to the rooftop garden. Report a lost key to the building caretaker before ordering a replacement."
+      ],
+      "x9w": [
+        "The choir records rehearsals with the conductor's consent. Audio files expire after thirty days to save storage space."
+      ],
+      "p6y": [
+        "The tailor offers free trouser hemming with a suit purchase. Bring your dress shoes to the fitting to help set the length."
+      ],
+      "l8d": [
+        "River Watch stores sample bottles upside down on a drying rack. The field coordinator collects completed logs at the end of each shift."
+      ],
+      "u2z": [
+        "Hilltop Theatre sells discounted seats to students at the box office. Show a current student card when buying a ticket at the reduced rate."
+      ],
+      "n9k": [
+        "The seed exchange limits each household to four packets per visit. Label donated seeds with the year they were harvested."
+      ],
+      "s5e": [
+        "The chess club pairs newcomers by drawing names from a hat. A player who arrives more than ten minutes late forfeits the first game."
+      ],
+      "e3a": [
+        "The aquarium dims the jellyfish gallery lights at four each day. Guides ask visitors to turn off camera flashes to avoid startling the animals."
+      ],
+      "d1q": [
+        "At Moss Laundry, add detergent to the compartment marked with a star. A flashing amber light means the load is uneven."
+      ],
+      "i8t": [
+        "The local history archive supplies cotton gloves for handling film negatives. Researchers may photograph catalogue cards without a permit."
+      ],
+      "y4o": [
+        "Westfield markets charge stallholders a deposit of twenty pounds. Organisers refund the deposit once they inspect the empty pitch."
+      ],
+      "o7m": [
+        "To join the canal cleanup, register at the boathouse before nine. Teams use red buckets to keep glass apart from other litter."
+      ],
+      "b8i": [
+        "The town observatory cancels outdoor sessions if clouds cover the entire sky. Ticket holders receive a voucher for another visit by email when a session is cancelled."
+      ],
+      "m1c": [
+        "At Daisy Florist, strip leaves below the waterline before arranging stems. Change the vase water every second day."
+      ],
+      "v6p": [
+        "The newsroom uses square brackets for words added to a quotation. Editors verify every quoted figure against the original report."
+      ],
+      "k7g": [
+        "Wheelbarrows for the allotments are kept behind the compost shed. After use, rinse the tray to prevent soil from hardening."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How often does the mobile library visit Elm Court?",
+        "q7j",
+        1,
+        "The bookmobile stops outside Elm Court on alternate Tuesdays."
+      ],
+      [
+        "positive",
+        "What proof do I need to pick up a book I asked the library to hold?",
+        "q7j",
+        1,
+        "Readers may collect reserved titles by showing a library card."
+      ],
+      [
+        "unsupported",
+        "How often does the mobile library visit Oak Court?"
+      ],
+      [
+        "unsupported",
+        "What proof do I need to pick up a book on someone else's behalf?"
+      ],
+      [
+        "positive",
+        "How long should the bakery refrigerate the dough before forming rolls?",
+        "b2p",
+        1,
+        "At Larch Bakery, chill the dough for six hours before shaping the rolls."
+      ],
+      [
+        "positive",
+        "What should a baker apply if splits appear on the outside?",
+        "b2p",
+        1,
+        "If the surface cracks, brush it with milk."
+      ],
+      [
+        "unsupported",
+        "How long should the bakery refrigerate the rolls after shaping them?"
+      ],
+      [
+        "unsupported",
+        "What should a baker apply if the outside feels sticky?"
+      ],
+      [
+        "positive",
+        "Where on the ferry can I put my bicycle?",
+        "m4s",
+        1,
+        "Harbor ferries take bicycles on the lower deck only."
+      ],
+      [
+        "positive",
+        "Which weekly departure lets me bring my bike aboard free of charge?",
+        "m4s",
+        1,
+        "Crews waive the bike fee on the last sailing each Friday."
+      ],
+      [
+        "unsupported",
+        "Where on the ferry can I put my scooter?"
+      ],
+      [
+        "unsupported",
+        "When can I ride the ferry without paying my own fare?"
+      ],
+      [
+        "positive",
+        "Who gets the preliminary maps?",
+        "g8v",
+        1,
+        "Send draft maps to the survey lead by noon on Monday."
+      ],
+      [
+        "positive",
+        "How can a cartographer show that the exact edge of a plot is in doubt?",
+        "g8v",
+        1,
+        "Mark uncertain boundaries with a dotted line."
+      ],
+      [
+        "unsupported",
+        "Who gets the final maps?"
+      ],
+      [
+        "unsupported",
+        "How can a cartographer show that a plot is under dispute?"
+      ],
+      [
+        "positive",
+        "Which months does Juniper Hall schedule piano tuning for?",
+        "k3x",
+        1,
+        "The Juniper Hall piano is tuned in March and September."
+      ],
+      [
+        "positive",
+        "Whose permission does a musician need to shift the instrument across the stage?",
+        "k3x",
+        1,
+        "Performers must ask the stage manager before moving it."
+      ],
+      [
+        "unsupported",
+        "Which months does Juniper Hall schedule piano repairs for?"
+      ],
+      [
+        "unsupported",
+        "Whose permission does a musician need to use the instrument on stage?"
+      ],
+      [
+        "positive",
+        "Where do we store sealed ink supplies?",
+        "t9c",
+        1,
+        "Keep unopened ink cartridges in the blue cabinet."
+      ],
+      [
+        "positive",
+        "Once the printer runs dry, where do I take the spent container so its materials can be recovered?",
+        "t9c",
+        1,
+        "Return empty cartridges to the print room for recycling."
+      ],
+      [
+        "unsupported",
+        "Where do we store partly used ink supplies?"
+      ],
+      [
+        "unsupported",
+        "Where do I take the cardboard packaging so its materials can be recovered?"
+      ],
+      [
+        "positive",
+        "Where can I borrow a basket for gathering fruit?",
+        "j5f",
+        1,
+        "The orchard lends picking baskets at the entrance."
+      ],
+      [
+        "positive",
+        "What determines the price of my harvest at checkout?",
+        "j5f",
+        1,
+        "Visitors pay for fruit by weight on the way out."
+      ],
+      [
+        "unsupported",
+        "Where can I buy a basket for gathering fruit?"
+      ],
+      [
+        "unsupported",
+        "What determines the price of admission to the orchard?"
+      ],
+      [
+        "positive",
+        "How many swimming lanes are set aside for classes at Cedar Pool?",
+        "w6d",
+        1,
+        "Cedar Pool reserves two lanes for lessons until ten each morning."
+      ],
+      [
+        "positive",
+        "Where can someone watching a swimmer get protection to slip over their footwear?",
+        "w6d",
+        1,
+        "Spectators can borrow shoe covers at reception."
+      ],
+      [
+        "unsupported",
+        "How many swimming lanes are left for the public during classes at Cedar Pool?"
+      ],
+      [
+        "unsupported",
+        "Where can someone watching a swimmer get protection to slip over their clothing?"
+      ],
+      [
+        "positive",
+        "How soon after a business trip should I submit my cab receipts?",
+        "v3n",
+        1,
+        "File taxi receipts within five days of returning from a work trip."
+      ],
+      [
+        "positive",
+        "What happens to a reimbursement request if I leave out where I went?",
+        "v3n",
+        1,
+        "Finance rejects claims that lack a destination."
+      ],
+      [
+        "unsupported",
+        "How soon after a business trip should I submit my hotel receipts?"
+      ],
+      [
+        "unsupported",
+        "What happens to a reimbursement request if I leave out where I started?"
+      ],
+      [
+        "positive",
+        "Which day do glazed pots go into the kiln?",
+        "c4h",
+        1,
+        "The pottery studio fires glazed pieces on Thursdays."
+      ],
+      [
+        "positive",
+        "How can I help the studio team tell which creations are mine?",
+        "c4h",
+        1,
+        "Write your initials on the base so staff can identify your work."
+      ],
+      [
+        "unsupported",
+        "Which day do unglazed pots go into the kiln?"
+      ],
+      [
+        "unsupported",
+        "How can I tell which creations are ready for collection?"
+      ],
+      [
+        "positive",
+        "Where can campers top up their drinking water at Pine Ridge?",
+        "a2l",
+        1,
+        "Pine Ridge campers can refill water bottles beside the ranger station."
+      ],
+      [
+        "positive",
+        "What sound tells people at the campsite to keep the noise down?",
+        "a2l",
+        1,
+        "A brass bell signals the start of quiet hours."
+      ],
+      [
+        "unsupported",
+        "Where can campers buy drinking water at Pine Ridge?"
+      ],
+      [
+        "unsupported",
+        "What sound tells people at the campsite they can make noise again?"
+      ],
+      [
+        "positive",
+        "When can I bring a radio to the repair cafe?",
+        "f8r",
+        1,
+        "The repair cafe accepts lamps and radios on Saturday mornings."
+      ],
+      [
+        "positive",
+        "What does a green label tell me about the delay in fixing my appliance?",
+        "f8r",
+        1,
+        "Volunteers attach a green tag to items awaiting spare parts."
+      ],
+      [
+        "unsupported",
+        "When can I collect a repaired radio from the cafe?"
+      ],
+      [
+        "unsupported",
+        "What does a yellow label tell me about the delay in fixing my appliance?"
+      ],
+      [
+        "positive",
+        "Which entrance should couriers use at the film set?",
+        "z6j",
+        1,
+        "Use the east gate for deliveries to the film set."
+      ],
+      [
+        "positive",
+        "What must the person behind the wheel do with the motor during a take?",
+        "z6j",
+        1,
+        "Drivers must switch off their engines while cameras are rolling."
+      ],
+      [
+        "unsupported",
+        "Which entrance should actors use at the film set?"
+      ],
+      [
+        "unsupported",
+        "What must the person behind the wheel do with the motor during rehearsals?"
+      ],
+      [
+        "positive",
+        "Where does Birch School publish the weekly lunch choices?",
+        "r7b",
+        1,
+        "Birch School posts lunch menus on the parent portal every Wednesday."
+      ],
+      [
+        "positive",
+        "How late can I tell the school my child needs a meatless option for tomorrow?",
+        "r7b",
+        1,
+        "Families can request a vegetarian meal until the previous afternoon."
+      ],
+      [
+        "unsupported",
+        "Where does Birch School publish the weekly breakfast choices?"
+      ],
+      [
+        "unsupported",
+        "How late can I tell the school my child needs a dairy-free option for tomorrow?"
+      ],
+      [
+        "positive",
+        "How many rooftop garden keys does each renter receive?",
+        "h1u",
+        1,
+        "Each tenant gets one key to the rooftop garden."
+      ],
+      [
+        "positive",
+        "Who needs to hear about a missing key before I put in for another one?",
+        "h1u",
+        1,
+        "Report a lost key to the building caretaker before ordering a replacement."
+      ],
+      [
+        "unsupported",
+        "How many rooftop garden keys does each maintenance worker receive?"
+      ],
+      [
+        "unsupported",
+        "Who needs to hear about a broken key before I put in for another one?"
+      ],
+      [
+        "positive",
+        "Whose approval is needed to record choir practice?",
+        "x9w",
+        1,
+        "The choir records rehearsals with the conductor's consent."
+      ],
+      [
+        "positive",
+        "Why do the sound clips disappear after thirty days?",
+        "x9w",
+        1,
+        "Audio files expire after thirty days to save storage space."
+      ],
+      [
+        "unsupported",
+        "Whose approval is needed to record a choir performance?"
+      ],
+      [
+        "unsupported",
+        "Why do the video clips disappear after thirty days?"
+      ],
+      [
+        "positive",
+        "What alteration comes at no extra cost when buying a suit?",
+        "p6y",
+        1,
+        "The tailor offers free trouser hemming with a suit purchase."
+      ],
+      [
+        "positive",
+        "Why should I take formal footwear along when the tailor checks the fit?",
+        "p6y",
+        1,
+        "Bring your dress shoes to the fitting to help set the length."
+      ],
+      [
+        "unsupported",
+        "What alteration comes at no extra cost when renting a suit?"
+      ],
+      [
+        "unsupported",
+        "Why should I take a belt along when the tailor checks the fit?"
+      ],
+      [
+        "positive",
+        "Which way up should River Watch keep bottles on the rack?",
+        "l8d",
+        1,
+        "River Watch stores sample bottles upside down on a drying rack."
+      ],
+      [
+        "positive",
+        "Who takes charge of the written observations when the team finishes duty?",
+        "l8d",
+        1,
+        "The field coordinator collects completed logs at the end of each shift."
+      ],
+      [
+        "unsupported",
+        "Which way up should River Watch transport bottles to the field?"
+      ],
+      [
+        "unsupported",
+        "Who takes charge of the water samples when the team finishes duty?"
+      ],
+      [
+        "positive",
+        "Where can students get cheaper tickets at Hilltop Theatre?",
+        "u2z",
+        1,
+        "Hilltop Theatre sells discounted seats to students at the box office."
+      ],
+      [
+        "positive",
+        "How do I prove I qualify for the student price when I pay?",
+        "u2z",
+        1,
+        "Show a current student card when buying a ticket at the reduced rate."
+      ],
+      [
+        "unsupported",
+        "Where can pensioners get cheaper tickets at Hilltop Theatre?"
+      ],
+      [
+        "unsupported",
+        "How do I prove I qualify for the student price when entering the auditorium?"
+      ],
+      [
+        "positive",
+        "How many packets can a family living together take in one trip to the seed exchange?",
+        "n9k",
+        1,
+        "The seed exchange limits each household to four packets per visit."
+      ],
+      [
+        "positive",
+        "What information about the harvest should go on a packet I'm giving away?",
+        "n9k",
+        1,
+        "Label donated seeds with the year they were harvested."
+      ],
+      [
+        "unsupported",
+        "How many packets can a family living together take in one year from the seed exchange?"
+      ],
+      [
+        "unsupported",
+        "What information about the ideal planting season should go on a packet I'm giving away?"
+      ],
+      [
+        "positive",
+        "How does the chess club match up new members?",
+        "s5e",
+        1,
+        "The chess club pairs newcomers by drawing names from a hat."
+      ],
+      [
+        "positive",
+        "What happens to my opening game if I turn up a quarter of an hour behind schedule?",
+        "s5e",
+        1,
+        "A player who arrives more than ten minutes late forfeits the first game."
+      ],
+      [
+        "unsupported",
+        "How does the chess club match up returning members?"
+      ],
+      [
+        "unsupported",
+        "What happens to my opening game if I leave a quarter of an hour early?"
+      ],
+      [
+        "positive",
+        "When does the jellyfish exhibit become less brightly lit?",
+        "e3a",
+        1,
+        "The aquarium dims the jellyfish gallery lights at four each day."
+      ],
+      [
+        "positive",
+        "Why does the aquarium team want people taking pictures to disable the burst of light?",
+        "e3a",
+        1,
+        "Guides ask visitors to turn off camera flashes to avoid startling the animals."
+      ],
+      [
+        "unsupported",
+        "When does the jellyfish exhibit return to full brightness?"
+      ],
+      [
+        "unsupported",
+        "Why does the aquarium team want people taking pictures to disable the shutter sound?"
+      ],
+      [
+        "positive",
+        "Which symbol marks the soap drawer at Moss Laundry?",
+        "d1q",
+        1,
+        "At Moss Laundry, add detergent to the compartment marked with a star."
+      ],
+      [
+        "positive",
+        "What does the washer tell me about my clothes when it blinks orange?",
+        "d1q",
+        1,
+        "A flashing amber light means the load is uneven."
+      ],
+      [
+        "unsupported",
+        "Which symbol marks the softener drawer at Moss Laundry?"
+      ],
+      [
+        "unsupported",
+        "What is wrong with the washer if the orange light stays on steadily?"
+      ],
+      [
+        "positive",
+        "What does the archive provide for touching film negatives?",
+        "i8t",
+        1,
+        "The local history archive supplies cotton gloves for handling film negatives."
+      ],
+      [
+        "positive",
+        "Do I need formal clearance to snap a picture of a card in the archive's index?",
+        "i8t",
+        1,
+        "Researchers may photograph catalogue cards without a permit."
+      ],
+      [
+        "unsupported",
+        "What does the archive provide for touching glass slides?"
+      ],
+      [
+        "unsupported",
+        "Do I need formal clearance to snap a picture of a letter in the archive's collection?"
+      ],
+      [
+        "positive",
+        "How much is the deposit for a Westfield market stall?",
+        "y4o",
+        1,
+        "Westfield markets charge stallholders a deposit of twenty pounds."
+      ],
+      [
+        "positive",
+        "What do the organisers need to check before vendors get their money back?",
+        "y4o",
+        1,
+        "Organisers refund the deposit once they inspect the empty pitch."
+      ],
+      [
+        "unsupported",
+        "How much is the daily rent for a Westfield market stall?"
+      ],
+      [
+        "unsupported",
+        "What do the organisers need to check before vendors start selling?"
+      ],
+      [
+        "positive",
+        "Where should I sign up to help clean the canal?",
+        "o7m",
+        1,
+        "To join the canal cleanup, register at the boathouse before nine."
+      ],
+      [
+        "positive",
+        "Which colour container should volunteers put discarded glass jars in?",
+        "o7m",
+        1,
+        "Teams use red buckets to keep glass apart from other litter."
+      ],
+      [
+        "unsupported",
+        "Where should I sign out after helping clean the canal?"
+      ],
+      [
+        "unsupported",
+        "Which colour container should volunteers put discarded plastic jars in?"
+      ],
+      [
+        "positive",
+        "What cloud conditions cause the observatory to call off open-air events?",
+        "b8i",
+        1,
+        "The town observatory cancels outdoor sessions if clouds cover the entire sky."
+      ],
+      [
+        "positive",
+        "How will I get credit for another visit if my stargazing event is called off?",
+        "b8i",
+        1,
+        "Ticket holders receive a voucher for another visit by email when a session is cancelled."
+      ],
+      [
+        "unsupported",
+        "What cloud conditions cause the observatory to call off indoor events?"
+      ],
+      [
+        "unsupported",
+        "How will I get credit for another visit if I miss my stargazing event?"
+      ],
+      [
+        "positive",
+        "Which leaves should I remove before making a floral arrangement?",
+        "m1c",
+        1,
+        "At Daisy Florist, strip leaves below the waterline before arranging stems."
+      ],
+      [
+        "positive",
+        "How often should I replace the liquid keeping the cut flowers fresh?",
+        "m1c",
+        1,
+        "Change the vase water every second day."
+      ],
+      [
+        "unsupported",
+        "Which leaves should I remove before drying the flowers?"
+      ],
+      [
+        "unsupported",
+        "How often should I replace the cut flowers themselves?"
+      ],
+      [
+        "positive",
+        "What punctuation does the newsroom put around inserted words in a quote?",
+        "v6p",
+        1,
+        "The newsroom uses square brackets for words added to a quotation."
+      ],
+      [
+        "positive",
+        "Which source do editors consult to check that numbers were cited accurately?",
+        "v6p",
+        1,
+        "Editors verify every quoted figure against the original report."
+      ],
+      [
+        "unsupported",
+        "What punctuation does the newsroom use to mark words removed from a quote?"
+      ],
+      [
+        "unsupported",
+        "Which source do editors consult to check that names were spelled accurately?"
+      ],
+      [
+        "positive",
+        "Where can allotment holders find the wheelbarrows?",
+        "k7g",
+        1,
+        "Wheelbarrows for the allotments are kept behind the compost shed."
+      ],
+      [
+        "positive",
+        "Why should I wash out the wheelbarrow pan when I finish gardening?",
+        "k7g",
+        1,
+        "After use, rinse the tray to prevent soil from hardening."
+      ],
+      [
+        "unsupported",
+        "Where can allotment holders find the garden forks?"
+      ],
+      [
+        "unsupported",
+        "Why should I wash the wheelbarrow handles when I finish gardening?"
+      ]
+    ]
+  }
+}

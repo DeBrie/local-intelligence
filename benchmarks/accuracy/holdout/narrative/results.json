@@ -1,0 +1,311 @@
+{
+  "documents": {
+    "free": {
+      "citations": {
+        "matches_gold": 0,
+        "total": 0,
+        "verbatim_at_source": 0
+      },
+      "documents": 10,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "Who takes the cast's outfits once the show is over?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should a performer put a ripped costume right away?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many outings does each shelter dog get in the morning?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where are new arrivals at the dog shelter housed overnight on day one?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "At what point in the day does the lighthouse keeper switch on the light?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How often does the audible warning sound when the headland is shrouded in dense mist?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do latecomers to the film have to stay until the break?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What can moviegoers claim if the electricity fails halfway through the film?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How do the makers mark the underside of their ceramic bowls?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long does the pottery studio hold work nobody has picked up before giving it away?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How often can a family pick up a food parcel?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who brings provisions to people who are housebound?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does it cost to publish a death notice in the local paper?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How does the person in charge of the paper handle correspondence that lacks a signature?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the elevator car go when the building loses power?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What alerts riders that the elevator is carrying too much weight?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which relative strews bits of flowers in the wedding couple's path?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How do the people invited to the wedding get to the celebration after the ceremony?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "When is the sweet crop harvested from the hives?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What barrier keeps badgers from getting to the bees?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 20,
+          "cases": 20
+        },
+        "unsupported": {
+          "abstained": 15,
+          "cases": 15
+        }
+      },
+      "questions": 35,
+      "reasons": {
+        "insufficient_evidence": 35
+      }
+    },
+    "plain": {
+      "citations": {
+        "matches_gold": 8,
+        "total": 8,
+        "verbatim_at_source": 8
+      },
+      "documents": 10,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How much more do I pay to take a bike on the Pine Loop train?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What size container does the Cobalt glaze come in?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which children can see the Lantern Quartet without paying?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which month do members pay their Orchard Club dues?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which way up should we put the Alder canoe away?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How long will the Meadow loaf keep if I wrap it in a paper bag?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which groups need to book the Atlas Room ahead of time?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which channel should the Ridge Patrol tune in to for radio checks?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which medical professional does the Ridge Patrol put on every overnight team?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the Brook Market go when it pours?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What does a vendor pay for one day at the Brook Market?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What happens to the Finch press if someone opens the guard?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 12,
+          "cases": 20,
+          "correct_answers": 8
+        },
+        "unsupported": {
+          "abstained": 15,
+          "cases": 15
+        }
+      },
+      "questions": 35,
+      "reasons": {
+        "insufficient_evidence": 27,
+        "supported": 8
+      }
+    }
+  },
+  "masking": {
+    "business": {
+      "narrative": {
+        "altered_controls": 1,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 44,
+        "preserve_values": 60,
+        "preserved": 60,
+        "records": 60,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [],
+        "sensitive_units": 594,
+        "unlabelled_units_masked": 24,
+        "values": 44
+      }
+    },
+    "contract": {
+      "narrative": {
+        "altered_controls": 1,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 44,
+        "preserve_values": 60,
+        "preserved": 60,
+        "records": 60,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [],
+        "sensitive_units": 594,
+        "unlabelled_units_masked": 24,
+        "values": 44
+      }
+    },
+    "enhanced": {
+      "narrative": {
+        "altered_controls": 1,
+        "controls": 20,
+        "exposed_units": 0,
+        "fully_masked": 44,
+        "preserve_values": 60,
+        "preserved": 60,
+        "records": 60,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [],
+        "sensitive_units": 594,
+        "unlabelled_units_masked": 24,
+        "values": 44
+      }
+    },
+    "standard": {
+      "narrative": {
+        "altered_controls": 1,
+        "controls": 20,
+        "exposed_units": 314,
+        "fully_masked": 13,
+        "preserve_values": 60,
+        "preserved": 60,
+        "records": 60,
+        "rows_with_lost_values": [],
+        "rows_with_misses": [
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          31,
+          32,
+          33,
+          34,
+          35,
+          37,
+          38,
+          39
+        ],
+        "sensitive_units": 594,
+        "unlabelled_units_masked": 18,
+        "values": 44
+      }
+    }
+  }
+}

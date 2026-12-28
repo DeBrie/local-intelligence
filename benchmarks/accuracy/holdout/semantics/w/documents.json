@@ -1,0 +1,1258 @@
+{
+  "natural": {
+    "documents": {
+      "541be3af4530": [
+        "Merton Library lends e-readers for three weeks. Priya Shah manages the Merton Library book club."
+      ],
+      "e636f29231a3": [
+        "A day pass at Finch Pool costs £8. Finch Pool offers adult swimming lessons on Wednesdays."
+      ],
+      "9a3601c6f748": [
+        "The Elm Street Pantry receives bread from Crown Bakery. The Elm Street Pantry packs 45 food boxes each morning."
+      ],
+      "35d3a2b81c47": [
+        "Nora Hill checks the brakes on Vale Cycles rental bikes. Vale Cycles takes rental deposits by card."
+      ],
+      "f866678fcf12": [
+        "Beacon Hall seats 120 guests for dinner. Beacon Hall supplies a projector for conferences."
+      ],
+      "b4878976d4a6": [
+        "Orchard Clinic sends appointment reminders by text. Receptionist Joel Dunn books home visits for Orchard Clinic."
+      ],
+      "0f7208fd29dd": [
+        "The Copper Studio charges £32 for a pottery lesson. Glazing workshops at the Copper Studio begin at 6 pm."
+      ],
+      "dd32c9949626": [
+        "Meadow Rescue houses 18 dogs in its east wing. Meadow Rescue volunteers wash the dog blankets."
+      ],
+      "218eb2bde304": [
+        "Juniper Hotel serves breakfast in the garden room. Juniper Hotel charges £15 per night for parking."
+      ],
+      "740d41d857a6": [
+        "The Alder Choir rehearses on Tuesday evenings. Sam Ortiz conducts the Alder Choir at festivals."
+      ],
+      "64f89c5cead5": [
+        "Harbour Tools lends drills to members for five days. Harbour Tools has seven workbenches in its workshop."
+      ],
+      "0d534f65aec5": [
+        "The Westbrook Shuttle collects passengers at 7 am. The Westbrook Shuttle accepts bookings by phone."
+      ],
+      "fa76fa2ff986": [
+        "Lime Tree Nursery grows rosemary in its stone planters. Omar Lee orders seeds for Lime Tree Nursery."
+      ],
+      "7ded0e1ee9a4": [
+        "Parkside Cinema sells student tickets for £6. Parkside Cinema screens documentaries on Sundays."
+      ],
+      "53fa6357e8b6": [
+        "The Red Kite Scouts own twelve tents. The Red Kite Scouts learn map reading at summer camp."
+      ],
+      "adbce3317898": [
+        "Dale Pharmacy delivers prescriptions by bicycle. Lena Moss handles refund requests at Dale Pharmacy."
+      ],
+      "c8614e90fca7": [
+        "Fern Farm sells eggs for £4 a dozen. Fern Farm opens its pick-your-own fields in June."
+      ],
+      "15b8824853cf": [
+        "Atlas Gym keeps four rowing machines upstairs. Atlas Gym members use a wristband to unlock the lockers."
+      ],
+      "cf2054d491ee": [
+        "The Brook Museum lends magnifying glasses to school groups. The Brook Museum pays guides by bank transfer."
+      ],
+      "204e871310ca": [
+        "Mae King edits the North Quay Gazette's sports pages. The North Quay Gazette prints 900 copies each Friday."
+      ],
+      "750d239c2667": [
+        "Silver Birch Catering charges £14 per person for lunch. Silver Birch Catering provides linen napkins for banquets."
+      ],
+      "3d37898c64d7": [
+        "The Wren Theatre opens its box office at noon. The Wren Theatre employs three lighting technicians."
+      ],
+      "e1627ce4408e": [
+        "Riverway Bank posts new debit cards to customers. Ivy Brooks approves business loans at Riverway Bank."
+      ],
+      "fabeeb6e4f87": [
+        "Hilltop Tennis Club rents rackets for £3 per hour. Hilltop Tennis Club holds junior tournaments in August."
+      ],
+      "658605995c26": [
+        "The Bayview Aquarium feeds its seals twice a day. The Bayview Aquarium uses sand filters to clean tank water."
+      ],
+      "680e9d97d26a": [
+        "Tess Grant coordinates deliveries for Moss Lane Florists. Moss Lane Florists charges £9 for same-day delivery."
+      ],
+      "1f0b70a49d5c": [
+        "Kingfisher Marina lends life jackets to visiting sailors. Kingfisher Marina has 24 berths for motorboats."
+      ],
+      "42377411c854": [
+        "The Glasshouse Cafe accepts table reservations by email. The Glasshouse Cafe serves afternoon tea from 2 pm."
+      ],
+      "8f73e526905a": [
+        "Oakfield School issues tablets to pupils in Year Six. Oakfield School parents pay for lunches through an app."
+      ],
+      "859412a05443": [
+        "The Lantern Press charges £50 for a colour proof. The Lantern Press binds notebooks by hand."
+      ],
+      "c45c8e7e026b": [
+        "Greenway Housing inspects communal gardens every April. Greenway Housing employs eight caretakers."
+      ],
+      "31c3e62b4247": [
+        "Ashford Dance Academy teaches salsa on Saturday mornings. Ashford Dance Academy lends costumes for two nights."
+      ],
+      "a83500e207b0": [
+        "Cal Reed repairs violins at Willow Music Shop. Willow Music Shop sells music stands for £22 each."
+      ],
+      "ddf51f2fcb11": [
+        "The Strand Hostel provides six beds in each dormitory. The Strand Hostel sends door codes by email."
+      ],
+      "670f3d2d11a4": [
+        "The Phoenix Arts Trust funds mural projects for schools. The Phoenix Arts Trust announces grant winners in March."
+      ],
+      "2b9e8c968d4a": [
+        "Maple Street Garage charges £25 for a battery test. Maple Street Garage has two vehicle lifts."
+      ],
+      "ab7a63e7dd36": [
+        "Ruth Bell trains new volunteers at Cornerstone Hospice. Cornerstone Hospice collects donations by direct debit."
+      ],
+      "83784a99b572": [
+        "The Hawthorn Orchestra gives four outdoor concerts each year. The Hawthorn Orchestra hires rehearsal rooms from Union Hall."
+      ],
+      "c9c891b71e14": [
+        "Mint Laundry charges £5 per wash. Mint Laundry offers duvet cleaning on Mondays."
+      ],
+      "fd71273e265a": [
+        "The Dune Surf School supplies wetsuits for beginners. The Dune Surf School limits each group to nine students."
+      ],
+      "d9d2a1bb9acd": [
+        "Civic Archive visitors request maps using a paper form. The Civic Archive charges 40 pence per photocopy."
+      ],
+      "9e3a93a752b9": [
+        "The Iris Salon opens at 10 am on Thursdays. The Iris Salon buys shampoo from Coral Supplies."
+      ],
+      "cf35ba41e565": [
+        "Cedar Campsite has ten pitches with electricity. Cedar Campsite staff light the communal fire at dusk."
+      ],
+      "979601aeb9d3": [
+        "Falcon Couriers tracks parcels using barcodes. Falcon Couriers pays drivers every Friday."
+      ],
+      "bb8f254abfdd": [
+        "Mina Fox chairs the Lakeside Council transport committee. Lakeside Council charges £60 for an annual fishing permit."
+      ],
+      "09002e9ac3a3": [
+        "The Compass Youth Centre runs chess sessions after school. The Compass Youth Centre lends cameras for one week."
+      ],
+      "60b078dbe8d4": [
+        "Eastgate Stadium has five entrances for spectators. Eastgate Stadium checks tickets with handheld scanners."
+      ],
+      "702540a9ff84": [
+        "The Robin Bookshop orders textbooks from Summit Books. The Robin Bookshop pays authors by cheque."
+      ],
+      "d6fb7c386702": [
+        "Pebble Dental charges £45 for an adult checkup. Pebble Dental schedules emergency visits on weekday mornings."
+      ],
+      "88ffc6b8cf24": [
+        "The Elmwood Rowing Society stores 16 boats in its boathouse. Dean Park coaches the Elmwood Rowing Society novice crew."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "How long can you borrow an e-reader from Merton Library?",
+        "541be3af4530",
+        1,
+        "Merton Library lends e-readers for three weeks."
+      ],
+      [
+        "unsupported",
+        "How long can you borrow a laptop from Merton Library?"
+      ],
+      [
+        "positive",
+        "Who runs the book club at Merton Library?",
+        "541be3af4530",
+        1,
+        "Priya Shah manages the Merton Library book club."
+      ],
+      [
+        "unsupported",
+        "Who runs the writing club at Merton Library?"
+      ],
+      [
+        "positive",
+        "How much does Finch Pool charge for a day pass?",
+        "e636f29231a3",
+        1,
+        "A day pass at Finch Pool costs £8."
+      ],
+      [
+        "unsupported",
+        "How much does Finch Pool charge for a weekly pass?"
+      ],
+      [
+        "positive",
+        "When are adult swimming lessons held at Finch Pool?",
+        "e636f29231a3",
+        1,
+        "Finch Pool offers adult swimming lessons on Wednesdays."
+      ],
+      [
+        "unsupported",
+        "When are children's swimming lessons held at Finch Pool?"
+      ],
+      [
+        "positive",
+        "Who supplies bread to the Elm Street Pantry?",
+        "9a3601c6f748",
+        1,
+        "The Elm Street Pantry receives bread from Crown Bakery."
+      ],
+      [
+        "unsupported",
+        "Who supplies flour to the Elm Street Pantry?"
+      ],
+      [
+        "positive",
+        "How many food boxes are packed each morning at the Elm Street Pantry?",
+        "9a3601c6f748",
+        1,
+        "The Elm Street Pantry packs 45 food boxes each morning."
+      ],
+      [
+        "unsupported",
+        "How many food boxes are delivered each morning by the Elm Street Pantry?"
+      ],
+      [
+        "positive",
+        "Who checks rental bike brakes at Vale Cycles?",
+        "35d3a2b81c47",
+        1,
+        "Nora Hill checks the brakes on Vale Cycles rental bikes."
+      ],
+      [
+        "unsupported",
+        "Who checks rental bike tyres at Vale Cycles?"
+      ],
+      [
+        "positive",
+        "How can I pay a rental deposit at Vale Cycles?",
+        "35d3a2b81c47",
+        1,
+        "Vale Cycles takes rental deposits by card."
+      ],
+      [
+        "unsupported",
+        "How can I pay a repair bill at Vale Cycles?"
+      ],
+      [
+        "positive",
+        "How many dinner guests can Beacon Hall seat?",
+        "f866678fcf12",
+        1,
+        "Beacon Hall seats 120 guests for dinner."
+      ],
+      [
+        "unsupported",
+        "How many concert guests can Beacon Hall seat?"
+      ],
+      [
+        "positive",
+        "What presentation equipment does Beacon Hall provide for conferences?",
+        "f866678fcf12",
+        1,
+        "Beacon Hall supplies a projector for conferences."
+      ],
+      [
+        "unsupported",
+        "What presentation equipment does Beacon Hall provide for weddings?"
+      ],
+      [
+        "positive",
+        "How are appointment reminders sent by Orchard Clinic?",
+        "b4878976d4a6",
+        1,
+        "Orchard Clinic sends appointment reminders by text."
+      ],
+      [
+        "unsupported",
+        "How are test results sent by Orchard Clinic?"
+      ],
+      [
+        "positive",
+        "Who arranges home visits at Orchard Clinic?",
+        "b4878976d4a6",
+        1,
+        "Receptionist Joel Dunn books home visits for Orchard Clinic."
+      ],
+      [
+        "unsupported",
+        "Who carries out home visits at Orchard Clinic?"
+      ],
+      [
+        "positive",
+        "How much is a pottery lesson at the Copper Studio?",
+        "0f7208fd29dd",
+        1,
+        "The Copper Studio charges £32 for a pottery lesson."
+      ],
+      [
+        "unsupported",
+        "How much is a painting lesson at the Copper Studio?"
+      ],
+      [
+        "positive",
+        "When does the Copper Studio start its glazing workshops?",
+        "0f7208fd29dd",
+        1,
+        "Glazing workshops at the Copper Studio begin at 6 pm."
+      ],
+      [
+        "unsupported",
+        "When does the Copper Studio finish its glazing workshops?"
+      ],
+      [
+        "positive",
+        "How many dogs live in the east wing of Meadow Rescue?",
+        "dd32c9949626",
+        1,
+        "Meadow Rescue houses 18 dogs in its east wing."
+      ],
+      [
+        "unsupported",
+        "How many dogs live in the west wing of Meadow Rescue?"
+      ],
+      [
+        "positive",
+        "Who washes dog blankets at Meadow Rescue?",
+        "dd32c9949626",
+        1,
+        "Meadow Rescue volunteers wash the dog blankets."
+      ],
+      [
+        "unsupported",
+        "Who replaces dog blankets at Meadow Rescue?"
+      ],
+      [
+        "positive",
+        "What meal is served in the garden room at Juniper Hotel?",
+        "218eb2bde304",
+        1,
+        "Juniper Hotel serves breakfast in the garden room."
+      ],
+      [
+        "unsupported",
+        "What meal is served in the courtyard at Juniper Hotel?"
+      ],
+      [
+        "positive",
+        "How much does overnight parking cost at Juniper Hotel?",
+        "218eb2bde304",
+        1,
+        "Juniper Hotel charges £15 per night for parking."
+      ],
+      [
+        "unsupported",
+        "How much does daytime parking cost at Juniper Hotel?"
+      ],
+      [
+        "positive",
+        "When are the Alder Choir's rehearsals?",
+        "740d41d857a6",
+        1,
+        "The Alder Choir rehearses on Tuesday evenings."
+      ],
+      [
+        "unsupported",
+        "When are the Alder Choir's auditions?"
+      ],
+      [
+        "positive",
+        "Who leads the Alder Choir at festivals?",
+        "740d41d857a6",
+        1,
+        "Sam Ortiz conducts the Alder Choir at festivals."
+      ],
+      [
+        "unsupported",
+        "Who leads the Alder Choir at rehearsals?"
+      ],
+      [
+        "positive",
+        "How long can members borrow drills from Harbour Tools?",
+        "64f89c5cead5",
+        1,
+        "Harbour Tools lends drills to members for five days."
+      ],
+      [
+        "unsupported",
+        "How long can members borrow saws from Harbour Tools?"
+      ],
+      [
+        "positive",
+        "How many workbenches are in the Harbour Tools workshop?",
+        "64f89c5cead5",
+        1,
+        "Harbour Tools has seven workbenches in its workshop."
+      ],
+      [
+        "unsupported",
+        "How many tool cabinets are in the Harbour Tools workshop?"
+      ],
+      [
+        "positive",
+        "When does the Westbrook Shuttle pick up passengers?",
+        "0d534f65aec5",
+        1,
+        "The Westbrook Shuttle collects passengers at 7 am."
+      ],
+      [
+        "unsupported",
+        "When does the Westbrook Shuttle drop off passengers?"
+      ],
+      [
+        "positive",
+        "How can I book a seat on the Westbrook Shuttle?",
+        "0d534f65aec5",
+        1,
+        "The Westbrook Shuttle accepts bookings by phone."
+      ],
+      [
+        "unsupported",
+        "How can I cancel a seat on the Westbrook Shuttle?"
+      ],
+      [
+        "positive",
+        "What herb grows in the stone planters at Lime Tree Nursery?",
+        "fa76fa2ff986",
+        1,
+        "Lime Tree Nursery grows rosemary in its stone planters."
+      ],
+      [
+        "unsupported",
+        "What herb grows in the window boxes at Lime Tree Nursery?"
+      ],
+      [
+        "positive",
+        "Who places seed orders for Lime Tree Nursery?",
+        "fa76fa2ff986",
+        1,
+        "Omar Lee orders seeds for Lime Tree Nursery."
+      ],
+      [
+        "unsupported",
+        "Who delivers seed orders to Lime Tree Nursery?"
+      ],
+      [
+        "positive",
+        "How much does a student ticket cost at Parkside Cinema?",
+        "7ded0e1ee9a4",
+        1,
+        "Parkside Cinema sells student tickets for £6."
+      ],
+      [
+        "unsupported",
+        "How much does a senior ticket cost at Parkside Cinema?"
+      ],
+      [
+        "positive",
+        "When are documentaries shown at Parkside Cinema?",
+        "7ded0e1ee9a4",
+        1,
+        "Parkside Cinema screens documentaries on Sundays."
+      ],
+      [
+        "unsupported",
+        "When are comedies shown at Parkside Cinema?"
+      ],
+      [
+        "positive",
+        "How many tents belong to the Red Kite Scouts?",
+        "53fa6357e8b6",
+        1,
+        "The Red Kite Scouts own twelve tents."
+      ],
+      [
+        "unsupported",
+        "How many tents do the Red Kite Scouts rent?"
+      ],
+      [
+        "positive",
+        "What skill do the Red Kite Scouts practise at summer camp?",
+        "53fa6357e8b6",
+        1,
+        "The Red Kite Scouts learn map reading at summer camp."
+      ],
+      [
+        "unsupported",
+        "What skill do the Red Kite Scouts practise at winter camp?"
+      ],
+      [
+        "positive",
+        "How does Dale Pharmacy transport prescriptions to customers?",
+        "adbce3317898",
+        1,
+        "Dale Pharmacy delivers prescriptions by bicycle."
+      ],
+      [
+        "unsupported",
+        "How does Dale Pharmacy transport prescriptions to its branches?"
+      ],
+      [
+        "positive",
+        "Who deals with requests for refunds at Dale Pharmacy?",
+        "adbce3317898",
+        1,
+        "Lena Moss handles refund requests at Dale Pharmacy."
+      ],
+      [
+        "unsupported",
+        "Who deals with requests for refills at Dale Pharmacy?"
+      ],
+      [
+        "positive",
+        "How much does a dozen eggs cost at Fern Farm?",
+        "c8614e90fca7",
+        1,
+        "Fern Farm sells eggs for £4 a dozen."
+      ],
+      [
+        "unsupported",
+        "How much does a dozen rolls cost at Fern Farm?"
+      ],
+      [
+        "positive",
+        "When do the pick-your-own fields at Fern Farm open?",
+        "c8614e90fca7",
+        1,
+        "Fern Farm opens its pick-your-own fields in June."
+      ],
+      [
+        "unsupported",
+        "When do the pick-your-own fields at Fern Farm close?"
+      ],
+      [
+        "positive",
+        "How many rowing machines are upstairs at Atlas Gym?",
+        "15b8824853cf",
+        1,
+        "Atlas Gym keeps four rowing machines upstairs."
+      ],
+      [
+        "unsupported",
+        "How many rowing machines are downstairs at Atlas Gym?"
+      ],
+      [
+        "positive",
+        "How do members open the lockers at Atlas Gym?",
+        "15b8824853cf",
+        1,
+        "Atlas Gym members use a wristband to unlock the lockers."
+      ],
+      [
+        "unsupported",
+        "How do members open the entrance gate at Atlas Gym?"
+      ],
+      [
+        "positive",
+        "What can school groups borrow from the Brook Museum?",
+        "cf2054d491ee",
+        1,
+        "The Brook Museum lends magnifying glasses to school groups."
+      ],
+      [
+        "unsupported",
+        "What can tour guides borrow from the Brook Museum?"
+      ],
+      [
+        "positive",
+        "How do guides receive payment from the Brook Museum?",
+        "cf2054d491ee",
+        1,
+        "The Brook Museum pays guides by bank transfer."
+      ],
+      [
+        "unsupported",
+        "How do guides send payment to the Brook Museum?"
+      ],
+      [
+        "positive",
+        "Who edits the sports section of the North Quay Gazette?",
+        "204e871310ca",
+        1,
+        "Mae King edits the North Quay Gazette's sports pages."
+      ],
+      [
+        "unsupported",
+        "Who edits the arts section of the North Quay Gazette?"
+      ],
+      [
+        "positive",
+        "How many copies of the North Quay Gazette are printed each Friday?",
+        "204e871310ca",
+        1,
+        "The North Quay Gazette prints 900 copies each Friday."
+      ],
+      [
+        "unsupported",
+        "How many copies of the North Quay Gazette are sold each Friday?"
+      ],
+      [
+        "positive",
+        "How much does lunch cost per guest at Silver Birch Catering?",
+        "750d239c2667",
+        1,
+        "Silver Birch Catering charges £14 per person for lunch."
+      ],
+      [
+        "unsupported",
+        "How much does dinner cost per guest at Silver Birch Catering?"
+      ],
+      [
+        "positive",
+        "What kind of napkins does Silver Birch Catering supply for banquets?",
+        "750d239c2667",
+        1,
+        "Silver Birch Catering provides linen napkins for banquets."
+      ],
+      [
+        "unsupported",
+        "What kind of napkins does Silver Birch Catering supply for picnics?"
+      ],
+      [
+        "positive",
+        "When does the box office open at the Wren Theatre?",
+        "3d37898c64d7",
+        1,
+        "The Wren Theatre opens its box office at noon."
+      ],
+      [
+        "unsupported",
+        "When does the box office close at the Wren Theatre?"
+      ],
+      [
+        "positive",
+        "How many lighting technicians work for the Wren Theatre?",
+        "3d37898c64d7",
+        1,
+        "The Wren Theatre employs three lighting technicians."
+      ],
+      [
+        "unsupported",
+        "How many sound technicians work for the Wren Theatre?"
+      ],
+      [
+        "positive",
+        "How do customers receive new debit cards from Riverway Bank?",
+        "e1627ce4408e",
+        1,
+        "Riverway Bank posts new debit cards to customers."
+      ],
+      [
+        "unsupported",
+        "How do customers receive new PINs from Riverway Bank?"
+      ],
+      [
+        "positive",
+        "Who authorises business loans at Riverway Bank?",
+        "e1627ce4408e",
+        1,
+        "Ivy Brooks approves business loans at Riverway Bank."
+      ],
+      [
+        "unsupported",
+        "Who authorises personal loans at Riverway Bank?"
+      ],
+      [
+        "positive",
+        "How much does an hour of racket hire cost at Hilltop Tennis Club?",
+        "fabeeb6e4f87",
+        1,
+        "Hilltop Tennis Club rents rackets for £3 per hour."
+      ],
+      [
+        "unsupported",
+        "How much does an hour of court hire cost at Hilltop Tennis Club?"
+      ],
+      [
+        "positive",
+        "When are junior tournaments held at Hilltop Tennis Club?",
+        "fabeeb6e4f87",
+        1,
+        "Hilltop Tennis Club holds junior tournaments in August."
+      ],
+      [
+        "unsupported",
+        "When are senior tournaments held at Hilltop Tennis Club?"
+      ],
+      [
+        "positive",
+        "How many times a day are the seals fed at the Bayview Aquarium?",
+        "658605995c26",
+        1,
+        "The Bayview Aquarium feeds its seals twice a day."
+      ],
+      [
+        "unsupported",
+        "How many times a day are the otters fed at the Bayview Aquarium?"
+      ],
+      [
+        "positive",
+        "What does the Bayview Aquarium use to filter tank water?",
+        "658605995c26",
+        1,
+        "The Bayview Aquarium uses sand filters to clean tank water."
+      ],
+      [
+        "unsupported",
+        "What does the Bayview Aquarium use to heat tank water?"
+      ],
+      [
+        "positive",
+        "Who organises deliveries at Moss Lane Florists?",
+        "680e9d97d26a",
+        1,
+        "Tess Grant coordinates deliveries for Moss Lane Florists."
+      ],
+      [
+        "unsupported",
+        "Who organises collections at Moss Lane Florists?"
+      ],
+      [
+        "positive",
+        "How much does same-day delivery cost at Moss Lane Florists?",
+        "680e9d97d26a",
+        1,
+        "Moss Lane Florists charges £9 for same-day delivery."
+      ],
+      [
+        "unsupported",
+        "How much does next-day delivery cost at Moss Lane Florists?"
+      ],
+      [
+        "positive",
+        "What safety gear can visiting sailors borrow from Kingfisher Marina?",
+        "1f0b70a49d5c",
+        1,
+        "Kingfisher Marina lends life jackets to visiting sailors."
+      ],
+      [
+        "unsupported",
+        "What safety gear can visiting anglers borrow from Kingfisher Marina?"
+      ],
+      [
+        "positive",
+        "How many motorboat berths does Kingfisher Marina have?",
+        "1f0b70a49d5c",
+        1,
+        "Kingfisher Marina has 24 berths for motorboats."
+      ],
+      [
+        "unsupported",
+        "How many sailboat berths does Kingfisher Marina have?"
+      ],
+      [
+        "positive",
+        "How can I reserve a table at the Glasshouse Cafe?",
+        "42377411c854",
+        1,
+        "The Glasshouse Cafe accepts table reservations by email."
+      ],
+      [
+        "unsupported",
+        "How can I reserve a private room at the Glasshouse Cafe?"
+      ],
+      [
+        "positive",
+        "When does afternoon tea start at the Glasshouse Cafe?",
+        "42377411c854",
+        1,
+        "The Glasshouse Cafe serves afternoon tea from 2 pm."
+      ],
+      [
+        "unsupported",
+        "When does afternoon tea end at the Glasshouse Cafe?"
+      ],
+      [
+        "positive",
+        "What device do Year Six pupils get from Oakfield School?",
+        "8f73e526905a",
+        1,
+        "Oakfield School issues tablets to pupils in Year Six."
+      ],
+      [
+        "unsupported",
+        "What device do Year Five pupils get from Oakfield School?"
+      ],
+      [
+        "positive",
+        "How do parents pay for school lunches at Oakfield School?",
+        "8f73e526905a",
+        1,
+        "Oakfield School parents pay for lunches through an app."
+      ],
+      [
+        "unsupported",
+        "How do parents pay for school trips at Oakfield School?"
+      ],
+      [
+        "positive",
+        "How much is a colour proof from the Lantern Press?",
+        "859412a05443",
+        1,
+        "The Lantern Press charges £50 for a colour proof."
+      ],
+      [
+        "unsupported",
+        "How much is a monochrome proof from the Lantern Press?"
+      ],
+      [
+        "positive",
+        "How are notebooks bound at the Lantern Press?",
+        "859412a05443",
+        1,
+        "The Lantern Press binds notebooks by hand."
+      ],
+      [
+        "unsupported",
+        "How are calendars bound at the Lantern Press?"
+      ],
+      [
+        "positive",
+        "When does Greenway Housing inspect the shared gardens?",
+        "c45c8e7e026b",
+        1,
+        "Greenway Housing inspects communal gardens every April."
+      ],
+      [
+        "unsupported",
+        "When does Greenway Housing inspect the shared kitchens?"
+      ],
+      [
+        "positive",
+        "How many caretakers does Greenway Housing have on staff?",
+        "c45c8e7e026b",
+        1,
+        "Greenway Housing employs eight caretakers."
+      ],
+      [
+        "unsupported",
+        "How many cleaners does Greenway Housing have on staff?"
+      ],
+      [
+        "positive",
+        "When can I take salsa classes at Ashford Dance Academy?",
+        "31c3e62b4247",
+        1,
+        "Ashford Dance Academy teaches salsa on Saturday mornings."
+      ],
+      [
+        "unsupported",
+        "When can I take tango classes at Ashford Dance Academy?"
+      ],
+      [
+        "positive",
+        "How long can I borrow a costume from Ashford Dance Academy?",
+        "31c3e62b4247",
+        1,
+        "Ashford Dance Academy lends costumes for two nights."
+      ],
+      [
+        "unsupported",
+        "How long can I borrow shoes from Ashford Dance Academy?"
+      ],
+      [
+        "positive",
+        "Who fixes violins at Willow Music Shop?",
+        "a83500e207b0",
+        1,
+        "Cal Reed repairs violins at Willow Music Shop."
+      ],
+      [
+        "unsupported",
+        "Who fixes guitars at Willow Music Shop?"
+      ],
+      [
+        "positive",
+        "How much does one music stand cost at Willow Music Shop?",
+        "a83500e207b0",
+        1,
+        "Willow Music Shop sells music stands for £22 each."
+      ],
+      [
+        "unsupported",
+        "How much does one microphone stand cost at Willow Music Shop?"
+      ],
+      [
+        "positive",
+        "How many beds does each dormitory at the Strand Hostel have?",
+        "ddf51f2fcb11",
+        1,
+        "The Strand Hostel provides six beds in each dormitory."
+      ],
+      [
+        "unsupported",
+        "How many lockers does each dormitory at the Strand Hostel have?"
+      ],
+      [
+        "positive",
+        "How do guests receive door codes from the Strand Hostel?",
+        "ddf51f2fcb11",
+        1,
+        "The Strand Hostel sends door codes by email."
+      ],
+      [
+        "unsupported",
+        "How do guests receive receipts from the Strand Hostel?"
+      ],
+      [
+        "positive",
+        "What kind of project does the Phoenix Arts Trust fund for schools?",
+        "670f3d2d11a4",
+        1,
+        "The Phoenix Arts Trust funds mural projects for schools."
+      ],
+      [
+        "unsupported",
+        "What kind of project does the Phoenix Arts Trust fund for hospitals?"
+      ],
+      [
+        "positive",
+        "When are grant winners announced by the Phoenix Arts Trust?",
+        "670f3d2d11a4",
+        1,
+        "The Phoenix Arts Trust announces grant winners in March."
+      ],
+      [
+        "unsupported",
+        "When are grant applications opened by the Phoenix Arts Trust?"
+      ],
+      [
+        "positive",
+        "How much does a battery test cost at Maple Street Garage?",
+        "2b9e8c968d4a",
+        1,
+        "Maple Street Garage charges £25 for a battery test."
+      ],
+      [
+        "unsupported",
+        "How much does a brake test cost at Maple Street Garage?"
+      ],
+      [
+        "positive",
+        "How many vehicle lifts are there at Maple Street Garage?",
+        "2b9e8c968d4a",
+        1,
+        "Maple Street Garage has two vehicle lifts."
+      ],
+      [
+        "unsupported",
+        "How many vehicle ramps are there at Maple Street Garage?"
+      ],
+      [
+        "positive",
+        "Who provides training for new volunteers at Cornerstone Hospice?",
+        "ab7a63e7dd36",
+        1,
+        "Ruth Bell trains new volunteers at Cornerstone Hospice."
+      ],
+      [
+        "unsupported",
+        "Who provides training for new nurses at Cornerstone Hospice?"
+      ],
+      [
+        "positive",
+        "How can donors make payments to Cornerstone Hospice?",
+        "ab7a63e7dd36",
+        1,
+        "Cornerstone Hospice collects donations by direct debit."
+      ],
+      [
+        "unsupported",
+        "How can patients make payments to Cornerstone Hospice?"
+      ],
+      [
+        "positive",
+        "How many outdoor concerts does the Hawthorn Orchestra perform annually?",
+        "83784a99b572",
+        1,
+        "The Hawthorn Orchestra gives four outdoor concerts each year."
+      ],
+      [
+        "unsupported",
+        "How many indoor concerts does the Hawthorn Orchestra perform annually?"
+      ],
+      [
+        "positive",
+        "Who rents rehearsal rooms to the Hawthorn Orchestra?",
+        "83784a99b572",
+        1,
+        "The Hawthorn Orchestra hires rehearsal rooms from Union Hall."
+      ],
+      [
+        "unsupported",
+        "Who rents rehearsal rooms from the Hawthorn Orchestra?"
+      ],
+      [
+        "positive",
+        "How much is a single wash at Mint Laundry?",
+        "c9c891b71e14",
+        1,
+        "Mint Laundry charges £5 per wash."
+      ],
+      [
+        "unsupported",
+        "How much is a single drying cycle at Mint Laundry?"
+      ],
+      [
+        "positive",
+        "When can I get a duvet cleaned at Mint Laundry?",
+        "c9c891b71e14",
+        1,
+        "Mint Laundry offers duvet cleaning on Mondays."
+      ],
+      [
+        "unsupported",
+        "When can I get curtains cleaned at Mint Laundry?"
+      ],
+      [
+        "positive",
+        "What clothing does the Dune Surf School provide for beginners?",
+        "fd71273e265a",
+        1,
+        "The Dune Surf School supplies wetsuits for beginners."
+      ],
+      [
+        "unsupported",
+        "What clothing does the Dune Surf School provide for instructors?"
+      ],
+      [
+        "positive",
+        "What is the maximum number of students per group at the Dune Surf School?",
+        "fd71273e265a",
+        1,
+        "The Dune Surf School limits each group to nine students."
+      ],
+      [
+        "unsupported",
+        "What is the maximum number of instructors per group at the Dune Surf School?"
+      ],
+      [
+        "positive",
+        "How do visitors submit map requests at the Civic Archive?",
+        "d9d2a1bb9acd",
+        1,
+        "Civic Archive visitors request maps using a paper form."
+      ],
+      [
+        "unsupported",
+        "How do visitors submit photograph requests at the Civic Archive?"
+      ],
+      [
+        "positive",
+        "How much does one photocopy cost at the Civic Archive?",
+        "d9d2a1bb9acd",
+        1,
+        "The Civic Archive charges 40 pence per photocopy."
+      ],
+      [
+        "unsupported",
+        "How much does one scan cost at the Civic Archive?"
+      ],
+      [
+        "positive",
+        "When does the Iris Salon open on Thursdays?",
+        "9e3a93a752b9",
+        1,
+        "The Iris Salon opens at 10 am on Thursdays."
+      ],
+      [
+        "unsupported",
+        "When does the Iris Salon open on Fridays?"
+      ],
+      [
+        "positive",
+        "Who sells shampoo to the Iris Salon?",
+        "9e3a93a752b9",
+        1,
+        "The Iris Salon buys shampoo from Coral Supplies."
+      ],
+      [
+        "unsupported",
+        "Who buys shampoo from the Iris Salon?"
+      ],
+      [
+        "positive",
+        "How many powered pitches does Cedar Campsite have?",
+        "cf35ba41e565",
+        1,
+        "Cedar Campsite has ten pitches with electricity."
+      ],
+      [
+        "unsupported",
+        "How many unpowered pitches does Cedar Campsite have?"
+      ],
+      [
+        "positive",
+        "When do staff light the shared fire at Cedar Campsite?",
+        "cf35ba41e565",
+        1,
+        "Cedar Campsite staff light the communal fire at dusk."
+      ],
+      [
+        "unsupported",
+        "When do staff put out the shared fire at Cedar Campsite?"
+      ],
+      [
+        "positive",
+        "How does Falcon Couriers track its parcels?",
+        "979601aeb9d3",
+        1,
+        "Falcon Couriers tracks parcels using barcodes."
+      ],
+      [
+        "unsupported",
+        "How does Falcon Couriers track its vans?"
+      ],
+      [
+        "positive",
+        "When do drivers get paid by Falcon Couriers?",
+        "979601aeb9d3",
+        1,
+        "Falcon Couriers pays drivers every Friday."
+      ],
+      [
+        "unsupported",
+        "When do dispatchers get paid by Falcon Couriers?"
+      ],
+      [
+        "positive",
+        "Who chairs the transport committee at Lakeside Council?",
+        "bb8f254abfdd",
+        1,
+        "Mina Fox chairs the Lakeside Council transport committee."
+      ],
+      [
+        "unsupported",
+        "Who chairs the planning committee at Lakeside Council?"
+      ],
+      [
+        "positive",
+        "How much is a yearly fishing permit from Lakeside Council?",
+        "bb8f254abfdd",
+        1,
+        "Lakeside Council charges £60 for an annual fishing permit."
+      ],
+      [
+        "unsupported",
+        "How much is a monthly fishing permit from Lakeside Council?"
+      ],
+      [
+        "positive",
+        "What game can children play after school at the Compass Youth Centre?",
+        "09002e9ac3a3",
+        1,
+        "The Compass Youth Centre runs chess sessions after school."
+      ],
+      [
+        "unsupported",
+        "What game can children play before school at the Compass Youth Centre?"
+      ],
+      [
+        "positive",
+        "How long can I borrow a camera from the Compass Youth Centre?",
+        "09002e9ac3a3",
+        1,
+        "The Compass Youth Centre lends cameras for one week."
+      ],
+      [
+        "unsupported",
+        "How long can I borrow a tripod from the Compass Youth Centre?"
+      ],
+      [
+        "positive",
+        "How many spectator entrances are there at Eastgate Stadium?",
+        "60b078dbe8d4",
+        1,
+        "Eastgate Stadium has five entrances for spectators."
+      ],
+      [
+        "unsupported",
+        "How many staff entrances are there at Eastgate Stadium?"
+      ],
+      [
+        "positive",
+        "What equipment does Eastgate Stadium use to check tickets?",
+        "60b078dbe8d4",
+        1,
+        "Eastgate Stadium checks tickets with handheld scanners."
+      ],
+      [
+        "unsupported",
+        "What equipment does Eastgate Stadium use to check bags?"
+      ],
+      [
+        "positive",
+        "Who supplies textbooks to the Robin Bookshop?",
+        "702540a9ff84",
+        1,
+        "The Robin Bookshop orders textbooks from Summit Books."
+      ],
+      [
+        "unsupported",
+        "Who supplies dictionaries to the Robin Bookshop?"
+      ],
+      [
+        "positive",
+        "How are authors paid by the Robin Bookshop?",
+        "702540a9ff84",
+        1,
+        "The Robin Bookshop pays authors by cheque."
+      ],
+      [
+        "unsupported",
+        "How are illustrators paid by the Robin Bookshop?"
+      ],
+      [
+        "positive",
+        "How much is an adult checkup at Pebble Dental?",
+        "d6fb7c386702",
+        1,
+        "Pebble Dental charges £45 for an adult checkup."
+      ],
+      [
+        "unsupported",
+        "How much is a child checkup at Pebble Dental?"
+      ],
+      [
+        "positive",
+        "When are emergency visits scheduled at Pebble Dental?",
+        "d6fb7c386702",
+        1,
+        "Pebble Dental schedules emergency visits on weekday mornings."
+      ],
+      [
+        "unsupported",
+        "When are routine visits scheduled at Pebble Dental?"
+      ],
+      [
+        "positive",
+        "How many boats are kept in the Elmwood Rowing Society boathouse?",
+        "88ffc6b8cf24",
+        1,
+        "The Elmwood Rowing Society stores 16 boats in its boathouse."
+      ],
+      [
+        "unsupported",
+        "How many oars are kept in the Elmwood Rowing Society boathouse?"
+      ],
+      [
+        "positive",
+        "Who trains the novice crew at the Elmwood Rowing Society?",
+        "88ffc6b8cf24",
+        1,
+        "Dean Park coaches the Elmwood Rowing Society novice crew."
+      ],
+      [
+        "unsupported",
+        "Who trains the senior crew at the Elmwood Rowing Society?"
+      ]
+    ]
+  }
+}

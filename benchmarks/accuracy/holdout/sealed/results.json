@@ -1,0 +1,218 @@
+{
+  "documents": {
+    "requests": {
+      "citations": {
+        "matches_gold": 7,
+        "total": 7,
+        "verbatim_at_source": 7
+      },
+      "documents": 12,
+      "errors": [
+        {
+          "error": "missed",
+          "question": "How long will Juniper Pottery hold my finished pieces?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where does the studio send ceramics that nobody comes back for?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How does Harbour Cycles bill for cargo bike hire?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where should I leave the rental key if I get back after the shutters are down?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How early do I need to sign off on a print job for it to go out today?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which day can visitors pick apples at Cliff Farm?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Where do I settle up for the apples I've picked by weight?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who takes over the handset when the overnight shift ends at Larch House?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Who has permission to shorten the sleeves on a borrowed stage jacket?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How are stalls allocated at Rowan Market?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What do I need to put at the base of every canopy pole to stop it blowing away?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What evidence do I need to get my cab fare reimbursed at Westmere?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How should I mark a sack of blankets made from sheep's fleece for the laundry?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "Which lanes at Brookside Pool are for beginners?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "What change should I bring to secure my belongings while I swim at Brookside?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How far ahead must I tell Elm Bakery if I want different wording in the icing?",
+          "reason": "insufficient_evidence"
+        },
+        {
+          "error": "missed",
+          "question": "How many times can I try singing with Southbank Choir before I have to join as a paying member?",
+          "reason": "insufficient_evidence"
+        }
+      ],
+      "groups": {
+        "positive": {
+          "abstained": 17,
+          "cases": 24,
+          "correct_answers": 7
+        },
+        "unsupported": {
+          "abstained": 18,
+          "cases": 18
+        }
+      },
+      "questions": 42,
+      "reasons": {
+        "insufficient_evidence": 35,
+        "supported": 7
+      }
+    }
+  },
+  "masking": {
+    "business": {
+      "notes": {
+        "altered_controls": 3,
+        "controls": 10,
+        "exposed_units": 0,
+        "fully_masked": 39,
+        "preserve_values": 62,
+        "preserved": 58,
+        "records": 40,
+        "rows_with_lost_values": [
+          32,
+          34,
+          38
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 529,
+        "unlabelled_units_masked": 75,
+        "values": 39
+      }
+    },
+    "contract": {
+      "notes": {
+        "altered_controls": 3,
+        "controls": 10,
+        "exposed_units": 0,
+        "fully_masked": 39,
+        "preserve_values": 62,
+        "preserved": 58,
+        "records": 40,
+        "rows_with_lost_values": [
+          32,
+          34,
+          38
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 529,
+        "unlabelled_units_masked": 75,
+        "values": 39
+      }
+    },
+    "enhanced": {
+      "notes": {
+        "altered_controls": 3,
+        "controls": 10,
+        "exposed_units": 0,
+        "fully_masked": 39,
+        "preserve_values": 62,
+        "preserved": 58,
+        "records": 40,
+        "rows_with_lost_values": [
+          32,
+          34,
+          38
+        ],
+        "rows_with_misses": [],
+        "sensitive_units": 529,
+        "unlabelled_units_masked": 75,
+        "values": 39
+      }
+    },
+    "standard": {
+      "notes": {
+        "altered_controls": 3,
+        "controls": 10,
+        "exposed_units": 234,
+        "fully_masked": 15,
+        "preserve_values": 62,
+        "preserved": 58,
+        "records": 40,
+        "rows_with_lost_values": [
+          32,
+          34,
+          38
+        ],
+        "rows_with_misses": [
+          3,
+          4,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          17,
+          18,
+          19,
+          21,
+          23,
+          24,
+          25,
+          26,
+          28,
+          29
+        ],
+        "sensitive_units": 529,
+        "unlabelled_units_masked": 67,
+        "values": 39
+      }
+    }
+  }
+}

@@ -1,0 +1,482 @@
+{
+  "everyday": {
+    "documents": {
+      "Harbour dispatch": [
+        "The harbour dispatch desk opens at 6 am on weekdays. Drivers collect their loading tickets from booth seven. The duty officer posts tide warnings on the west gate."
+      ],
+      "Passport pickup": [
+        "Passport collection requires the original application receipt. The passport office keeps unclaimed passports for nine weeks."
+      ],
+      "Studio cutter": [
+        "The studio cutter accepts sheets up to 60 centimetres wide. Spare cutter blades are stored in the red drawer. Use a dry brush to remove paper dust."
+      ],
+      "Staff travel": [
+        "Employees must submit taxi claims within ten days of the trip. The finance director approves overseas rail travel."
+      ],
+      "Garden plots": [
+        "Gardeners can reserve two plots per household. The garden committee distributes gate keys on the first Saturday in March. Dogs must stay on the gravel path."
+      ],
+      "Recycling route": [
+        "Glass bins are emptied every other Wednesday. Residents report missed collections to the borough hotline."
+      ],
+      "Name changes": [
+        "The credit union accepts a certified marriage certificate for a surname change. Updated debit cards arrive by registered post. Members can check their new details in the mobile app."
+      ],
+      "Projector care": [
+        "A flashing orange light on the projector indicates a blocked air filter. The projector needs five minutes to cool before packing."
+      ],
+      "Training allowance": [
+        "Permanent staff receive an annual training allowance of £450. Course cancellations must be reported to the learning coordinator. The intranet lists all approved courses."
+      ],
+      "Pool timetable": [
+        "The diving pool closes at 7 pm on Fridays. Children under eight must have an adult in the water with them."
+      ],
+      "Market setup": [
+        "Food vendors must unload beside the clock tower. The market manager assigns stall numbers by lottery. All stalls must display a price list."
+      ],
+      "Library lockers": [
+        "Library locker keys require a refundable deposit of £3. Staff move belongings left overnight to the enquiry desk."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What time does the harbour dispatch desk open on weekdays?",
+        "Harbour dispatch",
+        1,
+        "The harbour dispatch desk opens at 6 am on weekdays."
+      ],
+      [
+        "positive",
+        "Where do drivers pick up their loading tickets?",
+        "Harbour dispatch",
+        1,
+        "Drivers collect their loading tickets from booth seven."
+      ],
+      [
+        "unsupported",
+        "What time does the harbour dispatch desk open on Sundays?"
+      ],
+      [
+        "unsupported",
+        "Where do passengers collect their boarding tickets?"
+      ],
+      [
+        "positive",
+        "Which receipt should I bring to collect my passport?",
+        "Passport pickup",
+        1,
+        "Passport collection requires the original application receipt."
+      ],
+      [
+        "positive",
+        "How long will the passport office hold an unclaimed passport?",
+        "Passport pickup",
+        1,
+        "The passport office keeps unclaimed passports for nine weeks."
+      ],
+      [
+        "unsupported",
+        "How much does a replacement application receipt cost?"
+      ],
+      [
+        "unsupported",
+        "How long does the passport office keep rejected applications?"
+      ],
+      [
+        "positive",
+        "What is the widest sheet I can put in the studio cutter?",
+        "Studio cutter",
+        1,
+        "The studio cutter accepts sheets up to 60 centimetres wide."
+      ],
+      [
+        "positive",
+        "Where can I find spare blades for the cutter?",
+        "Studio cutter",
+        1,
+        "Spare cutter blades are stored in the red drawer."
+      ],
+      [
+        "unsupported",
+        "How thick can a sheet be for the studio cutter?"
+      ],
+      [
+        "unsupported",
+        "Where are the spare cutter fuses stored?"
+      ],
+      [
+        "positive",
+        "How soon after a trip do employees have to file taxi claims?",
+        "Staff travel",
+        1,
+        "Employees must submit taxi claims within ten days of the trip."
+      ],
+      [
+        "positive",
+        "Who signs off on overseas rail travel?",
+        "Staff travel",
+        1,
+        "The finance director approves overseas rail travel."
+      ],
+      [
+        "unsupported",
+        "Who approves domestic rail travel?"
+      ],
+      [
+        "unsupported",
+        "How soon after a trip must employees file hotel claims?"
+      ],
+      [
+        "positive",
+        "How many garden plots can my household reserve?",
+        "Garden plots",
+        1,
+        "Gardeners can reserve two plots per household."
+      ],
+      [
+        "positive",
+        "When does the garden committee give out gate keys?",
+        "Garden plots",
+        1,
+        "The garden committee distributes gate keys on the first Saturday in March."
+      ],
+      [
+        "unsupported",
+        "How many guests can each household bring into the garden?"
+      ],
+      [
+        "unsupported",
+        "When does the garden committee collect gate keys?"
+      ],
+      [
+        "positive",
+        "How often do the crews empty glass bins?",
+        "Recycling route",
+        1,
+        "Glass bins are emptied every other Wednesday."
+      ],
+      [
+        "positive",
+        "Who should residents contact about missed collections?",
+        "Recycling route",
+        1,
+        "Residents report missed collections to the borough hotline."
+      ],
+      [
+        "unsupported",
+        "How often do the crews empty food waste bins?"
+      ],
+      [
+        "unsupported",
+        "Where should residents request a larger glass bin?"
+      ],
+      [
+        "positive",
+        "What kind of marriage certificate will the credit union accept for a surname change?",
+        "Name changes",
+        1,
+        "The credit union accepts a certified marriage certificate for a surname change."
+      ],
+      [
+        "positive",
+        "How will my updated debit card be delivered?",
+        "Name changes",
+        1,
+        "Updated debit cards arrive by registered post."
+      ],
+      [
+        "unsupported",
+        "How much does the credit union charge for a surname change?"
+      ],
+      [
+        "unsupported",
+        "How long does an updated debit card take to arrive?"
+      ],
+      [
+        "positive",
+        "What does a flashing orange light on the projector mean?",
+        "Projector care",
+        1,
+        "A flashing orange light on the projector indicates a blocked air filter."
+      ],
+      [
+        "positive",
+        "How long should I let the projector cool before packing it?",
+        "Projector care",
+        1,
+        "The projector needs five minutes to cool before packing."
+      ],
+      [
+        "unsupported",
+        "What does a steady orange light on the projector mean?"
+      ],
+      [
+        "unsupported",
+        "How long does the projector take to warm up?"
+      ],
+      [
+        "positive",
+        "How much training allowance do permanent staff get each year?",
+        "Training allowance",
+        1,
+        "Permanent staff receive an annual training allowance of £450."
+      ],
+      [
+        "positive",
+        "Who do I tell about a course cancellation?",
+        "Training allowance",
+        1,
+        "Course cancellations must be reported to the learning coordinator."
+      ],
+      [
+        "unsupported",
+        "How much training allowance do temporary staff get each year?"
+      ],
+      [
+        "positive",
+        "When does the diving pool shut on Friday?",
+        "Pool timetable",
+        1,
+        "The diving pool closes at 7 pm on Fridays."
+      ],
+      [
+        "positive",
+        "Who has to be in the water with children under eight?",
+        "Pool timetable",
+        1,
+        "Children under eight must have an adult in the water with them."
+      ],
+      [
+        "unsupported",
+        "What time does the diving pool open on Fridays?"
+      ],
+      [
+        "positive",
+        "Where should food vendors unload?",
+        "Market setup",
+        1,
+        "Food vendors must unload beside the clock tower."
+      ],
+      [
+        "positive",
+        "How does the market manager decide stall numbers?",
+        "Market setup",
+        1,
+        "The market manager assigns stall numbers by lottery."
+      ],
+      [
+        "unsupported",
+        "Where should craft vendors unload?"
+      ],
+      [
+        "positive",
+        "What deposit do I need for a library locker key?",
+        "Library lockers",
+        1,
+        "Library locker keys require a refundable deposit of £3."
+      ],
+      [
+        "positive",
+        "Where do staff take belongings left overnight in the lockers?",
+        "Library lockers",
+        1,
+        "Staff move belongings left overnight to the enquiry desk."
+      ],
+      [
+        "unsupported",
+        "How much does the library charge for a lost locker key?"
+      ]
+    ]
+  },
+  "indirect": {
+    "documents": {
+      "Bakery handover": [
+        "The night baker records the final oven temperature in a blue ledger. Unsold loaves go to the community kitchen at dusk. The delivery van parks behind the bakery."
+      ],
+      "Tenant records": [
+        "Renters can prove their address with a recent electricity bill. A duplicate lease costs twelve pounds."
+      ],
+      "Field recorder": [
+        "Two short beeps signal that the recorder memory is full. A fresh pair of batteries provides eighteen hours of continuous recording. The microphone socket is under the rubber flap."
+      ],
+      "Family leave": [
+        "New fathers qualify for four weeks of paid paternity leave. Adoption paperwork goes to the personnel office."
+      ],
+      "Concert hall": [
+        "Late arrivals are admitted during the first interval. Patrons must deposit umbrellas in the cloakroom. Seat numbers appear on the back of each ticket."
+      ],
+      "Valley shuttle": [
+        "The last downhill bus departs at quarter past nine in the evening. Passengers aged seventy or older travel free."
+      ],
+      "Parcel counter": [
+        "A signature is compulsory for deliveries worth over £200. Undeliverable parcels are returned to the sender after fourteen days."
+      ],
+      "Volunteer rota": [
+        "The shift supervisor arranges cover for absent volunteers. The following month’s rota appears on the noticeboard each Monday. The break room has a kettle and a fridge."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "What does the overnight baker use to log the last heat reading?",
+        "Bakery handover",
+        1,
+        "The night baker records the final oven temperature in a blue ledger."
+      ],
+      [
+        "positive",
+        "Who gets the bread left over when the sun goes down?",
+        "Bakery handover",
+        1,
+        "Unsold loaves go to the community kitchen at dusk."
+      ],
+      [
+        "unsupported",
+        "Where does the morning crew note the first heat reading?"
+      ],
+      [
+        "unsupported",
+        "Who gets the pastries left at closing time?"
+      ],
+      [
+        "positive",
+        "Which document from a power supplier can show where a tenant lives?",
+        "Tenant records",
+        1,
+        "Renters can prove their address with a recent electricity bill."
+      ],
+      [
+        "positive",
+        "What would I pay for another copy of my rental agreement?",
+        "Tenant records",
+        1,
+        "A duplicate lease costs twelve pounds."
+      ],
+      [
+        "unsupported",
+        "How old can my proof of residence be in days?"
+      ],
+      [
+        "unsupported",
+        "What would I pay to add a flatmate to my rental agreement?"
+      ],
+      [
+        "positive",
+        "How will the audio device tell me it has run out of storage?",
+        "Field recorder",
+        1,
+        "Two short beeps signal that the recorder memory is full."
+      ],
+      [
+        "positive",
+        "How long can I capture sound without stopping on new cells?",
+        "Field recorder",
+        1,
+        "A fresh pair of batteries provides eighteen hours of continuous recording."
+      ],
+      [
+        "unsupported",
+        "What sound warns me that the power is running low?"
+      ],
+      [
+        "unsupported",
+        "How long can the device sit idle on new cells?"
+      ],
+      [
+        "positive",
+        "How much time off with pay can a man take when his baby is born?",
+        "Family leave",
+        1,
+        "New fathers qualify for four weeks of paid paternity leave."
+      ],
+      [
+        "positive",
+        "Which department receives the forms when someone legally takes a child into their family?",
+        "Family leave",
+        1,
+        "Adoption paperwork goes to the personnel office."
+      ],
+      [
+        "unsupported",
+        "How far ahead must a father give notice before taking time off?"
+      ],
+      [
+        "unsupported",
+        "How much time off with pay do adoptive parents get?"
+      ],
+      [
+        "positive",
+        "If I miss the opening notes, when can I enter the auditorium?",
+        "Concert hall",
+        1,
+        "Late arrivals are admitted during the first interval."
+      ],
+      [
+        "positive",
+        "Where should I check my umbrella before taking my seat at the concert?",
+        "Concert hall",
+        1,
+        "Patrons must deposit umbrellas in the cloakroom."
+      ],
+      [
+        "unsupported",
+        "If I miss the opening notes, can I get my money back?"
+      ],
+      [
+        "positive",
+        "What time is the final ride down the mountain each night?",
+        "Valley shuttle",
+        1,
+        "The last downhill bus departs at quarter past nine in the evening."
+      ],
+      [
+        "positive",
+        "How old do I have to be to ride without paying?",
+        "Valley shuttle",
+        1,
+        "Passengers aged seventy or older travel free."
+      ],
+      [
+        "unsupported",
+        "When is the final ride from the valley up to the summit?"
+      ],
+      [
+        "positive",
+        "What must the recipient provide in writing for a package valued at three hundred pounds?",
+        "Parcel counter",
+        1,
+        "A signature is compulsory for deliveries worth over £200."
+      ],
+      [
+        "positive",
+        "How long before a shipment that cannot reach its destination goes back to whoever posted it?",
+        "Parcel counter",
+        1,
+        "Undeliverable parcels are returned to the sender after fourteen days."
+      ],
+      [
+        "unsupported",
+        "What identification must the recipient show for a package worth three hundred pounds?"
+      ],
+      [
+        "positive",
+        "Who finds a replacement when an unpaid helper cannot come in?",
+        "Volunteer rota",
+        1,
+        "The shift supervisor arranges cover for absent volunteers."
+      ],
+      [
+        "positive",
+        "Which day of the week can I see next month’s duty schedule posted on the wall?",
+        "Volunteer rota",
+        1,
+        "The following month’s rota appears on the noticeboard each Monday."
+      ],
+      [
+        "unsupported",
+        "Who organises a substitute when a salaried employee calls in sick?"
+      ]
+    ]
+  }
+}

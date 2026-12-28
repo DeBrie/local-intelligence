@@ -1,0 +1,49 @@
+{
+  "everyday": {
+    "search": {
+      "answerable": 20,
+      "correct_after_strict_abstention": 2,
+      "correct_recommendations": 2,
+      "exact_first_highlight": 13,
+      "incorrect_recommendations": 0,
+      "top_three_contain_gold": 20,
+      "unsupported": 20,
+      "unsupported_recommended": 0,
+      "unsupported_with_hit": 20
+    },
+    "strict": {
+      "positive": {
+        "abstained": 17,
+        "cases": 20,
+        "correct_answers": 3
+      },
+      "unsupported": {
+        "abstained": 20,
+        "cases": 20
+      }
+    }
+  },
+  "indirect": {
+    "search": {
+      "answerable": 20,
+      "correct_after_strict_abstention": 0,
+      "correct_recommendations": 0,
+      "exact_first_highlight": 11,
+      "incorrect_recommendations": 0,
+      "top_three_contain_gold": 19,
+      "unsupported": 20,
+      "unsupported_recommended": 0,
+      "unsupported_with_hit": 20
+    },
+    "strict": {
+      "positive": {
+        "abstained": 20,
+        "cases": 20
+      },
+      "unsupported": {
+        "abstained": 20,
+        "cases": 20
+      }
+    }
+  }
+}

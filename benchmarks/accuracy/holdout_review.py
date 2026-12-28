@@ -12,7 +12,8 @@ SUITES = (
     "development", "evaluation", "independent",
     "round-a", "round-b", "round-c", "round-d", "round-e", "round-f", "round-g",
 )
-PRIVACY_ONLY = "confirmation"
+CHALLENGES = ("indirect", "conversational", "narrative", "qa-confirmation", "sealed")
+PRIVACY_ONLY = ("confirmation", "check-notes")
 POLICIES = ("standard", "enhanced", "contract", "business")
 
 
@@ -85,7 +86,7 @@ def masking(call, groups, policy):
 
 def measure_suite(suite, documents_only=False):
     documents = {}
-    if suite.name != PRIVACY_ONLY:
+    if suite.name not in PRIVACY_ONLY:
         questions = json.loads((suite / "documents.json").read_text(encoding="utf-8"))
         documents = {group: measure(evaluate.DRIVER, **cases) for group, cases in questions.items()}
     if documents_only:
@@ -118,7 +119,7 @@ def verify_policy(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--suite", choices=(*SUITES, PRIVACY_ONLY, "all"), default="evaluation")
+    parser.add_argument("--suite", choices=(*SUITES, *CHALLENGES, *PRIVACY_ONLY, "all"), default="evaluation")
     parser.add_argument("--documents-only", action="store_true",
                         help="Exercise the full strict regression without any model files")
     args = parser.parse_args()
@@ -126,9 +127,11 @@ def main():
         for path, _, expected in evaluate.assets("pii"):
             if path != evaluate.DATA / "pii.parquet":
                 evaluate.verify(path, expected)
-    if args.documents_only and args.suite == PRIVACY_ONLY:
-        parser.error("The confirmation suite contains only privacy examples.")
-    available = SUITES if args.documents_only else (*SUITES, PRIVACY_ONLY)
+    if args.documents_only and args.suite in PRIVACY_ONLY:
+        parser.error(f"The {args.suite} suite contains only privacy examples.")
+    available = (*SUITES, *CHALLENGES)
+    if not args.documents_only:
+        available += PRIVACY_ONLY
     names = available if args.suite == "all" else (args.suite,)
     reports = {}
     for name in names:

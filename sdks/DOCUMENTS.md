@@ -50,7 +50,7 @@ The result contains `id`, `pages` (count), `chunks` (count) and `redactions` (ze
 
 [Strict mode](../rust/retrieval/README.md#strict-answers-with-verbatim-citations) returns numbered verbatim quotes. Show the source page alongside each quote. A `no_match` result has a null answer and no citations. It can mean the wording is too indirect, the answer was masked, or the evidence is missing or conflicting. Reindex older documents to get normalized lookup and checks for sentences split across chunks.
 
-To help someone review an abstention, offer a separate passage search. Call `rag.retrieve` on the same database with the original question and no `answerMode`. If the index was built with a local embedding model, include the same `hybrid.modelPath` and optionally a `hybrid.rerankerPath`. Label hits as possible passages and keep the original abstention visible. [Tests of indirect questions](../benchmarks/accuracy/holdout/README.md#use-retrieval-to-review-indirect-questions) found relevant hits even when the requested fact was absent.
+To help someone review an abstention, offer a separate passage search. Call `rag.retrieve` on the same database with the original question and no `answerMode`. If the index was built with a local embedding model, include the same `hybrid.modelPath` and optionally a `hybrid.rerankerPath`. With both local models, add [`reviewSentences: true`](../rust/retrieval/README.md#review-a-paraphrase-after-an-abstention) to highlight a candidate within each search hit. Label hits as possible passages and keep the original abstention visible. [Tests of indirect questions](../benchmarks/accuracy/holdout/README.md#use-retrieval-to-review-indirect-questions) found relevant hits even when the requested fact was absent.
 
 Indexing replaces all pages under the same ID in a single transaction. Failure leaves an existing document intact. Use `rag.remove` with that ID to remove the document. Database files and their backups may retain earlier content. Avoid placing sensitive originals in a database in the first place.
 
@@ -121,6 +121,8 @@ Use `redactFields` when you know a field label but the value changes. This adds 
 ```json
 {"op":"pii.redact","text":"Case ID: WX-21 MA","redactFields":["case id"],"modelRoot":"./models"}
 ```
+
+On [24 independently written forms](../benchmarks/accuracy/holdout/README.md#forms-with-known-labels), providing the private labels masked all 48 sensitive values. Only 33 of 48 public fields still had usable citations after masking. For a known form, request the required public fields with `document.fields` on the masked page. If a required field is missing, redacted or ambiguous, send the page for local review. A label alone cannot establish that its value is safe to share.
 
 The rule masks the value after a literal label followed by `:` or `=`, including the fullwidth versions of both delimiters. Matching ignores case and tolerates variable spaces or tabs between words. Single- or double-quoted values may include escaped quotes. Unquoted or unterminated values are masked through the end of the line, including any following fields. Use one field per line or quoted strings in flat JSON. Nested structures and multiline values require separate review.
 
@@ -203,8 +205,29 @@ Use the `pii.redact` operation with an installed BERT model to avoid returning t
 ```
 
 - `pii.redact` defaults to `piiProtection: "enhanced"`. Choose `standard` for model-only text masking or [`contract`](#review-contract-dates) for local review of agreement dates. All four support `redactTerms` and `redactFields` for additional masks.
-- Enhanced, contract and business masking add checks for noisy contact details, explicitly labeled identifiers, grouped payment details, credentials, birth dates, names in several scripts and selected sensitive Markdown table columns. These checks depend on recognizable labels, context and formatting. [Synthetic tests](../benchmarks/accuracy/holdout/README.md) show gaps in both coverage and retention of ordinary business text. Review output before sharing it.
-- Existing `pii` calls default to model-only spans. With `enhanced`, `contract`, `business`, `redactTerms` or `redactFields`, each merged entity reports UTF-16 offsets and a `source` of `model`, `rule` or `mixed`. `minConfidence` filters model detections only. A rule-only confidence of 1 denotes a rule match. It is not a calibrated probability. Overlapping matches can change a returned label or boundary.
+- Enhanced, contract and business masking add checks for noisy contact details, explicitly labeled identifiers, grouped payment details, credentials, birth dates, names in several scripts and selected sensitive Markdown table columns. They also recognize some personal disclosures in English, including spoken ages, work assigned to specific people, health conditions and financial details. These checks depend on recognizable labels, context and formatting. [Synthetic tests](../benchmarks/accuracy/holdout/README.md) show gaps in both coverage and retention of ordinary business text. Review output before sharing it.
+- Existing `pii` calls default to model-only spans. With `enhanced`, `contract`, `business`, `piiEntityModelPath`, `redactTerms` or `redactFields`, each merged entity reports UTF-16 offsets and a `source` of `model`, `rule` or `mixed`. `minConfidence` filters BERT detections only. A rule-only confidence of 1 denotes a rule match. It is not a calibrated probability. Overlapping matches can change a returned label or boundary.
 - On `document.extract` and file-based `document.ingest`, add `"piiProtection":"enhanced"` alongside `"redactPII":true`. This augments the existing document rules and caller-supplied `redactTerms`. The option is rejected for unmasked or already reviewed pages.
+
+### Add a trained local entity model
+
+With the [private-span model](../benchmarks/accuracy/learn_pii.md) available locally, pass its file path to `pii` or `pii.redact`. For `document.extract`, `document.fields` or `document.ingest` supply a file and set `redactPII` to true. The SDK rejects unreadable or invalid weights. Omitting the option keeps the original behavior.
+
+```json
+{
+  "op": "pii.redact",
+  "modelRoot": "./dist/benchmarks",
+  "piiProtection": "enhanced",
+  "piiEntityModelPath": "./dist/benchmarks/pii-context/latest/model.bin",
+  "piiEntityMode": "highRecall",
+  "text": "I work as a violin teacher. Classes start next week."
+}
+```
+
+The sequence model adds regions to existing protections. It reports new spans with type `custom` and source `model`. These spans can overlap public text, including contract and business fields. Its threshold is independent of BERT. The default mode is `balanced`. Choose `highRecall` to lower the threshold and mask more uncertain text. Either explicit mode requires the local model path. The [earlier model comparison](../benchmarks/accuracy/holdout/models/coverage.md) found that high recall hid roughly three times as much unlabelled text as balanced mode. The [follow-up audit](../benchmarks/accuracy/holdout/reliability/README.md) found incomplete labels in 17 of 1,250 prose records. Reviewers classified the remaining fragments as generic wording, labels or punctuation. The audit cannot establish that unlabelled text is safe. Review the masked text before indexing or sharing.
+
+### Limits of automatic masking
+
+In English narratives, enhanced rules also look for explicit disclosures of employment, pay, health, age, religion, political views and other personal attributes. They use contextual cues for names, addresses, credentials and identifiers. These checks can miss indirect statements and unfamiliar wording. Do not infer a person's attributes from the match type. In a [fresh prose sample](../benchmarks/accuracy/README.md#unstructured-prose), 593 of 1,000 messages retained some private text. An empty detection list cannot certify that a message is safe. [Narrative tests](../benchmarks/accuracy/holdout/README.md#paraphrases-and-unstructured-text) count partial masks as misses.
 
 Enhanced rules recognize common contact details, links, numbered street addresses, IP and MAC addresses, coordinates, selected financial identifiers, UUIDs and labeled fields such as capitalized names, medical record numbers, cookies, card security codes, passwords and customer IDs. Coverage depends on format, language and surrounding text. These rules can over-mask ordinary text and still miss sensitive content. Review results before indexing or sharing. See the [synthetic PII evaluation](../benchmarks/accuracy/README.md#measured-pii-accuracy).

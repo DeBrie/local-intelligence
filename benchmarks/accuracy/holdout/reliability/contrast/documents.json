@@ -1,0 +1,338 @@
+{
+  "contrast": {
+    "documents": {
+      "k04": [
+        "The museum keeps its spare audio guides in the bottom drawer of the ticket desk."
+      ],
+      "p31": [
+        "The junior rowing team meets beside the boathouse for its Saturday practice."
+      ],
+      "c89": [
+        "The theatre lends costumes to local schools for up to three weeks."
+      ],
+      "f32": [
+        "The park ranger collects the litter bags from the east gate every Monday morning."
+      ],
+      "t28": [
+        "The choir secretary is responsible for booking rehearsal rooms. The treasurer handles the concert proceeds."
+      ],
+      "q53": [
+        "The orchard volunteers leave their pruning saws on a rack behind the potting bench."
+      ],
+      "m69": [
+        "On weekdays the harbour shuttle makes its first departure from North Pier at seven in the morning."
+      ],
+      "s58": [
+        "The dance studio asks parents to collect young dancers at the courtyard entrance after class."
+      ],
+      "e16": [
+        "Library members may borrow two board games at a time. The games are displayed near the reading room."
+      ],
+      "j73": [
+        "The campsite manager assigns pitches to new arrivals. A volunteer leads the evening nature walk."
+      ],
+      "b86": [
+        "The neighbourhood repair club holds its tool maintenance workshops in the cellar of the old bakery."
+      ],
+      "a52": [
+        "The bakery sets aside unclaimed bread orders for the food bank at four each afternoon."
+      ],
+      "n20": [
+        "The school caretaker keeps the keys to the science laboratories in a locked cabinet in the main office."
+      ],
+      "r91": [
+        "The cycling club lends helmets to riders taking part in its beginner courses."
+      ],
+      "w64": [
+        "The gallery curator chooses the photographs for the summer exhibition. The exhibition opens in June."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where does the museum store its backup audio guides?",
+        "k04",
+        1,
+        "The museum keeps its spare audio guides in the bottom drawer of the ticket desk."
+      ],
+      [
+        "unsupported",
+        "Where does the museum keep the chargers for its audio guides?"
+      ],
+      [
+        "unsupported",
+        "Who puts the spare audio guides away at closing time?"
+      ],
+      [
+        "unsupported",
+        "When does the museum check its spare audio guides?"
+      ],
+      [
+        "positive",
+        "Where do the junior rowers gather for practice on Saturdays?",
+        "p31",
+        1,
+        "The junior rowing team meets beside the boathouse for its Saturday practice."
+      ],
+      [
+        "unsupported",
+        "Where does the senior rowing team meet for Saturday practice?"
+      ],
+      [
+        "unsupported",
+        "What time does the junior rowing team meet on Saturdays?"
+      ],
+      [
+        "unsupported",
+        "Where do the junior rowers meet when the boathouse grounds are flooded?"
+      ],
+      [
+        "positive",
+        "How long can local schools borrow costumes from the theatre?",
+        "c89",
+        1,
+        "The theatre lends costumes to local schools for up to three weeks."
+      ],
+      [
+        "unsupported",
+        "How long can local schools borrow scenery from the theatre?"
+      ],
+      [
+        "unsupported",
+        "What deposit does a school pay to borrow theatre costumes?"
+      ],
+      [
+        "unsupported",
+        "Which member of the theatre staff approves costume loans?"
+      ],
+      [
+        "positive",
+        "When does the ranger pick up the bags of rubbish at the east gate?",
+        "f32",
+        1,
+        "The park ranger collects the litter bags from the east gate every Monday morning."
+      ],
+      [
+        "unsupported",
+        "Who delivers empty litter bags to the east gate?"
+      ],
+      [
+        "unsupported",
+        "When does the ranger collect litter bags from the west gate?"
+      ],
+      [
+        "unsupported",
+        "Where does the ranger take the bags after collecting them?"
+      ],
+      [
+        "positive",
+        "Whose job is it to reserve rooms for choir rehearsals?",
+        "t28",
+        1,
+        "The choir secretary is responsible for booking rehearsal rooms."
+      ],
+      [
+        "unsupported",
+        "Who books the venues for choir concerts?"
+      ],
+      [
+        "unsupported",
+        "Who pays the rental fees for the rehearsal rooms?"
+      ],
+      [
+        "unsupported",
+        "How far in advance does the secretary book rehearsal rooms?"
+      ],
+      [
+        "positive",
+        "Where do the orchard volunteers put away their pruning saws?",
+        "q53",
+        1,
+        "The orchard volunteers leave their pruning saws on a rack behind the potting bench."
+      ],
+      [
+        "unsupported",
+        "Where do the orchard volunteers store their pruning shears?"
+      ],
+      [
+        "unsupported",
+        "Who sharpens the pruning saws for the volunteers?"
+      ],
+      [
+        "unsupported",
+        "Which visitors are allowed to borrow the orchard’s pruning saws?"
+      ],
+      [
+        "positive",
+        "When does the first weekday harbour shuttle leave North Pier?",
+        "m69",
+        1,
+        "On weekdays the harbour shuttle makes its first departure from North Pier at seven in the morning."
+      ],
+      [
+        "unsupported",
+        "When does the last weekday harbour shuttle leave North Pier?"
+      ],
+      [
+        "unsupported",
+        "What time does the first Saturday harbour shuttle leave North Pier?"
+      ],
+      [
+        "unsupported",
+        "When does the first weekday shuttle arrive at its destination?"
+      ],
+      [
+        "positive",
+        "Where should parents pick up their children after dance lessons?",
+        "s58",
+        1,
+        "The dance studio asks parents to collect young dancers at the courtyard entrance after class."
+      ],
+      [
+        "unsupported",
+        "Where should parents drop children off before dance lessons?"
+      ],
+      [
+        "unsupported",
+        "What time does the last dance class finish?"
+      ],
+      [
+        "unsupported",
+        "Who supervises dancers waiting for a late pickup?"
+      ],
+      [
+        "positive",
+        "How many board games can a library member have on loan at once?",
+        "e16",
+        1,
+        "Library members may borrow two board games at a time."
+      ],
+      [
+        "unsupported",
+        "How many jigsaw puzzles can a library member borrow at once?"
+      ],
+      [
+        "unsupported",
+        "How long can a member keep a borrowed board game?"
+      ],
+      [
+        "unsupported",
+        "Where should members return borrowed board games?"
+      ],
+      [
+        "positive",
+        "Who decides which pitch a new camper gets?",
+        "j73",
+        1,
+        "The campsite manager assigns pitches to new arrivals."
+      ],
+      [
+        "unsupported",
+        "Who checks the pitches after campers leave?"
+      ],
+      [
+        "unsupported",
+        "How are pitches allocated to campers travelling together?"
+      ],
+      [
+        "unsupported",
+        "When can new arrivals start setting up their tents?"
+      ],
+      [
+        "positive",
+        "Where does the repair club run workshops on caring for tools?",
+        "b86",
+        1,
+        "The neighbourhood repair club holds its tool maintenance workshops in the cellar of the old bakery."
+      ],
+      [
+        "unsupported",
+        "Where does the repair club hold its annual meeting?"
+      ],
+      [
+        "unsupported",
+        "When is the next tool maintenance workshop?"
+      ],
+      [
+        "unsupported",
+        "Who teaches tool maintenance at the repair club?"
+      ],
+      [
+        "positive",
+        "When does the bakery put uncollected bread orders aside for the food bank?",
+        "a52",
+        1,
+        "The bakery sets aside unclaimed bread orders for the food bank at four each afternoon."
+      ],
+      [
+        "unsupported",
+        "When does the food bank pick up the bread from the bakery?"
+      ],
+      [
+        "unsupported",
+        "Who delivers the bread to families on behalf of the food bank?"
+      ],
+      [
+        "unsupported",
+        "What does the bakery do with unclaimed cake orders?"
+      ],
+      [
+        "positive",
+        "Where does the caretaker store the school’s science lab keys?",
+        "n20",
+        1,
+        "The school caretaker keeps the keys to the science laboratories in a locked cabinet in the main office."
+      ],
+      [
+        "unsupported",
+        "Where does the caretaker keep the keys to the gym?"
+      ],
+      [
+        "unsupported",
+        "Who has permission to open the locked cabinet in the main office?"
+      ],
+      [
+        "unsupported",
+        "When must teachers return the science lab keys?"
+      ],
+      [
+        "positive",
+        "Which riders does the cycling club say it lends helmets to?",
+        "r91",
+        1,
+        "The cycling club lends helmets to riders taking part in its beginner courses."
+      ],
+      [
+        "unsupported",
+        "Can riders borrow helmets for the cycling club’s advanced courses?"
+      ],
+      [
+        "unsupported",
+        "How long after a beginner course must riders return their helmets?"
+      ],
+      [
+        "unsupported",
+        "Who checks the fit of helmets lent by the cycling club?"
+      ],
+      [
+        "positive",
+        "Who selects the photos for the gallery’s summer show?",
+        "w64",
+        1,
+        "The gallery curator chooses the photographs for the summer exhibition."
+      ],
+      [
+        "unsupported",
+        "Who chooses the photographs for the gallery’s winter exhibition?"
+      ],
+      [
+        "unsupported",
+        "Who hangs the photographs for the summer exhibition?"
+      ],
+      [
+        "unsupported",
+        "When is the submission deadline for the summer exhibition?"
+      ]
+    ]
+  }
+}

@@ -9,6 +9,8 @@ use serde_json::Value;
 
 #[cfg(feature = "language")]
 pub(super) mod reranker;
+#[cfg(feature = "language")]
+mod semantic;
 
 #[cfg(feature = "language")]
 fn fingerprint(path: &std::path::Path) -> Result<String, SdkError> {
@@ -88,6 +90,16 @@ fn execute(
     request: &Value,
     directory: &str,
 ) -> Result<Value, SdkError> {
+    if let Some(review) = request.get("reviewSentences") {
+        if review != true
+            || request["op"] != "rag.retrieve"
+            || request["hybrid"].get("rerankerPath").is_none()
+        {
+            return Err(error(
+                "reviewSentences requires rag.retrieve and a local hybrid.rerankerPath",
+            ));
+        }
+    }
     if request.get("minRerankScore").is_some() {
         return Err(error("Use hybrid.minRerankScore with hybrid.rerankerPath"));
     }
@@ -108,12 +120,23 @@ fn execute(
         if let Some(strict) = retrieval::StrictQuery::parse(request).map_err(error)? {
             let candidates = reranker::execute(strict.request(), path, |query| {
                 with_model(query, |engine| {
-                    strict.shortlist(module, query, directory, engine)
+                    strict
+                        .shortlist(module, query, directory, engine)
+                        .map(|hits| (hits, false))
                 })
             })?;
             return Ok(strict.finish(candidates));
         }
-        return reranker::execute(request, path, retrieve);
+        return reranker::execute(request, path, |query| {
+            with_model(query, |engine| {
+                let calibrated = engine.as_ref().is_some_and(|model| {
+                    model.fingerprint
+                        == "9016f931f470289a28ad80953f898c5bd60be312f10ef604476e045d00d59d86"
+                });
+                retrieval::dispatch_with(module, query, directory, engine)
+                    .map(|hits| (hits, calibrated))
+            })
+        });
     }
     retrieve(request)
 }

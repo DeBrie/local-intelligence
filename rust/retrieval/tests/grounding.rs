@@ -732,6 +732,212 @@ fn ocr_variants_require_context_and_never_reconstruct_a_value() {
 }
 
 #[test]
+fn conversational_questions_keep_the_relationship_and_qualifiers() {
+    let (store, handle) = fixture();
+    let run = |req: Value| dispatch_with(Some(&store), &req, "", None).unwrap();
+    for (question, positive, distractor) in [
+        (
+            "Could you tell me how much the monthly phone allowance is?",
+            "The monthly phone allowance is $45.",
+            "The monthly phone allowance is reviewed in 2027.",
+        ),
+        (
+            "How long can I borrow a projector?",
+            "The loan period for projectors is three days.",
+            "Projector loan applications are processed within three days.",
+        ),
+        (
+            "How long can I borrow a laptop?",
+            "The laptop loan period is one week.",
+            "The laptop loan period was extended by one week.",
+        ),
+        (
+            "How long can I borrow a camera?",
+            "The camera loan period is up to ten days.",
+            "The camera loan period is reviewed every two years.",
+        ),
+        (
+            "Who should I notify if I lose my keys?",
+            "Report lost keys to the building supervisor.",
+            "Report lost keys to avoid a fine.",
+        ),
+        (
+            "Who should I notify if I lose my pass?",
+            "Report a lost pass to the front desk immediately.",
+            "The front desk must report a lost pass to the manager immediately.",
+        ),
+        (
+            "Where should we assemble if the cafeteria is evacuated?",
+            "The cafeteria evacuation point is the east lawn.",
+            "The cafeteria evacuation point is under review.",
+        ),
+        (
+            "When will I be billed for equipment hire?",
+            "Equipment hire is billed on Monday.",
+            "Equipment hire is collected on Monday.",
+        ),
+        (
+            "When will I be billed for parking?",
+            "Billing for parking is processed every Monday.",
+            "The parking billing department is open on Monday.",
+        ),
+        (
+            "By when must I return the laptop?",
+            "You must return the laptop by Sunday.",
+            "You must return the laptop after the office closes on Sunday.",
+        ),
+        (
+            "How much can I spend on parking per day?",
+            "The daily parking allowance is £20.",
+            "The monthly parking allowance is £20.",
+        ),
+        (
+            "How much will I pay if I miss the safety briefing?",
+            "The missed safety briefing fee is £15.",
+            "The missed safety inspection fee is £15.",
+        ),
+        (
+            "What payment methods does the cinema accept?",
+            "The cinema accepts cash payments.",
+            "The cinema prints accepted payment methods on your card.",
+        ),
+        (
+            "What temperature does the compressor reach?",
+            "The compressor reaches 55°C.",
+            "The compressor reaches full speed in 55 seconds.",
+        ),
+        (
+            "By when must we return the vans?",
+            "We must return the vans by Sunday.",
+            "We returned the vans on Sunday.",
+        ),
+        (
+            "On Fridays how early can I catch a train heading north from East Bay?",
+            "The first northbound train from East Bay on Friday is at 06:20.",
+            "The first northbound train from East Point to East Bay on Friday is at 06:20.",
+        ),
+        (
+            "How late can I catch a boat going south from Beacon?",
+            "The last southbound sailing from Beacon Pier is at 20:10.",
+            "The last northbound sailing from Beacon Pier is at 20:10.",
+        ),
+        (
+            "What time do I need to put the recycling out by?",
+            "Recycling must be out by 06:30.",
+            "Recycling must be sorted out by 06:30.",
+        ),
+    ] {
+        let ask = |text: &str| {
+            run(
+                json!({"op":"rag.index","handle":handle,"id":"source","text":text,"metadata":{"page":5}}),
+            );
+            run(
+                json!({"op":"rag.answer","handle":handle,"question":question,"answerMode":"strict","limit":1}),
+            )
+        };
+        let result = ask(positive);
+        assert_eq!(result["answer"], format!("[1] {positive}"), "{question}");
+        assert_eq!(result["sources"][0]["metadata"]["page"], 5);
+        for text in [
+            distractor.to_owned(),
+            format!("{} [WITHHELD].", positive.trim_end_matches('.')),
+        ] {
+            let result = ask(&text);
+            assert!(result["answer"].is_null(), "{question} / {text}");
+            assert_eq!(result["sources"], json!([]));
+        }
+    }
+}
+
+#[test]
+fn conversational_queries_abstain_on_conflicting_values_below_the_limit() {
+    let (store, handle) = fixture();
+    let run = |req: Value| dispatch_with(Some(&store), &req, "", None).unwrap();
+    for (question, text) in [
+        (
+            "How much can I spend on parking per day?",
+            "The daily parking allowance is $9. The parking allowance is $12 per day.",
+        ),
+        (
+            "How long can I borrow a tablet?",
+            "The tablet loan period is 4 days. The tablet loan period is 5 days.",
+        ),
+        (
+            "Who should I tell if I lose my permit?",
+            "Report a lost permit to the manager. Report a lost permit to the officer.",
+        ),
+    ] {
+        run(json!({"op":"rag.index","handle":handle,"id":"notice","text":text}));
+        let result = run(
+            json!({"op":"rag.answer","handle":handle,"question":question,"answerMode":"strict","limit":1}),
+        );
+        assert_eq!(result["status"], "no_match", "{question}");
+        assert_eq!(result["sources"], json!([]));
+    }
+}
+
+#[test]
+fn paraphrases_require_the_value_to_describe_the_requested_action() {
+    let (store, handle) = fixture();
+    let run = |req: Value| dispatch_with(Some(&store), &req, "", None).unwrap();
+    for (question, positive, negatives) in [
+        (
+            "What payment methods does the cinema accept?",
+            "The cinema accepts credit card payments.",
+            [
+                "The cinema accepts complaints about card payments.",
+                "The cinema accepts cash payment receipts.",
+                "The cinema used to accept cash payments.",
+                "The cafe accepts cash payments near the cinema.",
+            ],
+        ),
+        (
+            "What temperature does the compressor reach?",
+            "The compressor reaches a peak temperature of 65°C.",
+            [
+                "The compressor reaches full speed at 55°C.",
+                "The compressor reaches 75% efficiency when the air is 12°C.",
+                "The compressor reaches full power after the motor reaches 100°C.",
+                "The compressor may reach 10°C.",
+            ],
+        ),
+        (
+            "Who should I tell if I lose my keys?",
+            "Report lost keys to the manager in writing.",
+            [
+                "Report lost keys to the security portal.",
+                "Report lost keys to the office mailbox.",
+                "Managers report lost keys to the building supervisor.",
+                "The report on lost keys to the manager was delayed.",
+            ],
+        ),
+        (
+            "How early can I catch a train from East Bay?",
+            "The first train from East Bay leaves at 05:30.",
+            [
+                "The first train from East Bay West is at 05:30.",
+                "The first train from East Bay arrives at 05:30.",
+                "The first train from East Bay was cancelled at 05:30.",
+                "The last train from East Bay arrives at the first stop at 05:30.",
+            ],
+        ),
+    ] {
+        for text in std::iter::once(positive).chain(negatives) {
+            run(json!({"op":"rag.index","handle":handle,"id":"source","text":text}));
+            let result = run(
+                json!({"op":"rag.answer","handle":handle,"question":question,"answerMode":"strict","limit":1}),
+            );
+            if text == positive {
+                assert_eq!(result["answer"], format!("[1] {positive}"), "{question}");
+            } else {
+                assert_eq!(result["status"], "no_match", "{question} / {text}");
+                assert_eq!(result["sources"], json!([]));
+            }
+        }
+    }
+}
+
+#[test]
 fn frequency_questions_require_recurring_evidence_in_the_same_clause() {
     for (text, supported) in [
         ("The courier arrives (daily).", true),

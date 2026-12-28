@@ -396,6 +396,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             #[cfg(feature = "onnx")]
             {
                 freed |= SESSIONS.unload_if_idle(std::time::Duration::ZERO);
+                freed |= pii::learned::unload();
             }
             #[cfg(feature = "chat")]
             {
@@ -451,7 +452,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
                     |session| {
                         if op != "sentiment" {
                             let entities = session.detect(text, threshold)?;
-                            if protection.has_rules() || op == "pii.redact" {
+                            if protection.needs_merge() || op == "pii.redact" {
                                 pii::respond(text, entities, &protection, op == "pii.redact")
                             } else {
                                 Ok(json!(entities))

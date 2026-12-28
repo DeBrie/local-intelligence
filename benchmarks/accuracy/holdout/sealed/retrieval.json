@@ -1,0 +1,13 @@
+{
+  "requests": {
+    "answerable": 24,
+    "any_highlight_matches_gold": 17,
+    "correct_top_nonnegative_logit": 15,
+    "first_highlight_matches_gold": 16,
+    "top_one_contains_gold": 22,
+    "top_three_contain_gold": 23,
+    "unanswerable": 18,
+    "unanswerable_nonnegative_top_logit": 14,
+    "unanswerable_with_hit": 18
+  }
+}

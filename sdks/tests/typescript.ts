@@ -54,12 +54,39 @@ function checkRequestTypes() {
     hybrid: query,
     acceleration: benchmark.recommended,
   }).map((p) => p.rerankScore);
+  const review = {
+    op: 'rag.retrieve',
+    databasePath,
+    question: 'Where?',
+    reviewSentences: true,
+  } as const;
+  void execute({ ...review, hybrid: query })[0]?.review?.quote;
+  const score: number | undefined = execute({ ...review, hybrid: query })[0]
+    ?.review?.supportScore;
+  void score;
+  const privateSpans = {
+    modelRoot: '/models',
+    piiEntityModelPath: '/models/spans.bin',
+    piiEntityMode: 'highRecall' as const,
+  };
+  void execute({ op: 'pii.redact', text: 'note', ...privateSpans }).redactions;
+  // @ts-expect-error sensitivity requires a private-span model
+  execute({
+    op: 'pii',
+    text: 'note',
+    modelRoot: '/models',
+    piiEntityMode: 'highRecall',
+  });
+  // @ts-expect-error sentence review requires a cross-encoder
+  execute({ ...review, hybrid: embedding });
   const ask = {
     op: 'rag.answer',
     databasePath,
     question: 'What time?',
   } as const;
   void execute({ ...ask, hybrid: query }).evidence?.reason;
+  // @ts-expect-error sentence highlights are only available for retrieval
+  execute({ ...ask, hybrid: query, reviewSentences: true });
   // @ts-expect-error a raw logit threshold requires a cross-encoder
   execute({ ...ask, hybrid: { ...embedding, minRerankScore: 0 } });
   const route = {
@@ -87,11 +114,15 @@ function checkRequestTypes() {
   execute({
     ...file,
     pdfOcr: 'always',
+    piiEntityModelPath: privateSpans.piiEntityModelPath,
+    piiEntityMode: 'balanced',
     redactPII: true,
     redactTerms: ['Alex'],
     redactFields: ['Case ID'],
     piiProtection: 'enhanced',
   });
+  // @ts-expect-error an entity model cannot be used on unmasked documents
+  execute({ ...file, ...privateSpans, redactPII: false });
   // @ts-expect-error a masking policy cannot be silently disabled
   execute({ ...file, redactPII: false, redactTerms: ['Alex'] });
   // @ts-expect-error field redaction requires enabled masking

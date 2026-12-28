@@ -1,0 +1,1409 @@
+{
+  "target": [
+    {
+      "row": 43,
+      "span": 0,
+      "reason": "form_title",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          2,
+          27
+        ]
+      ]
+    },
+    {
+      "row": 43,
+      "span": 1,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "first_name",
+      "visible": [
+        [
+          66,
+          71
+        ]
+      ]
+    },
+    {
+      "row": 43,
+      "span": 3,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "last_name",
+      "visible": [
+        [
+          87,
+          91
+        ]
+      ]
+    },
+    {
+      "row": 62,
+      "span": 1,
+      "reason": "system_latency",
+      "status": "non_value",
+      "label": "time",
+      "visible": [
+        [
+          147,
+          153
+        ]
+      ]
+    },
+    {
+      "row": 105,
+      "span": 3,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          267,
+          283
+        ]
+      ]
+    },
+    {
+      "row": 105,
+      "span": 4,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          473,
+          485
+        ]
+      ]
+    },
+    {
+      "row": 128,
+      "span": 0,
+      "reason": "form_title",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          2,
+          11
+        ]
+      ]
+    },
+    {
+      "row": 131,
+      "span": 3,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          285,
+          293
+        ]
+      ]
+    },
+    {
+      "row": 154,
+      "span": 5,
+      "reason": "honorific_punctuation_only",
+      "status": "non_value",
+      "label": "first_name",
+      "visible": [
+        [
+          222,
+          223
+        ]
+      ]
+    },
+    {
+      "row": 188,
+      "span": 2,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          339,
+          344
+        ]
+      ]
+    },
+    {
+      "row": 188,
+      "span": 3,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          415,
+          420
+        ]
+      ]
+    },
+    {
+      "row": 188,
+      "span": 4,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          491,
+          496
+        ]
+      ]
+    },
+    {
+      "row": 266,
+      "span": 7,
+      "reason": "section_heading",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          222,
+          242
+        ]
+      ]
+    },
+    {
+      "row": 289,
+      "span": 3,
+      "reason": "location_preposition",
+      "status": "non_value",
+      "label": "state",
+      "visible": [
+        [
+          79,
+          81
+        ]
+      ]
+    },
+    {
+      "row": 289,
+      "span": 9,
+      "reason": "location_preposition",
+      "status": "non_value",
+      "label": "state",
+      "visible": [
+        [
+          205,
+          207
+        ]
+      ]
+    },
+    {
+      "row": 497,
+      "span": 5,
+      "reason": "empty_form_line",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          385,
+          428
+        ]
+      ]
+    },
+    {
+      "row": 497,
+      "span": 6,
+      "reason": "empty_form_line",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          441,
+          481
+        ]
+      ]
+    },
+    {
+      "row": 513,
+      "span": 4,
+      "reason": "missing_value_indicator",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          378,
+          391
+        ]
+      ]
+    },
+    {
+      "row": 561,
+      "span": 5,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          177,
+          194
+        ]
+      ]
+    },
+    {
+      "row": 601,
+      "span": 0,
+      "reason": "form_title",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          2,
+          19
+        ]
+      ]
+    },
+    {
+      "row": 655,
+      "span": 3,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          220,
+          234
+        ]
+      ]
+    },
+    {
+      "row": 820,
+      "span": 3,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "time",
+      "visible": [
+        [
+          165,
+          170
+        ]
+      ]
+    },
+    {
+      "row": 828,
+      "span": 5,
+      "reason": "system_latency",
+      "status": "non_value",
+      "label": "time",
+      "visible": [
+        [
+          338,
+          341
+        ]
+      ]
+    },
+    {
+      "row": 860,
+      "span": 4,
+      "reason": "employee_duties",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          365,
+          383
+        ]
+      ]
+    },
+    {
+      "row": 878,
+      "span": 5,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "street_address",
+      "visible": [
+        [
+          224,
+          240
+        ]
+      ]
+    },
+    {
+      "row": 887,
+      "span": 4,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          138,
+          146
+        ]
+      ]
+    },
+    {
+      "row": 888,
+      "span": 0,
+      "reason": "form_title",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          2,
+          27
+        ]
+      ]
+    },
+    {
+      "row": 888,
+      "span": 5,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          120,
+          128
+        ]
+      ]
+    },
+    {
+      "row": 914,
+      "span": 2,
+      "reason": "field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          35,
+          50
+        ]
+      ]
+    },
+    {
+      "row": 915,
+      "span": 4,
+      "reason": "question_prompt",
+      "status": "non_value",
+      "label": "time",
+      "visible": [
+        [
+          244,
+          289
+        ]
+      ]
+    },
+    {
+      "row": 977,
+      "span": 5,
+      "reason": "generic_reference_to_field",
+      "status": "non_value",
+      "label": "email",
+      "visible": [
+        [
+          351,
+          361
+        ]
+      ]
+    }
+  ],
+  "mixed": [
+    {
+      "row": 4,
+      "span": 4,
+      "reason": "list_punctuation_only",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          146,
+          148
+        ],
+        [
+          158,
+          160
+        ]
+      ]
+    },
+    {
+      "row": 219,
+      "span": 5,
+      "reason": "named_provider",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          128,
+          148
+        ]
+      ]
+    },
+    {
+      "row": 219,
+      "span": 11,
+      "reason": "named_provider",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          301,
+          310
+        ]
+      ]
+    },
+    {
+      "row": 290,
+      "span": 4,
+      "reason": "sentence_punctuation_only",
+      "status": "non_value",
+      "label": "political_view",
+      "visible": [
+        [
+          313,
+          314
+        ]
+      ]
+    },
+    {
+      "row": 324,
+      "span": 3,
+      "reason": "identified_account_holder",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          28,
+          42
+        ]
+      ]
+    },
+    {
+      "row": 444,
+      "span": 5,
+      "reason": "personal_employment_status",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          416,
+          424
+        ]
+      ]
+    },
+    {
+      "row": 534,
+      "span": 3,
+      "reason": "identified_borrower",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          81,
+          89
+        ]
+      ]
+    },
+    {
+      "row": 534,
+      "span": 4,
+      "reason": "generic_contract_counterparty",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          99,
+          105
+        ]
+      ]
+    },
+    {
+      "row": 534,
+      "span": 6,
+      "reason": "generic_reference_to_contract_role",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          177,
+          185
+        ]
+      ]
+    },
+    {
+      "row": 654,
+      "span": 5,
+      "reason": "relative_as_beneficiary",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          359,
+          365
+        ]
+      ]
+    },
+    {
+      "row": 693,
+      "span": 7,
+      "reason": "list_punctuation_only",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          280,
+          282
+        ]
+      ]
+    },
+    {
+      "row": 702,
+      "span": 5,
+      "reason": "preposition",
+      "status": "non_value",
+      "label": "state",
+      "visible": [
+        [
+          135,
+          137
+        ]
+      ]
+    },
+    {
+      "row": 756,
+      "span": 2,
+      "reason": "verb_substring",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          59,
+          65
+        ]
+      ]
+    },
+    {
+      "row": 756,
+      "span": 5,
+      "reason": "noun_substring",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          185,
+          191
+        ]
+      ]
+    },
+    {
+      "row": 852,
+      "span": 2,
+      "reason": "personal_beneficiary_status",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          59,
+          70
+        ]
+      ]
+    },
+    {
+      "row": 852,
+      "span": 3,
+      "reason": "identifier_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          93,
+          104
+        ]
+      ]
+    },
+    {
+      "row": 852,
+      "span": 11,
+      "reason": "generic_reference_to_care_role",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          416,
+          425
+        ]
+      ]
+    },
+    {
+      "row": 895,
+      "span": 6,
+      "reason": "individual_election_candidacy",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          517,
+          526
+        ]
+      ]
+    },
+    {
+      "row": 910,
+      "span": 5,
+      "reason": "personal_professional_field",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          91,
+          108
+        ]
+      ]
+    },
+    {
+      "row": 971,
+      "span": 1,
+      "reason": "generic_date_reference",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          184,
+          201
+        ]
+      ]
+    },
+    {
+      "row": 971,
+      "span": 3,
+      "reason": "decimal_part_of_price",
+      "status": "non_value",
+      "label": "age",
+      "visible": [
+        [
+          405,
+          407
+        ]
+      ]
+    },
+    {
+      "row": 1008,
+      "span": 1,
+      "reason": "collective_employment_event",
+      "status": "non_value",
+      "label": "employment_status",
+      "visible": [
+        [
+          96,
+          102
+        ]
+      ]
+    },
+    {
+      "row": 1024,
+      "span": 3,
+      "reason": "generic_service_role",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          307,
+          312
+        ]
+      ]
+    },
+    {
+      "row": 1037,
+      "span": 2,
+      "reason": "generic_date_reference",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          366,
+          388
+        ]
+      ]
+    },
+    {
+      "row": 1062,
+      "span": 3,
+      "reason": "generic_date_reference",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          498,
+          519
+        ]
+      ]
+    },
+    {
+      "row": 1092,
+      "span": 5,
+      "reason": "word_substring",
+      "status": "non_value",
+      "label": "sexuality",
+      "visible": [
+        [
+          715,
+          717
+        ]
+      ]
+    },
+    {
+      "row": 1112,
+      "span": 6,
+      "reason": "nutrition_percentage",
+      "status": "non_value",
+      "label": "age",
+      "visible": [
+        [
+          448,
+          450
+        ]
+      ]
+    },
+    {
+      "row": 1132,
+      "span": 2,
+      "reason": "generic_contract_role",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          148,
+          156
+        ]
+      ]
+    },
+    {
+      "row": 1134,
+      "span": 1,
+      "reason": "adjective_in_description_of_work_environment",
+      "status": "non_value",
+      "label": "blood_type",
+      "visible": [
+        [
+          145,
+          155
+        ]
+      ]
+    },
+    {
+      "row": 1194,
+      "span": 14,
+      "reason": "preposition",
+      "status": "non_value",
+      "label": "state",
+      "visible": [
+        [
+          384,
+          386
+        ]
+      ]
+    }
+  ],
+  "short": [
+    {
+      "row": 2,
+      "span": 0,
+      "reason": "form_title_fragment",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          10,
+          34
+        ]
+      ]
+    },
+    {
+      "row": 44,
+      "span": 2,
+      "reason": "form_field_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          63,
+          68
+        ]
+      ]
+    },
+    {
+      "row": 101,
+      "span": 14,
+      "reason": "generic_education_reference",
+      "status": "non_value",
+      "label": "education_level",
+      "visible": [
+        [
+          342,
+          364
+        ]
+      ]
+    },
+    {
+      "row": 124,
+      "span": 3,
+      "reason": "form_field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          295,
+          320
+        ]
+      ]
+    },
+    {
+      "row": 201,
+      "span": 2,
+      "reason": "word_substring",
+      "status": "non_value",
+      "label": "sexuality",
+      "visible": [
+        [
+          68,
+          70
+        ]
+      ]
+    },
+    {
+      "row": 230,
+      "span": 9,
+      "reason": "generic_contract_role",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          408,
+          414
+        ]
+      ]
+    },
+    {
+      "row": 269,
+      "span": 3,
+      "reason": "absent_value_marker",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          246,
+          249
+        ]
+      ]
+    },
+    {
+      "row": 288,
+      "span": 6,
+      "reason": "form_field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          332,
+          342
+        ]
+      ]
+    },
+    {
+      "row": 328,
+      "span": 0,
+      "reason": "personal_username",
+      "status": "sensitive_context",
+      "label": "user_name",
+      "visible": [
+        [
+          4,
+          9
+        ]
+      ]
+    },
+    {
+      "row": 351,
+      "span": 4,
+      "reason": "form_field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          196,
+          209
+        ]
+      ]
+    },
+    {
+      "row": 352,
+      "span": 3,
+      "reason": "form_field_label",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          184,
+          197
+        ]
+      ]
+    },
+    {
+      "row": 440,
+      "span": 5,
+      "reason": "form_field_label",
+      "status": "non_value",
+      "label": "time",
+      "visible": [
+        [
+          223,
+          237
+        ]
+      ]
+    },
+    {
+      "row": 444,
+      "span": 0,
+      "reason": "template_placeholder",
+      "status": "non_value",
+      "label": "license_plate",
+      "visible": [
+        [
+          36,
+          49
+        ]
+      ]
+    },
+    {
+      "row": 444,
+      "span": 1,
+      "reason": "template_placeholder",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          71,
+          86
+        ]
+      ]
+    },
+    {
+      "row": 444,
+      "span": 2,
+      "reason": "template_placeholder",
+      "status": "non_value",
+      "label": "coordinate",
+      "visible": [
+        [
+          94,
+          109
+        ]
+      ]
+    },
+    {
+      "row": 444,
+      "span": 3,
+      "reason": "template_placeholder",
+      "status": "non_value",
+      "label": "vehicle_identifier",
+      "visible": [
+        [
+          119,
+          137
+        ]
+      ]
+    },
+    {
+      "row": 444,
+      "span": 4,
+      "reason": "template_placeholder",
+      "status": "non_value",
+      "label": "certificate_license_number",
+      "visible": [
+        [
+          274,
+          303
+        ]
+      ]
+    },
+    {
+      "row": 444,
+      "span": 5,
+      "reason": "generic_date_reference",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          322,
+          337
+        ]
+      ]
+    },
+    {
+      "row": 444,
+      "span": 6,
+      "reason": "template_placeholder",
+      "status": "non_value",
+      "label": "date",
+      "visible": [
+        [
+          344,
+          359
+        ]
+      ]
+    },
+    {
+      "row": 455,
+      "span": 2,
+      "reason": "attribute_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          174,
+          196
+        ]
+      ]
+    },
+    {
+      "row": 455,
+      "span": 4,
+      "reason": "attribute_label",
+      "status": "non_value",
+      "label": "education_level",
+      "visible": [
+        [
+          241,
+          268
+        ]
+      ]
+    },
+    {
+      "row": 475,
+      "span": 0,
+      "reason": "preposition",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          25,
+          30
+        ]
+      ]
+    }
+  ],
+  "additional": [
+    {
+      "row": 31,
+      "span": 0,
+      "reason": "agreement_title_fragment",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          14,
+          22
+        ]
+      ]
+    },
+    {
+      "row": 32,
+      "span": 0,
+      "reason": "agreement_title_fragment",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          14,
+          22
+        ]
+      ]
+    },
+    {
+      "row": 33,
+      "span": 4,
+      "reason": "personal_work_arrangement",
+      "status": "sensitive_context",
+      "label": "employment_status",
+      "visible": [
+        [
+          381,
+          387
+        ]
+      ]
+    },
+    {
+      "row": 37,
+      "span": 6,
+      "reason": "individual_occupational_role",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          290,
+          298
+        ]
+      ]
+    },
+    {
+      "row": 55,
+      "span": 3,
+      "reason": "generic_road_description",
+      "status": "non_value",
+      "label": "city",
+      "visible": [
+        [
+          402,
+          414
+        ]
+      ]
+    },
+    {
+      "row": 68,
+      "span": 5,
+      "reason": "signature_field_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          503,
+          509
+        ]
+      ]
+    },
+    {
+      "row": 181,
+      "span": 4,
+      "reason": "section_heading",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          186,
+          203
+        ]
+      ]
+    },
+    {
+      "row": 217,
+      "span": 2,
+      "reason": "support_issue_description",
+      "status": "non_value",
+      "label": "password",
+      "visible": [
+        [
+          343,
+          358
+        ]
+      ]
+    },
+    {
+      "row": 218,
+      "span": 2,
+      "reason": "contact_method_only",
+      "status": "non_value",
+      "label": "email",
+      "visible": [
+        [
+          147,
+          156
+        ]
+      ]
+    },
+    {
+      "row": 221,
+      "span": 2,
+      "reason": "preposition",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          250,
+          254
+        ]
+      ]
+    },
+    {
+      "row": 221,
+      "span": 5,
+      "reason": "generic_reference_to_person",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          594,
+          604
+        ]
+      ]
+    },
+    {
+      "row": 230,
+      "span": 8,
+      "reason": "section_heading",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          293,
+          311
+        ]
+      ]
+    },
+    {
+      "row": 267,
+      "span": 1,
+      "reason": "generic_certificate_title_fragment",
+      "status": "non_value",
+      "label": "education_level",
+      "visible": [
+        [
+          31,
+          54
+        ]
+      ]
+    },
+    {
+      "row": 280,
+      "span": 4,
+      "reason": "unspecified_date_reference",
+      "status": "non_value",
+      "label": "date_time",
+      "visible": [
+        [
+          506,
+          539
+        ]
+      ]
+    },
+    {
+      "row": 291,
+      "span": 7,
+      "reason": "individual_investment_return_target",
+      "status": "sensitive_context",
+      "label": "time",
+      "visible": [
+        [
+          605,
+          610
+        ]
+      ]
+    },
+    {
+      "row": 315,
+      "span": 2,
+      "reason": "generic_education_noun",
+      "status": "non_value",
+      "label": "education_level",
+      "visible": [
+        [
+          82,
+          91
+        ]
+      ]
+    },
+    {
+      "row": 322,
+      "span": 14,
+      "reason": "time_unit_only",
+      "status": "non_value",
+      "label": "time",
+      "visible": [
+        [
+          657,
+          665
+        ]
+      ]
+    },
+    {
+      "row": 331,
+      "span": 0,
+      "reason": "generic_evaluation_title_fragment",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          23,
+          34
+        ]
+      ]
+    },
+    {
+      "row": 332,
+      "span": 0,
+      "reason": "generic_evaluation_title_fragment",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          23,
+          34
+        ]
+      ]
+    },
+    {
+      "row": 334,
+      "span": 7,
+      "reason": "contact_method_only",
+      "status": "non_value",
+      "label": "email",
+      "visible": [
+        [
+          593,
+          603
+        ]
+      ]
+    },
+    {
+      "row": 446,
+      "span": 3,
+      "reason": "individual_job_responsibilities",
+      "status": "sensitive_context",
+      "label": "occupation",
+      "visible": [
+        [
+          364,
+          380
+        ],
+        [
+          401,
+          427
+        ]
+      ]
+    },
+    {
+      "row": 454,
+      "span": 0,
+      "reason": "form_field_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          2,
+          11
+        ]
+      ]
+    },
+    {
+      "row": 459,
+      "span": 8,
+      "reason": "section_heading",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          242,
+          253
+        ]
+      ]
+    },
+    {
+      "row": 459,
+      "span": 10,
+      "reason": "form_field_label",
+      "status": "non_value",
+      "label": "occupation",
+      "visible": [
+        [
+          299,
+          311
+        ]
+      ]
+    }
+  ]
+}

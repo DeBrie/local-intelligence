@@ -1,0 +1,13 @@
+{
+  "paraphrases": {
+    "answerable": 32,
+    "any_highlight_matches_gold": 23,
+    "correct_top_nonnegative_logit": 8,
+    "first_highlight_matches_gold": 19,
+    "top_one_contains_gold": 26,
+    "top_three_contain_gold": 30,
+    "unanswerable": 28,
+    "unanswerable_nonnegative_top_logit": 13,
+    "unanswerable_with_hit": 28
+  }
+}

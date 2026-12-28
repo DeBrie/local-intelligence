@@ -120,9 +120,9 @@ export async function detectEntities(text: string): Promise<PIIEntity[]> {
   return JSON.parse(resultJson) as PIIEntity[];
 }
 
-export type RedactLocalOptions = Omit<
-  Extract<LocalRequest, { op: 'pii' | 'pii.redact' }>,
-  'op' | 'text'
+type WithoutText<T> = T extends unknown ? Omit<T, 'op' | 'text'> : never;
+export type RedactLocalOptions = WithoutText<
+  Extract<LocalRequest, { op: 'pii' | 'pii.redact' }>
 >;
 
 /** One offline SDK call. Returns only masked text and a count, with no redaction event. */

@@ -97,7 +97,7 @@ struct Piece<'a> {
     cut_end: bool,
 }
 
-fn chunks(mut text: &str, size: usize) -> impl Iterator<Item = Piece<'_>> {
+fn chunks(mut text: &str, size: usize, prefer_sentences: bool) -> impl Iterator<Item = Piece<'_>> {
     let mut cut_start = false;
     std::iter::from_fn(move || {
         text = text.trim_start();
@@ -108,6 +108,27 @@ fn chunks(mut text: &str, size: usize) -> impl Iterator<Item = Piece<'_>> {
             Some((i, c)) if !c.is_whitespace() => text[..i].rfind(char::is_whitespace).unwrap_or(i),
             Some((i, _)) => i,
             None => text.len(),
+        };
+        // Hybrid chunks have a tight token budget. Keep a full following
+        // sentence together whenever a natural break exists in this window.
+        let end = if prefer_sentences && end < text.len() {
+            text[..end]
+                .char_indices()
+                .rev()
+                .find_map(|(i, c)| {
+                    let next = i + c.len_utf8();
+                    match c {
+                        '。' | '！' | '？' => Some(next),
+                        '.' | '!' | '?' if text[next..].starts_with(char::is_whitespace) => {
+                            Some(next)
+                        }
+                        '\n' | '\r' => Some(i),
+                        _ => None,
+                    }
+                })
+                .unwrap_or(end)
+        } else {
+            end
         };
         let (part, rest) = text.split_at(end);
         // Remember boundaries before trimming whitespace. A cut through
@@ -219,7 +240,8 @@ impl Rag {
         }
         // Keep hybrid chunks below MiniLM’s 254 content-token budget even
         // for dense punctuation or text without whitespace.
-        let chunk_size = if hybrid.is_some() {
+        let prefer_sentences = hybrid.is_some();
+        let chunk_size = if prefer_sentences {
             chunk_size.min(240)
         } else {
             chunk_size
@@ -229,9 +251,9 @@ impl Rag {
             .map(|(text, meta)| (text, (!meta.is_null()).then(|| meta.to_string())))
             .collect();
         let passages = || {
-            parts
-                .iter()
-                .flat_map(|(text, meta)| chunks(text, chunk_size).map(move |chunk| (chunk, meta)))
+            parts.iter().flat_map(|(text, meta)| {
+                chunks(text, chunk_size, prefer_sentences).map(move |chunk| (chunk, meta))
+            })
         };
         if passages().next().is_none() {
             return Err(Error::Invalid(
@@ -503,6 +525,19 @@ impl Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hybrid_chunks_keep_complete_sentences_when_they_fit() {
+        let input = "All aboard. The next ferry costs £4.50. 登船。Next!";
+        let parts: Vec<_> = chunks(input, 27, true).collect();
+        assert_eq!(
+            parts.iter().map(|p| p.text).collect::<Vec<_>>(),
+            ["All aboard.", "The next ferry costs £4.50.", "登船。Next!"]
+        );
+        assert!(parts.iter().all(|p| !p.cut_start && !p.cut_end));
+        let pieces: Vec<_> = chunks("A very long sentence.", 6, true).collect();
+        assert!(pieces[0].cut_end && pieces[1].cut_start);
+    }
 
     #[test]
     fn strict_aliases_do_not_change_regular_search_or_bypass_thresholds() {

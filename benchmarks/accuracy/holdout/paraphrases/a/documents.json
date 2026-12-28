@@ -1,0 +1,758 @@
+{
+  "natural": {
+    "documents": {
+      "68571817c9": [
+        "The Saturday sewing circle meets above Pritchard Bakery. Members use blue ribbon to mark the quilts that still need lining."
+      ],
+      "2f8fe63a62": [
+        "At Claypool School, the caretaker opens the side gate at seven each morning. Pupils leave muddy boots in the green tubs beside the boiler room."
+      ],
+      "d72e654c36": [
+        "Dena puts her father's crossword book in the front pocket of his weekend bag. She packs a pear instead of an apple because his new dentures hurt."
+      ],
+      "2cb72cc683": [
+        "The Wren Lane tenants voted to keep the courtyard free of cars. A pair of folding bollards now blocks the entrance from Market Street."
+      ],
+      "3889ba3ba2": [
+        "Ravi records the temperature of the deli fridge before slicing any cheese. He clips each completed log sheet to the back of the stockroom door."
+      ],
+      "f9768b2524": [
+        "The Lime Wharf rowing club lends life jackets to visitors at no charge. During fog, the coach moves the beginners to the indoor rowing machines."
+      ],
+      "9f7df27c33": [
+        "Marta takes the number eight bus to her pottery class. She wraps her finished bowls in old jumpers to stop them knocking together on the ride home."
+      ],
+      "2f57ef2227": [
+        "Staff at Barlow Print collect rejected posters in a wire basket. Every Friday, a local drama teacher takes the posters away for scenery workshops."
+      ],
+      "e691b550ac": [
+        "Nico's neighbours water his balcony tomatoes every other evening while he travels. In return, Nico sharpens their kitchen knives when he gets back."
+      ],
+      "178ac497a3": [
+        "The Talbot Arms keeps a spare hearing loop at the end of the bar. Quiz teams hand their answer sheets to the pianist between rounds."
+      ],
+      "def7d7ff92": [
+        "Iona reserves the library's glass study room for her weekly job club. Each session ends with a practice interview in pairs."
+      ],
+      "a4a218b6d7": [
+        "The Orchard Steps food pantry accepts unopened bags of dry pet food. Donors must put glass jars on the low shelf to the left of the scales."
+      ],
+      "0478660a1f": [
+        "Felix swaps his Wednesday night shift with June so he can sing in the choir. June gets a lift home from the pastry chef after that shift."
+      ],
+      "4862628429": [
+        "Westmere Pool sets aside the shallow end for family swimming on Sunday mornings. Parents can borrow floating toys from the lifeguard's hut."
+      ],
+      "c7aa846c22": [
+        "Priya runs a book exchange from a yellow cabinet outside her front fence. She moves the cookbooks inside overnight because slugs eat the paper covers."
+      ],
+      "04f0f7a5c0": [
+        "The Cormorant Theatre pays its ushers on the last working day of each month. New ushers shadow the balcony supervisor for their first two performances."
+      ],
+      "1ee70fcabb": [
+        "Owen labels his frozen soup portions with the month and the main ingredient. He stacks the oldest portions at eye level so his housemates use those first."
+      ],
+      "065b558c8e": [
+        "The Birch Hill repair cafe takes its last bicycle at half past three. Volunteers test repaired lamps at the long table under the skylight."
+      ],
+      "49bfe1062a": [
+        "Lena and Ash chose the old ferry terminal for their wedding reception. Guests will find their table numbers printed on paper boats."
+      ],
+      "071d2d3a63": [
+        "The Nightjar laundry washes the hostel's towels separately from its bed linen. A cycle courier returns the clean towels to the hostel before breakfast."
+      ],
+      "62acc8c426": [
+        "On Tern Island, the mobile dentist parks beside the old signal tower. Islanders book appointments by leaving a voice message with the harbour office."
+      ],
+      "ec7f7ad227": [
+        "Jasper's allotment group stores shared tools in a converted horse trailer. The last gardener to leave hangs the trailer key on a nail inside the pump shed."
+      ],
+      "4445f33ed2": [
+        "The Copper Finch coffee shop gives spent grounds to the mushroom farm next door. Baristas drain the grounds in a sieve before packing them into buckets."
+      ],
+      "3572033171": [
+        "Leah sends a large print copy of the parish newsletter to her uncle each month. She circles the dates of the organ recitals in red because he can no longer read the tiny music symbols."
+      ],
+      "5561e4466d": [
+        "The Broad Oak youth orchestra rehearses in the canteen while the hall roof is being fixed. Cellists enter through the loading bay to avoid the narrow turn on the stairs."
+      ],
+      "b0f57e83c4": [
+        "Marcel keeps spare collars for visiting dogs in a drawer beneath the reception desk. He photographs each dog on arrival so the evening staff can match it to the right owner."
+      ],
+      "66b36a23da": [
+        "The Redbrook walking group starts its summer outings at the canal bridge. The leader carries a green umbrella so late arrivals can spot the group across the meadow."
+      ],
+      "c380313dad": [
+        "Nell rotates the seating plan at her monthly supper club to introduce strangers to each other. Anyone bringing a hot dish can use the small oven in the back kitchen."
+      ],
+      "aa6cfeb10a": [
+        "The Finchley Lane laundrette returns loose coins found in the machines to a jar by the till. At the end of each quarter the manager donates unclaimed money to the rescue kennels."
+      ],
+      "6ad1c7722b": [
+        "At Elm Cross station, the morning porter writes platform changes on a slate by the ticket window. A volunteer reads the updates aloud every ten minutes during the rush hour."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "Where does the Saturday sewing group get together?",
+        "68571817c9",
+        1,
+        "The Saturday sewing circle meets above Pritchard Bakery."
+      ],
+      [
+        "positive",
+        "How can someone at the sewing circle tell which quilts are waiting for an inner layer?",
+        "68571817c9",
+        1,
+        "Members use blue ribbon to mark the quilts that still need lining."
+      ],
+      [
+        "unsupported",
+        "Who pays for the sewing circle's ribbon?"
+      ],
+      [
+        "unsupported",
+        "Where does the sewing circle meet on weekdays?"
+      ],
+      [
+        "positive",
+        "When does the caretaker unlock Claypool School's side entrance?",
+        "2f8fe63a62",
+        1,
+        "At Claypool School, the caretaker opens the side gate at seven each morning."
+      ],
+      [
+        "positive",
+        "Where at Claypool should children put footwear covered in wet dirt?",
+        "2f8fe63a62",
+        1,
+        "Pupils leave muddy boots in the green tubs beside the boiler room."
+      ],
+      [
+        "unsupported",
+        "What time does Claypool lock the gate in the afternoon?"
+      ],
+      [
+        "unsupported",
+        "What colour are the boot tubs at Claypool's nursery campus?"
+      ],
+      [
+        "positive",
+        "Which part of the weekend bag holds Dena's father's puzzle book?",
+        "d72e654c36",
+        1,
+        "Dena puts her father's crossword book in the front pocket of his weekend bag."
+      ],
+      [
+        "positive",
+        "Why did Dena change the fruit she sends along with her dad?",
+        "d72e654c36",
+        1,
+        "She packs a pear instead of an apple because his new dentures hurt."
+      ],
+      [
+        "unsupported",
+        "Who bought the weekend bag for Dena's father?"
+      ],
+      [
+        "unsupported",
+        "Why does Dena's mother avoid apples?"
+      ],
+      [
+        "positive",
+        "What did the people renting homes on Wren Lane decide about cars in the courtyard?",
+        "2cb72cc683",
+        1,
+        "The Wren Lane tenants voted to keep the courtyard free of cars."
+      ],
+      [
+        "positive",
+        "What physical barrier stops drivers coming into the tenants' yard from Market Street?",
+        "2cb72cc683",
+        1,
+        "A pair of folding bollards now blocks the entrance from Market Street."
+      ],
+      [
+        "unsupported",
+        "How many Wren Lane tenants opposed the courtyard plan?"
+      ],
+      [
+        "unsupported",
+        "Can delivery vans park behind the Wren Lane flats?"
+      ],
+      [
+        "positive",
+        "When does Ravi check and note how cold the deli refrigerator is?",
+        "3889ba3ba2",
+        1,
+        "Ravi records the temperature of the deli fridge before slicing any cheese."
+      ],
+      [
+        "positive",
+        "Where would a coworker find Ravi's finished temperature records?",
+        "3889ba3ba2",
+        1,
+        "He clips each completed log sheet to the back of the stockroom door."
+      ],
+      [
+        "unsupported",
+        "What temperature did Ravi record on Monday?"
+      ],
+      [
+        "unsupported",
+        "Where does Ravi file the cleaning schedule?"
+      ],
+      [
+        "positive",
+        "How much do visitors pay to borrow a life jacket at Lime Wharf?",
+        "f9768b2524",
+        1,
+        "The Lime Wharf rowing club lends life jackets to visitors at no charge."
+      ],
+      [
+        "positive",
+        "What does the Lime Wharf instructor have novices do when mist obscures the water?",
+        "f9768b2524",
+        1,
+        "During fog, the coach moves the beginners to the indoor rowing machines."
+      ],
+      [
+        "unsupported",
+        "How much is a year's membership at the Lime Wharf rowing club?"
+      ],
+      [
+        "unsupported",
+        "What do experienced rowers at Lime Wharf do during fog?"
+      ],
+      [
+        "positive",
+        "Which bus route does Marta use to get to ceramics lessons?",
+        "9f7df27c33",
+        1,
+        "Marta takes the number eight bus to her pottery class."
+      ],
+      [
+        "positive",
+        "How does Marta keep the pieces she made in class from hitting each other in transit?",
+        "9f7df27c33",
+        1,
+        "She wraps her finished bowls in old jumpers to stop them knocking together on the ride home."
+      ],
+      [
+        "unsupported",
+        "Which stop does Marta get off at for pottery?"
+      ],
+      [
+        "unsupported",
+        "What does Marta wrap her unfired plates in?"
+      ],
+      [
+        "positive",
+        "Where do Barlow Print employees put posters that fail inspection?",
+        "2f57ef2227",
+        1,
+        "Staff at Barlow Print collect rejected posters in a wire basket."
+      ],
+      [
+        "positive",
+        "Who picks up the print shop's discarded work for use in teaching stage design?",
+        "2f57ef2227",
+        1,
+        "Every Friday, a local drama teacher takes the posters away for scenery workshops."
+      ],
+      [
+        "unsupported",
+        "Which school employs the teacher who visits Barlow Print?"
+      ],
+      [
+        "unsupported",
+        "How does Barlow Print dispose of rejected business cards?"
+      ],
+      [
+        "positive",
+        "How often do the neighbours water Nico's tomatoes while he is away?",
+        "e691b550ac",
+        1,
+        "Nico's neighbours water his balcony tomatoes every other evening while he travels."
+      ],
+      [
+        "positive",
+        "What favour does Nico do after his trip to repay the people who looked after his plants?",
+        "e691b550ac",
+        1,
+        "In return, Nico sharpens their kitchen knives when he gets back."
+      ],
+      [
+        "unsupported",
+        "How long is Nico away from home?"
+      ],
+      [
+        "unsupported",
+        "Who waters Nico's indoor herbs during his travels?"
+      ],
+      [
+        "positive",
+        "Where is the backup hearing loop kept at the Talbot Arms?",
+        "178ac497a3",
+        1,
+        "The Talbot Arms keeps a spare hearing loop at the end of the bar."
+      ],
+      [
+        "positive",
+        "Who collects the written responses from contestants during breaks in the Talbot Arms quiz?",
+        "178ac497a3",
+        1,
+        "Quiz teams hand their answer sheets to the pianist between rounds."
+      ],
+      [
+        "unsupported",
+        "What prize does the winning team get at the Talbot Arms?"
+      ],
+      [
+        "unsupported",
+        "Where is the main hearing loop installed at the Talbot Arms?"
+      ],
+      [
+        "positive",
+        "Which library space does Iona book for the job club?",
+        "def7d7ff92",
+        1,
+        "Iona reserves the library's glass study room for her weekly job club."
+      ],
+      [
+        "positive",
+        "How do people at Iona's employment group spend the last part of each meeting?",
+        "def7d7ff92",
+        1,
+        "Each session ends with a practice interview in pairs."
+      ],
+      [
+        "unsupported",
+        "How many people attend Iona's job club?"
+      ],
+      [
+        "unsupported",
+        "What activity opens the job club meeting that Iona runs?"
+      ],
+      [
+        "positive",
+        "What kind of pet food can people donate at Orchard Steps?",
+        "a4a218b6d7",
+        1,
+        "The Orchard Steps food pantry accepts unopened bags of dry pet food."
+      ],
+      [
+        "positive",
+        "Where should someone dropping off preserves in glass jars at the pantry place them?",
+        "a4a218b6d7",
+        1,
+        "Donors must put glass jars on the low shelf to the left of the scales."
+      ],
+      [
+        "unsupported",
+        "Does the Orchard Steps pantry offer home delivery?"
+      ],
+      [
+        "unsupported",
+        "Where do pantry volunteers at Orchard Steps store empty scales?"
+      ],
+      [
+        "positive",
+        "Why does Felix trade his Wednesday evening shift with June?",
+        "0478660a1f",
+        1,
+        "Felix swaps his Wednesday night shift with June so he can sing in the choir."
+      ],
+      [
+        "positive",
+        "Who drives June back to her place once she finishes covering for Felix?",
+        "0478660a1f",
+        1,
+        "June gets a lift home from the pastry chef after that shift."
+      ],
+      [
+        "unsupported",
+        "Which choir does Felix sing with?"
+      ],
+      [
+        "unsupported",
+        "How does June get to work on Wednesday?"
+      ],
+      [
+        "positive",
+        "Which part of Westmere Pool is reserved for families on Sunday mornings?",
+        "4862628429",
+        1,
+        "Westmere Pool sets aside the shallow end for family swimming on Sunday mornings."
+      ],
+      [
+        "positive",
+        "Where can adults at Westmere pick up things for their children to play with on the water?",
+        "4862628429",
+        1,
+        "Parents can borrow floating toys from the lifeguard's hut."
+      ],
+      [
+        "unsupported",
+        "When does the Sunday family session at Westmere end?"
+      ],
+      [
+        "unsupported",
+        "Can parents borrow swimming goggles at Westmere Pool?"
+      ],
+      [
+        "positive",
+        "What does Priya use to house the books people can swap?",
+        "c7aa846c22",
+        1,
+        "Priya runs a book exchange from a yellow cabinet outside her front fence."
+      ],
+      [
+        "positive",
+        "Why does Priya bring the recipe books into her home at night?",
+        "c7aa846c22",
+        1,
+        "She moves the cookbooks inside overnight because slugs eat the paper covers."
+      ],
+      [
+        "unsupported",
+        "Who built the cabinet for Priya's book exchange?"
+      ],
+      [
+        "unsupported",
+        "Where does Priya keep the novels during winter?"
+      ],
+      [
+        "positive",
+        "When do the ushers at the Cormorant Theatre receive their wages?",
+        "04f0f7a5c0",
+        1,
+        "The Cormorant Theatre pays its ushers on the last working day of each month."
+      ],
+      [
+        "positive",
+        "Who do new seating attendants at the Cormorant follow around to learn the job during their first couple of shows?",
+        "04f0f7a5c0",
+        1,
+        "New ushers shadow the balcony supervisor for their first two performances."
+      ],
+      [
+        "unsupported",
+        "How much does the Cormorant pay its ushers per hour?"
+      ],
+      [
+        "unsupported",
+        "Who trains the Cormorant's new box office staff?"
+      ],
+      [
+        "positive",
+        "What information does Owen put on each frozen serving of soup?",
+        "1ee70fcabb",
+        1,
+        "Owen labels his frozen soup portions with the month and the main ingredient."
+      ],
+      [
+        "positive",
+        "How does Owen arrange the freezer to encourage the people he lives with to finish earlier batches first?",
+        "1ee70fcabb",
+        1,
+        "He stacks the oldest portions at eye level so his housemates use those first."
+      ],
+      [
+        "unsupported",
+        "How much soup does Owen put in each container?"
+      ],
+      [
+        "unsupported",
+        "What does Owen write on his frozen bread bags?"
+      ],
+      [
+        "positive",
+        "What is the latest time to bring a bike to the Birch Hill repair cafe?",
+        "065b558c8e",
+        1,
+        "The Birch Hill repair cafe takes its last bicycle at half past three."
+      ],
+      [
+        "positive",
+        "Where do helpers at Birch Hill check whether lights work after fixing them?",
+        "065b558c8e",
+        1,
+        "Volunteers test repaired lamps at the long table under the skylight."
+      ],
+      [
+        "unsupported",
+        "What time does the Birch Hill repair cafe open?"
+      ],
+      [
+        "unsupported",
+        "When does Birch Hill stop taking lamps for repair?"
+      ],
+      [
+        "positive",
+        "Where are Lena and Ash holding the celebration after their wedding?",
+        "49bfe1062a",
+        1,
+        "Lena and Ash chose the old ferry terminal for their wedding reception."
+      ],
+      [
+        "positive",
+        "How will people attending Lena and Ash's party know which table to sit at?",
+        "49bfe1062a",
+        1,
+        "Guests will find their table numbers printed on paper boats."
+      ],
+      [
+        "unsupported",
+        "How many guests did Lena and Ash invite?"
+      ],
+      [
+        "unsupported",
+        "Where will Lena and Ash exchange vows?"
+      ],
+      [
+        "positive",
+        "What does the Nightjar laundry keep apart from the hostel's towels in the wash?",
+        "071d2d3a63",
+        1,
+        "The Nightjar laundry washes the hostel's towels separately from its bed linen."
+      ],
+      [
+        "positive",
+        "Who brings the freshly washed towels back to the hostel ahead of the first meal of the day?",
+        "071d2d3a63",
+        1,
+        "A cycle courier returns the clean towels to the hostel before breakfast."
+      ],
+      [
+        "unsupported",
+        "How many towels does the hostel send to Nightjar each week?"
+      ],
+      [
+        "unsupported",
+        "When does the hostel get its clean sheets back from Nightjar?"
+      ],
+      [
+        "positive",
+        "Where does the visiting dentist park on Tern Island?",
+        "62acc8c426",
+        1,
+        "On Tern Island, the mobile dentist parks beside the old signal tower."
+      ],
+      [
+        "positive",
+        "How do Tern Island residents arrange a time to have their teeth checked?",
+        "62acc8c426",
+        1,
+        "Islanders book appointments by leaving a voice message with the harbour office."
+      ],
+      [
+        "unsupported",
+        "How often does the dentist visit Tern Island?"
+      ],
+      [
+        "unsupported",
+        "How can visitors to Tern Island cancel a dental appointment?"
+      ],
+      [
+        "positive",
+        "Where does Jasper's gardening group keep equipment for everyone to use?",
+        "ec7f7ad227",
+        1,
+        "Jasper's allotment group stores shared tools in a converted horse trailer."
+      ],
+      [
+        "positive",
+        "What should the final person leaving Jasper's allotments do with the key to the tool store?",
+        "ec7f7ad227",
+        1,
+        "The last gardener to leave hangs the trailer key on a nail inside the pump shed."
+      ],
+      [
+        "unsupported",
+        "Who donated the trailer to Jasper's group?"
+      ],
+      [
+        "unsupported",
+        "Where is the key to the pump shed at Jasper's allotments kept?"
+      ],
+      [
+        "positive",
+        "Who receives the Copper Finch's used coffee grounds?",
+        "4445f33ed2",
+        1,
+        "The Copper Finch coffee shop gives spent grounds to the mushroom farm next door."
+      ],
+      [
+        "positive",
+        "How do staff at the Copper Finch get excess liquid out of the coffee waste before filling the pails?",
+        "4445f33ed2",
+        1,
+        "Baristas drain the grounds in a sieve before packing them into buckets."
+      ],
+      [
+        "unsupported",
+        "How often does the mushroom farm collect from the Copper Finch?"
+      ],
+      [
+        "unsupported",
+        "What does the Copper Finch do with unsold sandwiches?"
+      ],
+      [
+        "positive",
+        "How often does Leah send her uncle the enlarged parish bulletin?",
+        "3572033171",
+        1,
+        "Leah sends a large print copy of the parish newsletter to her uncle each month."
+      ],
+      [
+        "positive",
+        "Why does Leah draw attention to particular concert dates with a coloured pen?",
+        "3572033171",
+        1,
+        "She circles the dates of the organ recitals in red because he can no longer read the tiny music symbols."
+      ],
+      [
+        "unsupported",
+        "Which parish produces the newsletter Leah sends?"
+      ],
+      [
+        "unsupported",
+        "What colour does Leah use to highlight choir rehearsals?"
+      ],
+      [
+        "positive",
+        "Where does the Broad Oak youth orchestra practise during the roof repairs?",
+        "5561e4466d",
+        1,
+        "The Broad Oak youth orchestra rehearses in the canteen while the hall roof is being fixed."
+      ],
+      [
+        "positive",
+        "Why do the young cello players at Broad Oak come in by the goods entrance?",
+        "5561e4466d",
+        1,
+        "Cellists enter through the loading bay to avoid the narrow turn on the stairs."
+      ],
+      [
+        "unsupported",
+        "When will the Broad Oak hall reopen?"
+      ],
+      [
+        "unsupported",
+        "Which entrance do violinists use for Broad Oak rehearsals?"
+      ],
+      [
+        "positive",
+        "Where does Marcel store extra collars for the dogs in his care?",
+        "b0f57e83c4",
+        1,
+        "Marcel keeps spare collars for visiting dogs in a drawer beneath the reception desk."
+      ],
+      [
+        "positive",
+        "Why does Marcel take a picture of every new canine guest at check-in?",
+        "b0f57e83c4",
+        1,
+        "He photographs each dog on arrival so the evening staff can match it to the right owner."
+      ],
+      [
+        "unsupported",
+        "How many dogs can Marcel take at once?"
+      ],
+      [
+        "unsupported",
+        "Where does Marcel store the dogs' vaccination records?"
+      ],
+      [
+        "positive",
+        "Where do Redbrook walkers gather at the start of their summer trips?",
+        "66b36a23da",
+        1,
+        "The Redbrook walking group starts its summer outings at the canal bridge."
+      ],
+      [
+        "positive",
+        "How does the Redbrook organiser help stragglers locate the other walkers from the far side of the field?",
+        "66b36a23da",
+        1,
+        "The leader carries a green umbrella so late arrivals can spot the group across the meadow."
+      ],
+      [
+        "unsupported",
+        "How long is the Redbrook group's usual summer walk?"
+      ],
+      [
+        "unsupported",
+        "Where do the Redbrook walkers meet in winter?"
+      ],
+      [
+        "positive",
+        "Why does Nell change the seating arrangements at her supper club?",
+        "c380313dad",
+        1,
+        "Nell rotates the seating plan at her monthly supper club to introduce strangers to each other."
+      ],
+      [
+        "positive",
+        "How can guests at Nell's monthly dinners keep the food they bring warm?",
+        "c380313dad",
+        1,
+        "Anyone bringing a hot dish can use the small oven in the back kitchen."
+      ],
+      [
+        "unsupported",
+        "What does Nell charge for a place at supper?"
+      ],
+      [
+        "unsupported",
+        "Where can guests at Nell's club chill their drinks?"
+      ],
+      [
+        "positive",
+        "Where does the Finchley Lane laundrette put change left in the machines?",
+        "aa6cfeb10a",
+        1,
+        "The Finchley Lane laundrette returns loose coins found in the machines to a jar by the till."
+      ],
+      [
+        "positive",
+        "Who benefits when nobody comes back for money left behind at the Finchley Lane washhouse?",
+        "aa6cfeb10a",
+        1,
+        "At the end of each quarter the manager donates unclaimed money to the rescue kennels."
+      ],
+      [
+        "unsupported",
+        "How much money did the Finchley Lane laundrette donate last quarter?"
+      ],
+      [
+        "unsupported",
+        "What happens to lost clothing at the Finchley Lane laundrette?"
+      ],
+      [
+        "positive",
+        "Where does the morning porter at Elm Cross post platform alterations?",
+        "6ad1c7722b",
+        1,
+        "At Elm Cross station, the morning porter writes platform changes on a slate by the ticket window."
+      ],
+      [
+        "positive",
+        "How often can commuters at Elm Cross hear someone announce the changes during the busiest part of the morning?",
+        "6ad1c7722b",
+        1,
+        "A volunteer reads the updates aloud every ten minutes during the rush hour."
+      ],
+      [
+        "unsupported",
+        "Which platform does the first train leave from at Elm Cross?"
+      ],
+      [
+        "unsupported",
+        "Who updates the slate at Elm Cross in the evening?"
+      ]
+    ]
+  }
+}
