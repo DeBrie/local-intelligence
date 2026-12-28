@@ -71,3 +71,100 @@ Set `ORT_DYLIB_PATH` to an ONNX Runtime library with API 20. Run the default fix
 python3 sdks/models/audio/fetch.py
 cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features audio audio:: -- --include-ignored
 ```
+
+## Incremental transcription
+
+Both streaming transcription and the single-turn voice pipeline below require the source checkout. Build the Python client with `python3 -m pip install './rust/sdk[onnx]'` from the repository root.
+
+For an existing WAV file, call `stream` with the same `transcribe` request. The callback receives committed words with their spaces. Concatenating the deltas gives the final `text`. Returning false cancels transcription at a word boundary. Set `windowSeconds` from 1 to 12 to control how often the model runs. The default is 12. Shorter windows can change the recognized words and increase CPU use.
+
+For live input, feed 16 kHz mono PCM16 directly to Rust `PcmTranscriber::open(model_dir, 2, Default::default())` or the Python class below. The host supplies audio and decides when a turn ends. Run inference on a worker thread. The SDK opens no recording or playback devices.
+
+```python
+from local_intelligence_sdk import PcmTranscriber
+
+def transcribe_chunks(chunks):
+    session = PcmTranscriber("./models/wav2vec2-base-960h-int8", window_seconds=2)
+    for chunk in chunks:
+        # Raw little-endian PCM16 bytes, with no WAV header.
+        yield from session.push(chunk)
+    yield from session.finish()
+```
+
+Each Python result is a `(word, start_seconds, end_seconds)` tuple. Each Rust result is a `Word`. The decoder keeps an unfinished word across chunks, uses one second of additional context and emits each completed word once. With the two-second default in Python, the first inference runs after three seconds of audio. Call `finish()` once to flush shorter turns and release the model. The total must include at least 25 ms of audio. Dropping the session cancels the stream.
+
+## One spoken turn
+
+Use `local-intelligence setup voice --root ./models` with the current SDK to install the default Wav2Vec2, SmolLM2 and Kokoro models. The `voice.turn` operation in a full build runs all three stages locally.
+
+```json
+{
+  "op": "voice.turn",
+  "modelRoot": "./models",
+  "audioPath": "./question.wav",
+  "outputPath": "./answer.wav",
+  "voice": "af_heart",
+  "maxTokens": 48
+}
+```
+
+For a live turn, replace `audioPath` with `transcript` containing the completed text. For example, use `" ".join(word for word, start, end in transcribe_chunks(chunks))`. The result includes `transcript` with text and segments, the generated `reply` and `audio` with the output path, rate and duration. Text input returns an empty segment list. The operation has no conversation history or tool execution.
+
+The streaming callback receives the reply as the chat model generates it. Returning false stops generation before synthesis. Synthesis starts after the reply is complete. Choose a fresh output filename and a short generation budget. The default is 48 tokens. Long replies can exceed Kokoro's utterance limit. Speech recognition and generated answers can be wrong, so check the returned text before relying on it.
+
+With the [default model fixtures](../../tests/README.md#full-cdn-default-check) and the current Python package installed, run `python3 sdks/tests/voice.py` from the repository root to compare live chunks with file transcription, check cancellation and synthesize a spoken answer.
+
+## Hands-free conversation
+
+Install the voice profile above. The full Rust, Python, Kotlin and Swift builds expose a `VoiceSession`. The native worker listens for turns, transcribes speech locally, sends the previous four completed exchanges to chat, and synthesizes each sentence or long clause as text arrives. It keeps microphone input and playback in memory. Starting a new utterance clears queued output and cancels the old turn. An in-flight model call can finish in the background, but its stale results are discarded.
+
+```python
+import json
+from local_intelligence_sdk import VoiceSession
+
+def converse(microphone, speaker, display):
+    session = VoiceSession("./models", voice="af_heart", max_tokens=48)
+    try:
+        for chunk in microphone:
+            if session.feed(chunk):
+                speaker.flush()
+            for event in json.loads(session.events()):
+                display(event)
+            ready = session.read_audio(480)
+            if ready:
+                speaker.write(ready)
+    finally:
+        session.shutdown()
+```
+
+Here the host supplies 20 ms blocks of echo-cancelled 16 kHz mono PCM16, including silence. Playback consumes 24 kHz mono PCM16. Use little-endian bytes. For larger input blocks, pull output on a separate playback loop. A feed accepts up to one second. The detector uses energy relative to a noise floor and zero-crossing counts. It starts after 60 ms of candidate speech, keeps up to 240 ms of lead-in, and ends after 600 ms of silence or 30 seconds of speech. This works best in quiet environments. Background sound, long pauses, continuous speech or speaker feedback can trigger false turns.
+
+Poll `events()` for an ordered JSON array. Each entry has a turn number, a type and data. Types include `speech_start`, `speech_end`, `transcript`, `delta`, `audio`, `done`, `interrupted` and `error`. A done event indicates synthesis completed. The device may still have audio queued. Poll frequently because only the most recent 256 events are retained. These events contain private conversation text. Avoid logging them.
+
+Call `pause()` and `resume()` to control playback while the microphone continues listening. Call `interrupt()` to cancel the active turn and discard queued audio. Flush any audio already pulled into your own player on interruption. Playback queues hold at most 60 seconds. Call `shutdown()` to end capture and discard all history.
+
+### Mobile audio bridges
+
+Use the optional `HandsFreeVoice` adapter from the source build for device routing. Both bridges handle playback buffering and flush the speaker on new speech. Test permission changes, noisy rooms, route changes and echo cancellation on each target device. Keep a headset available if acoustic echo cancellation is unavailable.
+
+- Android apps declare and request `RECORD_AUDIO` before calling `com.localintelligence.HandsFreeVoice(modelRoot).also { it.start(context) }`. Retain the instance. It uses `AudioRecord` with the voice communication source, an echo canceller when available, and `AudioTrack`.
+- iOS apps provide `NSMicrophoneUsageDescription`, obtain microphone permission and activate an `AVAudioSession` with `.playAndRecord` and `.voiceChat`. Retain `let voice = try HandsFreeVoice(modelRoot: modelRoot)` and call `try voice.start()`. The adapter uses a voice-processing `AVAudioEngine`.
+
+Call `events()` regularly, check `failure` for device errors and use `pause()`, `resume()` or `interrupt()` for playback. Call `close()` on leaving the foreground or changing audio routes. Create a fresh instance to restart. The app owns permission prompts, audio focus, session configuration and deactivation.
+
+Run `python3 sdks/tests/hands_free.py` with the same model fixtures as the single-turn check. It feeds synthesized questions through the detector, checks multi-turn history and playback controls and interrupts an active generation without accessing a microphone.
+
+### Ask about one selected frame
+
+With a mobile build that includes `vlm`, your app can follow a spoken turn with a separate image question. Ask the user to select one local image or explicitly request a camera frame. The app handles camera permission and supplies all paths. On a worker thread, call the bridge with a question the user approved, such as text from a transcript event.
+
+```swift
+let answer = try voice.askImage(prompt: question, imagePath: selectedFrame,
+                                modelPath: visionModel, projectorPath: projector)
+```
+
+```kotlin
+val answer = voice.askImage(question, selectedFrame, visionModel, projector)
+```
+
+This stops pending speech and sends one `vision.chat` request using the selected image and a compatible GGUF model and projector. It returns text to the app. The bridge does not open a camera, infer a file path from speech, request permissions, speak the answer or add the frame to chat history. The host controls the lifetime of the original file.

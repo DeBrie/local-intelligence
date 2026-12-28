@@ -9,7 +9,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let request = line?;
         let fields: Value = serde_json::from_str(&request)?;
-        let result = if fields["op"] == "chat" {
+        let result = if fields["op"] == "chat" || fields["op"] == "vision.chat" {
             let mut deltas = String::new();
             let response = dispatch(request.clone(), |delta| {
                 deltas.push_str(delta);

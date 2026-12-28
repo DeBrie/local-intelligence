@@ -15,6 +15,8 @@ pub enum Acceleration {
     Nnapi,
     Cuda,
     DirectML,
+    /// Explicit Qualcomm HTP execution. Do not silently delegate nodes to CPU.
+    Qnn,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -32,9 +34,41 @@ impl From<Option<u32>> for SessionOptions {
     }
 }
 
+// ort rc.12 constructs errors using the ORT API while holding its loader
+// lock. A missing library would re-enter that lock and hang the application.
+#[cfg(not(target_os = "ios"))]
+fn load_runtime(path: &Path) -> Result<(), Error> {
+    let adjacent = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|dir| dir.join(path)));
+    let path = adjacent.as_deref().filter(|p| p.exists()).unwrap_or(path);
+    // SAFETY: As in ort::init_from, the host supplies a trusted ONNX Runtime
+    // library. Keep its handle alive through initialization of ort's handle.
+    unsafe {
+        let lib = libloading::Library::new(path).map_err(|e| {
+            engine(format!(
+                "Cannot load {}. Set ORT_DYLIB_PATH: {e}",
+                path.display()
+            ))
+        })?;
+        let base = lib
+            .get::<unsafe extern "system" fn() -> *const ort::sys::OrtApiBase>(b"OrtGetApiBase")
+            .map_err(engine)?();
+        if base.is_null() || ((*base).GetApi)(ort::sys::ORT_API_VERSION).is_null() {
+            return Err(engine("ONNX Runtime must support API 20"));
+        }
+        ort::init_from(path).map_err(engine)?.commit();
+    }
+    Ok(())
+}
+
 fn initialize() -> Result<(), Error> {
     #[cfg(not(target_os = "ios"))]
     {
+        static INITIALIZED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+        if INITIALIZED.get().is_some() {
+            return Ok(());
+        }
         let library = std::env::var_os("ORT_DYLIB_PATH").unwrap_or_else(|| {
             format!(
                 "{}onnxruntime{}",
@@ -43,7 +77,8 @@ fn initialize() -> Result<(), Error> {
             )
             .into()
         });
-        ort::init_from(library).map_err(engine)?.commit();
+        load_runtime(Path::new(&library))?;
+        let _ = INITIALIZED.set(());
     }
     Ok(())
 }
@@ -94,6 +129,7 @@ impl Acceleration {
         match self {
             Self::Cpu => true,
             Self::CoreML => advertised(ep::CoreML::default()),
+            Self::Qnn => advertised(ep::QNN::default()),
             Self::Nnapi => advertised(ep::NNAPI::default()),
             Self::Cuda => advertised(ep::CUDA::default()),
             Self::DirectML => advertised(ep::DirectML::default()),
@@ -124,6 +160,18 @@ impl Acceleration {
             Self::CoreML => return Err(Error::Unavailable),
             // Leave unsupported operations to ORT instead of emulating them in NNAPI.
             Self::Nnapi => ep::NNAPI::default().with_disable_cpu(true).build(),
+            Self::Qnn => {
+                builder = builder.with_disable_cpu_fallback().map_err(engine)?;
+                let backend = if cfg!(target_os = "windows") {
+                    "QnnHtp.dll"
+                } else {
+                    "libQnnHtp.so"
+                };
+                ep::QNN::default()
+                    .with_backend_path(backend)
+                    .with_offload_graph_io_quantization(false)
+                    .build()
+            }
             Self::Cuda => ep::CUDA::default().build(),
             Self::DirectML => {
                 builder = builder.with_memory_pattern(false).map_err(engine)?;
@@ -144,7 +192,7 @@ impl Acceleration {
 pub fn providers() -> Result<Vec<Acceleration>, Error> {
     use Acceleration::*;
     initialize()?;
-    Ok([CoreML, Nnapi, Cuda, DirectML, Cpu]
+    Ok([CoreML, Nnapi, Cuda, DirectML, Qnn, Cpu]
         .into_iter()
         .filter(|p| p.available())
         .collect())
@@ -164,6 +212,10 @@ fn choose<T>(
         return open(policy).map(|t| (t, policy));
     }
     for &provider in candidates {
+        // Vendor libraries and QDQ graphs must be deliberately provisioned.
+        if provider == Acceleration::Qnn {
+            continue;
+        }
         match open(provider) {
             Ok(session) => return Ok((session, provider)),
             Err(e) if provider == Acceleration::Cpu => return Err(e),
@@ -199,6 +251,23 @@ pub fn open_with_profile(
 #[cfg(test)]
 mod tests {
     use super::{Acceleration::*, *};
+    #[test]
+    #[cfg(not(target_os = "ios"))]
+    fn missing_runtime_reports_a_configuration_error() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("missing-runtime");
+        let error = load_runtime(&path).unwrap_err().to_string();
+        assert!(error.contains("ORT_DYLIB_PATH"), "{error}");
+    }
+    #[test]
+    fn qnn_requires_an_explicit_policy_and_never_falls_back() {
+        assert!(choose(Qnn, &[Cpu], |_| Ok(())).is_err());
+        assert!(choose(Qnn, &[Qnn, Cpu], |p| {
+            assert_eq!(p, Qnn);
+            Err::<(), _>(Error::Unavailable)
+        })
+        .is_err());
+        assert_eq!(choose(Auto, &[Qnn, Cpu], |_| Ok(())).unwrap().1, Cpu);
+    }
     #[test]
     fn auto_falls_through_but_explicit_selection_is_strict() {
         let mut tried = vec![];

@@ -17,7 +17,7 @@ case "${2:-}" in
     out="$PWD/../../sdks/dist"
     pkg=local-intelligence-sdk
     framework=local_intelligence_sdkFFI
-    build=(-p "$pkg" --features mobile,full)
+    build=(-p "$pkg" --features mobile,full,ffi)
     ;;
   *) echo "Unknown mobile library: $2" >&2; exit 2 ;;
 esac
@@ -27,6 +27,12 @@ gguf=${LI_MOBILE_GGUF:-0}
 case "$gguf" in
   0|1|metal|vulkan) ;;
   *) echo "LI_MOBILE_GGUF must be 0, 1, metal or vulkan" >&2; exit 2 ;;
+esac
+vlm=${LI_MOBILE_VLM:-0}
+case "$vlm" in
+  0) ;;
+  1) if [[ "$gguf" == 0 ]]; then gguf=1; fi ;;
+  *) echo "LI_MOBILE_VLM must be 0 or 1" >&2; exit 2 ;;
 esac
 name=${pkg//-/_}
 case "$(uname -s)" in
@@ -56,6 +62,7 @@ if [[ "$platform" == android || "$platform" == all ]]; then
     # GGUF models are restricted to 64-bit address spaces. The 32-bit
     # artifacts retain all portable operations and report gguf=false.
     if [[ "$gguf" != 0 && ( "$abi" == arm64-v8a || "$abi" == x86_64 ) ]]; then
+      if [[ "$vlm" == 1 ]]; then android_build+=(--features vlm); fi
       if [[ "$gguf" == vulkan ]]; then
         android_build+=(--features vulkan)
       else
@@ -90,6 +97,7 @@ if [[ "$platform" == ios || "$platform" == all ]]; then
   export IPHONEOS_DEPLOYMENT_TARGET=15.0
   if [[ "$gguf" != 0 ]]; then
     build+=(--features chat)
+    if [[ "$vlm" == 1 ]]; then build+=(--features vlm); fi
   fi
   build_ios() (
     local target=$1 sdk=$2 arch=$3
@@ -127,4 +135,5 @@ if [[ "$platform" == ios || "$platform" == all ]]; then
     -output "$stage/$framework.xcframework"
   ditto "$stage/$framework.xcframework" "$out/ios/$framework.xcframework"
   echo "$gguf" > "$out/ios/gguf-mode"
+  echo "$vlm" > "$out/ios/vlm-mode"
 fi

@@ -1,4 +1,5 @@
 //! Portable preprocessing and output decoding for the graphs in sdks/models/vision.
+pub(crate) mod clip;
 mod ocr;
 use super::{error, session, SdkError};
 use image::{imageops, DynamicImage, ImageDecoder, ImageReader, Limits, RgbImage};
@@ -30,8 +31,15 @@ struct Request<'a> {
     limit: Option<usize>,
 }
 
+pub fn unload() -> bool {
+    CLASSIFIER.unload_if_idle(std::time::Duration::ZERO) | clip::unload()
+}
+
 pub fn execute(op: &str, request: &Value) -> Result<Value> {
     let options = super::session_options(request)?;
+    if op == "vision.embed" {
+        return clip::embed(request, options);
+    }
     let r = Request::deserialize(request).map_err(error)?;
     if r.model_path.trim().is_empty() || r.image_path.trim().is_empty() {
         return Err(error("Expected modelPath and imagePath"));
@@ -73,7 +81,11 @@ pub(super) fn recognize_page(
     ocr::recognize(dir, image, 0.5, options)
 }
 
-fn read_image(path: &str) -> Result<RgbImage> {
+pub(super) fn read_image(path: &str) -> Result<RgbImage> {
+    decode_image(path, false)
+}
+
+fn decode_image(path: &str, orient: bool) -> Result<RgbImage> {
     let mut limits = Limits::default();
     limits.max_image_width = Some(8192);
     limits.max_image_height = Some(8192);
@@ -83,14 +95,22 @@ fn read_image(path: &str) -> Result<RgbImage> {
         .with_guessed_format()
         .map_err(error)?;
     reader.limits(limits);
-    let decoder = reader.into_decoder().map_err(error)?;
+    let mut decoder = reader.into_decoder().map_err(error)?;
     let (w, h) = decoder.dimensions();
     if w == 0 || h == 0 || u64::from(w) * u64::from(h) > 24_000_000 {
         return Err(error("Expected a nonempty image up to 24 megapixels"));
     }
-    Ok(DynamicImage::from_decoder(decoder)
-        .map_err(error)?
-        .into_rgb8())
+    // Phone photo pickers may preserve EXIF rotation. Keep the original pixel
+    // coordinates for operations that return boxes over the source image.
+    let orientation = orient
+        .then(|| decoder.orientation())
+        .transpose()
+        .map_err(error)?;
+    let mut image = DynamicImage::from_decoder(decoder).map_err(error)?;
+    if let Some(orientation) = orientation {
+        image.apply_orientation(orientation);
+    }
+    Ok(image.into_rgb8())
 }
 
 // Create a planar NCHW tensor with optional right/bottom padding.

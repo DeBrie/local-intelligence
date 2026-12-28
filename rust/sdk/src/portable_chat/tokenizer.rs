@@ -1,56 +1,32 @@
 //! SmolLM2's Digits + ByteLevel BPE profile, with explicit template control
 //! tokens. User content is always encoded as ordinary bytes.
 use super::{engine, Error, VOCAB};
+use crate::bpe::{alphabet, Merges};
 use regex::Regex;
-use serde::Deserialize;
-use std::{collections::HashMap, fs, path::Path};
-
-#[derive(Deserialize)]
-struct TokenizerFile {
-    model: Bpe,
-}
-
-#[derive(Deserialize)]
-struct Bpe {
-    vocab: HashMap<String, usize>,
-    merges: Vec<String>,
-}
+use std::{collections::HashMap, path::Path};
 
 pub(super) struct Tokenizer {
     split: Regex,
     bytes: [Option<usize>; 256],
-    pairs: HashMap<(usize, usize), usize>,
+    pairs: Merges,
     pub(super) pieces: Vec<Vec<u8>>,
 }
 
 impl Tokenizer {
     pub(super) fn load(path: &Path) -> Result<Self, Error> {
-        let data = fs::read(path).map_err(engine)?;
-        let TokenizerFile {
-            model: Bpe { vocab, merges },
-        } = serde_json::from_slice(&data).map_err(engine)?;
-        let invalid = || Error::Invalid("Expected SmolLM2-135M-Instruct tokenizer");
+        let (vocab, pairs) = Merges::load(path, 252)?;
+        let invalid = || Error::Invalid("Expected SmolLM2-Instruct tokenizer");
         if vocab.len() != VOCAB
             || vocab.get("<|im_start|>") != Some(&1)
             || vocab.get("<|im_end|>") != Some(&2)
         {
             return Err(invalid());
         }
-        // GPT-2 keeps printable bytes and remaps others into U+0100 and up.
-        let mut next = 256;
         let mut bytes = [None; 256];
-        let mut alphabet = HashMap::new();
-        for byte in 0..=u8::MAX {
-            let code = match byte {
-                33..=126 | 161..=172 | 174..=255 => byte as u32,
-                _ => {
-                    next += 1;
-                    next - 1
-                }
-            };
-            let symbol = char::from_u32(code).ok_or_else(invalid)?;
+        let mut reverse = HashMap::new();
+        for (byte, symbol) in alphabet() {
             bytes[byte as usize] = vocab.get(&symbol.to_string()).copied();
-            alphabet.insert(symbol, byte);
+            reverse.insert(symbol, byte);
         }
         let mut pieces = vec![vec![]; VOCAB];
         for (symbol, &id) in &vocab {
@@ -59,24 +35,8 @@ impl Tokenizer {
             }
             pieces[id] = symbol
                 .chars()
-                .map(|ch| alphabet.get(&ch).copied().ok_or_else(invalid))
+                .map(|ch| reverse.get(&ch).copied().ok_or_else(invalid))
                 .collect::<Result<_, _>>()?;
-        }
-        let mut pairs = HashMap::with_capacity(merges.len());
-        for (rank, pair) in merges.iter().enumerate() {
-            let (left, right) = pair.split_once(' ').ok_or_else(invalid)?;
-            let id = *vocab.get(&format!("{left}{right}")).ok_or_else(invalid)?;
-            // This tokenizer assigns merged IDs in rank order.
-            if id != rank + 252 {
-                return Err(invalid());
-            }
-            pairs.insert(
-                (
-                    *vocab.get(left).ok_or_else(invalid)?,
-                    *vocab.get(right).ok_or_else(invalid)?,
-                ),
-                id,
-            );
         }
         let split =
             Regex::new(r"^(?:'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+|\p{N}| ?[^\s\p{L}\p{N}]+|\s+)")
@@ -89,7 +49,7 @@ impl Tokenizer {
         })
     }
 
-    fn encode(&self, mut text: &str, ids: &mut Vec<i64>) -> Result<(), Error> {
+    pub(super) fn encode(&self, mut text: &str, ids: &mut Vec<i64>) -> Result<(), Error> {
         while !text.is_empty() {
             let mut end = self
                 .split
@@ -110,45 +70,32 @@ impl Tokenizer {
             if piece.len() > 2048 {
                 return Err(Error::Invalid("Overlong BPE input piece"));
             }
-            let mut symbols = piece
+            let symbols = piece
                 .bytes()
                 .map(|b| self.bytes[b as usize].ok_or(Error::Invalid("Unsupported control byte")))
                 .collect::<Result<Vec<_>, _>>()?;
-            // Merge all non-overlapping occurrences of the lowest rank,
-            // then reconsider the newly formed neighbours.
-            while let Some((id, pair)) = symbols
-                .windows(2)
-                .filter_map(|w| self.pairs.get(&(w[0], w[1])).map(|&id| (id, (w[0], w[1]))))
-                .min()
-            {
-                let mut read = 0;
-                let mut write = 0;
-                while read < symbols.len() {
-                    if symbols[read] == pair.0 && symbols.get(read + 1) == Some(&pair.1) {
-                        symbols[write] = id;
-                        read += 2;
-                    } else {
-                        symbols[write] = symbols[read];
-                        read += 1;
-                    }
-                    write += 1;
-                }
-                symbols.truncate(write);
-            }
-            ids.extend(symbols.into_iter().map(|id| id as i64));
+            self.pairs.append(symbols, ids);
         }
         Ok(())
     }
 
     pub(super) fn template(&self, prompt: &str) -> Result<Vec<i64>, Error> {
+        self.messages(&[("user", prompt)])
+    }
+
+    pub(super) fn messages(&self, turns: &[(&str, &str)]) -> Result<Vec<i64>, Error> {
         let mut ids = vec![1];
-        self.encode(
-            "system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face",
-            &mut ids,
-        )?;
-        ids.extend([2, 198, 1]);
-        self.encode(&format!("user\n{prompt}"), &mut ids)?;
-        ids.extend([2, 198, 1]);
+        if turns.first().is_none_or(|(role, _)| *role != "system") {
+            self.encode(
+                "system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face",
+                &mut ids,
+            )?;
+            ids.extend([2, 198, 1]);
+        }
+        for (role, text) in turns {
+            self.encode(&format!("{role}\n{text}"), &mut ids)?;
+            ids.extend([2, 198, 1]);
+        }
         self.encode("assistant\n", &mut ids)?;
         Ok(ids)
     }

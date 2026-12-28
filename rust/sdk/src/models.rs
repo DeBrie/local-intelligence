@@ -1,5 +1,7 @@
-//! Shared model lifecycle. Only explicit downloads perform network I/O.
+//! Shared model lifecycle. Network access requires explicit setup or Hub requests.
 //! Catalog identifiers and file names are compiled into the SDK, never supplied by a server.
+mod compatibility;
+mod huggingface;
 use super::{error, SdkError};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -21,6 +23,86 @@ static CATALOG: LazyLock<Vec<Model>> = LazyLock::new(|| {
 static DEFAULTS: LazyLock<Value> =
     LazyLock::new(|| serde_json::from_str(include_str!("defaults.json")).unwrap());
 static FILES: RwLock<()> = RwLock::new(());
+const MEDIUM_CHAT: &str = "smollm2-360m-instruct-int8";
+#[cfg(test)]
+const LARGE_CHAT: &str = "smollm2-1.7b-instruct-int8";
+
+#[cfg(target_vendor = "apple")]
+fn memory_mib() -> Option<u64> {
+    unsafe extern "C" {
+        fn sysctlbyname(
+            name: *const std::ffi::c_char,
+            out: *mut u64,
+            size: *mut usize,
+            new: *mut std::ffi::c_void,
+            len: usize,
+        ) -> i32;
+    }
+    let mut bytes = 0u64;
+    let mut size = std::mem::size_of_val(&bytes);
+    // SAFETY: hw.memsize returns a uint64_t. Both output buffers live through
+    // this read-only call and the supplied length matches their capacity.
+    let status = unsafe {
+        sysctlbyname(
+            c"hw.memsize".as_ptr(),
+            &mut bytes,
+            &mut size,
+            std::ptr::null_mut(),
+            0,
+        )
+    };
+    (status == 0 && size == 8).then_some(bytes >> 20)
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+fn memory_mib() -> Option<u64> {
+    let info = fs::read_to_string("/proc/meminfo").ok()?;
+    let total = info
+        .lines()
+        .find_map(|line| line.strip_prefix("MemTotal:"))?
+        .split_whitespace()
+        .next()?
+        .parse::<u64>()
+        .ok()?
+        / 1024;
+    // Respect a lower container limit when exposed by cgroup v2.
+    let limit = fs::read_to_string("/sys/fs/cgroup/memory.max")
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .map(|n| n >> 20);
+    Some(total.min(limit.unwrap_or(total)))
+}
+
+#[cfg(not(any(target_vendor = "apple", target_os = "linux", target_os = "android")))]
+fn memory_mib() -> Option<u64> {
+    None
+}
+
+fn preferred_chat(threads: usize, memory: Option<u64>) -> &'static str {
+    // Keep 1.7B opt-in. The host benchmark showed a large latency
+    // cost without better answer accuracy on the checked prompts.
+    if cfg!(target_pointer_width = "64") && threads >= 4 && memory.is_some_and(|mb| mb >= 6144) {
+        MEDIUM_CHAT
+    } else {
+        default_directory("chat").unwrap()
+    }
+}
+
+fn device_chat() -> &'static str {
+    static PREFERRED: LazyLock<&str> =
+        LazyLock::new(|| preferred_chat(crate::device().cpu_threads, memory_mib()));
+    *PREFERRED
+}
+
+pub(super) fn installed_chat(root: &Path) -> Result<&'static str> {
+    if device_chat() == MEDIUM_CHAT {
+        let package = lookup(MEDIUM_CHAT)?;
+        if package.inspect(&package.path(root)?, false, false)? == "ready" {
+            return Ok(MEDIUM_CHAT);
+        }
+    }
+    Ok(default_directory("chat").unwrap())
+}
 
 #[derive(Deserialize)]
 struct Model {
@@ -32,10 +114,10 @@ struct Model {
 }
 
 pub(super) fn default_directory(op: &str) -> Option<&'static str> {
-    if op == "embed" {
-        Some("minilm-onnx")
-    } else {
-        DEFAULTS[op].as_str()
+    match op {
+        "embed" => Some("minilm-onnx"),
+        "vision.embed" => Some("clip-vit-base-patch32-int8"),
+        _ => DEFAULTS[op].as_str(),
     }
 }
 
@@ -87,14 +169,35 @@ fn directory(path: &Path) -> Result<bool> {
     }
 }
 
-fn hash(mut file: File) -> Result<String> {
+fn matches_digest(path: &Path, size: u64, expected: &str) -> Result<bool> {
+    let mut file = File::open(path).map_err(io_error)?;
+    // Git hashes the object header along with the content. Only ordinary Hub
+    // files use this format. All catalog and LFS files require raw SHA-256.
+    if let Some(oid) = expected.strip_prefix("git:") {
+        let mut digest = sha1::Sha1::new();
+        digest.update(format!("blob {size}\0"));
+        io::copy(&mut file, &mut digest).map_err(io_error)?;
+        return Ok(format!("{:x}", digest.finalize()) == oid);
+    }
     let mut digest = Sha256::new();
     io::copy(&mut file, &mut digest).map_err(io_error)?;
-    Ok(format!("{:x}", digest.finalize()))
+    Ok(format!("{:x}", digest.finalize()) == expected)
 }
 
 fn filename(remote: &str) -> &str {
     remote.rsplit('/').next().unwrap()
+}
+
+fn download_agent() -> ureq::Agent {
+    let tls = ureq::tls::TlsConfig::builder()
+        .unversioned_rustls_crypto_provider(rustls::crypto::ring::default_provider().into())
+        .build();
+    ureq::Agent::config_builder()
+        .https_only(true)
+        .tls_config(tls)
+        .timeout_global(Some(Duration::from_secs(600)))
+        .build()
+        .new_agent()
 }
 
 impl Model {
@@ -157,9 +260,7 @@ impl Model {
                 Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok("incomplete"),
                 Err(e) => return Err(io_error(e)),
             };
-            if meta.len() != *size
-                || (verify && hash(File::open(&file).map_err(io_error)?)? != *digest)
-            {
+            if meta.len() != *size || (verify && !matches_digest(&file, *size, digest)?) {
                 return Ok("corrupt");
             }
         }
@@ -177,6 +278,7 @@ impl Model {
     fn install(
         &self,
         path: &Path,
+        receipt: Option<&[u8]>,
         fetch: impl Fn(&str, u64, &mut File) -> Result<()>,
     ) -> Result<()> {
         if directory(path)? {
@@ -199,10 +301,15 @@ impl Model {
             output.flush().map_err(io_error)?;
             drop(output);
             if dest.metadata().map_err(io_error)?.len() != *size
-                || hash(File::open(dest).map_err(io_error)?)? != *digest
+                || !matches_digest(&dest, *size, digest)?
             {
                 return Err(error(format!("MODEL_INTEGRITY: invalid {remote}")));
             }
+        }
+        if let Some(bytes) = receipt {
+            File::create_new(stage.path().join(huggingface::RECEIPT))
+                .and_then(|mut f| f.write_all(bytes))
+                .map_err(io_error)?;
         }
         // A concurrent installer may have finished first. Never replace its files.
         match fs::rename(stage.path(), path) {
@@ -212,17 +319,9 @@ impl Model {
         }
     }
 
-    fn download(&self, path: &Path) -> Result<()> {
-        let tls = ureq::tls::TlsConfig::builder()
-            .unversioned_rustls_crypto_provider(rustls::crypto::ring::default_provider().into())
-            .build();
-        let agent = ureq::Agent::config_builder()
-            .https_only(true)
-            .tls_config(tls)
-            .timeout_global(Some(Duration::from_secs(600)))
-            .build()
-            .new_agent();
-        self.install(path, |url, size, output| {
+    fn download(&self, path: &Path, receipt: Option<&[u8]>) -> Result<()> {
+        let agent = download_agent();
+        self.install(path, receipt, |url, size, output| {
             let mut response = agent
                 .get(url)
                 .call()
@@ -295,6 +394,14 @@ impl Model {
             "embed" => cached!(super::language::EMBEDDINGS, super::language::MiniLm::load),
             #[cfg(feature = "vision")]
             "vision.classify" => cached!(super::vision::CLASSIFIER, super::vision::load_classifier),
+            #[cfg(feature = "vision")]
+            "vision.embed" => {
+                use super::vision::clip;
+                // Each encoder can be resident independently. Always visit both on unload.
+                let images = cached!(clip::IMAGES, clip::load_images)?;
+                let text = cached!(clip::TEXT, clip::load_text)?;
+                Ok(images || text)
+            }
             _ if action != "load" => Ok(false),
             // These engines deliberately release their sessions after every call.
             #[cfg(any(feature = "vision", feature = "audio"))]
@@ -322,6 +429,8 @@ fn prepare(v: &Value) -> Result<Value> {
     let profile = field(v, "profile")?;
     let ids = match profile {
         "documents" => vec!["ocr", "pii", "embed"],
+        "voice" => vec!["transcribe", "chat", "speech"],
+        "chat-auto" => vec![device_chat()],
         "defaults" => DEFAULTS
             .as_object()
             .unwrap()
@@ -347,8 +456,14 @@ fn prepare(v: &Value) -> Result<Value> {
 /// Process the same model request as the other SDK bindings.
 pub fn request(v: &Value) -> Result<Value> {
     let op = field(v, "op")?;
+    if op == "model.huggingface" {
+        return huggingface::request(v);
+    }
     if op == "model.prepare" {
         return prepare(v);
+    }
+    if op == "model.compatibility" {
+        return compatibility::report(v);
     }
     if op == "model.list" {
         return Ok(Value::Array(CATALOG.iter().map(Model::info).collect()));
@@ -381,7 +496,7 @@ pub fn request(v: &Value) -> Result<Value> {
     match op {
         "model.status" => (),
         "model.verify" | "model.load" => model.verify(&path, false)?,
-        "model.download" => model.download(&path)?,
+        "model.download" => model.download(&path, None)?,
         "model.delete" => model.delete(&path)?,
         "model.unload" => (),
         _ => return Err(error("MODEL_INVALID: unknown model operation")),
@@ -422,7 +537,7 @@ mod tests {
     fn catalog_and_identifiers_are_bounded() {
         let temp = tempfile::tempdir().unwrap();
         let models = manage("list", "", temp.path()).unwrap();
-        assert_eq!(models.as_array().unwrap().len(), 12);
+        assert_eq!(models.as_array().unwrap().len(), 15);
         for id in ["", "unknown", "../chat", "/tmp"] {
             assert!(manage("download", id, temp.path()).is_err());
         }
@@ -431,6 +546,38 @@ mod tests {
         assert_eq!(status["state"], "missing");
         assert!(manage("verify", "speech", temp.path()).is_err());
         assert_eq!(temp.path().read_dir().unwrap().count(), 0);
+    }
+
+    #[test]
+    fn chat_profile_uses_device_limits_and_an_installed_fallback() {
+        let compact = default_directory("chat").unwrap();
+        assert_eq!(preferred_chat(8, None), compact);
+        assert_eq!(preferred_chat(2, Some(8192)), compact);
+        assert_eq!(preferred_chat(4, Some(4096)), compact);
+        if cfg!(target_pointer_width = "64") {
+            assert_eq!(preferred_chat(4, Some(6144)), MEDIUM_CHAT);
+            assert_eq!(preferred_chat(6, Some(16384)), MEDIUM_CHAT);
+            assert_eq!(preferred_chat(4, Some(16384)), MEDIUM_CHAT);
+        }
+        let plan =
+            request(&json!({"op":"model.prepare","mode":"plan","profile":"chat-auto"})).unwrap();
+        assert_eq!(plan[0]["id"], device_chat());
+        let root = tempfile::tempdir().unwrap();
+        assert_eq!(installed_chat(root.path()).unwrap(), compact);
+        for id in [MEDIUM_CHAT, LARGE_CHAT] {
+            let path = root.path().join(id);
+            fs::create_dir(&path).unwrap();
+            for (remote, (size, _)) in &lookup(id).unwrap().files {
+                File::create(path.join(filename(remote)))
+                    .unwrap()
+                    .set_len(*size)
+                    .unwrap();
+            }
+            if id == MEDIUM_CHAT && device_chat() != compact {
+                assert_eq!(installed_chat(root.path()).unwrap(), MEDIUM_CHAT);
+            }
+        }
+        assert_eq!(installed_chat(root.path()).unwrap(), device_chat());
     }
 
     #[test]
@@ -482,19 +629,21 @@ mod tests {
         let m = fixture();
         let dest = m.path(root.path()).unwrap();
         assert!(m
-            .install(&dest, |_, _, _| Err(error("interrupted")))
+            .install(&dest, None, |_, _, _| Err(error("interrupted")))
             .is_err());
         assert!(m
-            .install(&dest, |_, _, f| f.write_all(b"bad").map_err(error))
+            .install(&dest, None, |_, _, f| f.write_all(b"bad").map_err(error))
             .is_err());
         assert_eq!(root.path().read_dir().unwrap().count(), 0);
-        m.install(&dest, |_, _, f| f.write_all(b"abc").map_err(error))
+        m.install(&dest, None, |_, _, f| f.write_all(b"abc").map_err(error))
             .unwrap();
-        m.install(&dest, |_, _, _| panic!("duplicate transfer"))
+        m.install(&dest, None, |_, _, _| panic!("duplicate transfer"))
             .unwrap();
         fs::write(dest.join("model.onnx"), "bad").unwrap();
         assert_eq!(m.inspect(&dest, true, false).unwrap(), "corrupt");
-        assert!(m.install(&dest, |_, _, _| panic!("overwriting")).is_err());
+        assert!(m
+            .install(&dest, None, |_, _, _| panic!("overwriting"))
+            .is_err());
         fs::write(dest.join("other"), "user").unwrap();
         assert!(m.delete(&dest).is_err());
         assert!(dest.join("model.onnx").exists());

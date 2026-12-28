@@ -11,12 +11,13 @@ name = "local_intelligence_sdk"
 crate-type = ["cdylib", "rlib", "staticlib"]
 
 [features]
+vlm = ["chat", "vision", "local-intelligence/vlm"]
 ffi = []
 python = ["dep:pyo3", "dep:pyo3-build-config"]
 node = ["dep:napi", "dep:napi-derive", "dep:napi-build"]
 mobile = ["dep:uniffi"]
 onnx = ["local-intelligence/onnx", "dep:ort", "dep:regex"]
-vision = ["onnx", "dep:image"]
+vision = ["onnx", "dep:image", "dep:unicode-normalization"]
 language = ["onnx", "dep:sentencepiece-rs"]
 audio = ["onnx", "dep:hound", "dep:loqui-g2p"]
 portable-chat = ["onnx", "structured"]
@@ -36,6 +37,7 @@ roxmltree = { version = "0.21", optional = true }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"], optional = true }
 ego-tree = { version = "0.10", optional = true }
 scraper = { version = "0.25", default-features = false, optional = true }
+sha1 = "0.10" # Git blob IDs for ordinary Hugging Face repository files
 sha2 = "0.10"
 tempfile = "3"
 local-intelligence-retrieval = { version = "0.2.1", path = "../retrieval", optional = true }
@@ -44,6 +46,7 @@ local-intelligence-tokenizer = { version = "0.2.1", path = "../tokenizer", featu
 serde_json = "1"
 regex = { version = "1", optional = true }
 serde = { version = "1", features = ["derive"] }
+unicode-normalization = { version = "0.1", optional = true }
 image = { version = "0.25", default-features = false, features = ["png","jpeg"], optional = true }
 sentencepiece-rs = { version = "0.2.2", optional = true }
 hound = { version = "3.5", optional = true }

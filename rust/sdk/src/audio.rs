@@ -19,7 +19,65 @@ const WAV: WavSpec = WavSpec {
     sample_format: SampleFormat::Int,
 };
 
-pub(super) fn execute(op: &str, request: &Value) -> Result<Value> {
+mod live;
+pub use live::PcmTranscriber;
+#[cfg(feature = "portable-chat")]
+mod conversation;
+#[cfg(feature = "portable-chat")]
+mod vad;
+#[cfg(all(feature = "portable-chat", feature = "python"))]
+pub(crate) use conversation::PyVoiceSession;
+#[cfg(feature = "portable-chat")]
+pub use conversation::VoiceSession;
+
+/// One local turn. The host chooses the output path. Transcribed and generated
+/// text is never interpreted as an operation, a filename or a tool call.
+#[cfg(feature = "portable-chat")]
+pub(super) fn voice_turn(request: &Value, emit: impl FnMut(&str) -> bool) -> Result<Value> {
+    let root = request["modelRoot"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| error("Expected local modelRoot"))?;
+    let output = request["outputPath"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| error("Expected non-empty outputPath"))?;
+    if Path::new(output).try_exists().map_err(error)? {
+        return Err(error("Expected a new outputPath"));
+    }
+    if request.get("modelPath").is_some() {
+        return Err(error("voice.turn uses the voice profile under modelRoot"));
+    }
+    let model = |op| Path::new(root).join(crate::models::default_directory(op).unwrap());
+    let mut stage = request.clone();
+    let transcript = match (request.get("audioPath"), request.get("transcript")) {
+        (Some(_), None) => {
+            stage["modelPath"] = json!(model("transcribe"));
+            execute("transcribe", &stage, |_| true)?
+        }
+        (None, Some(Value::String(text))) => json!({"text":text,"segments":[]}),
+        _ => {
+            return Err(error(
+                "Provide either an audioPath or a completed transcript",
+            ))
+        }
+    };
+    let text = transcript["text"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| error("No speech detected"))?;
+    stage["modelPath"] = json!(model("chat"));
+    if stage.get("maxTokens").is_none() {
+        stage["maxTokens"] = json!(48);
+    }
+    let reply = super::generate(&stage, text, emit)?;
+    stage["modelPath"] = json!(model("speech"));
+    stage["text"] = json!(reply);
+    let audio = execute("speech", &stage, |_| true)?;
+    Ok(json!({"transcript":transcript,"reply":reply,"audio":audio}))
+}
+
+pub(super) fn execute(op: &str, request: &Value, emit: impl FnMut(&str) -> bool) -> Result<Value> {
     let options = super::session_options(request)?;
     let field = |key: &str| {
         request[key]
@@ -57,10 +115,25 @@ pub(super) fn execute(op: &str, request: &Value) -> Result<Value> {
                 } else {
                     "af_heart"
                 };
-                kokoro(dir, text, path, voice, options)
+                kokoro(dir, text, voice, options, |shape, samples| {
+                    write_audio(path, shape, samples, KOKORO_RATE)
+                })
             }
         }
-        "transcribe" => transcribe(dir, field("audioPath")?, options),
+        "transcribe" => {
+            let seconds = request
+                .get("windowSeconds")
+                .map_or(Some(12), Value::as_u64)
+                .filter(|s| (1..=12).contains(s))
+                .ok_or_else(|| error("Expected windowSeconds in 1..=12"))?;
+            transcribe(
+                dir,
+                field("audioPath")?,
+                options,
+                seconds as usize * RATE,
+                emit,
+            )
+        }
         _ => Err(error("Unsupported audio operation")),
     }
 }
@@ -115,13 +188,13 @@ fn encode(text: &str, vocab: &HashMap<String, usize>) -> Result<Vec<i64>> {
 const KOKORO_RATE: u32 = 24_000;
 const VOICES: [&str; 4] = ["af_heart", "af_bella", "am_michael", "am_fenrir"];
 
-fn kokoro(
+fn kokoro<T>(
     location: &Path,
     text: &str,
-    path: &str,
     voice: &str,
     options: local_intelligence::onnx::SessionOptions,
-) -> Result<Value> {
+    sink: impl FnOnce(&[i64], &[f32]) -> Result<T>,
+) -> Result<T> {
     if !VOICES.contains(&voice) {
         return Err(error(
             "Unknown Kokoro voice. Use af_heart, af_bella, am_michael or am_fenrir",
@@ -185,7 +258,7 @@ fn kokoro(
         .ok_or_else(|| error("Missing Kokoro waveform"))?
         .try_extract_tensor::<f32>()
         .map_err(error)?;
-    write_audio(path, shape, samples, KOKORO_RATE)
+    sink(shape, samples)
 }
 
 fn synthesize_mms(
@@ -211,10 +284,18 @@ fn synthesize_mms(
     write_audio(path, shape, samples, RATE as u32)
 }
 
-fn write_audio(path: &str, shape: &[i64], samples: &[f32], rate: u32) -> Result<Value> {
+fn pcm16<'a>(shape: &[i64], samples: &'a [f32]) -> Result<impl Iterator<Item = i16> + 'a> {
     if !matches!(shape, [1, _]) || samples.is_empty() || samples.iter().any(|x| !x.is_finite()) {
         return Err(error("Invalid speech waveform"));
     }
+    let peak = samples.iter().fold(1_f32, |p, x| p.max(x.abs()));
+    Ok(samples
+        .iter()
+        .map(move |sample| (sample / peak * i16::MAX as f32).round() as i16))
+}
+
+fn write_audio(path: &str, shape: &[i64], samples: &[f32], rate: u32) -> Result<Value> {
+    let pcm = pcm16(shape, samples)?;
 
     // Never truncate an existing file, including the input model or a symlink.
     let file = File::create_new(path).map_err(error)?;
@@ -223,10 +304,9 @@ fn write_audio(path: &str, shape: &[i64], samples: &[f32], rate: u32) -> Result<
             sample_rate: rate,
             ..WAV
         };
-        let peak = samples.iter().fold(1_f32, |p, x| p.max(x.abs()));
         let mut writer = WavWriter::new(BufWriter::new(file), spec)?;
-        for sample in samples {
-            writer.write_sample((sample / peak * i16::MAX as f32).round() as i16)?;
+        for sample in pcm {
+            writer.write_sample(sample)?;
         }
         writer.finalize()
     };
@@ -250,10 +330,11 @@ const STRIDE: usize = 320;
 const LABELS: usize = 32;
 
 #[derive(Default, Serialize)]
-struct Word {
-    text: String,
-    start: f64,
-    end: f64,
+pub struct Word {
+    pub text: String,
+    /// Approximate start in seconds from the beginning of the audio.
+    pub start: f64,
+    pub end: f64,
 }
 
 #[derive(Default)]
@@ -362,10 +443,62 @@ fn downsample(samples: &[f32], length: usize) -> Vec<f32> {
         .collect()
 }
 
+struct AcousticModel {
+    model: ort::session::Session,
+    labels: Vec<String>,
+}
+
+impl AcousticModel {
+    fn open(dir: &Path, options: local_intelligence::onnx::SessionOptions) -> Result<Self> {
+        Ok(Self {
+            labels: ctc_labels(dir)?,
+            model: session(&dir.join("model_quantized.onnx"), options)?,
+        })
+    }
+
+    fn decode(
+        &mut self,
+        mut samples: Vec<f32>,
+        left: usize,
+        target: std::ops::Range<usize>,
+        decoder: &mut Decoder,
+    ) -> Result<()> {
+        if samples.len() < FIELD {
+            return Err(error("Truncated audio window"));
+        }
+        normalize(&mut samples);
+        let frames = 1 + (samples.len() - FIELD) / STRIDE;
+        let output = self
+            .model
+            .run(ort::inputs![
+                "input_values" => Tensor::from_array(([1, samples.len()], samples)).map_err(error)?
+            ])
+            .map_err(error)?;
+        let (shape, scores) = output
+            .get("logits")
+            .ok_or_else(|| error("Missing CTC logits"))?
+            .try_extract_tensor::<f32>()
+            .map_err(error)?;
+        if shape[..] != [1, frames as i64, LABELS as i64] || scores.iter().any(|x| !x.is_finite()) {
+            return Err(error("Invalid Wav2Vec2 logits"));
+        }
+        for (frame, row) in scores.chunks_exact(LABELS).enumerate() {
+            let at = left + frame * STRIDE;
+            if target.contains(&at) {
+                let id = (1..LABELS).fold(0, |best, i| if row[i] > row[best] { i } else { best });
+                decoder.emit(id, &self.labels[id], at);
+            }
+        }
+        Ok(())
+    }
+}
+
 fn transcribe(
     dir: &Path,
     path: &str,
     options: local_intelligence::onnx::SessionOptions,
+    window: usize,
+    mut emit: impl FnMut(&str) -> bool,
 ) -> Result<Value> {
     let mut reader = WavReader::open(path).map_err(error)?;
     let rate = reader.spec().sample_rate;
@@ -382,15 +515,14 @@ fn transcribe(
             "Expected a mono 16 or 24 kHz PCM16 WAV of at least 25 ms",
         ));
     }
-    let labels = ctc_labels(dir)?;
-    let mut model = session(&dir.join("model_quantized.onnx"), options)?;
+    let mut model = AcousticModel::open(dir, options)?;
+    let mut published = 0;
     let mut decoder = Decoder::default();
 
     // Cap attention memory independently of recording length. Adjacent windows
     // share one second of context on each side, but never emit a frame twice.
-    const WINDOW: usize = 12 * RATE;
-    for start in (0..length).step_by(WINDOW) {
-        let end = (start + WINDOW).min(length);
+    for start in (0..length).step_by(window) {
+        let end = (start + window).min(length);
         let left = start.saturating_sub(RATE);
         let right = (end + RATE).min(length);
         let source_index = |index: usize| (index as u64 * u64::from(rate) / RATE as u64) as u32;
@@ -404,27 +536,20 @@ fn transcribe(
         if rate == KOKORO_RATE {
             samples = downsample(&samples, right - left);
         }
-        normalize(&mut samples);
-        let frames = 1 + (samples.len() - FIELD) / STRIDE;
-        let output = model
-            .run(ort::inputs![
-                "input_values" => Tensor::from_array(([1, samples.len()], samples)).map_err(error)?
-            ])
-            .map_err(error)?;
-        let (shape, scores) = output
-            .get("logits")
-            .ok_or_else(|| error("Missing CTC logits"))?
-            .try_extract_tensor::<f32>()
-            .map_err(error)?;
-        if shape[..] != [1, frames as i64, LABELS as i64] || scores.iter().any(|x| !x.is_finite()) {
-            return Err(error("Invalid Wav2Vec2 logits"));
+        model.decode(samples, left, start..end, &mut decoder)?;
+        if end == length {
+            decoder.boundary();
         }
-        for (frame, row) in scores.chunks_exact(LABELS).enumerate() {
-            let at = left + frame * STRIDE;
-            if (start..end).contains(&at) {
-                let id = (1..LABELS).fold(0, |best, i| if row[i] > row[best] { i } else { best });
-                decoder.emit(id, &labels[id], at);
+        for word in &decoder.words[published..] {
+            let delta = if published == 0 {
+                word.text.clone()
+            } else {
+                format!(" {}", word.text)
+            };
+            if !emit(&delta) {
+                return Err(error("Transcription cancelled"));
             }
+            published += 1;
         }
     }
     Ok(decoder.finish())
@@ -479,9 +604,60 @@ mod tests {
     }
 
     #[test]
+    fn stream_windows_reject_invalid_values_before_model_loading() {
+        for seconds in [json!(0), json!(13), json!(0.5), json!(null), json!("2")] {
+            let result = execute(
+                "transcribe",
+                &json!({
+                    "modelPath":"missing", "audioPath":"missing", "windowSeconds":seconds
+                }),
+                |_| true,
+            );
+            assert!(result.unwrap_err().to_string().contains("windowSeconds"));
+        }
+        assert!(PcmTranscriber::open(Path::new("missing"), 0, Default::default()).is_err());
+    }
+
+    #[test]
+    #[ignore = "requires sdks/models/audio/fetch.py and ORT_DYLIB_PATH"]
+    fn pcm_stream_matches_windowed_file_including_the_final_word() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/parity/audio");
+        let path = root.join("jfk.wav");
+        let model = root.join("asr");
+        let options = local_intelligence::onnx::SessionOptions::from(Some(1));
+        let mut live = PcmTranscriber::open(&model, 3, options).unwrap();
+        let mut wav = WavReader::open(&path).unwrap();
+        let samples = wav
+            .samples::<i16>()
+            .collect::<hound::Result<Vec<_>>>()
+            .unwrap();
+        let mut words = vec![];
+        for chunk in samples.chunks(1407) {
+            words.extend(live.push(chunk).unwrap());
+        }
+        assert!(!words.is_empty());
+        words.extend(live.finish().unwrap());
+        let request = json!({"op":"transcribe","audioPath":path,"modelPath":model,
+            "windowSeconds":3,"intraOpNumThreads":1});
+        let mut text = String::new();
+        let result: Value = serde_json::from_str(
+            &crate::dispatch(request.to_string(), |s| {
+                text.push_str(s);
+                true
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(json!(words), result["segments"]);
+        assert_eq!(text, result["text"]);
+        let err = crate::dispatch(request.to_string(), |_| false).unwrap_err();
+        assert!(err.to_string().contains("cancelled"));
+    }
+
+    #[test]
     fn rejects_missing_fields_and_unsupported_languages() {
-        assert!(execute("transcribe", &json!({"modelPath":"asr"})).is_err());
-        assert!(execute("speech", &json!({"language":"es"}))
+        assert!(execute("transcribe", &json!({"modelPath":"asr"}), |_| true).is_err());
+        assert!(execute("speech", &json!({"language":"es"}), |_| true)
             .unwrap_err()
             .to_string()
             .contains("English"));
@@ -491,7 +667,7 @@ mod tests {
     fn kokoro_rejects_unlisted_voices() {
         let request =
             json!({"modelPath":".","text":"Hello","outputPath":"unused","voice":"../other"});
-        assert!(execute("speech", &request)
+        assert!(execute("speech", &request, |_| true)
             .unwrap_err()
             .to_string()
             .contains("Unknown Kokoro voice"));

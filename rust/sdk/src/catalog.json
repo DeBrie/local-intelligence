@@ -375,5 +375,57 @@
         "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
       ]
     }
+  },
+  {
+    "id": "clip-vit-base-patch32-int8",
+    "operation": "vision.embed",
+    "name": "CLIP ViT-B/32 INT8",
+    "base": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523",
+    "files": {
+      "onnx/vision_model_quantized.onnx": [
+        89117001,
+        "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299"
+      ],
+      "onnx/text_model_quantized.onnx": [
+        64504507,
+        "73baab855d406190da9faa498cfedf65f15cf309f4cc7385b7b032e6d08e5c3a"
+      ],
+      "tokenizer.json": [
+        2224119,
+        "f7f3b7af117d467b58374797691a6438d3e6b9e9cef800dfd5dced7f697a90cd"
+      ]
+    }
+  },
+  {
+    "id": "smollm2-360m-instruct-int8",
+    "operation": "chat",
+    "name": "SmolLM2 360M Instruct INT8",
+    "base": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/resolve/a10cc1512eabd3dde888204e902eca88bddb4951",
+    "files": {
+      "onnx/model_quantized.onnx": [
+        364564671,
+        "57987a3a24dc34ad2cb5e7e566840ccaece095e35a24ae4fc5b3086c7ddd6918"
+      ],
+      "tokenizer.json": [
+        2104556,
+        "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      ]
+    }
+  },
+  {
+    "id": "smollm2-1.7b-instruct-int8",
+    "operation": "chat",
+    "name": "SmolLM2 1.7B Instruct INT8",
+    "base": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct/resolve/31b70e2e869a7173562077fd711b654946d38674",
+    "files": {
+      "onnx/model_quantized.onnx": [
+        1714119846,
+        "b1110061268f161512c234c4d43cd9dbe61eeb1454e9b94b652edf4de55ae51c"
+      ],
+      "tokenizer.json": [
+        2104556,
+        "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      ]
+    }
   }
 ]

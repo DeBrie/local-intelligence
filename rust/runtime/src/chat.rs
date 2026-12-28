@@ -12,6 +12,8 @@ use std::{num::NonZeroU32, path::Path, sync::LazyLock};
 
 static ENGINE: LazyLock<Result<LlamaBackend, String>> = LazyLock::new(|| {
     let mut runtime = LlamaBackend::init().map_err(|e| e.to_string())?;
+    #[cfg(feature = "vlm")]
+    llama_cpp_2::send_logs_to_tracing(llama_cpp_2::LogOptions::default().with_logs_enabled(false));
     runtime.void_logs();
     Ok(runtime)
 });
@@ -88,6 +90,24 @@ const VULKAN: Gpu = Gpu {
     label: "Vulkan",
 };
 
+/// Engines recognized by this build and the initialized native runtime.
+pub fn available_backends() -> Vec<&'static str> {
+    let Ok(engine) = ENGINE.as_ref() else {
+        return vec![];
+    };
+    let mut providers = vec![];
+    if engine.supports_gpu_offload() {
+        let devices = llama_cpp_2::list_llama_ggml_backend_devices();
+        for gpu in [METAL, VULKAN] {
+            if gpu.enabled && devices.iter().any(|d| (gpu.matches)(&d.backend)) {
+                providers.push(gpu.provider);
+            }
+        }
+    }
+    providers.push("cpu");
+    providers
+}
+
 impl Acceleration {
     fn gpu(self) -> Option<Gpu> {
         match self {
@@ -111,6 +131,8 @@ pub struct Placement {
 }
 
 pub struct Chat {
+    // Owned and freed by the base model. A different adapter requires a new model.
+    adapter: Option<(llama_cpp_2::model::LlamaLoraAdapter, f32)>,
     model: LlamaModel,
     backend: &'static LlamaBackend,
     placement: Placement,
@@ -165,6 +187,7 @@ impl Chat {
         )
         .map_err(engine)?;
         Ok(Self {
+            adapter: None,
             model,
             backend,
             placement: Placement {
@@ -194,6 +217,7 @@ impl Chat {
             fallback_reason: None,
         };
         let chat = Self {
+            adapter: None,
             model,
             backend,
             placement,
@@ -210,6 +234,20 @@ impl Chat {
             ctx.decode(&mut batch).map_err(engine)?;
         }
         Ok(chat)
+    }
+
+    /// Consume a fresh model so an adapter never bleeds into other sessions.
+    pub fn with_adapter(mut self, path: &Path, scale: f32) -> Result<Self, Error> {
+        if self.adapter.is_some() || !scale.is_finite() || scale.abs() > 16.0 {
+            return Err(Error::Invalid(
+                "expected one LoRA adapter with scale in [-16,16]",
+            ));
+        }
+        if !path.is_file() {
+            return Err(Error::MissingAsset(path.into()));
+        }
+        self.adapter = Some((self.model.lora_adapter_init(path).map_err(engine)?, scale));
+        Ok(self)
     }
 
     pub fn placement(&self) -> Placement {
@@ -255,8 +293,8 @@ impl Chat {
         prompt: &str,
         max_tokens: usize,
         chat_template: Option<&str>,
-        mut filter: Option<&mut TokenFilter<'_>>,
-        mut emit: impl FnMut(&str) -> bool,
+        filter: Option<&mut TokenFilter<'_>>,
+        emit: impl FnMut(&str) -> bool,
     ) -> Result<String, Error> {
         if prompt.trim().is_empty() || prompt.len() > 1_048_576 || !(1..=4096).contains(&max_tokens)
         {
@@ -286,13 +324,109 @@ impl Chat {
             .model
             .new_context(self.backend, params)
             .map_err(engine)?;
+        if let Some((adapter, scale)) = self.adapter.as_mut() {
+            ctx.lora_adapter_set(adapter, *scale).map_err(engine)?;
+        }
         let mut batch = LlamaBatch::new(tokens.len(), 1);
         batch.add_sequence(&tokens, 0, false).map_err(engine)?;
+        ctx.decode(&mut batch).map_err(engine)?;
+        self.decode(ctx, tokens.len() as i32, max_tokens, filter, emit)
+    }
+
+    /// Describe one RGB frame using a matching local llama.cpp vision projector.
+    #[cfg(feature = "vlm")]
+    pub fn describe(
+        &mut self,
+        projector: &Path,
+        frame: (u32, u32, &[u8]),
+        prompt: &str,
+        max_tokens: usize,
+        emit: impl FnMut(&str) -> bool,
+    ) -> Result<String, Error> {
+        use llama_cpp_2::mtmd::{
+            mtmd_default_marker, MtmdBitmap, MtmdContext, MtmdContextParams, MtmdInputText,
+        };
+        let marker = mtmd_default_marker();
+        let (width, height, bytes) = frame;
+        if prompt.trim().is_empty()
+            || prompt.len() > 65536
+            || prompt.contains(marker)
+            || !(1..=4096).contains(&max_tokens)
+            || width == 0
+            || height == 0
+            || u64::from(width) * u64::from(height) > 24_000_000
+            || bytes.len() != width as usize * height as usize * 3
+        {
+            return Err(Error::Invalid("invalid frame, prompt or generation budget"));
+        }
+        let path = projector
+            .to_str()
+            .filter(|_| projector.is_file())
+            .ok_or_else(|| Error::MissingAsset(projector.into()))?;
+        let mut encoder = MtmdContext::init_from_file(
+            path,
+            &self.model,
+            &MtmdContextParams {
+                use_gpu: self.placement.offloaded_layers > 0,
+                print_timings: false,
+                n_threads: 4,
+                ..Default::default()
+            },
+        )
+        .map_err(engine)?;
+        if !encoder.support_vision() {
+            return Err(Error::Invalid("projector lacks vision support"));
+        }
+        let template = self.model.chat_template(None).map_err(engine)?;
+        let user =
+            LlamaChatMessage::new("user".into(), format!("{marker}\n{prompt}")).map_err(engine)?;
+        let text = self
+            .model
+            .apply_chat_template(&template, &[user], true)
+            .map_err(engine)?;
+        let bitmap = MtmdBitmap::from_image_data(width, height, bytes).map_err(engine)?;
+        let input = MtmdInputText {
+            text,
+            add_special: true,
+            parse_special: true,
+        };
+        let chunks = encoder.tokenize(input, &[&bitmap]).map_err(engine)?;
+        let capacity = self.model.n_ctx_train().min(8192);
+        if chunks.is_empty() || chunks.total_tokens() + max_tokens > capacity as usize {
+            return Err(Error::Invalid("image and prompt exceed context window"));
+        }
+        let params = self.context_params(capacity, 512);
+        let mut ctx = self
+            .model
+            .new_context(self.backend, params)
+            .map_err(engine)?;
+        if let Some((adapter, scale)) = self.adapter.as_mut() {
+            ctx.lora_adapter_set(adapter, *scale).map_err(engine)?;
+        }
+        let position = chunks
+            .eval_chunks(&mut encoder, &mut ctx, 0, 0, 512, true)
+            .map_err(engine)?;
+        if position <= 0 || position as usize + max_tokens > capacity as usize {
+            return Err(Error::Invalid("projected image exceeds context window"));
+        }
+        self.decode(ctx, position, max_tokens, None, emit)
+    }
+
+    /// Both prefill paths leave the final input logits ready for sampling.
+    fn decode(
+        &self,
+        mut ctx: llama_cpp_2::context::LlamaContext<'_>,
+        position: i32,
+        max_tokens: usize,
+        mut filter: Option<&mut TokenFilter<'_>>,
+        mut emit: impl FnMut(&str) -> bool,
+    ) -> Result<String, Error> {
+        let vocab = self.model.vocab();
+        let mut batch = LlamaBatch::new(1, 1);
         let mut sampler = LlamaSampler::greedy();
         let mut decoder = encoding_rs::UTF_8.new_decoder_without_bom_handling();
         let mut result = String::new();
         for step in 0..max_tokens {
-            ctx.decode(&mut batch).map_err(engine)?;
             let token = if let Some(select) = filter.as_deref_mut() {
                 let logits = ctx.get_logits();
                 let piece = |id: usize| {
@@ -315,7 +449,7 @@ impl Chat {
                 }
                 LlamaToken(id as i32)
             } else {
-                sampler.sample(&ctx, batch.n_tokens() - 1)
+                sampler.sample(&ctx, -1)
             };
             if vocab.is_eog(token) {
                 break;
@@ -332,10 +466,13 @@ impl Chat {
                 }
                 result.push_str(&delta);
             }
-            batch.clear();
-            batch
-                .add(token, (tokens.len() + step) as i32, &[0], true)
-                .map_err(engine)?;
+            if step + 1 < max_tokens {
+                batch.clear();
+                batch
+                    .add(token, position + step as i32, &[0], true)
+                    .map_err(engine)?;
+                ctx.decode(&mut batch).map_err(engine)?;
+            }
         }
         Ok(result)
     }

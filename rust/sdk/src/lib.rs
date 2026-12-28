@@ -17,6 +17,12 @@ pub use local_intelligence_tokenizer as tokenizer;
 mod acceleration;
 #[cfg(feature = "audio")]
 mod audio;
+#[cfg(all(feature = "audio", feature = "portable-chat"))]
+pub use audio::VoiceSession;
+#[cfg(feature = "audio")]
+pub use audio::{PcmTranscriber, Word};
+#[cfg(any(feature = "vision", feature = "portable-chat"))]
+mod bpe;
 #[cfg(feature = "documents")]
 mod documents;
 #[cfg(feature = "ffi")]
@@ -103,7 +109,15 @@ fn session_options(v: &Value) -> Result<local_intelligence::onnx::SessionOptions
 use local_intelligence::chat::{Acceleration as GgufAcceleration, Chat};
 
 #[cfg(feature = "chat")]
-static CHAT: std::sync::LazyLock<local_intelligence::SessionCache<Chat, GgufAcceleration>> =
+#[derive(Clone, PartialEq, Eq)]
+struct GgufOptions {
+    policy: GgufAcceleration,
+    // Keep the exact f32 bits in the cache key, including the request scale.
+    adapter: Option<(std::path::PathBuf, u32)>,
+}
+
+#[cfg(feature = "chat")]
+static CHAT: std::sync::LazyLock<local_intelligence::SessionCache<Chat, GgufOptions>> =
     std::sync::LazyLock::new(Default::default);
 
 #[cfg(feature = "chat")]
@@ -118,8 +132,44 @@ fn with_gguf<T>(
         .transpose()
         .map_err(|_| error("Invalid ggufAcceleration. Expected cpu, auto, metal or vulkan"))?
         .unwrap_or_default();
-    CHAT.run_with_options(path, policy, Chat::load_with_acceleration, run)
-        .map_err(error)
+    let adapter = match v.get("adapterPath") {
+        Some(name) => {
+            let name = name
+                .as_str()
+                .filter(|s| !s.trim().is_empty())
+                .ok_or_else(|| error("Expected adapterPath"))?;
+            let scale = v
+                .get("adapterScale")
+                .map(|n| serde_json::from_value::<f32>(n.clone()))
+                .transpose()
+                .map_err(error)?
+                .unwrap_or(1.0);
+            if !scale.is_finite() || scale.abs() > 16.0 {
+                return Err(error("Expected adapterScale in [-16,16]"));
+            }
+            Some((
+                std::path::Path::new(name).canonicalize().map_err(error)?,
+                scale.to_bits(),
+            ))
+        }
+        None if v.get("adapterScale").is_some() => {
+            return Err(error("adapterScale requires adapterPath"))
+        }
+        None => None,
+    };
+    CHAT.run_with_options(
+        path,
+        GgufOptions { policy, adapter },
+        |path, opts| {
+            let model = Chat::load_with_acceleration(path, opts.policy)?;
+            match opts.adapter {
+                None => Ok(model),
+                Some((name, bits)) => model.with_adapter(&name, f32::from_bits(bits)),
+            }
+        },
+        run,
+    )
+    .map_err(error)
 }
 
 #[cfg(any(feature = "chat", feature = "portable-chat"))]
@@ -200,7 +250,7 @@ fn resolve_default(v: &mut Value) -> Result<(), SdkError> {
         return Ok(());
     }
     let op = match v["op"].as_str() {
-        Some("rag.answer" | "chat.tools" | "chat.structured") => "chat",
+        Some("rag.answer" | "chat.tools" | "chat.structured" | "chat.completion") => "chat",
         Some(op) => op,
         None => return Ok(()),
     };
@@ -209,12 +259,19 @@ fn resolve_default(v: &mut Value) -> Result<(), SdkError> {
             .as_str()
             .filter(|s| !s.trim().is_empty())
             .ok_or_else(|| error("Expected non-empty modelRoot"))?;
-        v["modelPath"] = json!(std::path::Path::new(root).join(id));
+        let root = std::path::Path::new(root);
+        let id = if op == "chat" && v["answerMode"] != "strict" {
+            models::installed_chat(root)?
+        } else {
+            id
+        };
+        v["modelPath"] = json!(root.join(id));
     }
     Ok(())
 }
 
-/// Run a request with synchronous UTF-8 chat deltas. Returning false cancels generation.
+/// Run a request with synchronous UTF-8 chat or transcription deltas.
+/// Returning false cancels the operation.
 pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<String, SdkError> {
     let mut v: Value = serde_json::from_str(&request).map_err(error)?;
     resolve_default(&mut v)?;
@@ -224,13 +281,34 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             .ok_or_else(|| error(format!("Expected string field {key}")))
     };
     let op = string("op")?;
+    if (v.get("adapterPath").is_some() || v.get("adapterScale").is_some())
+        && !(cfg!(feature = "chat")
+            && matches!(
+                op,
+                "chat"
+                    | "vision.chat"
+                    | "chat.structured"
+                    | "chat.tools"
+                    | "rag.answer"
+                    | "gguf.probe"
+            )
+            && v["modelPath"]
+                .as_str()
+                .is_some_and(|p| std::path::Path::new(p).is_file())
+            && v.get("answerMode").is_none())
+    {
+        return Err(error("LoRA requires a GGUF model and chat build"));
+    }
     if op.starts_with("model.") {
         return models::request(&v).map(|result| result.to_string());
     }
     // A streaming callback may re-enter the SDK. Never wait for its own session.
     let _inference = models::inference_guard(match op {
         "pii.redact" => "pii",
-        "chat.tools" | "chat.structured" | "gguf.probe" => "chat",
+        "voice.turn" => "chat",
+        "chat.tools" | "chat.structured" | "chat.completion" | "gguf.probe" | "vision.chat" => {
+            "chat"
+        }
         _ => op,
     })?;
     let result = match op {
@@ -239,9 +317,11 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
         #[cfg(feature = "language")]
         "embed" | "translate" => language::execute(op, &v)?,
         #[cfg(feature = "vision")]
-        "ocr" | "vision.classify" | "vision.detect" => vision::execute(op, &v)?,
+        "ocr" | "vision.classify" | "vision.detect" | "vision.embed" => vision::execute(op, &v)?,
         #[cfg(feature = "audio")]
-        "speech" | "transcribe" => audio::execute(op, &v)?,
+        "speech" | "transcribe" => audio::execute(op, &v, _emit)?,
+        #[cfg(all(feature = "audio", feature = "portable-chat"))]
+        "voice.turn" => audio::voice_turn(&v, _emit)?,
         #[cfg(feature = "onnx")]
         "acceleration.benchmark" => acceleration::benchmark(&v)?,
         #[cfg(feature = "onnx")]
@@ -255,6 +335,25 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             )
             .map_err(error)?;
             json!({"provider": selected})
+        }
+        #[cfg(feature = "vlm")]
+        "vision.chat" => {
+            let path = std::path::Path::new(string("modelPath")?)
+                .canonicalize()
+                .map_err(error)?;
+            let projector = std::path::Path::new(string("projectorPath")?);
+            let prompt = string("prompt")?;
+            let frame = vision::read_image(string("imagePath")?)?;
+            let max_tokens =
+                serde_json::from_value(v.get("maxTokens").cloned().unwrap_or(json!(128)))
+                    .map_err(error)?;
+            json!(with_gguf(&v, &path, |model| model.describe(
+                projector,
+                (frame.width(), frame.height(), frame.as_raw()),
+                prompt,
+                max_tokens,
+                _emit
+            ))?)
         }
         #[cfg(feature = "chat")]
         "gguf.probe" => {
@@ -292,7 +391,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             let mut freed = false;
             #[cfg(feature = "vision")]
             {
-                freed |= vision::CLASSIFIER.unload_if_idle(std::time::Duration::ZERO);
+                freed |= vision::unload();
             }
             #[cfg(feature = "onnx")]
             {
@@ -312,6 +411,8 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             }
             json!(freed)
         }
+        #[cfg(feature = "portable-chat")]
+        "chat.completion" => portable_chat::completion(&v, _emit)?,
         #[cfg(any(feature = "chat", feature = "portable-chat"))]
         "chat.tools" | "chat.structured" => structured::execute(&v)?,
         #[cfg(any(feature = "chat", feature = "portable-chat"))]
@@ -403,20 +504,29 @@ pub fn node_execute(request: String) -> napi::Result<String> {
     execute(request).map_err(|e| napi::Error::from_reason(e.to_string()))
 }
 
-/// Deliver deltas synchronously. A false result cancels generation.
-#[cfg(all(any(feature = "chat", feature = "portable-chat"), feature = "mobile"))]
+/// Deliver deltas synchronously. A false result cancels the operation.
+#[cfg(all(
+    any(feature = "chat", feature = "portable-chat", feature = "audio"),
+    feature = "mobile"
+))]
 #[uniffi::export(callback_interface)]
 pub trait DeltaListener: Send + Sync {
     fn on_delta(&self, delta: String) -> bool;
 }
 
-#[cfg(all(any(feature = "chat", feature = "portable-chat"), feature = "mobile"))]
+#[cfg(all(
+    any(feature = "chat", feature = "portable-chat", feature = "audio"),
+    feature = "mobile"
+))]
 #[uniffi::export]
 pub fn stream(request: String, listener: Box<dyn DeltaListener>) -> Result<String, SdkError> {
     dispatch(request, |delta| listener.on_delta(delta.to_owned()))
 }
 
-#[cfg(all(any(feature = "chat", feature = "portable-chat"), feature = "node"))]
+#[cfg(all(
+    any(feature = "chat", feature = "portable-chat", feature = "audio"),
+    feature = "node"
+))]
 #[napi_derive::napi(js_name = "stream")]
 pub fn node_stream(
     request: String,
@@ -439,7 +549,81 @@ pub fn node_stream(
 #[cfg(feature = "python")]
 #[pyo3::pymodule]
 mod local_intelligence_sdk {
-    #[cfg(any(feature = "chat", feature = "portable-chat"))]
+    #[pymodule_export]
+    #[cfg(all(feature = "audio", feature = "portable-chat"))]
+    use super::audio::PyVoiceSession;
+
+    #[cfg(feature = "audio")]
+    #[pyo3::pyclass]
+    struct PcmTranscriber(Option<super::PcmTranscriber>);
+
+    #[cfg(feature = "audio")]
+    #[pyo3::pymethods]
+    impl PcmTranscriber {
+        #[new]
+        #[pyo3(signature=(model_path, window_seconds=2))]
+        fn new(
+            py: pyo3::Python<'_>,
+            model_path: String,
+            window_seconds: usize,
+        ) -> pyo3::PyResult<Self> {
+            py.detach(|| {
+                super::PcmTranscriber::open(
+                    std::path::Path::new(&model_path),
+                    window_seconds,
+                    Default::default(),
+                )
+            })
+            .map(|session| Self(Some(session)))
+            .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))
+        }
+
+        /// Supply little-endian 16 kHz mono PCM16 bytes and get new (word, start, end) tuples.
+        fn push(
+            &mut self,
+            py: pyo3::Python<'_>,
+            pcm: &[u8],
+        ) -> pyo3::PyResult<Vec<(String, f64, f64)>> {
+            if !pcm.len().is_multiple_of(2) {
+                return Err(pyo3::exceptions::PyValueError::new_err(
+                    "Expected complete PCM16 samples",
+                ));
+            }
+            let mut session = self.0.take().ok_or_else(|| {
+                pyo3::exceptions::PyValueError::new_err("Transcription stream closed")
+            })?;
+            let words = py
+                .detach(|| {
+                    let samples: Vec<_> = pcm
+                        .chunks_exact(2)
+                        .map(|p| i16::from_le_bytes([p[0], p[1]]))
+                        .collect();
+                    session.push(&samples)
+                })
+                .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
+            self.0 = Some(session);
+            Ok(words
+                .into_iter()
+                .map(|w| (w.text, w.start, w.end))
+                .collect())
+        }
+
+        /// Flush the last words and release the model.
+        fn finish(&mut self, py: pyo3::Python<'_>) -> pyo3::PyResult<Vec<(String, f64, f64)>> {
+            let session = self.0.take().ok_or_else(|| {
+                pyo3::exceptions::PyValueError::new_err("Transcription stream closed")
+            })?;
+            let words = py
+                .detach(|| session.finish())
+                .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
+            Ok(words
+                .into_iter()
+                .map(|w| (w.text, w.start, w.end))
+                .collect())
+        }
+    }
+
+    #[cfg(any(feature = "chat", feature = "portable-chat", feature = "audio"))]
     #[pyo3::pyfunction]
     fn stream(
         py: pyo3::Python<'_>,
@@ -503,6 +687,7 @@ mod tests {
             ("nnapi", Nnapi),
             ("cuda", Cuda),
             ("directml", DirectML),
+            ("qnn", Qnn),
         ] {
             let v = json!({"acceleration": name});
             assert_eq!(session_options(&v).unwrap().acceleration, policy);
@@ -544,6 +729,8 @@ mod tests {
                 "vision.classify",
                 #[cfg(feature = "vision")]
                 "vision.detect",
+                #[cfg(feature = "vision")]
+                "vision.embed",
                 #[cfg(feature = "vision")]
                 "ocr",
                 #[cfg(feature = "audio")]

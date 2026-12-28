@@ -18,6 +18,10 @@ Each request takes a trusted `modelPath` directory and an `imagePath` pointing t
 
 OCR detects horizontal text regions and recognizes upright lines in reading order. Rotate skewed input first and split dense pages with more than 256 regions. The recognizer reads the character dictionary embedded in the model. Recognition quality depends on the typeface, script and resolution.
 
+## Optional image embeddings
+
+[CLIP image search](../../VISUAL.md#search-images-by-text-or-another-image) uses separate image and text graphs. Run `python3 sdks/models/vision/fetch.py --clip-only` for the verified 156 MB pair. Use `dist/parity/vision` as `modelRoot` or `dist/parity/vision/clip-vit-base-patch32-int8` as `modelPath`. The model comes from a [pinned Xenova ONNX export](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523) of [OpenAI CLIP](https://huggingface.co/openai/clip-vit-base-patch32).
+
 ## Reproduce the checks
 
 Set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20. The [cases](cases.json) resolve paths relative to `dist/parity`. The default fetch also retrieves [dog.jpg](https://github.com/pytorch/hub/blob/master/images/dog.jpg) and [eurotext.png](https://github.com/tesseract-ocr/tessdoc/blob/main/images/eurotext.png) directly from their upstream repositories. Keep these test inputs out of distributed packages. The model licences do not cover the images.
@@ -25,7 +29,10 @@ Set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20. The [c
 ```sh
 python3 -m unittest discover -s sdks/models/vision
 python3 sdks/models/vision/fetch.py
-cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features vision vision -- --include-ignored
+cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features vision vision -- --include-ignored --skip vision::clip
+# Optional CLIP reference tokenizer, image retrieval and model lifecycle checks
+python3 sdks/models/vision/fetch.py --clip-only
+cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features vision,retrieval vision::clip -- --include-ignored
 ```
 
 ## Model sources and distribution

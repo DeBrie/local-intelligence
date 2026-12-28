@@ -101,7 +101,7 @@ impl<S> SessionCache<S> {
     }
 }
 
-impl<S, Options: Copy + Eq> SessionCache<S, Options> {
+impl<S, Options: Clone + Eq> SessionCache<S, Options> {
     pub fn run_with_options<T>(
         &self,
         directory: &Path,
@@ -122,7 +122,7 @@ impl<S, Options: Copy + Eq> SessionCache<S, Options> {
             *current = None;
             *current = Some(CachedSession {
                 directory: directory.into(),
-                options,
+                options: options.clone(),
                 session: load(directory, options)?,
                 last_access: Instant::now(),
             });

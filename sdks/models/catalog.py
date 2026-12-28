@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import cdn
 from language.fetch import MODELS
+from vision.fetch import CLIP, CLIP_FILES, CLIP_ID
 
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE.parents[1] / 'rust/sdk/src/catalog.json'
@@ -43,6 +44,25 @@ def catalog():
     sizes = {'onnx/model_quantized.onnx': 22972370, 'vocab.txt': 231508}
     models.append(dict(id='minilm-onnx', operation='embed', name='MiniLM ONNX', base=base,
                        files={name: [sizes[name], digest] for name, digest in checksums.items()}))
+    sizes = {'onnx/vision_model_quantized.onnx': 89117001, 'onnx/text_model_quantized.onnx': 64504507,
+             'tokenizer.json': 2224119}
+    models.append(dict(id=CLIP_ID, operation='vision.embed', name='CLIP ViT-B/32 INT8', base=CLIP,
+                       files={name: [sizes[name], digest] for name, digest in CLIP_FILES.items()}))
+    # Apache-2.0. Same tokenizer and template as the compact CDN package.
+    models.append(dict(
+        id='smollm2-360m-instruct-int8', operation='chat', name='SmolLM2 360M Instruct INT8',
+        base='https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/resolve/a10cc1512eabd3dde888204e902eca88bddb4951',
+        files={
+            'onnx/model_quantized.onnx': [364564671, '57987a3a24dc34ad2cb5e7e566840ccaece095e35a24ae4fc5b3086c7ddd6918'],
+            'tokenizer.json': [2104556, '9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c'],
+        }))
+    models.append(dict(
+        id='smollm2-1.7b-instruct-int8', operation='chat', name='SmolLM2 1.7B Instruct INT8',
+        base='https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct/resolve/31b70e2e869a7173562077fd711b654946d38674',
+        files={
+            'onnx/model_quantized.onnx': [1714119846, 'b1110061268f161512c234c4d43cd9dbe61eeb1454e9b94b652edf4de55ae51c'],
+            'tokenizer.json': [2104556, '9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c'],
+        }))
     return models
 
 

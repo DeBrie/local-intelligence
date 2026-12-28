@@ -33,7 +33,7 @@ The `mobile` target generates Swift and Kotlin source in `rust/target/debug/bind
 
 ## Offline models
 
-Inference reads local files. Only an explicit [model.download](../sdks/MODELS.md) request fetches a package. For the `onnx` feature, set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20. The [benchmark runner](../benchmarks/README.md) caches assets in `dist/benchmarks`. Each model has its own `<model ID>/<revision>/` directory with `vocab.txt`, `model.onnx` and `model.onnx.data`. Use a new revision or unload after replacing files in place.
+Inference reads local files. Use the [model manager](../sdks/MODELS.md) for explicit catalog downloads or [Hugging Face file selection](../sdks/MODELS.md#download-from-hugging-face). For the `onnx` feature, set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20. The [benchmark runner](../benchmarks/README.md) caches assets in `dist/benchmarks`. Each model has its own `<model ID>/<revision>/` directory with `vocab.txt`, `model.onnx` and `model.onnx.data`. Use a new revision or unload after replacing files in place.
 
 ```sh
 export ORT_DYLIB_PATH=/absolute/path/to/libonnxruntime.dylib

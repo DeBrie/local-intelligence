@@ -23,8 +23,14 @@ pub unsafe extern "C" fn li_execute(
         let request = unsafe { CStr::from_ptr(request) }
             .to_str()
             .map_err(super::error)?;
-        if listener.is_some() && !cfg!(any(feature = "chat", feature = "portable-chat")) {
-            return Err(super::error("Streaming requires a chat engine"));
+        if listener.is_some()
+            && !cfg!(any(
+                feature = "chat",
+                feature = "portable-chat",
+                feature = "audio"
+            ))
+        {
+            return Err(super::error("Streaming requires chat or audio support"));
         }
         super::dispatch(request.to_owned(), |delta| match listener {
             Some(callback) => callback(delta.as_ptr(), delta.len(), context) != 0,
