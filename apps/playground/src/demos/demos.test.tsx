@@ -24,6 +24,7 @@ jest.mock('@local-intelligence/core', () => ({ initialize: jest.fn() }));
 jest.mock('@local-intelligence/translation', () => ({ translate: jest.fn() }));
 jest.mock('@local-intelligence/ocr', () => ({ extractText: jest.fn() }));
 jest.mock('@local-intelligence/vision', () => ({}));
+jest.mock('react-native-image-picker', () => ({}));
 jest.mock('@local-intelligence/speech', () => ({}));
 jest.mock('@local-intelligence/transcription', () => ({}));
 jest.mock('@local-intelligence/vector-store', () => ({}));

@@ -28,7 +28,8 @@ class MainActivity : ReactActivity() {
               val directory = File(cacheDir, "samples")
               try {
                   directory.mkdirs()
-                  for (name in listOf("ticket.png", "retriever.jpg", "announcement.wav")) {
+                  for (name in assets.list("").orEmpty()) {
+                      if (name.substringAfterLast('.') !in setOf("png", "jpg", "wav")) continue
                       assets.open(name).use { input ->
                           File(directory, name).outputStream().use { input.copyTo(it) }
                       }
@@ -37,7 +38,10 @@ class MainActivity : ReactActivity() {
                   android.util.Log.w("Playground", "Cannot prepare demo files", error)
                   return Bundle()
               }
-              return Bundle().apply { putString("samples", directory.absolutePath) }
+              return Bundle().apply {
+                  putString("samples", directory.absolutePath)
+                  putString("modelRoot", File(noBackupFilesDir, "models").absolutePath)
+              }
           }
       }
 }

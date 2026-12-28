@@ -23,6 +23,7 @@
     "metro-config": "*",
     "react": "*",
     "react-native": "*",
+    "react-native-image-picker": "^8.2.1",
     "react-native-safe-area-context": "^5.0.0",
     "react-native-screens": "^4.0.0",
     "react-native-svg": "*",

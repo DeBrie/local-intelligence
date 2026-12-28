@@ -6,6 +6,7 @@ import {
   OcrDemo,
   TranscriptionDemo,
   VisionDemo,
+  ImageSearchDemo,
   RagDemo,
   VectorDemo,
 } from './screens';
@@ -59,6 +60,13 @@ export const demos = [
     icon: 'vision',
     description: 'Classify a photo and locate objects',
     component: VisionDemo,
+  },
+  {
+    name: 'ImageSearchDemo',
+    title: 'Image Search',
+    icon: 'search',
+    description: 'Find photos by text or another photo',
+    component: ImageSearchDemo,
   },
   {
     name: 'VectorDemo',

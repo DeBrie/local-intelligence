@@ -44,6 +44,10 @@ export const VisionDemo = preview(
   'Vision',
   new URL('../../../../assets/vision.png', import.meta.url),
 );
+export const ImageSearchDemo = preview(
+  'Image Search',
+  new URL('../../../../assets/image-search.png', import.meta.url),
+);
 export const VectorDemo = preview(
   'Vector Store',
   new URL('../../../../assets/vector-store.png', import.meta.url),

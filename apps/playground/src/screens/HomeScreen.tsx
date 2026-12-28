@@ -42,7 +42,7 @@ type Feature = (typeof features)[number];
 const groups: [string, Feature['name'][]][] = [
   ['Try a workflow', ['TicketDemo']],
   ['Language', ['ChatDemo', 'TranslationDemo', 'PIIDemo', 'SentimentDemo']],
-  ['Vision', ['OcrDemo', 'VisionDemo']],
+  ['Vision', ['OcrDemo', 'VisionDemo', 'ImageSearchDemo']],
   ['Audio', ['SpeechDemo', 'TranscriptionDemo']],
   ['Knowledge', ['SearchDemo', 'VectorDemo', 'RagDemo']],
   ['Utilities', ['CoreDemo', 'ModelManagement']],

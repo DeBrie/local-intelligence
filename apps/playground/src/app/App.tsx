@@ -12,7 +12,7 @@ import {
 } from '../screens';
 
 import { demos } from '../demos';
-import { Samples } from '../demos/ui';
+import { ModelRoot, Samples } from '../demos/ui';
 
 export type RootStackParamList = Record<
   (typeof demos)[number]['name'],
@@ -28,64 +28,72 @@ export type RootStackParamList = Record<
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export function App({ samples }: { samples?: string }) {
+export function App({
+  samples,
+  modelRoot,
+}: {
+  samples?: string;
+  modelRoot?: string;
+}) {
   return (
     <SafeAreaProvider>
-      <Samples.Provider value={samples}>
-        <NavigationContainer>
-          <Stack.Navigator
-            initialRouteName="Home"
-            screenOptions={{
-              headerStyle: {
-                backgroundColor: '#1a1a2e',
-              },
-              headerTintColor: '#ffffff',
-              headerTitleStyle: {
-                fontWeight: '600',
-              },
-            }}
-          >
-            <Stack.Screen
-              name="Home"
-              component={HomeScreen}
-              options={{ title: 'Local Intelligence' }}
-            />
-            <Stack.Screen
-              name="CoreDemo"
-              component={CoreDemoScreen}
-              options={{ title: 'Device capabilities' }}
-            />
-            <Stack.Screen
-              name="PIIDemo"
-              component={PIIDemoScreen}
-              options={{ title: 'PII Redaction' }}
-            />
-            <Stack.Screen
-              name="SentimentDemo"
-              component={SentimentDemoScreen}
-              options={{ title: 'Sentiment Analysis' }}
-            />
-            <Stack.Screen
-              name="SearchDemo"
-              component={SemanticSearchDemoScreen}
-              options={{ title: 'Semantic Search' }}
-            />
-            <Stack.Screen
-              name="ModelManagement"
-              component={ModelManagementScreen}
-              options={{ title: 'Model Management' }}
-            />
-            {demos.map(({ name, title, component }) => (
+      <ModelRoot.Provider value={modelRoot}>
+        <Samples.Provider value={samples}>
+          <NavigationContainer>
+            <Stack.Navigator
+              initialRouteName="Home"
+              screenOptions={{
+                headerStyle: {
+                  backgroundColor: '#1a1a2e',
+                },
+                headerTintColor: '#ffffff',
+                headerTitleStyle: {
+                  fontWeight: '600',
+                },
+              }}
+            >
               <Stack.Screen
-                key={name}
-                name={name}
-                component={component}
-                options={{ title }}
+                name="Home"
+                component={HomeScreen}
+                options={{ title: 'Local Intelligence' }}
               />
-            ))}
-          </Stack.Navigator>
-        </NavigationContainer>
-      </Samples.Provider>
+              <Stack.Screen
+                name="CoreDemo"
+                component={CoreDemoScreen}
+                options={{ title: 'Device capabilities' }}
+              />
+              <Stack.Screen
+                name="PIIDemo"
+                component={PIIDemoScreen}
+                options={{ title: 'PII Redaction' }}
+              />
+              <Stack.Screen
+                name="SentimentDemo"
+                component={SentimentDemoScreen}
+                options={{ title: 'Sentiment Analysis' }}
+              />
+              <Stack.Screen
+                name="SearchDemo"
+                component={SemanticSearchDemoScreen}
+                options={{ title: 'Semantic Search' }}
+              />
+              <Stack.Screen
+                name="ModelManagement"
+                component={ModelManagementScreen}
+                options={{ title: 'Model Management' }}
+              />
+              {demos.map(({ name, title, component }) => (
+                <Stack.Screen
+                  key={name}
+                  name={name}
+                  component={component}
+                  options={{ title }}
+                />
+              ))}
+            </Stack.Navigator>
+          </NavigationContainer>
+        </Samples.Provider>
+      </ModelRoot.Provider>
     </SafeAreaProvider>
   );
 }

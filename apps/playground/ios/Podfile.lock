@@ -8,7 +8,7 @@ PODS:
   - hermes-engine (0.79.7):
     - hermes-engine/Pre-built (= 0.79.7)
   - hermes-engine/Pre-built (0.79.7)
-  - local-intelligence-core (0.3.0):
+  - local-intelligence-core (0.4.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -32,10 +32,10 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - local-intelligence-pii (0.3.0):
+  - local-intelligence-pii (0.4.0):
     - local-intelligence-core
     - React-Core
-  - local-intelligence-semantic-search (0.3.0):
+  - local-intelligence-semantic-search (0.4.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -59,10 +59,10 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - local-intelligence-sentiment (0.3.0):
+  - local-intelligence-sentiment (0.4.0):
     - local-intelligence-core
     - React-Core
-  - local-intelligence-speech (0.3.0):
+  - local-intelligence-speech (0.4.0):
     - React-Core
   - RCT-Folly (2024.11.18.00):
     - boost
@@ -1388,6 +1388,30 @@ PODS:
     - React-jsiexecutor
     - React-RCTFBReactNativeSpec
     - ReactCommon/turbomodule/core
+  - react-native-image-picker (8.2.1):
+    - DoubleConversion
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.11.18.00)
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - Yoga
   - react-native-safe-area-context (5.6.2):
     - DoubleConversion
     - glog
@@ -1934,6 +1958,7 @@ DEPENDENCIES:
   - React-logger (from `../../../node_modules/react-native/ReactCommon/logger`)
   - React-Mapbuffer (from `../../../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../../../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
+  - react-native-image-picker (from `../../../node_modules/react-native-image-picker`)
   - react-native-safe-area-context (from `../../../node_modules/react-native-safe-area-context`)
   - React-NativeModulesApple (from `../../../node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios`)
   - React-oscompat (from `../../../node_modules/react-native/ReactCommon/oscompat`)
@@ -2062,6 +2087,8 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/react-native/ReactCommon"
   React-microtasksnativemodule:
     :path: "../../../node_modules/react-native/ReactCommon/react/nativemodule/microtasks"
+  react-native-image-picker:
+    :path: "../../../node_modules/react-native-image-picker"
   react-native-safe-area-context:
     :path: "../../../node_modules/react-native-safe-area-context"
   React-NativeModulesApple:
@@ -2141,11 +2168,11 @@ SPEC CHECKSUMS:
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   hermes-engine: 13c84524b3b6e884b2cf3b3b1e002ffd147d88a3
-  local-intelligence-core: fe9fb3a24e13c1928ae1bc8540aec21c96c34a79
-  local-intelligence-pii: 74c620b166e2c76e8b737c1dac97c2a41f8289ac
-  local-intelligence-semantic-search: 8c7f345f5cdd0cb52ad82b324970eaa9dbc1e5f0
-  local-intelligence-sentiment: c5c3212f8938dec70a99645d34787a0fa3a8ecc6
-  local-intelligence-speech: d0a8730c147a2c3f0da9e57cc67c4b98fc3ea1e2
+  local-intelligence-core: 572af471541cb92332fa9db14bfc624bb15dd0a9
+  local-intelligence-pii: 4412b48eae383cd253a7edec5197f58f135a4d0c
+  local-intelligence-semantic-search: 5fe5cc0de22275afbe2a75818d31989ffc50ef5c
+  local-intelligence-sentiment: d90022758ad8dd526ba00ec57febdc9b9a96c2c3
+  local-intelligence-speech: b2779f5a9946dfef74f29aaf929e5d1593deb55f
   RCT-Folly: e78785aa9ba2ed998ea4151e314036f6c49e6d82
   RCTDeprecation: b9b1716eec53aaeaa859aa45e27de7b615cff732
   RCTRequired: 862acb469086f601f81aab298e00c2a13d572099
@@ -2177,6 +2204,7 @@ SPEC CHECKSUMS:
   React-logger: fbdc0814b62fefa412a90af7cacc666387f1bc9a
   React-Mapbuffer: cfe4726ba1929b9dab4645c78376a9165375d62f
   React-microtasksnativemodule: c99b8f1240609566de105b73f2569c0f22880ee1
+  react-native-image-picker: db0b3e3c7ae57680876318d4f42e7dbedd72244a
   react-native-safe-area-context: 0b8555c40461feb7198e999912a3446602e7c601
   React-NativeModulesApple: 74051ff264ce0b89ac799b56314f8f440a95ee4d
   React-oscompat: 0047f0ce53a328ce225777a6c617970556602c7c

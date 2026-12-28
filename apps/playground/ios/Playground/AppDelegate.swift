@@ -43,7 +43,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     factory.startReactNative(
       withModuleName: "Playground",
       in: window,
-      initialProperties: ["samples": Bundle.main.bundlePath + "/samples"],
+      initialProperties: [
+        "samples": Bundle.main.bundlePath + "/samples",
+        "modelRoot": FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+          .appendingPathComponent("models").path
+      ],
       launchOptions: app?.launchOptions
     )
   }

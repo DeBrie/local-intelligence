@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderHeight } from '@react-navigation/elements';
 import Svg, { Path } from 'react-native-svg';
 
+export const ModelRoot = React.createContext<string | undefined>(undefined);
 export const Samples = React.createContext<string | undefined>(undefined);
 
 const icons = {
