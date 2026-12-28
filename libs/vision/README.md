@@ -28,3 +28,20 @@ On first use Core downloads and verifies only the requested model. Classificatio
 Pass `{ provider: 'platform' }` as the second argument to use Vision's built-in classifier on iOS or [bundled ML Kit models](https://developers.google.com/ml-kit/tips/installation-paths) on Android. For iOS platform detection, supply `{ modelPath }` with the absolute path to a compiled Core ML detector (`.mlmodelc`) that emits `VNRecognizedObjectObservation` results. Passing `modelPath` alone selects the platform adapter. To use your own compatible YOLOX directory, pass `{ provider: 'sdk', modelPath }`.
 
 To verify offline, run both operations on a labeled photo and compare detections with known object positions. Labels and confidence scores can differ by platform.
+
+## Find photos with a phrase or another photo
+
+Build Vision and Core from this checkout. Use the shared model manager to install the [CLIP package](https://github.com/DeBrie/local-intelligence/blob/main/sdks/VISUAL.md#search-images-by-text-or-another-image) once in an app-owned absolute directory. The download is about 156 MB. Subsequent embedding calls are offline.
+
+```ts
+import { models } from '@local-intelligence/core';
+import { embedImage, embedImageQuery } from '@local-intelligence/vision';
+
+const options = { modelRoot: absoluteModelDirectory };
+await models('download', 'vision.embed', options.modelRoot);
+const photo = await embedImage(absoluteImagePath, options);
+const query = await embedImageQuery('a dog in the grass', options);
+const similarity = photo.reduce((sum, x, i) => sum + x * query[i], 0);
+```
+
+Both functions return 512 normalized components. For a collection, save each photo vector in a dedicated [VectorStore](https://github.com/DeBrie/local-intelligence/blob/main/libs/vector-store/README.md) with `modelId: 'clip-vit-base-patch32-int8'` and `embeddingDimensions: 512`. Pass either vector to `store.search`. Only the centre square of each photo is encoded. Keep queries under 76 content tokens.

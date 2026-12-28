@@ -1,4 +1,9 @@
-import { classifyImage, detectObjects } from '../index';
+import {
+  classifyImage,
+  detectObjects,
+  embedImage,
+  embedImageQuery,
+} from '../index';
 import { prepareDefaultModel, executeLocal } from '@local-intelligence/core';
 const mockNative = { classifyImage: jest.fn(), detectObjects: jest.fn() };
 jest.mock('@local-intelligence/core', () => ({
@@ -41,4 +46,39 @@ it('uses the system classifier and a separate local detector on iOS', async () =
     '/detector.mlmodelc',
   );
   expect(prepareDefaultModel).not.toHaveBeenCalled();
+});
+
+it('uses the installed CLIP pair for image and text vectors', async () => {
+  const image = { modelRoot: '/models', intraOpNumThreads: 2 };
+  const query = { modelPath: '/models/clip' };
+  jest
+    .mocked(executeLocal)
+    .mockResolvedValueOnce([1, 0])
+    .mockResolvedValueOnce([0, 1]);
+  await expect(embedImage('/photo.jpg', image)).resolves.toEqual([1, 0]);
+  await expect(embedImageQuery('a dog', query)).resolves.toEqual([0, 1]);
+  expect(executeLocal).toHaveBeenCalledWith({
+    ...image,
+    op: 'vision.embed',
+    imagePath: '/photo.jpg',
+  });
+  expect(executeLocal).toHaveBeenCalledWith({
+    ...query,
+    op: 'vision.embed',
+    text: 'a dog',
+  });
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
+});
+
+it('rejects invalid paths and empty image queries before inference', async () => {
+  await expect(
+    embedImage('photo.jpg', { modelRoot: '/models' }),
+  ).rejects.toThrow('image path');
+  await expect(embedImage('/photo.jpg', { modelPath: 'clip' })).rejects.toThrow(
+    'model path',
+  );
+  await expect(embedImageQuery('  ', { modelRoot: '/models' })).rejects.toThrow(
+    'query',
+  );
+  expect(executeLocal).not.toHaveBeenCalled();
 });

@@ -2,6 +2,8 @@ import {
   executeLocal,
   initialize,
   prepareDefaultModel,
+  type ModelLocation,
+  type OnnxOptions,
 } from '@local-intelligence/core';
 import { Platform, TurboModuleRegistry, type TurboModule } from 'react-native';
 
@@ -29,6 +31,33 @@ function validateImage(imagePath: string) {
 async function vision() {
   await initialize();
   return TurboModuleRegistry.getEnforcing<Vision>('LocalIntelligenceVision');
+}
+
+export type ImageEmbeddingOptions = ModelLocation & OnnxOptions;
+
+function validateModel(options: ImageEmbeddingOptions) {
+  if (!(options.modelPath ?? options.modelRoot)?.startsWith('/'))
+    throw new TypeError('Expected an absolute local model path');
+}
+
+/** Encode an upright local JPEG or PNG as a unit-length CLIP vector. */
+export async function embedImage(
+  imagePath: string,
+  options: ImageEmbeddingOptions,
+): Promise<number[]> {
+  validateImage(imagePath);
+  validateModel(options);
+  return executeLocal({ ...options, op: 'vision.embed', imagePath });
+}
+
+/** Encode a short search phrase in the same space as embedImage. */
+export async function embedImageQuery(
+  text: string,
+  options: ImageEmbeddingOptions,
+): Promise<number[]> {
+  if (!text.trim()) throw new TypeError('Expected a non-empty image query');
+  validateModel(options);
+  return executeLocal({ ...options, op: 'vision.embed', text });
 }
 
 /** Classify a local image using MobileNet by default. */
