@@ -1,3 +1,4 @@
+import java.nio.file.Files
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -9,12 +10,26 @@ plugins {
 
 val generated = file("../dist")
 val rust = file("../../rust")
+// Optional operator-supplied native runtime. Only the instrumentation APK
+// receives these files. The release artifact keeps the normal ORT dependency.
+val qnnTestLibraries = providers.environmentVariable("LI_QNN_JNI_DIR").orNull?.let { path ->
+    val root = File(path)
+    val arm = root.resolve("arm64-v8a")
+    require(path.isNotBlank() && root.isAbsolute && root.list()?.toList() == listOf("arm64-v8a") &&
+        arm.isDirectory && !Files.isSymbolicLink(arm.toPath()) &&
+        arm.listFiles()?.all { it.isFile && it.extension == "so" && !Files.isSymbolicLink(it.toPath()) } == true &&
+        listOf("libonnxruntime.so", "libQnnHtp.so").all { arm.resolve(it).isFile }) {
+        "LI_QNN_JNI_DIR must contain only arm64-v8a/ with libonnxruntime.so, libQnnHtp.so and any supporting .so files"
+    }
+    root
+}
 val prepareNotices by tasks.registering(Sync::class) {
     from(rust.resolve("sdk")) { include("PHONEME-NOTICES.txt", "PDF-FONT-NOTICES.txt") }
     into(layout.buildDirectory.dir("generated/sdkNotices"))
 }
 val prepareSdk by tasks.registering(Exec::class) {
     inputs.property("gguf", providers.environmentVariable("LI_MOBILE_GGUF").orElse("0"))
+    inputs.property("vlm", providers.environmentVariable("LI_MOBILE_VLM").orElse("0"))
     inputs.files(fileTree(rust) {
         include("Cargo.*", "mobile/build.sh", "mobile/vulkan.sh", "runtime/src/*.c", "sdk/src/*.json")
         for (crate in listOf("sdk", "runtime", "retrieval", "tokenizer")) {
@@ -40,6 +55,10 @@ android {
         java.srcDir(generated.resolve("host/uniffi"))
         jniLibs.srcDir(generated.resolve("android"))
     }
+    if (qnnTestLibraries != null) {
+        sourceSets["androidTest"].jniLibs.srcDir(qnnTestLibraries)
+        packaging.jniLibs.keepDebugSymbols.add("**/libQnn*.so")
+    }
     publishing {
         singleVariant("release") {
             withSourcesJar()
@@ -56,7 +75,8 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     implementation("net.java.dev.jna:jna:5.17.0@aar")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    val onnxRuntime = "com.microsoft.onnxruntime:onnxruntime-android:1.20.0"
+    if (qnnTestLibraries == null) implementation(onnxRuntime) else releaseImplementation(onnxRuntime)
 }
 
 val sdkPublication = publishing.publications.register<MavenPublication>("sdk") {

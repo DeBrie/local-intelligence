@@ -17,7 +17,7 @@ let package = Package(
             sources: ["Sources", "dist/Bindings"],
             linkerSettings: [
                 .linkedLibrary("c++"), .linkedFramework("CoreML"), .linkedFramework("Accelerate"),
-                .linkedFramework("Metal"), .linkedFramework("MetalKit")
+                .linkedFramework("Metal"), .linkedFramework("MetalKit"), .linkedFramework("AVFoundation")
             ]
         ),
         .testTarget(name: "LocalIntelligenceTests", dependencies: ["LocalIntelligence"],

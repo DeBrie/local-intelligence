@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 from android_fixture import instrument
+from android_qnn import run as run_qnn
 from measurement import annotate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,10 +28,12 @@ def main():
         "--reranker", type=Path, help="Optional cross-encoder directory"
     )
     parser.add_argument(
-        "--workload", choices=["integration", "gguf", "embed"], default="integration"
+        "--workload",
+        choices=["integration", "gguf", "embed", "vision.classify"],
+        default="integration",
     )
     parser.add_argument(
-        "--policy", choices=["auto", "cpu", "nnapi", "vulkan"], default="auto"
+        "--policy", choices=["auto", "cpu", "nnapi", "vulkan", "qnn"], default="auto"
     )
     parser.add_argument(
         "--seconds", type=int, default=60, help="Timed load duration, 5–900 seconds"
@@ -44,7 +47,32 @@ def main():
     parser.add_argument(
         "--output", type=Path, help="Save complete report including raw samples"
     )
+    parser.add_argument(
+        "--qnn-graph",
+        type=Path,
+        help="Trusted fixed-shape, standalone ONNX graph for --policy qnn",
+    )
     args = parser.parse_args()
+    adb = [shutil.which("adb") or "adb", "-s", args.serial]
+    if args.policy == "qnn":
+        if not args.qnn_graph or args.workload not in ("embed", "vision.classify"):
+            parser.error(
+                "QNN requires --qnn-graph and --workload embed or vision.classify"
+            )
+        if (
+            args.gguf
+            or args.reranker
+            or args.seconds != 60
+            or args.baseline_seconds != 30
+        ):
+            parser.error(
+                "QNN checks only the supplied graph and uses fixed timing samples"
+            )
+        return run_qnn(adb, args.qnn_graph, args.workload, args.output)
+    if args.qnn_graph or args.workload == "vision.classify":
+        parser.error(
+            "--qnn-graph and the vision.classify diagnostic require --policy qnn"
+        )
     sustained = args.workload != "integration"
     if args.workload == "gguf" and not args.gguf:
         parser.error("--workload gguf requires --gguf")
@@ -56,7 +84,6 @@ def main():
         parser.error("Invalid duration")
     if not sustained and args.policy != "auto":
         parser.error("--policy requires --workload gguf or embed")
-    adb = [shutil.which("adb") or "adb", "-s", args.serial]
     files = {}
     dist = ROOT / "dist"
     for name in ("mobilenet.onnx", "imagenet.txt", "dog.jpg", "sample.png"):
