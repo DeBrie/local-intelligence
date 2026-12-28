@@ -21,6 +21,8 @@ Crates.io rejects credentials from `workflow_run`. After the SDK release succeed
 
 If an upload fails, use **Re-run failed jobs** on the original Actions run while its artifacts are retained. The tag prevents unrelated pushes from rebuilding that version. A retry checks existing files and skips matching uploads. Investigate any checksum or source conflict before issuing a new version. Never move a public tag or replace published files. If a Central deployment is still processing, check its [status](https://central.sonatype.com/publishing/deployments) before retrying.
 
+npm can accept a tarball before it becomes visible to installers. The workflow waits up to an hour for core, then checks the remaining packages together. If npm reports processing, check the version and integrity before retrying. For authentication failures, audit the publisher settings below first.
+
 ## Publisher settings
 
 Both GitHub environments in `DeBrie/local-intelligence` must allow only the branch `main`, with no tag rules. Keep credentials out of build jobs.

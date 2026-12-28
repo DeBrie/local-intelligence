@@ -1,12 +1,17 @@
+import base64
+import hashlib
+import io
+import json
 import os
 import shutil
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
 
 import versions
 from plan import plan
-from registry import get, wait_for
+from registry import get, npm, wait_for
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -53,6 +58,37 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             wait_for(lambda: False, attempts=1)
 
+    def test_npm_waits_for_core_and_checks_all_published_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            version = "1.2.3"
+            packages = ["core", "chat", "rag"]
+            manifests = [Path("libs", name, "package.json") for name in packages]
+            metadata = {}
+            for name in packages:
+                path = Path(folder, f"local-intelligence-{name}-{version}.tgz")
+                with tarfile.open(path, "w:gz") as archive:
+                    info = tarfile.TarInfo("package/package.json")
+                    data = json.dumps({"name": "@local-intelligence/" + name, "version": version}).encode()
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+                digest = "sha512-" + base64.b64encode(hashlib.sha512(path.read_bytes()).digest()).decode()
+                metadata[name] = json.dumps({"versions": {version: {"dist": {"integrity": digest}}},
+                                            "dist-tags": {"latest": version}})
+            with patch("registry.LIBS", manifests), patch("registry.check", return_value=version), \
+                    patch("registry.subprocess.run") as upload, patch("registry.time.sleep"), \
+                    patch("registry.get") as read, patch("builtins.print"):
+                # Even after ten minutes, keep waiting for core without resubmitting it.
+                read.side_effect = [None] * 45 + [metadata["core"], None, None, None,
+                                                  metadata["rag"], metadata["chat"]]
+                npm("rn", Path(folder), True)
+                self.assertEqual(upload.call_count, 3)
+                self.assertEqual([Path(call.args[0][2]).name for call in upload.call_args_list],
+                                 [f"local-intelligence-{name}-{version}.tgz" for name in packages])
+                read.side_effect = [metadata["core"], metadata["rag"]]
+                with self.assertRaises(ValueError):
+                    npm("rn", Path(folder), True)
+                self.assertEqual(upload.call_count, 3)
+
     def test_npm_owner_setup_only_creates_missing_bindings(self):
         from npm_trust import configure
         name = "@local-intelligence/sdk"
@@ -68,7 +104,6 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("--allow-publish", run.call_args.args[0])
 
     def test_central_staging_digest_mismatch_stops_signing(self):
-        import hashlib
         from central import validate
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

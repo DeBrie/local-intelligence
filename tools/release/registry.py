@@ -60,24 +60,40 @@ def npm(train, directory, publish):
                     archive.getmember(f"package/dist/sdks/typescript/local_intelligence_sdk.{target}.node")
     if not publish:
         return
-    for name, path in zip(names, packages):
+
+    def visible(name, integrity):
         url = f"https://registry.npmjs.org/@local-intelligence%2f{name}"
+        metadata = json.loads(get(url) or b"{}")
+        entry = metadata.get("versions", {}).get(version)
+        if not entry:
+            return False
+        same(entry["dist"]["integrity"], integrity, name)
+        same(metadata["dist-tags"]["latest"], version, f"{name} latest")
+        return True
+
+    pending = {}
+    for name, path in zip(names, packages):
         integrity = "sha512-" + base64.b64encode(hashlib.sha512(path.read_bytes()).digest()).decode()
-
-        def visible():
-            metadata = json.loads(get(url) or b"{}")
-            entry = metadata.get("versions", {}).get(version)
-            if not entry:
-                return False
-            same(entry["dist"]["integrity"], integrity, name)
-            same(metadata["dist-tags"]["latest"], version, f"{name} latest")
-            return True
-
-        if not visible():
+        if not visible(name, integrity):
             subprocess.run(["npm", "publish", str(path.resolve()), "--ignore-scripts", "--access",
                             "public", "--provenance", "--registry=https://registry.npmjs.org/"], check=True)
-            wait_for(visible)
+            # npm can accept a tarball well before serving it. Keep core first,
+            # then allow processing of independent features to overlap.
+            if name == "core":
+                wait_for(lambda: visible(name, integrity), attempts=240)
+            else:
+                pending[name] = integrity
+                continue
         print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+
+    def verified():
+        for name, integrity in list(pending.items()):
+            if visible(name, integrity):
+                del pending[name]
+                print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+        return not pending
+
+    wait_for(verified, attempts=240)
 
 
 def crates(version):
