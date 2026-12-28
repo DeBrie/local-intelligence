@@ -13,6 +13,8 @@ concurrency:
 jobs:
   lint-test:
     runs-on: ubuntu-latest
+    env:
+      NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,23 +37,26 @@ jobs:
       - name: Check device measurements and accuracy scoring without models
         run: |
           python3 -m unittest discover -s sdks/tests -p test_measurement.py
+          python3 sdks/tests/android_qnn_test.py
+          python3 rust/sdk/tests/test_actions.py
           python3 -m unittest discover -s benchmarks/accuracy
+          python3 -m unittest discover -s benchmarks/accuracy/strict
           python3 -m unittest discover -s benchmarks/accuracy/tools
 
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
       - name: Check parser compatibility and feature independence
-        run: node --test tools/parsers.test.cjs tools/features.test.cjs
+        run: node --test tools/parsers.test.cjs tools/features.test.cjs sdks/web/web.test.mjs tools/fleet/fleet.test.mjs
 
       - name: Lint affected
-        run: npx nx affected --target=lint --base=origin/main~1 --head=HEAD
+        run: npx nx affected --target=lint --base="$NX_BASE" --head=HEAD
 
       - name: Test affected
-        run: npx nx affected --target=test --base=origin/main~1 --head=HEAD
+        run: npx nx affected --target=test --base="$NX_BASE" --head=HEAD
 
       - name: Build affected
-        run: npx nx affected --target=build --base=origin/main~1 --head=HEAD
+        run: npx nx affected --target=build --base="$NX_BASE" --head=HEAD
 
   rust:
     runs-on: ubuntu-latest
@@ -86,6 +91,8 @@ jobs:
           python3 sdks/tests/cli.py node sdks/typescript/cli.cjs
           cargo build --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features full --example parity
           PARITY=rust/target/debug/examples/parity node --test docs/site/*.test.mjs
+          python3 benchmarks/accuracy/strict/strict_qa.py --check
+          python3 benchmarks/accuracy/holdout_review.py --suite all --documents-only --check
 
   build-ios:
     runs-on: macos-26-intel
