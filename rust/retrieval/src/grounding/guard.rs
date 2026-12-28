@@ -347,7 +347,7 @@ pub(super) fn selection(clause: &str, target: &str, required: &BTreeSet<String>)
 pub(super) fn frequency(clause: &str, required: &BTreeSet<String>) -> bool {
     let recurrent = clause.split_whitespace().any(|w| {
         matches!(
-            w.trim_end_matches('.'),
+            w.trim_matches(['.', '(', ')', ',', ':']),
             "daily"
                 | "hourly"
                 | "nightly"

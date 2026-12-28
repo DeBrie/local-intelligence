@@ -730,3 +730,37 @@ fn ocr_variants_require_context_and_never_reconstruct_a_value() {
         true,
     );
 }
+
+#[test]
+fn frequency_questions_require_recurring_evidence_in_the_same_clause() {
+    for (text, supported) in [
+        ("The courier arrives (daily).", true),
+        ("The courier arrives every Friday.", true),
+        ("The courier arrives in two hours.", false),
+        ("The courier arrives at noon.", false),
+        ("The courier arrives on Tuesday.", false),
+        (
+            "The courier arrives at noon and mail is collected weekly.",
+            false,
+        ),
+    ] {
+        let (store, handle) = fixture();
+        let call = |mut req: Value| {
+            req["handle"] = handle.clone();
+            dispatch_with(Some(&store), &req, "", None).unwrap()
+        };
+        call(json!({"op":"rag.index","id":"route","text":text}));
+        for question in [
+            "How often does the courier arrive?",
+            "How frequently does the courier arrive?",
+        ] {
+            let result = call(json!({"op":"rag.answer","answerMode":"strict","question":question}));
+            if supported {
+                assert_eq!(result["sources"][0]["text"], text, "{question}");
+            } else {
+                assert_eq!(result["status"], "no_match", "{question} {text}");
+                assert_eq!(result["sources"], json!([]));
+            }
+        }
+    }
+}

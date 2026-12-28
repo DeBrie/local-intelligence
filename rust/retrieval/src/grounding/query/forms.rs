@@ -410,7 +410,7 @@ fn interrogative(text: &str) -> (Detail, String, String) {
                 "quando",
             ],
         ),
-        (Frequency, &["how often"]),
+        (Frequency, &["how often", "how frequently"]),
         (Size, &["what size", "which size"]),
         (
             Method,
