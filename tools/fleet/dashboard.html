@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fleet · Local Intelligence</title>
+    <link rel="stylesheet" href="/dashboard.css" />
+    <script type="module" src="/dashboard.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div><b>Local Intelligence</b><span>Fleet</span></div>
+      <nav hidden>
+        <button id="refresh">Refresh</button><button id="logout">Lock</button>
+      </nav>
+    </header>
+    <main>
+      <form id="login">
+        <p class="eyebrow">Self-hosted console</p>
+        <h1>Manage your fleet</h1>
+        <p>
+          Review device health, compare model performance and manage staged
+          rollouts.
+        </p>
+        <label
+          >Admin token<input
+            id="token"
+            type="password"
+            autocomplete="off"
+            required
+        /></label>
+        <button>Unlock console</button>
+      </form>
+      <p id="notice" role="status"></p>
+      <div id="console" hidden>
+        <div class="row">
+          <h1>Fleet overview</h1>
+          <button id="open">New rollout</button>
+        </div>
+        <div class="stats">
+          <section>
+            <h2>Active devices</h2>
+            <strong id="active"></strong>
+          </section>
+          <section>
+            <h2>Verified on target</h2>
+            <strong id="ready"></strong>
+          </section>
+          <section>
+            <h2>Reported errors</h2>
+            <strong id="errors"></strong>
+          </section>
+          <section>
+            <h2>Sharing inventory</h2>
+            <strong id="sharing"></strong>
+          </section>
+        </div>
+        <section>
+          <h2>Model comparison</h2>
+          <p id="retention"></p>
+          <div id="comparison"></div>
+        </section>
+        <div class="split">
+          <section>
+            <h2>Hardware inventory</h2>
+            <div id="hardware"></div>
+          </section>
+          <section>
+            <h2>Rollout history</h2>
+            <p>
+              Restore an earlier policy as a new version for its original scope.
+            </p>
+            <div id="history"></div>
+          </section>
+        </div>
+        <section>
+          <h2>Devices</h2>
+          <p>
+            Pending includes devices yet to check in on their assigned version.
+          </p>
+          <div id="devices"></div>
+        </section>
+      </div>
+    </main>
+    <dialog>
+      <form id="rollout">
+        <h2 id="title">New rollout</h2>
+        <p id="scope"></p>
+        <div id="selection">
+          <label
+            >Models<select id="models" multiple size="7" required></select
+          ></label>
+          <label
+            >Share of fleet (%)<input
+              type="number"
+              id="percent"
+              min="1"
+              max="100"
+              step="1"
+              required
+              value="10"
+          /></label>
+        </div>
+        <div class="row">
+          <button id="cancel" type="button">Cancel</button
+          ><button id="apply">Assign models</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
