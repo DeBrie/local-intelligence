@@ -1,5 +1,6 @@
 //! Conservative, extractive answers. Ranking finds candidate chunks, then
 //! each quote must independently cover the content words of the question.
+mod aliases;
 mod guard;
 mod lexicon;
 mod query;
@@ -90,11 +91,15 @@ const MAX_PASSAGES: usize = 32;
 pub struct StrictQuery {
     request: Value,
     options: RetrievalOptions,
+    rewritten: bool,
 }
 
 impl StrictQuery {
     pub fn parse(request: &Value) -> Result<Option<Self>> {
         let Some(mode) = request.get("answerMode") else {
+            if request.get("questionAliases").is_some() {
+                return Err(Error::Invalid("questionAliases requires strict answers"));
+            }
             return Ok(None);
         };
         if request["op"] != "rag.answer" || mode != "strict" {
@@ -107,6 +112,17 @@ impl StrictQuery {
         let mut request = request.clone();
         let fields = request.as_object_mut().unwrap();
         fields.remove("answerMode");
+        let mut rewritten = false;
+        if let Some(config) = fields.remove("questionAliases") {
+            let question = fields
+                .get("question")
+                .and_then(Value::as_str)
+                .ok_or(Error::Invalid("Expected a question"))?;
+            if let Some(canonical) = aliases::resolve(question, &config)? {
+                fields.insert("question".into(), Value::String(canonical));
+                rewritten = true;
+            }
+        }
         if options.limit > 0 && options.max_context_chars > 0 {
             // Search beyond a heading or unrelated high-scoring first hit.
             // Bound the number of sources processed after retrieval.
@@ -114,7 +130,11 @@ impl StrictQuery {
             request["limit"] = json!(depth);
             request["maxContextChars"] = json!(MAX_CHARS + 1);
         }
-        Ok(Some(Self { request, options }))
+        Ok(Some(Self {
+            request,
+            options,
+            rewritten,
+        }))
     }
 
     pub fn request(&self) -> &Value {
@@ -222,6 +242,9 @@ impl StrictQuery {
         }
         result["sources"] = Value::Array(sources);
         result["grounding"] = json!({"reason":reason});
+        if self.rewritten {
+            result["grounding"]["matchedQuestion"] = self.request["question"].clone();
+        }
         result
     }
 }
