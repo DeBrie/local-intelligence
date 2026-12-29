@@ -1,3 +1,13 @@
+## Linked issue (required)
+
+<!-- Replace the placeholder with the issue number. Select one form, not both for the same issue. -->
+<!-- Closes #123 — fully resolves the issue; GitHub closes it on merge into main. -->
+<!-- Part of #123 — advances the issue; leave it open and describe remaining work below. -->
+
+Issue reference:
+
+Remaining scope (if partial):
+
 ## Description
 
 Brief description of changes.
@@ -20,6 +30,10 @@ Brief description of changes.
 
 ## Checklist
 
+- [ ] I have linked an existing issue or created one for this change
+- [ ] The issue link uses a closing keyword only for a complete resolution
+- [ ] PR status reflects readiness (draft if unfinished or important checks are outstanding)
+
 - [ ] My code follows the project's style guidelines
 - [ ] I have performed a self-review of my code
 - [ ] I have added tests that prove my fix/feature works
@@ -29,7 +43,7 @@ Brief description of changes.
 
 ## Testing
 
-How was this tested? Include device/OS if relevant.
+How was this tested? Include commands, results, device/OS if relevant, and any checks not run.
 
 ## Screenshots (if applicable)
 
