@@ -22,7 +22,13 @@ else
   git push origin "HEAD:refs/tags/$tag"
 fi
 if ! gh release view "$tag" >/dev/null 2>&1; then
-  gh release create "$tag" --verify-tag --draft "${options[@]:1}" --generate-notes
+  # Count merged PRs from the previous release on this train, not from an interleaved SDK/RN tag.
+  previous=$(git ls-remote --tags --refs origin | python3 tools/release/notes.py "$1" "$version")
+  note_options=(--generate-notes)
+  if [[ -n "$previous" ]]; then
+    note_options+=(--notes-start-tag "$previous")
+  fi
+  gh release create "$tag" --verify-tag --draft "${options[@]:1}" "${note_options[@]}"
 fi
 # Resume interrupted uploads without replacing files.
 gh release view "$tag" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/uploaded"
