@@ -12,6 +12,33 @@ npm install @local-intelligence/core @local-intelligence/chat
 
 For iOS, run `pod install` in the iOS directory. Rebuild the app on each target platform.
 
+## Stream a reply in React Native
+
+The `useChat` hook requires a build from this checkout. Rendering the component starts no downloads. The first call to `send` prepares the default model. To choose another model, pass the same options as `generate`, excluding `signal` and `onDelta`.
+
+```tsx
+import { Button, Text, View } from 'react-native';
+import { useChat } from '@local-intelligence/chat';
+
+export default function App() {
+  const { text, status, error, send, cancel } = useChat();
+  const busy = status === 'generating';
+  return (
+    <View style={{ padding: 48 }}>
+      <Button
+        title={busy ? 'Stop' : 'Ask'}
+        onPress={() => busy ? cancel() : void send('Describe a lunar eclipse.')}
+      />
+      <Text>{error?.message ?? text}</Text>
+    </View>
+  );
+}
+```
+
+The hook ignores repeated sends while busy. Stop keeps partial text and unmounting cancels the request. A shared model download can continue. Each new prompt clears the previous output and error. The hook keeps no conversation history.
+
+For Expo, use a [development build](https://docs.expo.dev/workflow/using-libraries/) with matching Core and Chat packages. Expo Go lacks the native modules. Put the component in the app entry point or a route and [compile locally](https://docs.expo.dev/guides/local-app-development/) with `npx expo run:android` or `npx expo run:ios`. Rebuild after changing native packages. Allow network access for the first download, then try another prompt offline.
+
 ## Usage
 
 ```ts

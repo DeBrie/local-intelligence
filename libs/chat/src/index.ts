@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   type Acceleration,
   type GgufAcceleration,
@@ -181,6 +182,77 @@ export async function generate(
     signal?.removeEventListener('abort', cancel);
     subscription?.remove();
   }
+}
+
+export interface ChatState {
+  text: string;
+  status: 'idle' | 'generating' | 'complete' | 'cancelled' | 'error';
+  error: Error | null;
+}
+
+/** One local generation at a time. No downloads or inference during render. */
+export function useChat() {
+  const [state, setState] = useState<ChatState>({
+    text: '',
+    status: 'idle',
+    error: null,
+  });
+  const active = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const request = active.current;
+      active.current = null;
+      request?.abort();
+    };
+  }, []);
+
+  const cancel = useCallback(() => {
+    const request = active.current;
+    if (!request) return;
+    active.current = null;
+    request.abort();
+    setState((prev) => ({ ...prev, status: 'cancelled' }));
+  }, []);
+
+  const send = useCallback(
+    async (
+      prompt: string,
+      options?: Omit<ChatOptions, 'signal' | 'onDelta'>,
+    ) => {
+      if (!mounted.current || active.current) return;
+      const request = new AbortController();
+      active.current = request;
+      setState({ text: '', status: 'generating', error: null });
+      try {
+        const text = await generate(prompt, {
+          ...options,
+          signal: request.signal,
+          onDelta(delta) {
+            if (active.current === request) {
+              setState((prev) => ({ ...prev, text: prev.text + delta }));
+            }
+          },
+        });
+        if (active.current === request) {
+          setState({ text, status: 'complete', error: null });
+        }
+      } catch (reason) {
+        if (active.current === request) {
+          const error =
+            reason instanceof Error ? reason : new Error(String(reason));
+          setState((prev) => ({ ...prev, status: 'error', error }));
+        }
+      } finally {
+        if (active.current === request) active.current = null;
+      }
+    },
+    [],
+  );
+  return { ...state, send, cancel };
 }
 
 /** These operations return a complete JSON value only after decoding succeeds. */
