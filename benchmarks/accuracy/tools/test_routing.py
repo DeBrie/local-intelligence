@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from routing import LABELS, ROUTING, SHA, inputs, metrics
+from routing import LABELS, ROUTING, SHA, TRAIN_SHA, examples, inputs, metrics
 
 
 class RoutingTests(unittest.TestCase):
@@ -38,12 +38,18 @@ class RoutingTests(unittest.TestCase):
             data.write_text("text,category\n")
             with self.assertRaises(ValueError):
                 inputs(data)
+            with self.assertRaises(ValueError):
+                examples(data)
 
     def test_published_scores(self):
         for path in Path(__file__).parent.glob("*.json"):
             with self.subTest(path=path.name):
                 report = json.loads(path.read_text())
                 self.assertEqual(report["testSha256"], SHA)
+                if report["method"] == "examples":
+                    self.assertEqual(report["trainSha256"], TRAIN_SHA)
+                    self.assertEqual(report["positiveExamples"], 42)
+                    self.assertEqual(report["negativeExamples"], 213)
                 expected = set(LABELS)
                 if report["method"] in ROUTING:
                     self.assertEqual(report["thresholds"], ROUTING[report["method"]])

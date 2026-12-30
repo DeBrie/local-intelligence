@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 SHA = "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d"
+TRAIN_SHA = "b06e26ac675513959a63135f11b94ea7786ed02da65db93a5650d8838cbc664b"
 LABELS = {
     "activate_my_card": "How do I activate my new card?",
     "cancel_transfer": "I want to cancel a transfer that I sent.",
@@ -24,7 +25,24 @@ LABELS = {
 ROUTING = {
     "semantic": {"minSimilarity": 0.45, "minMargin": 0.05},
     "cautious": {"minSimilarity": 0.70, "minMargin": 0.10},
+    "examples": {"minSimilarity": 0.70, "minMargin": 0.10},
 }
+
+
+def examples(path):
+    """Fixed first rows from each training category, independent of test prompts."""
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != TRAIN_SHA:
+        raise ValueError("Unexpected Banking77 training split checksum")
+    groups = {}
+    for row in csv.DictReader(io.StringIO(data.decode("utf-8-sig"))):
+        groups.setdefault(row["category"], []).append(row["text"])
+    return {
+        "examples": {key: groups[key][:7] for key in LABELS},
+        "negativeExamples": [
+            text for key, rows in groups.items() if key not in LABELS for text in rows[:3]
+        ],
+    }
 
 
 def inputs(path, include_negatives=False):
@@ -124,7 +142,7 @@ def on_android(serial, model, queries, policy):
     return {"device": device, "emulator": emulator, "placement": placement}, calls
 
 
-def evaluate(driver, model, records, kind, serial=None, policy="cpu"):
+def evaluate(driver, model, records, kind, serial=None, policy="cpu", train=None):
     environment = {}
 
     def invoke(queries):
@@ -178,6 +196,11 @@ def evaluate(driver, model, records, kind, serial=None, policy="cpu"):
             config = {"modelPath": str(model)}
             if kind != "semantic":
                 config.update(thresholds)
+            if kind == "examples":
+                config.update(examples(train))
+                environment["trainSha256"] = TRAIN_SHA
+                environment["positiveExamples"] = sum(map(len, config["examples"].values()))
+                environment["negativeExamples"] = len(config["negativeExamples"])
             environment["thresholds"] = thresholds
             options = {"toolRouting": config, "intraOpNumThreads": 2}
         else:
@@ -223,6 +246,7 @@ def evaluate(driver, model, records, kind, serial=None, policy="cpu"):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--csv", type=Path, required=True)
+    p.add_argument("--train", type=Path)
     target = p.add_mutually_exclusive_group(required=True)
     target.add_argument("--driver", type=Path)
     target.add_argument("--android-serial")
@@ -230,6 +254,8 @@ if __name__ == "__main__":
     p.add_argument("--model", type=Path, required=True)
     p.add_argument("--method", choices=["embed", "chat.tools", *ROUTING], required=True)
     args = p.parse_args()
+    if (args.method == "examples") != (args.train is not None):
+        p.error("--train must be supplied only for --method examples")
     if args.android_serial and args.method != "chat.tools":
         p.error("Android routing requires --method chat.tools")
     if args.policy == "vulkan" and not args.android_serial:
@@ -243,6 +269,7 @@ if __name__ == "__main__":
                 args.method,
                 args.android_serial,
                 args.policy,
+                args.train,
             ),
             indent=2,
         )

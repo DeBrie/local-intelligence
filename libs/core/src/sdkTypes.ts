@@ -192,6 +192,10 @@ export type ToolDefinition = {
 export interface ToolRouting {
   /** Local MiniLM encoder directory. */
   modelPath: string;
+  /** Application-provided example requests, grouped by exact tool name. */
+  examples?: Readonly<Record<string, readonly string[]>>;
+  /** Requests to decline, including easily confused unsupported intents. */
+  negativeExamples?: readonly string[];
   /** Minimum cosine similarity, defaults to 0.45. */
   minSimilarity?: number;
   /** Minimum lead over the next tool, defaults to 0.05. Ties abstain. */

@@ -228,6 +228,8 @@ it('routes without downloading a chat model and never calls a handler on abstent
     modelPath: '/models/minilm',
     minSimilarity: 0.7,
     minMargin: 0.1,
+    examples: { hours: ['Opening hours'] },
+    negativeExamples: ['How do I return my order?'],
   };
   const call = { name: 'hours', arguments: {} };
   jest
