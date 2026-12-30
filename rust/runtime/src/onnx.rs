@@ -79,7 +79,8 @@ fn best(scores: &[f32]) -> Result<(usize, f32), Error> {
 
 mod providers;
 pub use providers::{
-    open as open_session, open_with_profile, providers, Acceleration, SessionOptions,
+    open as open_session, open_with_profile, providers, remember_measurement, Acceleration,
+    SessionOptions,
 };
 
 /// Open a CPU model with the same ORT library and thread policy as BERT.

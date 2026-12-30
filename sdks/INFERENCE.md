@@ -152,7 +152,13 @@ const labels = await executeLocal({
 });
 ```
 
-Each successful result reports session load time, median graph time over five warm runs, raw output cosine similarity to CPU and kernel counts from a separate profiling session. A fused subgraph can count as a single kernel. An empty map means placement could not be verified. The recommendation requires a measured non-CPU kernel, cosine of at least 0.999 and a median more than 5% faster than CPU. Otherwise it returns CPU. The SDK keeps the first compatible provider policy for `auto`. Apply `recommended` explicitly to use the measured result.
+Each successful result reports session load time, median graph time over five warm runs, raw output cosine similarity to CPU and kernel counts from a separate profiling session. A fused subgraph can count as a single kernel. An empty map means placement could not be verified. The recommendation requires a measured non-CPU kernel, cosine of at least 0.999 and a median more than 5% faster than CPU. Otherwise it returns CPU. The SDK keeps the first compatible provider policy for `auto`. To require a provider, apply `recommended` explicitly.
+
+### Reuse measurements
+
+After running the benchmark in this checkout, set `acceleration: 'measured'` on an embedding, routing or classification request in the same process. Use the same graph and `intraOpNumThreads` setting. The next session tries the recommended accelerator, falling back to CPU if unavailable or unable to open the graph. CPU is also used before calibration and for graphs with no matching result. QNN still needs explicit selection.
+
+The runtime remembers up to 16 accelerator choices in memory. It checks canonical path, file length, modification time and thread setting when opening the graph. It stores no user inputs. Existing sessions keep their provider until unloaded. After changing weights, unload the old session and repeat the benchmark. Use `acceleration.probe` with `measured` and the graph file path to check the selected provider.
 
 Timing excludes file decoding, preprocessing and cold load. Verify task quality, energy use and end-to-end latency with representative inputs before deploying. Repeat when the graph, runtime or device changes. MobileNet reuses one session per process and replaces it on a path or policy change. Use `unload` to release idle sessions.
 

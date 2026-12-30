@@ -119,7 +119,7 @@ export type OnnxProvider =
   | 'cuda'
   | 'directml'
   | 'qnn';
-export type Acceleration = 'auto' | OnnxProvider;
+export type Acceleration = 'auto' | 'measured' | OnnxProvider;
 export type GgufAcceleration = 'cpu' | 'auto' | 'metal' | 'vulkan';
 export type ProviderBenchmark = {
   recommended: OnnxProvider;
