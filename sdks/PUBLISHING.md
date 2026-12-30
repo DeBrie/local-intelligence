@@ -27,7 +27,16 @@ npm can accept a tarball before it becomes visible to installers. The workflow w
 
 Run `npm whoami` with the package owner account. Audit every package separately with `python3 tools/release/npm_trust.py`. Add `--web` once the browser package exists. The audit checks the workflow filename, environment and direct publish permission across all connections. An expired or unvalidated connection may still have the expected settings. Review it in the [npm publisher settings](https://docs.npmjs.com/trusted-publishers/) if the job reports `ENEEDAUTH`. Never put an owner token in CI.
 
-For the existing 0.2.1 and v0.4.0 releases, rerun only the failed npm job from the original release run after checking trust. Use the original release commit to check those packages. Avoid rebuilding archives from a later checkout. Check each published version against its GitHub tarball before retrying an interrupted upload.
+For the existing 0.2.1 and v0.4.0 releases, compare GitHub and npm before retrying an interrupted upload. From the repository root, use fresh directories for each set of original tarballs.
+
+```sh
+gh release download 0.2.1 --pattern 'local-intelligence-sdk-*.tgz' --dir tmp/sdk-0.2.1
+gh release download v0.4.0 --pattern '*.tgz' --dir tmp/rn-0.4.0
+python3 tools/release/npm_audit.py sdk 0.2.1 tmp/sdk-0.2.1
+python3 tools/release/npm_audit.py rn 0.4.0 tmp/rn-0.4.0
+```
+
+The read-only audit checks the GitHub asset digests, archive manifests, npm integrity and latest tags independently of the checkout version. Missing uploads cause exit code 1. Stop on mismatched bytes or a newer release. After checking trust, rerun only the failed npm job from the original release run. Repeat the audit to confirm publication. Never rebuild a released version from a different checkout.
 
 The React Native build installs all tarballs together with strict peer dependencies before uploading. After publishing, each npm job installs the unpinned packages in an empty directory and checks which versions npm selected. Reproduce this with `python3 tools/release/npm_consumer.py rn` (or `sdk` or `web`). Pass a directory as the second argument to verify local tarballs instead.
 

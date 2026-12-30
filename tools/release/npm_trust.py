@@ -33,7 +33,8 @@ def configure(name, workflow, apply):
             return False
         for binding in publishers:
             if all(binding.get(k) == v for k, v in expected.items()):
-                if "createPackage" in binding.get("permissions", ["createPackage"]):
+                permissions = binding.get("permissions")
+                if isinstance(permissions, list) and "createPackage" in permissions:
                     return True
         raise ValueError(f"{name} requires {workflow} in environment publish with direct publishing. "
                          "Review existing connections in npm settings.")

@@ -41,8 +41,10 @@ def same(actual, expected, name):
         raise ValueError(f"{name} does not match the verified release")
 
 
-def npm(train, directory, publish, *, combined=False):
-    version = check(train)
+def npm_archives(train, directory, version, *, combined=False):
+    semver(version)
+    if train not in ("rn", "sdk", "web"):
+        raise ValueError("Expected rn, sdk or web")
     names = [train] if train in ("sdk", "web") else ["core"] + [
         p.parent.name for p in LIBS if p.parent.name != "core"]
     packages = [directory / f"local-intelligence-{name}-{version}.tgz" for name in names]
@@ -65,29 +67,43 @@ def npm(train, directory, publish, *, combined=False):
             if name == "sdk":
                 for target in ("linux-arm64", "linux-x64", "darwin-arm64", "darwin-x64"):
                     archive.getmember(f"package/dist/sdks/typescript/local_intelligence_sdk.{target}.node")
+    return dict(zip(names, packages))
+
+
+def npm_integrity(path):
+    with path.open("rb") as stream:
+        return "sha512-" + base64.b64encode(hashlib.file_digest(stream, "sha512").digest()).decode()
+
+
+def npm_visible(name, version, integrity):
+    url = f"https://registry.npmjs.org/@local-intelligence%2f{name}"
+    raw = get(url)
+    if raw is None:
+        return False
+    metadata = json.loads(raw)
+    latest = metadata["dist-tags"].get("latest")
+    if latest and semver(latest) > semver(version):
+        raise ValueError(f"{name} latest is already newer than {version}")
+    entry = metadata["versions"].get(version)
+    if entry is None:
+        return False
+    same(entry["dist"]["integrity"], integrity, name)
+    same(latest, version, f"{name} latest")
+    return True
+
+
+def npm(train, directory, publish, *, combined=False):
+    version = check(train)
+    packages = npm_archives(train, directory, version, combined=combined)
     if not publish:
         return
-
-    def visible(name, integrity):
-        url = f"https://registry.npmjs.org/@local-intelligence%2f{name}"
-        metadata = json.loads(get(url) or b"{}")
-        latest = metadata.get("dist-tags", {}).get("latest")
-        if latest and semver(latest) > semver(version):
-            raise ValueError(f"{name} latest is already newer than {version}")
-        entry = metadata.get("versions", {}).get(version)
-        if not entry:
-            return False
-        same(entry["dist"]["integrity"], integrity, name)
-        same(metadata["dist-tags"]["latest"], version, f"{name} latest")
-        return True
 
     # Check every existing release before writing anything. A retry must
     # never mix different tarballs under a single fixed version.
     digests = {}
-    for name, path in zip(names, packages):
-        with path.open("rb") as stream:
-            integrity = "sha512-" + base64.b64encode(hashlib.file_digest(stream, "sha512").digest()).decode()
-        if visible(name, integrity):
+    for name, path in packages.items():
+        integrity = npm_integrity(path)
+        if npm_visible(name, version, integrity):
             print(f"Verified @local-intelligence/{name}@{version}", flush=True)
         else:
             digests[name] = (path, integrity)
@@ -106,14 +122,14 @@ def npm(train, directory, publish, *, combined=False):
         # npm can accept a tarball well before serving it. Keep core first,
         # then allow processing of independent features to overlap.
         if name == "core":
-            wait_for(lambda: visible(name, integrity), attempts=240)
+            wait_for(lambda: npm_visible(name, version, integrity), attempts=240)
             print(f"Verified @local-intelligence/{name}@{version}", flush=True)
         else:
             pending[name] = integrity
 
     def verified():
         for name, integrity in list(pending.items()):
-            if visible(name, integrity):
+            if npm_visible(name, version, integrity):
                 del pending[name]
                 print(f"Verified @local-intelligence/{name}@{version}", flush=True)
         return not pending
