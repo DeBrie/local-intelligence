@@ -1004,3 +1004,37 @@ fn frequency_questions_respect_members_only_schedules() {
         }
     }
 }
+
+#[test]
+fn frequency_questions_match_parenthesized_membership_groups() {
+    let (store, handle) = fixture();
+    let call = |mut req: Value| {
+        req["handle"] = handle.clone();
+        dispatch_with(Some(&store), &req, "", None).unwrap()
+    };
+    for text in [
+        "The courier arrives daily for members (gold) only.",
+        "The courier arrives (daily only for members (gold)).",
+    ] {
+        call(json!({"op":"rag.index","id":"route","text":text}));
+        for prefix in ["How often", "How frequently"] {
+            for group in [
+                " for members (gold)",
+                " for members gold",
+                "",
+                " for members (silver)",
+                " for members",
+            ] {
+                let question = format!("{prefix} does the courier arrive{group}?");
+                let result =
+                    call(json!({"op":"rag.answer","answerMode":"strict","question":question}));
+                if group.contains("gold") {
+                    assert_eq!(result["sources"][0]["text"], text, "{question} {text}");
+                } else {
+                    assert_eq!(result["status"], "no_match", "{question} {text}");
+                    assert_eq!(result["sources"], json!([]), "{question} {text}");
+                }
+            }
+        }
+    }
+}
