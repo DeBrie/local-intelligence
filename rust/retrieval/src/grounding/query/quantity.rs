@@ -80,6 +80,9 @@ pub(super) fn matches(q: &str, sentence: &str) -> bool {
     }
     let before = &words[..n];
     let after = words[n + 1..].join(" ");
+    if let Some(inventory) = inventory(&q) {
+        return inventory.matches(before, &after);
+    }
     if let Some(receipt) = receipt(&q) {
         return receipt.matches(before, &after);
     }
@@ -214,6 +217,81 @@ pub(super) fn matches(q: &str, sentence: &str) -> bool {
         return equivalent && object_and_scope(item, scope, &after);
     }
     false
+}
+
+// Keep the holder, counted noun and any qualification together. Only
+// permanent fixtures imply a location, and only employment implies staff.
+struct Inventory<'a> {
+    item: &'a str,
+    holder: &'a str,
+    staff: bool,
+}
+
+fn inventory(q: &str) -> Option<Inventory<'_>> {
+    let (item, holder, staff) = if let Some((item, holder)) = q.split_once(" work for ") {
+        (item, holder, true)
+    } else if let Some((item, holder)) = q.split_once(" are there at ") {
+        (item, holder, false)
+    } else {
+        let (item, body) = q.split_once(" does ")?;
+        if let Some(holder) = body.strip_suffix(" have on staff") {
+            (item, holder, true)
+        } else {
+            (item, body.strip_suffix(" have")?, false)
+        }
+    };
+    if !staff
+        && !matches!(
+            item.split_whitespace().last()?,
+            "entrance" | "exit" | "lift" | "bay" | "room" | "berth" | "gate" | "platform"
+        )
+    {
+        return None;
+    }
+    (plain_actor(holder) && plain_actor(item)).then_some(Inventory {
+        item,
+        holder,
+        staff,
+    })
+}
+
+impl Inventory<'_> {
+    fn matches(&self, before: &[&str], after: &str) -> bool {
+        if !self.staff && matches!(before, ["there", "are" | "is"]) {
+            return after == format!("{} at {}", self.item, self.holder);
+        }
+        let Some((verb, holder)) = before.split_last() else {
+            return false;
+        };
+        if holder.join(" ") != self.holder {
+            return false;
+        }
+        if self.staff {
+            return *verb == "employ" && after == self.item;
+        }
+        if *verb != "has" && *verb != "have" {
+            return false;
+        }
+        if after == self.item {
+            return true;
+        }
+        // Only a designated user or vehicle can move into a purpose phrase.
+        self.item.split_once(' ').is_some_and(|(user, fixture)| {
+            matches!(
+                user,
+                "staff"
+                    | "visitor"
+                    | "customer"
+                    | "passenger"
+                    | "spectator"
+                    | "vehicle"
+                    | "boat"
+                    | "motorboat"
+                    | "bicycle"
+            ) && !fixture.contains(' ')
+                && after == format!("{fixture} for {user}")
+        })
+    }
 }
 
 fn package_request(q: &str) -> Option<(&str, &str)> {
@@ -502,7 +580,7 @@ pub(super) fn reversed(question: &str, lower: &str) -> bool {
     };
     // Keyword overlap alone cannot establish tense or the direction of a transfer.
     let request = normalize(body.trim_end_matches('?'));
-    if receipt(&request).is_some() {
+    if receipt(&request).is_some() || inventory(&request).is_some() {
         return !matches(question, lower);
     }
     // The keyword path normalizes "one borrower" to "per borrower".
