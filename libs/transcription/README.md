@@ -24,7 +24,17 @@ Use a local mono 16 kHz PCM16 WAV file for cross-platform compatibility. Each se
 
 For `en` and `en-US` (the default), Core downloads and verifies Wav2Vec2 INT8 (about 95 MB) on first use. Later calls use the cached model offline. To set up in advance, call `prepareDefaultModel('transcribe')` from Core. A failed download rejects the request. For a compatible ONNX directory, pass `{ provider: 'sdk', modelPath }`.
 
-Other locales, explicit `{ provider: 'platform' }` and existing `{ modelPath }` options select the platform adapter.
+For Spanish or French file transcription, install the matching [XLSR model](https://github.com/DeBrie/local-intelligence/tree/main/sdks/models/audio#spanish-and-french-files) first. Pass the absolute path to the model directory. Use `es`, `es-ES`, `fr` or `fr-FR` with the SDK adapter.
+
+```ts
+await transcribe(absoluteAudioPath, {
+  provider: 'sdk',
+  language: 'es',
+  modelPath: spanishModelDirectory,
+});
+```
+
+By default, other locales, explicit `{ provider: 'platform' }` and existing `{ modelPath }` options select the platform adapter.
 
 - iOS uses Speech with on-device recognition required. Set `NSSpeechRecognitionUsageDescription` in the app's Info.plist and allow speech recognition when prompted. Use a device and locale with local recognition assets installed. Omit `modelPath`.
 - Android requires the absolute `modelPath` of an unpacked [Vosk model](https://alphacephei.com/vosk/models) in app storage. Choose the appropriate language and check the license for the selected model. Language is determined by the model directory.

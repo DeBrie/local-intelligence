@@ -55,3 +55,35 @@ it('keeps the existing platform behavior for Android Vosk and other languages', 
   );
   expect(prepareDefaultModel).not.toHaveBeenCalled();
 });
+
+it.each(['es', 'es-ES', 'fr', 'fr-FR'])(
+  'uses a supplied SDK model for %s',
+  async (language) => {
+    await transcribe('/test.wav', {
+      provider: 'sdk',
+      language,
+      modelPath: '/local/xlsr',
+    });
+    expect(executeLocal).toHaveBeenCalledWith({
+      op: 'transcribe',
+      language,
+      modelPath: '/local/xlsr',
+      audioPath: '/test.wav',
+    });
+    expect(prepareDefaultModel).not.toHaveBeenCalled();
+    expect(mockNative.transcribe).not.toHaveBeenCalled();
+  },
+);
+
+it('does not download English for an unsupported or unconfigured SDK locale', async () => {
+  for (const options of [
+    { language: 'es' },
+    { language: 'de', modelPath: '/local/xlsr' },
+  ]) {
+    await expect(
+      transcribe('/test.wav', { provider: 'sdk', ...options }),
+    ).rejects.toThrow('matching');
+  }
+  expect(executeLocal).not.toHaveBeenCalled();
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
+});

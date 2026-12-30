@@ -168,3 +168,27 @@ val answer = voice.askImage(question, selectedFrame, visionModel, projector)
 ```
 
 This stops pending speech and sends one `vision.chat` request using the selected image and a compatible GGUF model and projector. It returns text to the app. The bridge does not open a camera, infer a file path from speech, request permissions, speak the answer or add the frame to chat history. The host controls the lifetime of the original file.
+
+## Spanish and French files
+
+The SDK supports opt-in Wav2Vec2 XLSR transcription for local WAV files. Each model requires about 355 MB of downloads. Review the upstream model terms before use. The installer flattens the three files into the returned `modelPath`. Keep that directory intact.
+
+Send this request once with a writable model root, then use the returned path in `transcribe`.
+
+```json
+{
+  "op": "model.huggingface",
+  "mode": "download",
+  "modelRoot": "/absolute/cache",
+  "repoId": "XDcobra/wav2vec2-large-xlsr-53-spanish-ONNX",
+  "revision": "ce8c6ded2261a6dd5b902cbbcd46d330f7e92c37",
+  "files": ["onnx/model_int8.onnx", "vocab.json", "export_manifest.json"],
+  "maxDownloadBytes": 356000000
+}
+```
+
+```json
+{"op":"transcribe","modelPath":"/returned/model/directory","language":"es","audioPath":"/recording.wav"}
+```
+
+Use `es` or `es-ES` for [Spanish](https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-spanish-ONNX). For [French](https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-french-ONNX), set `repoId` to `XDcobra/wav2vec2-large-xlsr-53-french-ONNX`, revision to `3c0b587393628693a0188aef25d29d6212dc8130` and language to `fr` or `fr-FR`. The loader checks the export language and vocabulary before opening the graph. The default model, live recognition and synthesis remain English. Short synthetic tests on macOS only establish that the models load and decode. Evaluate accuracy, memory and latency on your devices and accents before deploying.
