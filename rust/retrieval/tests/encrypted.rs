@@ -140,3 +140,66 @@ fn encrypted_backup_captures_wal_updates_and_rejects_missing_sources() {
         1
     );
 }
+
+#[test]
+fn encrypted_limits_are_checked_before_writes_and_on_each_open() {
+    let dir = tempfile::tempdir().unwrap();
+    let call = |r: Value| dispatch_with(None, &r, dir.path().to_str().unwrap(), None);
+    let mut file = location("index.li", 7);
+    for invalid in [json!(0), json!(257), json!(1.5), json!("64"), Value::Null] {
+        file["maxSizeMiB"] = invalid;
+        assert!(
+            call(json!({"op":"rag.index","databasePath":file,"id":"a","text":"hello"})).is_err()
+        );
+        assert!(!dir.path().join("index.li").exists());
+    }
+    let source = rusqlite::Connection::open(dir.path().join("source.db")).unwrap();
+    source
+        .execute_batch(
+            "CREATE TABLE payload (data BLOB); INSERT INTO payload VALUES (zeroblob(1048576));",
+        )
+        .unwrap();
+    drop(source);
+    file["maxSizeMiB"] = json!(1);
+    let migrate = |dest: &Value| {
+        call(json!({"op":"rag.backup","databasePath":"source.db","destination":dest}))
+    };
+    assert!(migrate(&file).is_err());
+    assert!(!dir.path().join("index.li").exists());
+    file["maxSizeMiB"] = json!(2);
+    migrate(&file).unwrap();
+    let mut small = file.clone();
+    small["maxSizeMiB"] = json!(1);
+    let copy = |src: &Value| {
+        call(json!({"op":"rag.backup","databasePath":src,"destination":location("copy.li",8)}))
+    };
+    assert!(copy(&small).is_err());
+    copy(&file).unwrap();
+}
+
+#[test]
+#[ignore = "allocates a 65 MiB database plus snapshot buffers"]
+fn large_snapshots_require_an_explicit_budget() {
+    let dir = tempfile::tempdir().unwrap();
+    let call = |r: Value| dispatch_with(None, &r, dir.path().to_str().unwrap(), None);
+    let source = rusqlite::Connection::open(dir.path().join("big.db")).unwrap();
+    source
+        .execute_batch(
+            "CREATE TABLE payload (data BLOB); INSERT INTO payload VALUES (zeroblob(68157440));",
+        )
+        .unwrap();
+    drop(source);
+    let mut file = location("big.li", 3);
+    let backup =
+        |dest: &Value| call(json!({"op":"rag.backup","databasePath":"big.db","destination":dest}));
+    assert!(backup(&file).is_err());
+    file["maxSizeMiB"] = json!(96);
+    backup(&file).unwrap();
+    let write = |path: &Value| {
+        call(json!({"op":"rag.index","id":"large","text":"Renewal costs £55.","databasePath":path}))
+    };
+    assert!(write(&location("big.li", 3)).is_err());
+    write(&file).unwrap();
+    let answer = call(json!({"op":"rag.answer","databasePath":file,"answerMode":"strict","question":"What does renewal cost?"})).unwrap();
+    assert_eq!(answer["answer"], "[1] Renewal costs £55.");
+}
