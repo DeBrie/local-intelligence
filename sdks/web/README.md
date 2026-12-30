@@ -14,7 +14,7 @@ node sdks/web/verify-package.cjs
 In the consuming application, install the resulting file and its runtime peer dependency.
 
 ```sh
-npm install /path/to/local-intelligence/sdks/web/dist/local-intelligence-web-0.2.0.tgz onnxruntime-web@1.23.2
+npm install /path/to/local-intelligence/sdks/web/dist/local-intelligence-web-0.3.0.tgz onnxruntime-web@1.23.2
 ```
 
 Serve the matching ONNX Runtime Web `.mjs` and `.wasm` assets from your own origin. For offline startup, cache the application, runtime and model files with a service worker, or read model bytes from local storage. The VLM example uses an additional local runtime. Initial loading still needs access to the configured local assets. Once sessions are ready, inference needs no network.

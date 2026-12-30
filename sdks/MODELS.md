@@ -9,11 +9,11 @@ The pinned packages below support `demo`, `list` and `setup documents`. For `--c
 Choose Node.js 22+ or Python with uv on a [supported desktop](README.md). These commands fetch the CLI and prepare the same document profile. Use one of them.
 
 ```sh
-npx --yes @local-intelligence/sdk@0.2.1 setup documents --root ./models
+npx --yes https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz setup documents --root ./models
 uvx --from 'local-intelligence-sdk[onnx]==0.2.1' local-intelligence setup documents --root ./models
 ```
 
-To keep the CLI and Python bindings in your own environment, install `python3 -m pip install 'local-intelligence-sdk[onnx]==0.2.1'`. This extra installs ONNX Runtime. The Python package finds the library unless you set `ORT_DYLIB_PATH` yourself. For Node projects use `npm install @local-intelligence/sdk@0.2.1` and run `./node_modules/.bin/local-intelligence`. Node inference still needs a compatible runtime library. Setup and the model-free demo work without one.
+To keep the CLI and Python bindings in your own environment, install `python3 -m pip install 'local-intelligence-sdk[onnx]==0.2.1'`. This extra installs ONNX Runtime. The Python package finds the library unless you set `ORT_DYLIB_PATH` yourself. For Node projects use `npm install https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz` and run `./node_modules/.bin/local-intelligence`. Node inference still needs a compatible runtime library. Setup and the model-free demo work without one.
 
 - `local-intelligence demo` runs a strict query against two temporary pages and prints the supporting quote.
 - `local-intelligence doctor` in a source build checks the native engines and catalog eligibility offline.

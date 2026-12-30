@@ -6,6 +6,8 @@ import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+WEB = Path("sdks/web/package.json")
+DART = Path("sdks/flutter/pubspec.yaml")
 NODE = Path("sdks/typescript/package.json")
 NUGET = Path("sdks/csharp/LocalIntelligence.csproj")
 ANDROID = Path("sdks/android/build.gradle.kts")
@@ -22,7 +24,14 @@ def semver(value):
 
 def check(train):
     versions = {}
-    if train == "sdk":
+    if train == "web":
+        data = json.loads(WEB.read_text())
+        if data["name"] != "@local-intelligence/web":
+            raise ValueError("Unexpected browser package name")
+        versions[str(WEB)] = data["version"]
+    elif train == "sdk":
+        versions[str(DART)] = re.search(r"(?m)^version: (.+)$", DART.read_text())[1]
+        versions[str(WEB)] = check("web")
         for crate in CRATES:
             path = Path("rust", crate, "Cargo.toml")
             data = tomllib.loads(path.read_text())
@@ -68,7 +77,8 @@ def bump(train, new):
         lock = Path("rust/Cargo.lock")
         changes[lock] = re.sub(r'(name = "local-intelligence(?:-sdk|-tokenizer|-retrieval)?"\nversion = ")' +
                                re.escape(old) + '"', rf'\g<1>{new}"', lock.read_text())
-        for path, pattern in [(NUGET, '<Version>{}</Version>'), (NODE, '"version": "{}"'),
+        for path, pattern in [(WEB, '"version": "{}"'), (DART, 'version: {}'),
+                              (NUGET, '<Version>{}</Version>'), (NODE, '"version": "{}"'),
                               (ANDROID, '    version = "{}"')]:
             changes[path] = path.read_text().replace(pattern.format(old), pattern.format(new), 1)
     else:

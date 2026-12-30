@@ -228,19 +228,19 @@ Use `stream(request_json, callback)` with chat or generated RAG. Return a boolea
 For JavaScript or TypeScript running in Node.js, install [`@local-intelligence/sdk`](https://www.npmjs.com/package/@local-intelligence/sdk) with one of these commands. The native addon supports macOS and Linux (glibc) on x64 and arm64.
 
 ```sh
-npm install @local-intelligence/sdk
+npm install https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 ```
 
 ```sh
-pnpm add @local-intelligence/sdk
+pnpm add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 ```
 
 ```sh
-yarn add @local-intelligence/sdk
+yarn add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 ```
 
 ```sh
-bun add @local-intelligence/sdk
+bun add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 ```
 
 For a mobile app, use [React Native core](../README.md#react-native-packages).

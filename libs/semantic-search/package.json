@@ -1,6 +1,6 @@
 {
   "name": "@local-intelligence/semantic-search",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Generate text embeddings on device and search documents by meaning",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -44,7 +44,7 @@
   },
   "homepage": "https://github.com/DeBrie/local-intelligence#readme",
   "peerDependencies": {
-    "@local-intelligence/core": "^0.4.0",
+    "@local-intelligence/core": "^0.5.0",
     "react": ">=18.0.0",
     "react-native": ">=0.76.0"
   },

@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from versions import CRATES, LIBS, check
+from versions import CRATES, LIBS, check, semver
 
 
 def get(url):
@@ -41,12 +41,15 @@ def same(actual, expected, name):
         raise ValueError(f"{name} does not match the verified release")
 
 
-def npm(train, directory, publish):
+def npm(train, directory, publish, *, combined=False):
     version = check(train)
-    names = ["sdk"] if train == "sdk" else ["core"] + [
+    names = [train] if train in ("sdk", "web") else ["core"] + [
         p.parent.name for p in LIBS if p.parent.name != "core"]
     packages = [directory / f"local-intelligence-{name}-{version}.tgz" for name in names]
-    same(set(directory.glob("*.tgz")), set(packages), "npm package set")
+    if combined and train in ("sdk", "web"):
+        same(set(directory.glob(f"local-intelligence-{train}-*.tgz")), set(packages), "npm package set")
+    else:
+        same(set(directory.glob("*.tgz")), set(packages), "npm package set")
     # Validate the entire set before publishing core.
     for name, path in zip(names, packages):
         with tarfile.open(path) as archive:
@@ -55,6 +58,10 @@ def npm(train, directory, publish):
             for key in ("main", "types", "module", "react-native"):
                 if key in pkg:
                     archive.getmember("package/" + pkg[key].removeprefix("./"))
+            if train == "rn" and name != "core":
+                same(pkg["peerDependencies"]["@local-intelligence/core"], "^" + version, f"{name} core peer")
+            if name == "web":
+                archive.getmember("package/" + pkg["exports"]["default"].removeprefix("./"))
             if name == "sdk":
                 for target in ("linux-arm64", "linux-x64", "darwin-arm64", "darwin-x64"):
                     archive.getmember(f"package/dist/sdks/typescript/local_intelligence_sdk.{target}.node")
@@ -64,6 +71,9 @@ def npm(train, directory, publish):
     def visible(name, integrity):
         url = f"https://registry.npmjs.org/@local-intelligence%2f{name}"
         metadata = json.loads(get(url) or b"{}")
+        latest = metadata.get("dist-tags", {}).get("latest")
+        if latest and semver(latest) > semver(version):
+            raise ValueError(f"{name} latest is already newer than {version}")
         entry = metadata.get("versions", {}).get(version)
         if not entry:
             return False
@@ -71,20 +81,35 @@ def npm(train, directory, publish):
         same(metadata["dist-tags"]["latest"], version, f"{name} latest")
         return True
 
-    pending = {}
+    # Check every existing release before writing anything. A retry must
+    # never mix different tarballs under a single fixed version.
+    digests = {}
     for name, path in zip(names, packages):
-        integrity = "sha512-" + base64.b64encode(hashlib.sha512(path.read_bytes()).digest()).decode()
-        if not visible(name, integrity):
+        with path.open("rb") as stream:
+            integrity = "sha512-" + base64.b64encode(hashlib.file_digest(stream, "sha512").digest()).decode()
+        if visible(name, integrity):
+            print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+        else:
+            digests[name] = (path, integrity)
+
+    pending = {}
+    for name, (path, integrity) in digests.items():
+        try:
             subprocess.run(["npm", "publish", str(path.resolve()), "--ignore-scripts", "--access",
                             "public", "--provenance", "--registry=https://registry.npmjs.org/"], check=True)
-            # npm can accept a tarball well before serving it. Keep core first,
-            # then allow processing of independent features to overlap.
-            if name == "core":
-                wait_for(lambda: visible(name, integrity), attempts=240)
-            else:
-                pending[name] = integrity
-                continue
-        print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+        except subprocess.CalledProcessError:
+            workflow = "publish.yaml" if train == "rn" else "sdk-publish.yml"
+            print(f"Check @local-intelligence/{name} publisher settings for {workflow}, "
+                  "environment publish and direct publishing. Check registry processing before retrying.",
+                  file=sys.stderr)
+            raise
+        # npm can accept a tarball well before serving it. Keep core first,
+        # then allow processing of independent features to overlap.
+        if name == "core":
+            wait_for(lambda: visible(name, integrity), attempts=240)
+            print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+        else:
+            pending[name] = integrity
 
     def verified():
         for name, integrity in list(pending.items()):

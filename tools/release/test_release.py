@@ -27,7 +27,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_bump_requires_all_manifests_to_agree(self):
         with tempfile.TemporaryDirectory() as folder:
-            for path in [*versions.LIBS, versions.LOCK, versions.NODE, versions.NUGET,
+            for path in [*versions.LIBS, versions.LOCK, versions.WEB, versions.DART, versions.NODE, versions.NUGET,
                          versions.ANDROID, Path("rust/Cargo.lock"),
                          *(Path("rust", crate, "Cargo.toml") for crate in versions.CRATES)]:
                 (folder / path.parent).mkdir(parents=True, exist_ok=True)
@@ -68,7 +68,8 @@ class ReleaseTests(unittest.TestCase):
                 path = Path(folder, f"local-intelligence-{name}-{version}.tgz")
                 with tarfile.open(path, "w:gz") as archive:
                     info = tarfile.TarInfo("package/package.json")
-                    data = json.dumps({"name": "@local-intelligence/" + name, "version": version}).encode()
+                    data = json.dumps({"name": "@local-intelligence/" + name, "version": version,
+                                       "peerDependencies": {"@local-intelligence/core": "^" + version}}).encode()
                     info.size = len(data)
                     archive.addfile(info, io.BytesIO(data))
                 digest = "sha512-" + base64.b64encode(hashlib.sha512(path.read_bytes()).digest()).decode()
@@ -78,7 +79,7 @@ class ReleaseTests(unittest.TestCase):
                     patch("registry.subprocess.run") as upload, patch("registry.time.sleep"), \
                     patch("registry.get") as read, patch("builtins.print"):
                 # Even after ten minutes, keep waiting for core without resubmitting it.
-                read.side_effect = [None] * 45 + [metadata["core"], None, None, None,
+                read.side_effect = [None] * 47 + [metadata["core"], None,
                                                   metadata["rag"], metadata["chat"]]
                 npm("rn", Path(folder), True)
                 self.assertEqual(upload.call_count, 3)

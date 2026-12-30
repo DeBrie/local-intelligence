@@ -2,6 +2,12 @@
 
 The package uses Dart FFI and the same [request format](../../rust/README.md) as the other clients. It works in a native Flutter app without a platform channel. For Flutter Web use the separate [browser package](../web/README.md).
 
+## Choose the native runtime
+
+The Dart package contains bindings only. With the 0.3.0 SDK release, Android apps can add `implementation("dev.localintelligence:local-intelligence:0.3.0")` and iOS apps can link the LocalIntelligence Swift package at exact version 0.3.0 with `-Wl,-u,_li_execute -Wl,-u,_li_free` in Other Linker Flags. Desktop apps can pass the native library from the matching C++ archive as `libraryPath`. Check [release availability](https://github.com/DeBrie/local-intelligence/releases) first.
+
+For a self-contained mobile plugin, use the matching `local_intelligence-0.3.0.tar.gz` from the SDK release with the path dependency below. Verify it against the release's `SHA256SUMS`. Use one integration to avoid bundling duplicate native libraries.
+
 ## Install the mobile archive
 
 From the repository root on macOS, use Python 3.11+, Xcode, CocoaPods and the Rust and Android NDK targets in the [mobile build guide](../../rust/mobile/README.md). Build the archive once and transfer just the archive and checksum to the app workspace.
@@ -9,8 +15,8 @@ From the repository root on macOS, use Python 3.11+, Xcode, CocoaPods and the Ru
 ```sh
 LI_MOBILE_VLM=1 python3 sdks/flutter/package.py
 cd sdks/dist/flutter
-shasum -a 256 -c local_intelligence-0.1.0.tar.gz.sha256
-tar -xzf local_intelligence-0.1.0.tar.gz
+shasum -a 256 -c local_intelligence-0.3.0.tar.gz.sha256
+tar -xzf local_intelligence-0.3.0.tar.gz
 ```
 
 Set the path below relative to the app's pubspec and run `flutter pub get`. Target Android API 24+ or iOS 15+. The plugin supplies native libraries through Android Gradle and iOS Swift Package Manager or CocoaPods. Keep the extracted iOS package local. Its linker settings preserve both Dart FFI symbols in the static binary. Gradle resolves the Android ONNX Runtime dependency during the build. Prepare dependencies and models before going offline.

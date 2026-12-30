@@ -22,15 +22,15 @@ For optional services, see the [local OpenAI-compatible server](sdks/SERVER.md) 
 
 ## Install
 
-If your registry still serves an earlier version, use the [verified GitHub release downloads](sdks/RELEASE-DOWNLOADS.md).
+The Node.js and React Native examples use [verified GitHub release downloads](sdks/RELEASE-DOWNLOADS.md). Installing unpinned React Native packages from npm can select an older Core to satisfy feature dependencies.
 
 Choose your language and use **one** of the commands or setup options in its row. Follow the language link for platform requirements and a working example.
 
 | Language or platform | Package manager | Install |
 | --- | --- | --- |
 | [Python](sdks/README.md#python) | pip · uv · Poetry | `python3 -m pip install local-intelligence-sdk`<br>`uv add local-intelligence-sdk`<br>`poetry add local-intelligence-sdk` |
-| [JavaScript / TypeScript · Node.js](sdks/README.md#typescript) | npm · pnpm · Yarn · Bun | `npm install @local-intelligence/sdk`<br>`pnpm add @local-intelligence/sdk`<br>`yarn add @local-intelligence/sdk`<br>`bun add @local-intelligence/sdk` |
-| [React Native](#react-native-packages) | npm · pnpm · Yarn · Bun | `npm install @local-intelligence/core`<br>`pnpm add @local-intelligence/core`<br>`yarn add @local-intelligence/core`<br>`bun add @local-intelligence/core` |
+| [JavaScript / TypeScript · Node.js](sdks/README.md#typescript) | npm · pnpm · Yarn · Bun | `npm install https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz`<br>`pnpm add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz`<br>`yarn add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz`<br>`bun add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz` |
+| [React Native](#react-native-packages) | npm · pnpm · Yarn · Bun | `npm install @local-intelligence/core@0.4.0`<br>`pnpm add @local-intelligence/core@0.4.0`<br>`yarn add @local-intelligence/core@0.4.0`<br>`bun add @local-intelligence/core@0.4.0` |
 | [Kotlin / Java · Android](sdks/README.md#android) | Gradle · Maven Central | Add `implementation("dev.localintelligence:local-intelligence:0.2.1")` to your app’s dependencies. |
 | [Swift · iOS](sdks/README.md#ios) | Swift Package Manager | Add `https://github.com/DeBrie/local-intelligence.git` at exact version `0.2.1` and link `LocalIntelligence`. |
 | [C# · .NET](sdks/README.md#c-net) | NuGet | `dotnet add package LocalIntelligence` |
@@ -45,7 +45,7 @@ The [cross-platform tests](sdks/tests/README.md) run the same requests through e
 
 ## Getting started
 
-The Node.js commands below use the verified SDK 0.2.1 download. If npm lists an older version of React Native Core, use the [0.4.0 tarballs](https://github.com/DeBrie/local-intelligence/releases/tag/v0.4.0) with `npm install <tarball-url>`.
+The Node.js commands below use the verified SDK 0.2.1 download. Install matching Core and feature archives together.
 
 ### Ask a question with one command
 
@@ -277,22 +277,26 @@ The web build shows previews of chat, vision, image search, OCR, translation, sp
 
 The React Native integration uses [core](libs/core/README.md) for shared SDK requests, model downloads and device capabilities. Install only the feature packages your app uses. Each feature [depends only on core](docs/architecture.md#package-dependencies) within this workspace. Core ships the Rust binaries, SQLite and sqlite-vec.
 
-Use React Native 0.76+ with the New Architecture enabled. For example, to add PII redaction and sentiment analysis together, choose one command.
+Use React Native 0.76+ with the New Architecture enabled. To add PII redaction and sentiment analysis, set the release URL and choose one command.
 
 ```sh
-npm install @local-intelligence/core @local-intelligence/pii @local-intelligence/sentiment
+base=https://github.com/DeBrie/local-intelligence/releases/download/v0.4.0
 ```
 
 ```sh
-pnpm add @local-intelligence/core @local-intelligence/pii @local-intelligence/sentiment
+npm install "$base/local-intelligence-core-0.4.0.tgz" "$base/local-intelligence-pii-0.4.0.tgz" "$base/local-intelligence-sentiment-0.4.0.tgz"
 ```
 
 ```sh
-yarn add @local-intelligence/core @local-intelligence/pii @local-intelligence/sentiment
+pnpm add "$base/local-intelligence-core-0.4.0.tgz" "$base/local-intelligence-pii-0.4.0.tgz" "$base/local-intelligence-sentiment-0.4.0.tgz"
 ```
 
 ```sh
-bun add @local-intelligence/core @local-intelligence/pii @local-intelligence/sentiment
+yarn add "$base/local-intelligence-core-0.4.0.tgz" "$base/local-intelligence-pii-0.4.0.tgz" "$base/local-intelligence-sentiment-0.4.0.tgz"
+```
+
+```sh
+bun add "$base/local-intelligence-core-0.4.0.tgz" "$base/local-intelligence-pii-0.4.0.tgz" "$base/local-intelligence-sentiment-0.4.0.tgz"
 ```
 
 For iOS, run `pod install` from the `ios` directory. Rebuild the native app after adding packages. See the [PII](libs/pii/README.md#usage) and [sentiment](libs/sentiment/README.md#usage) examples for first use.

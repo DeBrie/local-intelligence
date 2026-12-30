@@ -1,6 +1,6 @@
 {
   "name": "@local-intelligence/translation",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Translate text offline with language models stored on the device",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
@@ -45,7 +45,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@local-intelligence/core": "^0.4.0",
+    "@local-intelligence/core": "^0.5.0",
     "react": ">=18.0.0",
     "react-native": ">=0.76.0"
   },
