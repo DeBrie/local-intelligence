@@ -45,3 +45,18 @@ const similarity = photo.reduce((sum, x, i) => sum + x * query[i], 0);
 ```
 
 Both functions return 512 normalized components. For a collection, save each photo vector in a dedicated [VectorStore](https://github.com/DeBrie/local-intelligence/blob/main/libs/vector-store/README.md) with `modelId: 'clip-vit-base-patch32-int8'` and `embeddingDimensions: 512`. Pass either vector to `store.search`. Only the centre square of each photo is encoded. Keep queries under 76 content tokens.
+
+## Label regions in a photo
+
+Install the [pinned SegFormer graph and labels](https://github.com/DeBrie/local-intelligence/tree/main/sdks/models/vision#semantic-segmentation) first. Pass the directory containing `model.onnx` and `config.json`.
+
+```ts
+import { segmentImage } from '@local-intelligence/vision';
+
+const { mask, labels, width, height } = await segmentImage(absoluteImagePath, {
+  modelPath: absoluteModelDirectory,
+});
+const center = labels[mask[Math.floor(height / 2) * width + Math.floor(width / 2)]];
+```
+
+The 128×128 grid spans the full upright image. A label identifies the predicted class at a location. Use nearest-neighbor sampling when displaying the class grid at a different resolution.

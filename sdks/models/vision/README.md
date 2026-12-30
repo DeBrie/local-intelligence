@@ -44,3 +44,27 @@ The CDN packages preserve the upstream graph bytes. Include each model's `LICENS
 - [RapidOCR 1.4.4](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/) supplies both PP-OCRv4 graphs. Their digests match the [RapidOCR registry](https://github.com/RapidAI/RapidOCR/blob/7273a2a8f96ec140036b21888f7256e4d035078f/python/rapidocr/default_models.yaml#L310-L330), covered by its [Apache 2.0 model notice](https://github.com/RapidAI/RapidOCR/blob/7273a2a8f96ec140036b21888f7256e4d035078f/python/MODEL_LICENSES.md).
 
 Both label files preserve class order and use one UTF-8 name per line with a final newline. The installer automatically replaces the two known older parity label files after verifying their digests. It refuses to overwrite custom files. Two classifier names and six detector names changed, including `crane` to `crane bird` at classifier index 134 and `motorbike` to `motorcycle` at detector index 3.
+
+## Semantic segmentation
+
+The native vision SDK accepts a local [SegFormer-B0 ADE20K export](https://huggingface.co/Xenova/segformer-b0-finetuned-ade-512-512/tree/d3e5499fa8701ff0453ca940a8dfeae39b2f1504). Review the upstream model terms before use. The files are separate from SDK releases. To install this specific graph with the SDK, use a writable root and keep the returned `modelPath`.
+
+```json
+{
+  "op": "model.huggingface",
+  "mode": "download",
+  "repoId": "Xenova/segformer-b0-finetuned-ade-512-512",
+  "revision": "d3e5499fa8701ff0453ca940a8dfeae39b2f1504",
+  "files": ["onnx/model.onnx", "config.json", "preprocessor_config.json"],
+  "modelRoot": "/absolute/cache",
+  "maxDownloadBytes": 16000000
+}
+```
+
+```json
+{"op":"vision.segment","modelPath":"/returned/model/directory","imagePath":"/upright.jpg"}
+```
+
+The SDK resizes the full upright RGB frame to 512×512 and returns the raw decoder grid. The response includes `width` and `height` (both 128), 150 `labels` and a row-major `mask`. At grid coordinate (x, y), use `labels[mask[y * width + x]]`. Resize the mask with nearest-neighbor sampling to overlay it on the input. All pixels receive a class. Adjacent animals may form one region. No instance IDs or calibrated probabilities are provided.
+
+On macOS, the repository dog photo gave the same class at 16,342 of 16,384 grid positions as a separate Pillow bilinear resize and Python ONNX Runtime 1.32.0 run with the pinned preprocessing config and a channel-wise argmax. This checks implementation agreement on one image. It does not measure segmentation quality or phone performance.

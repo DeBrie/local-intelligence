@@ -317,7 +317,9 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
         #[cfg(feature = "language")]
         "embed" | "translate" => language::execute(op, &v)?,
         #[cfg(feature = "vision")]
-        "ocr" | "vision.classify" | "vision.detect" | "vision.embed" => vision::execute(op, &v)?,
+        "ocr" | "vision.classify" | "vision.detect" | "vision.segment" | "vision.embed" => {
+            vision::execute(op, &v)?
+        }
         #[cfg(feature = "audio")]
         "speech" | "transcribe" => audio::execute(op, &v, _emit)?,
         #[cfg(all(feature = "audio", feature = "portable-chat"))]

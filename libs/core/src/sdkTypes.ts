@@ -382,6 +382,11 @@ export type Request =
         | { text: string; imagePath?: never }
       ))
   | ({ op: 'vision.classify' | 'vision.detect'; limit?: number } & ImageInput)
+  | ({
+      op: 'vision.segment';
+      modelPath: string;
+      imagePath: string;
+    } & OnnxOptions)
   | ({ op: 'ocr' } & ImageInput)
   | ({
       op: 'speech';
@@ -558,6 +563,12 @@ export interface Responses
   'vision.embed': number[];
   'vision.classify': ImageLabel[];
   'vision.detect': DetectedObject[];
+  'vision.segment': {
+    width: number;
+    height: number;
+    labels: string[];
+    mask: number[];
+  };
   ocr: { text: string; lines: TextLine[] };
   speech: { outputPath: string; sampleRate: number; duration: number };
   transcribe: { text: string; segments: TranscriptSegment[] };

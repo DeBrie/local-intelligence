@@ -67,6 +67,7 @@ pub fn execute(op: &str, request: &Value) -> Result<Value> {
             r.limit.unwrap_or(100),
             options,
         ),
+        "vision.segment" => segment(dir, &image, options),
         "ocr" => ocr::recognize(dir, &image, r.min_confidence.unwrap_or(0.5), options),
         _ => Err(error("Unknown vision operation")),
     }
@@ -167,6 +168,56 @@ fn labels(path: &Path, count: usize) -> Result<Vec<String>> {
     Ok(labels)
 }
 
+// SegFormer-B0 ADE20K. Return the native decoder grid so the bridge has
+// a fixed payload independent of source resolution. Labels are zero-based.
+fn segment(dir: &Path, image: &RgbImage, options: SessionOptions) -> Result<Value> {
+    let config: Value =
+        serde_json::from_slice(&std::fs::read(dir.join("config.json")).map_err(error)?)
+            .map_err(error)?;
+    let labels = segmentation_labels(&config)?;
+    let resized = imageops::resize(image, 512, 512, imageops::Triangle);
+    let pixels = input(&resized, 512, 512, 0., imagenet_pixel)?;
+    let mut model = session(&dir.join("model.onnx"), options)?;
+    let logits = infer(&mut model, pixels, &[1, 150, 128, 128])?;
+    let mask = class_grid(&logits, 128 * 128);
+    Ok(json!({"width":128, "height":128, "labels":labels, "mask":mask}))
+}
+
+fn segmentation_labels(config: &Value) -> Result<Vec<&str>> {
+    let map = config["id2label"]
+        .as_object()
+        .filter(|m| m.len() == 150)
+        .ok_or_else(|| error("Expected 150 ADE20K labels"))?;
+    (0..150)
+        .map(|i| {
+            map.get(&i.to_string())
+                .and_then(Value::as_str)
+                .filter(|s| !s.trim().is_empty() && s.len() <= 256)
+                .ok_or_else(|| error("Invalid ADE20K label"))
+        })
+        .collect()
+}
+
+fn class_grid(scores: &[f32], area: usize) -> Vec<u8> {
+    let mut mask = vec![0; area];
+    for (class, plane) in scores.chunks_exact(area).enumerate().skip(1) {
+        for (i, &score) in plane.iter().enumerate() {
+            if score > scores[mask[i] as usize * area + i] {
+                mask[i] = class as u8;
+            }
+        }
+    }
+    mask
+}
+
+fn imagenet_pixel([r, g, b]: [u8; 3]) -> [f32; 3] {
+    [
+        (r as f32 / 255. - 0.485) / 0.229,
+        (g as f32 / 255. - 0.456) / 0.224,
+        (b as f32 / 255. - 0.406) / 0.225,
+    ]
+}
+
 fn classify(
     dir: &Path,
     image: &RgbImage,
@@ -179,13 +230,7 @@ fn classify(
     let side = (w.min(h) * 224 / 256).max(1);
     let crop = imageops::crop_imm(image, (w - side) / 2, (h - side) / 2, side, side);
     let rgb = imageops::resize(&*crop, 224, 224, imageops::Triangle);
-    let pixels = input(&rgb, 224, 224, 0., |[r, g, b]| {
-        [
-            (r as f32 / 255. - 0.485) / 0.229,
-            (g as f32 / 255. - 0.456) / 0.224,
-            (b as f32 / 255. - 0.406) / 0.225,
-        ]
-    })?;
+    let pixels = input(&rgb, 224, 224, 0., imagenet_pixel)?;
     let dir = dir.canonicalize().map_err(error)?;
     let mut scores = CLASSIFIER
         .run_with_options(&dir, options, load_classifier, |model| {
@@ -335,6 +380,20 @@ fn best(scores: &[f32]) -> (usize, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn segmentation_uses_planar_logits_and_keeps_first_tie() {
+        let scores = [2., -4., 1., 2., -3., 0., 0., -5., 3.];
+        assert_eq!(class_grid(&scores, 3), [0, 1, 2]);
+        let mut config = json!({"id2label":{}});
+        for id in 0..150 {
+            config["id2label"][id.to_string()] = json!(format!("class{id}"));
+        }
+        assert_eq!(segmentation_labels(&config).unwrap()[12], "class12");
+        config["id2label"]["12"] = json!("  ");
+        assert!(segmentation_labels(&config).is_err());
+        assert!(segmentation_labels(&json!({})).is_err());
+    }
 
     #[test]
     fn rejects_bad_options_before_opening_files() {
