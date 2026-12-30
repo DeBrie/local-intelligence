@@ -33,7 +33,7 @@ interface Chat extends TurboModule {
 }
 
 export interface ChatOptions {
-  /** Existing MediaPipe paths select the platform adapter by default. */
+  /** Android platform models use the engine selected by the app's Gradle build. */
   modelPath?: string;
   acceleration?: Acceleration;
   ggufAcceleration?: GgufAcceleration;

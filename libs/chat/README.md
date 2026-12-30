@@ -82,7 +82,22 @@ For [GGUF-enabled builds](https://github.com/DeBrie/local-intelligence/blob/main
 Pass `{ provider: 'platform' }` to `generate` for the system adapter. Supplying `modelPath` alone also selects this adapter for compatibility, except for `.gguf` files.
 
 - iOS requires the iOS 26 SDK and iOS 26 or newer with Apple Intelligence enabled, available and fully installed. Inference uses the on-device system language model. Unsupported devices reject with `UNSUPPORTED_PLATFORM` or `MODEL_NOT_READY`.
-- Android requires a local [MediaPipe LLM Inference](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference/android) model file suitable for the device. Supply the absolute `modelPath` in app storage. The Android adapter uses the deprecated MediaPipe LLM Inference API in tasks-genai 0.10.35. Only one request runs at a time. A second request rejects with `BUSY`.
+- Android accepts one platform request at a time. A second request rejects with `BUSY`. The default build preserves existing [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference/android) model files using the deprecated tasks-genai 0.10.35 API.
+
+### Android LiteRT-LM
+
+To try [LiteRT-LM](https://ai.google.dev/edge/litert-lm/android) with this checkout, set `localIntelligenceChatEngine=litertlm` in the app's `android/gradle.properties` and rebuild. This selects the 0.21.0 CPU adapter in place of MediaPipe. It requires a 64-bit ARM or x86 process. The portable SDK and GGUF paths are independent of this setting.
+
+```ts
+const answer = await generate('Describe a lunar eclipse.', {
+  provider: 'platform',
+  modelPath: '/absolute/path/to/model.litertlm',
+  onDelta: appendText,
+  signal: controller.signal,
+});
+```
+
+Provide a compatible text model in app storage. The adapter opens a fresh engine and conversation on its worker thread, emits text fragments and closes both after each request. Confirm model licensing, available memory and cancellation on your target device. Check for duplicate TensorFlow Lite dependencies if another package provides an older runtime. Remove the property and rebuild to use MediaPipe again.
 
 To verify on a supported physical device, disable networking after model setup, check that concatenated fragments match the resolved answer and cancel another prompt during generation.
 
