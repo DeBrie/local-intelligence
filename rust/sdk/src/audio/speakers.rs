@@ -144,7 +144,10 @@ mod tests {
     #[ignore = "requires LI_ECAPA_DIR, dist/parity/audio/jfk.wav and ORT_DYLIB_PATH"]
     fn ecapa_infers_full_and_padded_windows() {
         use sha2::{Digest, Sha256};
-        let model = std::path::PathBuf::from(std::env::var_os("LI_ECAPA_DIR").unwrap());
+        let model = std::path::PathBuf::from(
+            std::env::var_os("LI_ECAPA_DIR")
+                .expect("Set LI_ECAPA_DIR as described in sdks/models/audio/README.md"),
+        );
         let mut graph = std::fs::File::open(model.join("ecapa.onnx")).unwrap();
         let mut hash = Sha256::new();
         std::io::copy(&mut graph, &mut hash).unwrap();

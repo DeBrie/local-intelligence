@@ -65,11 +65,11 @@ The [original Wav2Vec2 model](https://huggingface.co/facebook/wav2vec2-base-960h
 
 The `transcribe` request accepts a local `audioPath` to mono 16 or 24 kHz PCM16 WAV of at least 25 ms. Kokoro audio is downsampled internally. The result contains uppercase `text` and word-level `segments` with `text`, `start` and `end` in seconds. Times approximate CTC emissions on a 20 ms grid. Longer files run in 12-second windows with one second of additional context on each side.
 
-Set `ORT_DYLIB_PATH` to an ONNX Runtime library with API 20. Run the default fixture checks or the [full parity suite](../../tests/README.md).
+Set `ORT_DYLIB_PATH` to an ONNX Runtime library with API 20. Run the default fixture checks or the [full parity suite](../../tests/README.md). The default command skips the [speaker inference test](#experimental-speaker-turns), which needs a separate ECAPA model.
 
 ```sh
 python3 sdks/models/audio/fetch.py
-cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features audio audio:: -- --include-ignored
+cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features audio audio:: -- --include-ignored --skip ecapa_infers_full_and_padded_windows
 ```
 
 ## Incremental transcription
