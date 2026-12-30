@@ -35,7 +35,7 @@ export default function App() {
 }
 ```
 
-The hook ignores repeated sends while busy. Stop keeps partial text and unmounting cancels the request. A shared model download can continue. Each new prompt clears the previous output and error. The hook keeps no conversation history.
+The hook ignores repeated sends while busy. Stop keeps partial text. A new send waits for the cancelled request to finish releasing its resources. Unmounting cancels active and waiting requests. A shared model download can continue. Each new prompt clears the previous output and error. The hook keeps no conversation history.
 
 For Expo, use a [development build](https://docs.expo.dev/workflow/using-libraries/) with matching Core and Chat packages. Expo Go lacks the native modules. Put the component in the app entry point or a route and [compile locally](https://docs.expo.dev/guides/local-app-development/) with `npx expo run:android` or `npx expo run:ios`. Rebuild after changing native packages. Allow network access for the first download, then try another prompt offline.
 

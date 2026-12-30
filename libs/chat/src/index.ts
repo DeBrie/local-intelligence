@@ -198,6 +198,9 @@ export function useChat() {
     error: null,
   });
   const active = useRef<AbortController | null>(null);
+  // Native cancellation is asynchronous. Android releases its single generation
+  // slot only when the previous promise settles.
+  const pending = useRef<Promise<string> | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -227,8 +230,15 @@ export function useChat() {
       const request = new AbortController();
       active.current = request;
       setState({ text: '', status: 'generating', error: null });
+      let generation: Promise<string> | undefined;
       try {
-        const text = await generate(prompt, {
+        if (pending.current) {
+          // The previous send handles its own errors. A queued retry can
+          // itself be cancelled, replaced or unmounted while waiting.
+          await pending.current.catch(() => undefined);
+          if (active.current !== request) return;
+        }
+        generation = generate(prompt, {
           ...options,
           signal: request.signal,
           onDelta(delta) {
@@ -237,6 +247,8 @@ export function useChat() {
             }
           },
         });
+        pending.current = generation;
+        const text = await generation;
         if (active.current === request) {
           setState({ text, status: 'complete', error: null });
         }
@@ -247,6 +259,7 @@ export function useChat() {
           setState((prev) => ({ ...prev, status: 'error', error }));
         }
       } finally {
+        if (pending.current === generation) pending.current = null;
         if (active.current === request) active.current = null;
       }
     },

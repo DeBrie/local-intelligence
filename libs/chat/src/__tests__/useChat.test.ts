@@ -75,12 +75,18 @@ it('preserves partial output on stop and ignores late output during a retry', as
   });
   expect(signal.aborted).toBe(true);
   expect(chat).toMatchObject({ status: 'cancelled', text: 'partial' });
-  jest.mocked(streamLocal).mockImplementationOnce(async () => {
-    late();
-    await first;
-    return 'new answer';
+  jest.mocked(streamLocal).mockResolvedValueOnce('new answer');
+  let second!: Promise<void>;
+  act(() => {
+    second = chat.send('second', options);
+    void chat.send('duplicate', options);
   });
-  await act(() => chat.send('second', options));
+  expect(streamLocal).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    late();
+    await Promise.all([first, second]);
+  });
+  expect(streamLocal).toHaveBeenCalledTimes(2);
   expect(chat).toMatchObject({
     status: 'complete',
     text: 'new answer',
@@ -114,5 +120,54 @@ it('aborts on unmount and a retained send cannot restart generation', async () =
   expect(signal.aborted).toBe(true);
   await first;
   await chat.send('after', options);
+  expect(streamLocal).toHaveBeenCalledTimes(1);
+});
+
+it('skips cancelled retries and waits for a rejected native request to settle', async () => {
+  let reject!: (reason: Error) => void;
+  jest
+    .mocked(streamLocal)
+    .mockImplementationOnce(
+      () => new Promise<string>((_, fail) => (reject = fail)),
+    )
+    .mockResolvedValueOnce('third answer');
+  await act(async () => {
+    const first = chat.send('first', options);
+    chat.cancel();
+    const skipped = chat.send('second', options);
+    chat.cancel();
+    const last = chat.send('third', options);
+    expect(streamLocal).toHaveBeenCalledTimes(1);
+    reject(new Error('CANCELLED'));
+    await Promise.all([first, skipped, last]);
+  });
+  expect(streamLocal).toHaveBeenCalledTimes(2);
+  expect(jest.mocked(streamLocal).mock.calls[1][0]).toMatchObject({
+    prompt: 'third',
+  });
+  expect(chat).toMatchObject({
+    status: 'complete',
+    text: 'third answer',
+    error: null,
+  });
+});
+
+it('does not start a waiting retry after unmount', async () => {
+  let finish!: (value: string) => void;
+  jest
+    .mocked(streamLocal)
+    .mockImplementationOnce(
+      () => new Promise<string>((resolve) => (finish = resolve)),
+    );
+  let first!: Promise<void>;
+  let second!: Promise<void>;
+  act(() => {
+    first = chat.send('first', options);
+    chat.cancel();
+    second = chat.send('second', options);
+  });
+  act(() => unmount());
+  finish('late');
+  await Promise.all([first, second]);
   expect(streamLocal).toHaveBeenCalledTimes(1);
 });
