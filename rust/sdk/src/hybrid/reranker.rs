@@ -25,7 +25,7 @@ static CACHE: LazyLock<SessionCache<CrossEncoder, SessionOptions>> =
     LazyLock::new(Default::default);
 
 pub(crate) fn unload() -> bool {
-    CACHE.unload_if_idle(Duration::ZERO)
+    CACHE.unload_if_idle(Duration::ZERO) | super::spans::unload()
 }
 
 struct CrossEncoder {
@@ -280,7 +280,7 @@ pub(super) fn execute(
     // Validate the requested model even when no passages qualify. Never
     // silently downgrade a neural request to the deterministic reranker.
     let _guard = models::inference_guard("embed")?;
-    let result = CACHE
+    let mut result = CACHE
         .run_with_options(&path, policy, CrossEncoder::load, |model| {
             let scored = candidates
                 .into_iter()
@@ -328,6 +328,13 @@ pub(super) fn execute(
             Ok(result)
         })
         .map_err(|e| error(format!("Neural reranking failed: {e}")))?;
+    if let Some(dir) = request["reviewModelPath"].as_str() {
+        let dir = Path::new(dir).canonicalize().map_err(error)?;
+        let hits = result
+            .as_array_mut()
+            .ok_or_else(|| error("Expected review passages"))?;
+        super::spans::annotate(&dir, policy, question, hits).map_err(error)?;
+    }
     Ok(result)
 }
 
@@ -451,6 +458,8 @@ mod tests {
     fn sentence_review_requires_search_and_local_reranker() {
         for request in [
             json!({"op":"rag.retrieve","reviewSentences":true}),
+            json!({"op":"rag.answer","reviewModelPath":"."}),
+            json!({"op":"rag.retrieve","reviewSentences":true,"reviewModelPath":" "}),
             json!({"op":"rag.answer","answerMode":"strict","reviewSentences":true,"hybrid":{"rerankerPath":"."}}),
             json!({"op":"rag.retrieve","reviewSentences":"true","hybrid":{"rerankerPath":"."}}),
         ] {

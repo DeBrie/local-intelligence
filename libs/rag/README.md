@@ -141,3 +141,20 @@ try {
 ```
 
 An early termination fee question returns `no_match` on this document. The English filter checks for matching words in the same sentence and skips masked text. It can miss paraphrases or return a topical passage that does not fully answer the question. Review the [matching rules and limits](https://github.com/DeBrie/local-intelligence/blob/main/rust/retrieval/README.md#strict-answers-with-verbatim-citations).
+
+### Highlight a phrase for human review
+
+In a source build, optionally add a local question-answering reader to a sentence review. This requires the [evaluated MiniLM and MS MARCO pair](https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/accuracy/README.md), no custom rerank threshold and a hybrid index. Supply the absolute directory containing the reader's `model_quantized.onnx` and `vocab.txt`.
+
+```ts
+const [hit] = await rag.retrieve(question, {
+  reviewSentences: true,
+  reviewModelPath: '/models/reader',
+  minSimilarity: 0,
+  limit: 3,
+});
+const hint = hit?.review?.span;
+if (hint) showPassage(hit.text, hint.startIndex, hint.endIndex);
+```
+
+The optional span is a verbatim substring within the first recommended sentence. The offsets count UTF-16 units from the beginning of the passage and the end is exclusive. Show the surrounding passage and source. A highlighted phrase can be misleading on an unsupported question. Keep the strict answer separate. See [evaluation and reader setup](https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/accuracy/READER.md).

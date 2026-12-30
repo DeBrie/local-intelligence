@@ -210,12 +210,22 @@ it('requests review highlights only for searches with a reranker', async () => {
       review: { quote: 'reset', startIndex: 0, endIndex: 5, score: -1 },
     };
     native.mockResolvedValueOnce(JSON.stringify([passage]));
-    expect(await rag.retrieve('which?', { reviewSentences: true })).toEqual([
-      passage,
-    ]);
+    await expect(
+      rag.retrieve('which?', {
+        reviewSentences: true,
+        reviewModelPath: 'relative',
+      }),
+    ).rejects.toThrow('reviewModelPath');
+    expect(
+      await rag.retrieve('which?', {
+        reviewSentences: true,
+        reviewModelPath: '/models/reader',
+      }),
+    ).toEqual([passage]);
     expect(JSON.parse(String(native.mock.calls[0][0]))).toMatchObject({
       op: 'rag.retrieve',
       reviewSentences: true,
+      reviewModelPath: '/models/reader',
       hybrid,
     });
   } finally {

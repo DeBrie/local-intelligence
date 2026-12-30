@@ -11,6 +11,8 @@ use serde_json::Value;
 pub(super) mod reranker;
 #[cfg(feature = "language")]
 mod semantic;
+#[cfg(feature = "language")]
+mod spans;
 
 #[cfg(feature = "language")]
 fn fingerprint(path: &std::path::Path) -> Result<String, SdkError> {
@@ -90,6 +92,13 @@ fn execute(
     request: &Value,
     directory: &str,
 ) -> Result<Value, SdkError> {
+    if let Some(path) = request.get("reviewModelPath") {
+        if request["reviewSentences"] != true || path.as_str().is_none_or(|s| s.trim().is_empty()) {
+            return Err(error(
+                "reviewModelPath requires reviewSentences and a local model directory",
+            ));
+        }
+    }
     if let Some(review) = request.get("reviewSentences") {
         if review != true
             || request["op"] != "rag.retrieve"
