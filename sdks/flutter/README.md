@@ -64,6 +64,10 @@ Future<Object?> findFee(String db) async {
 
 Use a writable app-private path. For incremental output, call `LocalIntelligence.open().executeSync(request, onDelta: callback)` in a worker isolate and forward the strings with a SendPort. Returning false cancels the request. Handle LocalIntelligenceException for native failures.
 
+## Validate the packaged libraries
+
+The packager checks each Android shared library for both Dart entry points. For iOS, it checks the device and simulator architectures, then uses Xcode’s linker to pull in `_li_execute` and `_li_free` for each slice with the same roots used by the podspec and Swift package. The resulting object must define both functions. A missing architecture, failed link or undefined function stops packaging. Use an Xcode installation with the iOS SDK and the Android NDK specified in the mobile build instructions.
+
 ## Host verification
 
 ```sh
