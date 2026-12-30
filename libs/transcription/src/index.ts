@@ -1,5 +1,6 @@
 import {
   executeLocal,
+  type OnnxOptions,
   initialize,
   prepareDefaultModel,
 } from '@local-intelligence/core';
@@ -37,7 +38,10 @@ export async function transcribe(
   if (!language.trim()) throw new TypeError('Expected a language tag');
   const english = /^(en|en-US)$/i.test(language);
   if (provider === 'sdk' || (!provider && english && !modelPath)) {
-    if (!english) throw new TypeError('The SDK requires en or en-US');
+    if (!english && (!/^(es|es-ES|fr|fr-FR)$/i.test(language) || !modelPath))
+      throw new TypeError(
+        'The SDK requires English or a matching Spanish or French model path',
+      );
     if (modelPath && !modelPath.startsWith('/'))
       throw new TypeError('Expected an absolute local model path');
     return executeLocal({
@@ -53,4 +57,20 @@ export async function transcribe(
   return TurboModuleRegistry.getEnforcing<Transcription>(
     'LocalIntelligenceTranscription',
   ).transcribe(audioPath, language, modelPath);
+}
+
+/** Group a local WAV into anonymous turns. Speaker IDs are local to one call. */
+export async function diarize(
+  audioPath: string,
+  options: OnnxOptions & {
+    modelPath: string;
+    maxSpeakers?: number;
+    minSimilarity?: number;
+  },
+) {
+  if (!audioPath.startsWith('/') || !options.modelPath.startsWith('/'))
+    throw new TypeError(
+      'Expected absolute local audio and speaker model paths',
+    );
+  return executeLocal({ ...options, op: 'audio.diarize', audioPath });
 }
