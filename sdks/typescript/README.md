@@ -6,19 +6,19 @@ For React Native, install [`@local-intelligence/core`](https://www.npmjs.com/pac
 
 ## Installation
 
-If your registry still serves an earlier version, use the [verified GitHub release downloads](../RELEASE-DOWNLOADS.md).
+If your registry still serves an earlier version, use the [verified GitHub release downloads](https://github.com/DeBrie/local-intelligence/blob/main/sdks/RELEASE-DOWNLOADS.md).
 
 ```sh
 npm install @local-intelligence/sdk
 ```
 
-The npm package includes native addons for macOS and Linux (glibc) on x64 and arm64. Local builds target the build host. Calls are synchronous, so run expensive tasks on a worker thread.
+The 0.3.0 package targets Windows, macOS and Linux (glibc) on x64 and arm64. The 0.2.1 download supports macOS and Linux. Local builds target the build host. Calls are synchronous, so run expensive tasks on a worker thread.
 
 ## Try the CLI
 
 ```sh
-npx --yes @local-intelligence/sdk@0.2.1 demo
-npx --yes @local-intelligence/sdk@0.2.1 setup documents --root ./models
+npx --no-install local-intelligence demo
+npx --no-install local-intelligence setup documents --root ./models
 ```
 
 The first command returns a strict quote without any models. The second downloads and verifies OCR, PII and embedding models (153 MB). Use `--dry-run` to list packages or `--offline` to verify local files only. [Explore the interactive demo and guides](https://debrie.github.io/local-intelligence/).

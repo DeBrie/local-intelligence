@@ -69,8 +69,59 @@ jobs:
         with:
           name: python-${{ matrix.rid }}
           path: wheels/*.whl
+  windows:
+    runs-on: windows-2025
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build the Windows DLL and package its MSVC import library
+        shell: bash
+        run: |
+          cargo build --manifest-path rust/sdk/Cargo.toml --locked --release --features full,ffi
+          mkdir -p package/native
+          cp rust/target/release/local_intelligence_sdk.dll{,.lib} package/native/
+          cp -R sdks/cpp/include package/
+          cp LICENSE rust/sdk/PHONEME-NOTICES.txt rust/sdk/PDF-FONT-NOTICES.txt package/
+          sed 's|/../../rust/target/debug/native|/native|' sdks/cpp/CMakeLists.txt > package/CMakeLists.txt
+          tar -czf local-intelligence-cpp-win-x64.tar.gz -C package .
+      - name: Run CMake and .NET consumers against the packaged DLL
+        run: |
+          cmake -S sdks/tests -B build -A x64 -DLI_SDK_DIR="$PWD/package"
+          cmake --build build --config Release
+          dotnet build sdks/tests/dotnet -c Release -p:NativeDir="$PWD/package/native"
+          $request = '{"op":"device"}'
+          $cpp = $request | build/Release/cpp-smoke.exe | ConvertFrom-Json
+          $dotnet = $request | dotnet sdks/tests/dotnet/bin/Release/net10.0/Smoke.dll | ConvertFrom-Json
+          if (!$cpp.cpuThreads -or !$dotnet.cpuThreads) { throw 'DLL smoke test failed' }
+      - name: Install and exercise the Windows wheel
+        run: |
+          python -m pip install 'maturin>=1.7,<2' twine
+          maturin build --manifest-path rust/sdk/Cargo.toml --release --locked --out wheels
+          $wheel = (Get-Item wheels/*.whl).FullName
+          python -m twine check $wheel
+          python -m pip install $wheel
+          python sdks/tests/cli.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cpp-win-x64
+          path: local-intelligence-cpp-win-x64.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-win-x64
+          path: wheels/*.whl
+          if-no-files-found: error
   nuget:
-    needs: native
+    needs: [native, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -81,14 +132,16 @@ jobs:
         with:
           pattern: cpp-*
           merge-multiple: true
-      - name: Build and verify both runtimes in one package
+      - name: Build and verify three runtimes in one package
         run: |
-          mkdir -p additional/osx-arm64
+          mkdir -p additional/osx-arm64 additional/win-x64
+          tar -xzf local-intelligence-cpp-win-x64.tar.gz -C additional/win-x64
           tar -xzf local-intelligence-cpp-osx-arm64.tar.gz -C additional/osx-arm64 ./native
           tar -xzf local-intelligence-cpp-linux-x64.tar.gz ./native
           dotnet pack sdks/csharp -o packages -p:NativeDir="$PWD/native" -p:AdditionalRuntimeDir="$PWD/additional"
           unzip -Z1 packages/*.nupkg | grep '^runtimes/linux-x64/native/liblocal_intelligence_sdk.so$'
           unzip -Z1 packages/*.nupkg | grep '^runtimes/osx-arm64/native/liblocal_intelligence_sdk.dylib$'
+          unzip -Z1 packages/*.nupkg | grep '^runtimes/win-x64/native/local_intelligence_sdk.dll$'
           dotnet new console -o consumer --no-restore
           cp sdks/tests/dotnet/Program.cs consumer/
           version=$(python3 tools/release/versions.py sdk)

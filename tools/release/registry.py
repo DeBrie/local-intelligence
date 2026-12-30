@@ -65,7 +65,12 @@ def npm_archives(train, directory, version, *, combined=False):
             if name == "web":
                 archive.getmember("package/" + pkg["exports"]["default"].removeprefix("./"))
             if name == "sdk":
-                for target in ("linux-arm64", "linux-x64", "darwin-arm64", "darwin-x64"):
+                targets = ["linux-arm64", "linux-x64", "darwin-arm64", "darwin-x64"]
+                if semver(version) >= (0, 3, 0):
+                    same(set(pkg["os"]), {"darwin", "linux", "win32"}, "Node operating systems")
+                    same(set(pkg["cpu"]), {"x64", "arm64"}, "Node architectures")
+                    targets.extend(["win32-x64", "win32-arm64"])
+                for target in targets:
                     archive.getmember(f"package/dist/sdks/typescript/local_intelligence_sdk.{target}.node")
     return dict(zip(names, packages))
 
@@ -166,8 +171,11 @@ def crates(version):
 
 def python_files(directory, version):
     wheels = sorted(directory.glob(f"local_intelligence_sdk-{version}-*.whl"))
-    same(len(wheels), 2, "Python wheel count")
-    for marker in ("macosx", "manylinux"):
+    markers = ["macosx", "manylinux"]
+    if semver(version) >= (0, 3, 0):
+        markers.append("win_amd64")
+    same(len(wheels), len(markers), "Python wheel count")
+    for marker in markers:
         same(sum(marker in path.name for path in wheels), 1, marker)
     return wheels
 

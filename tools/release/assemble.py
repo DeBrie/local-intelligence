@@ -28,6 +28,7 @@ def assemble():
     frameworks = ["local_intelligence_sdkFFI.xcframework.zip", "onnxruntime.xcframework.zip"]
     names = [aar, flutter, f"local-intelligence-web-{version}.tgz", f"LocalIntelligence.{version}.nupkg", f"local-intelligence-sdk-{version}.tgz",
              "local-intelligence-cpp-linux-x64.tar.gz", "local-intelligence-cpp-osx-arm64.tar.gz",
+             "local-intelligence-cpp-win-x64.tar.gz",
              "swift-package.tar.gz", *frameworks, *(file.name for file in wheels)]
     same(set(assets.iterdir()), {assets / name for name in names}, "SDK release inventory")
     with tarfile.open(assets / "swift-package.tar.gz") as archive:

@@ -11,12 +11,25 @@ from pathlib import Path
 
 import versions
 from plan import plan
-from registry import get, npm, wait_for
+from registry import get, npm, python_files, wait_for
 from unittest.mock import patch
 from urllib.error import HTTPError
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_windows_wheel_required_from_sdk_030(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for version in ("0.2.1", "0.3.0"):
+                prefix = f"local_intelligence_sdk-{version}-cp39-abi3-"
+                for platform in ("macosx_11_0_arm64", "manylinux_2_17_x86_64"):
+                    (root / f"{prefix}{platform}.whl").touch()
+            self.assertEqual(len(python_files(root, "0.2.1")), 2)
+            with self.assertRaises(ValueError):
+                python_files(root, "0.3.0")
+            (root / f"{prefix}win_amd64.whl").touch()
+            self.assertEqual(len(python_files(root, "0.3.0")), 3)
+
     def test_skip_released_versions_and_separate_tags(self):
         for train in ("rn", "sdk"):
             self.assertEqual(plan(train, "0.3.0", ["0.3.0", "v0.3.0"], False), (False, False))
