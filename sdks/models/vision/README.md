@@ -68,3 +68,13 @@ The native vision SDK accepts a local [SegFormer-B0 ADE20K export](https://huggi
 The SDK resizes the full upright RGB frame to 512×512 and returns the raw decoder grid. The response includes `width` and `height` (both 128), 150 `labels` and a row-major `mask`. At grid coordinate (x, y), use `labels[mask[y * width + x]]`. Resize the mask with nearest-neighbor sampling to overlay it on the input. All pixels receive a class. Adjacent animals may form one region. No instance IDs or calibrated probabilities are provided.
 
 On macOS, the repository dog photo gave the same class at 16,342 of 16,384 grid positions as a separate Pillow bilinear resize and Python ONNX Runtime 1.32.0 run with the pinned preprocessing config and a channel-wise argmax. This checks implementation agreement on one image. It does not measure segmentation quality or phone performance.
+
+Segmentation keeps one idle session for the canonical model directory and runtime options. Switching directories or options replaces it. Use the SDK's `unload` operation to release an idle session before updating the graph in place. A concurrent call can report that the session is busy.
+
+To run the optional offline regression, set `LI_SEGFORMER_DIR` to the model directory above and `ORT_DYLIB_PATH` to the runtime library. Use the existing vision fixture at `dist/parity/vision/dog.jpg`. Run from the repository root.
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p local-intelligence-sdk --features vision,retrieval --lib real_segformer_mask_and_session_lifecycle -- --ignored
+```
+
+The test checks the graph and image digests, the 150 labels and the grid shape and values. It checks the animal at the center and allows small differences at its boundary. It repeats inference with a warm session and after unloading.

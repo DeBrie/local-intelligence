@@ -10,9 +10,11 @@ use serde_json::{json, Value};
 use std::{path::Path, sync::LazyLock};
 
 // Compiling an accelerated graph can cost hundreds of warm inferences.
-// Keep exactly one session, keyed by directory, provider policy and threads.
+// Keep one session per task, keyed by directory, provider policy and threads.
 pub(super) static CLASSIFIER: LazyLock<SessionCache<Session, SessionOptions>> =
     LazyLock::new(Default::default);
+static SEGMENTER: LazyLock<SessionCache<Session, SessionOptions>> = LazyLock::new(Default::default);
+
 pub(super) fn load_classifier(
     dir: &Path,
     options: SessionOptions,
@@ -32,7 +34,9 @@ struct Request<'a> {
 }
 
 pub fn unload() -> bool {
-    CLASSIFIER.unload_if_idle(std::time::Duration::ZERO) | clip::unload()
+    CLASSIFIER.unload_if_idle(std::time::Duration::ZERO)
+        | SEGMENTER.unload_if_idle(std::time::Duration::ZERO)
+        | clip::unload()
 }
 
 pub fn execute(op: &str, request: &Value) -> Result<Value> {
@@ -177,8 +181,17 @@ fn segment(dir: &Path, image: &RgbImage, options: SessionOptions) -> Result<Valu
     let labels = segmentation_labels(&config)?;
     let resized = imageops::resize(image, 512, 512, imageops::Triangle);
     let pixels = input(&resized, 512, 512, 0., imagenet_pixel)?;
-    let mut model = session(&dir.join("model.onnx"), options)?;
-    let logits = infer(&mut model, pixels, &[1, 150, 128, 128])?;
+    let dir = dir.canonicalize().map_err(error)?;
+    let logits = SEGMENTER
+        .run_with_options(
+            &dir,
+            options,
+            |path, opts| {
+                local_intelligence::onnx::session_with_options(&path.join("model.onnx"), opts)
+            },
+            |model| Ok(infer(model, pixels, &[1, 150, 128, 128])),
+        )
+        .map_err(error)??;
     let mask = class_grid(&logits, 128 * 128);
     Ok(json!({"width":128, "height":128, "labels":labels, "mask":mask}))
 }
@@ -380,6 +393,54 @@ fn best(scores: &[f32]) -> (usize, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "requires LI_SEGFORMER_DIR, dist/parity/vision/dog.jpg and ORT_DYLIB_PATH"]
+    fn real_segformer_mask_and_session_lifecycle() {
+        use sha2::{Digest, Sha256};
+        let model = std::path::PathBuf::from(
+            std::env::var_os("LI_SEGFORMER_DIR").expect("See sdks/models/vision/README.md"),
+        )
+        .canonicalize()
+        .unwrap();
+        let image = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/parity/vision/dog.jpg");
+        for (file, expected) in [
+            (
+                model.join("model.onnx"),
+                "3e5c18a4be395f16646438d54c42377ddc202edfa33d5eced0c9506de75c44c2",
+            ),
+            (
+                image.clone(),
+                "f3f87bb8ab3c26c7ecfd3ac60421d7f32b0503d1d6c5baf8bac42ed93d86351a",
+            ),
+        ] {
+            let digest = Sha256::digest(std::fs::read(&file).unwrap());
+            assert_eq!(
+                format!("{digest:x}"),
+                expected,
+                "Unexpected fixture {file:?}"
+            );
+        }
+        let request = json!({"modelPath": model, "imagePath": image, "intraOpNumThreads": 1});
+        let run = || execute("vision.segment", &request).unwrap();
+        let result = run();
+        assert_eq!(result["width"], 128);
+        assert_eq!(result["height"], 128);
+        assert_eq!(result["labels"].as_array().unwrap().len(), 150);
+        assert_eq!(result["labels"][126], "animal");
+        let mask = result["mask"].as_array().unwrap();
+        assert_eq!(mask.len(), 128 * 128);
+        assert!(mask.iter().all(|id| id.as_u64().is_some_and(|id| id < 150)));
+        // A central animal and broad coverage check tolerate rounding at edges.
+        assert_eq!(mask[64 * 128 + 64], 126);
+        assert!((5100..=5700).contains(&mask.iter().filter(|id| **id == 126).count()));
+        assert!(SEGMENTER.session_at(&model, false).unwrap());
+        assert_eq!(run(), result);
+        assert!(unload());
+        assert!(!SEGMENTER.session_at(&model, false).unwrap());
+        assert_eq!(run(), result);
+        assert!(unload());
+    }
 
     #[test]
     fn segmentation_uses_planar_logits_and_keeps_first_tie() {
