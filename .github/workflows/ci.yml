@@ -167,11 +167,11 @@ jobs:
       - name: Build standalone Android SDK and Java and Kotlin tests
         run: apps/playground/android/gradlew --stacktrace -p sdks/android assembleRelease assembleDebugAndroidTest
 
-      - name: Report Android runner storage on failure
-        if: failure()
-        run: df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
-
       - name: Build Android
         run: |
           cd apps/playground/android
-          ./gradlew assembleRelease
+          ./gradlew --no-daemon --max-workers=2 --stacktrace assembleRelease
+
+      - name: Report Android runner storage on failure
+        if: failure()
+        run: df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
