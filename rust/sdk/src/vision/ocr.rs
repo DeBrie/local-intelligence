@@ -1,5 +1,6 @@
 //! PP-OCRv4 for upright text. The detector predicts shrunken text regions.
 //! Expand connected regions, then recognize the original pixels with CTC.
+mod tables;
 use super::{best, error, infer, input, session, Bounds, Result};
 use image::{imageops, RgbImage};
 use serde_json::{json, Value};
@@ -101,6 +102,7 @@ pub(super) fn recognize(
     dir: &Path,
     image: &RgbImage,
     threshold: f32,
+    include_tables: bool,
     options: local_intelligence::onnx::SessionOptions,
 ) -> Result<Value> {
     let (w, h) = image.dimensions();
@@ -129,6 +131,7 @@ pub(super) fn recognize(
         .collect();
     let mut lines = Vec::new();
     let mut texts = Vec::new();
+    let mut accepted = Vec::new();
     for r in boxes {
         let bounds = Bounds {
             x: r.x as f32 / dw as f32,
@@ -148,9 +151,16 @@ pub(super) fn recognize(
         if !text.trim().is_empty() && confidence >= threshold {
             lines.push(json!({"text":text,"bounds":bounds}));
             texts.push(text);
+            if include_tables {
+                accepted.push(r);
+            }
         }
     }
-    Ok(json!({"text":texts.join("\n"),"lines":lines}))
+    let mut result = json!({"text":texts.join("\n"),"lines":lines});
+    if include_tables {
+        result["tables"] = json!(tables::detect(&accepted));
+    }
+    Ok(result)
 }
 
 #[cfg(test)]

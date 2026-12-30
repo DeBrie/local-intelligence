@@ -390,7 +390,7 @@ export type Request =
         | { text: string; imagePath?: never }
       ))
   | ({ op: 'vision.classify' | 'vision.detect'; limit?: number } & ImageInput)
-  | ({ op: 'ocr' } & ImageInput)
+  | ({ op: 'ocr'; includeTables?: boolean } & ImageInput)
   | ({
       op: 'speech';
       text: string;
@@ -569,7 +569,7 @@ export interface Responses
   'vision.embed': number[];
   'vision.classify': ImageLabel[];
   'vision.detect': DetectedObject[];
-  ocr: { text: string; lines: TextLine[] };
+  ocr: { text: string; lines: TextLine[]; tables?: { rows: number[][] }[] };
   speech: { outputPath: string; sampleRate: number; duration: number };
   transcribe: { text: string; segments: TranscriptSegment[] };
   'voice.turn': {
