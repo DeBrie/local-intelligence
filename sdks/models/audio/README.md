@@ -192,3 +192,19 @@ Send this request once with a writable model root, then use the returned path in
 ```
 
 Use `es` or `es-ES` for [Spanish](https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-spanish-ONNX). For [French](https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-french-ONNX), set `repoId` to `XDcobra/wav2vec2-large-xlsr-53-french-ONNX`, revision to `3c0b587393628693a0188aef25d29d6212dc8130` and language to `fr` or `fr-FR`. The loader checks the export language and vocabulary before opening the graph. The default model, live recognition and synthesis remain English. Short synthetic tests on macOS only establish that the models load and decode. Evaluate accuracy, memory and latency on your devices and accents before deploying.
+
+## Experimental speaker turns
+
+Use a consented, local 16 kHz mono PCM16 WAV of at least half a second. Install the [fixed-window ECAPA export](https://huggingface.co/kenrunio/transcriber-speaker-onnx/tree/4467ef1f92829ca0ff4bbdaa70d31f7d7d25c12c) separately. Keep the model license with the graph.
+
+```json
+{"op":"model.huggingface","mode":"download","repoId":"kenrunio/transcriber-speaker-onnx","revision":"4467ef1f92829ca0ff4bbdaa70d31f7d7d25c12c","files":["ecapa.onnx","LICENSE"],"modelRoot":"/absolute/cache","maxDownloadBytes":85000000}
+```
+
+```json
+{"op":"audio.diarize","modelPath":"/returned/model/directory","audioPath":"/meeting.wav","maxSpeakers":4,"minSimilarity":0.35}
+```
+
+The result is a list of turns with `start` and `end` in seconds and a one-based `speaker` number. IDs restart for every request. The SDK keeps embeddings in memory during the call and returns no embeddings. It groups 1.5-second windows by cosine similarity, skips nearly silent windows and combines adjacent matches. A trailing fragment shorter than half a second or a new speaker beyond the budget gets `null`. Set `maxSpeakers` from 1 to 32 (default 8) and `minSimilarity` from 0 to 1 (default 0.35). Higher thresholds can split one voice across multiple speakers.
+
+Two synthetic English voices alternating across four aligned turns on macOS yielded 1, 2, 1, 2. At a one-speaker limit the second voice was left unassigned. No real-meeting error rate has been measured. Noise, overlap and rapid turn changes can cause incorrect labels. Avoid identity or access decisions based on these numbers.

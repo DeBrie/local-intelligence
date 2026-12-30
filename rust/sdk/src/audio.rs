@@ -20,6 +20,7 @@ const WAV: WavSpec = WavSpec {
 };
 
 mod live;
+mod speakers;
 pub use live::PcmTranscriber;
 #[cfg(feature = "portable-chat")]
 mod conversation;
@@ -85,6 +86,14 @@ pub(super) fn execute(op: &str, request: &Value, emit: impl FnMut(&str) -> bool)
             .filter(|s| !s.trim().is_empty())
             .ok_or_else(|| error(format!("Expected non-empty string field {key}")))
     };
+    if op == "audio.diarize" {
+        return speakers::run(
+            Path::new(field("modelPath")?),
+            field("audioPath")?,
+            request,
+            options,
+        );
+    }
     let language = if request.get("language").is_some() {
         field("language")?.to_ascii_lowercase()
     } else {

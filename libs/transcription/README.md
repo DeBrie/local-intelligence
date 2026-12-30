@@ -40,3 +40,18 @@ By default, other locales, explicit `{ provider: 'platform' }` and existing `{ m
 - Android requires the absolute `modelPath` of an unpacked [Vosk model](https://alphacephei.com/vosk/models) in app storage. Choose the appropriate language and check the license for the selected model. Language is determined by the model directory.
 
 To verify offline, transcribe a short recording with known speech separated by silence. Confirm segment times increase and cover the spoken words. The Android unit tests also cover WAV metadata, unsupported sample rates and truncated files.
+
+## Group speakers in a file
+
+For experimental speaker turns, install the [ECAPA model](https://github.com/DeBrie/local-intelligence/tree/main/sdks/models/audio#experimental-speaker-turns) separately. Use a mono 16 kHz PCM16 WAV.
+
+```ts
+import { diarize } from '@local-intelligence/transcription';
+
+const turns = await diarize(absoluteAudioPath, {
+  modelPath: speakerModelDirectory,
+  maxSpeakers: 4,
+});
+```
+
+Turn times are in seconds. Anonymous speaker numbers restart on each call and can be null. The 1.5-second windows can miss brief changes or mix overlapping speakers.
