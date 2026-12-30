@@ -53,6 +53,7 @@ pub fn execute(op: &str, request: &Value) -> Result<Value> {
     let dir = Path::new(r.model_path);
     let image = read_image(r.image_path)?;
     match op {
+        "vision.segment" => segment(dir, &image, options),
         "vision.classify" => classify(
             dir,
             &image,
@@ -67,7 +68,6 @@ pub fn execute(op: &str, request: &Value) -> Result<Value> {
             r.limit.unwrap_or(100),
             options,
         ),
-        "vision.segment" => segment(dir, &image, options),
         "ocr" => ocr::recognize(dir, &image, r.min_confidence.unwrap_or(0.5), options),
         _ => Err(error("Unknown vision operation")),
     }
