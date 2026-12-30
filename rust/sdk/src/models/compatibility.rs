@@ -2,8 +2,9 @@
 use super::{device_chat, error, field, lookup, memory_mib, Model, Result, CATALOG};
 use serde_json::{json, Value};
 
-fn supported(op: &str) -> bool {
-    match op {
+fn supported(model: &Model) -> bool {
+    match model.operation.as_str() {
+        "chat" if model.gguf_file().is_some() => cfg!(feature = "chat"),
         "chat" => cfg!(feature = "portable-chat"),
         "sentiment" | "pii" => cfg!(feature = "onnx"),
         "speech" | "transcribe" => cfg!(feature = "audio"),
@@ -17,7 +18,7 @@ fn assess(model: &Model, runtime: bool, budget: Option<u64>) -> Value {
     let mut info = model.info();
     let reason = if model.operation == "semantic-search" {
         Some("android-tflite-only")
-    } else if !supported(&model.operation) {
+    } else if !supported(model) {
         Some("engine-not-built")
     } else if !runtime {
         Some("runtime-unavailable")
@@ -54,7 +55,14 @@ pub(super) fn report(request: &Value) -> Result<Value> {
     let gguf: Vec<&str> = vec![];
     let entries: Vec<_> = models
         .iter()
-        .map(|m| assess(m, providers.is_some(), budget))
+        .map(|m| {
+            let runtime = if m.gguf_file().is_some() {
+                !gguf.is_empty()
+            } else {
+                providers.is_some()
+            };
+            assess(m, runtime, budget)
+        })
         .collect();
     let recommended = [device_chat(), super::default_directory("chat").unwrap()]
         .into_iter()
@@ -74,6 +82,39 @@ pub(super) fn report(request: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gguf_uses_its_own_engine_and_byte_limit() {
+        let root = tempfile::tempdir().unwrap();
+        for id in ["qwen2.5-0.5b-instruct-q4_k_m", "qwen3-0.6b-q8_0"] {
+            let model = lookup(id).unwrap();
+            let info = model.info();
+            assert_eq!(info["format"], "gguf");
+            assert_eq!(info["isDefault"], false);
+            let size = info["sizeBytes"].as_u64().unwrap();
+            let entry = assess(model, true, Some(size));
+            assert_eq!(entry["compatible"], cfg!(feature = "chat"));
+            if cfg!(feature = "chat") {
+                assert_eq!(
+                    assess(model, true, Some(size - 1))["reason"],
+                    "download-budget"
+                );
+                assert_eq!(assess(model, false, None)["reason"], "runtime-unavailable");
+            } else {
+                assert_eq!(entry["reason"], "engine-not-built");
+            }
+            let status = super::super::manage("status", id, root.path()).unwrap();
+            assert_eq!(status["state"], "missing");
+            assert_eq!(
+                status["modelPath"],
+                json!(root.path().join(id).join(model.gguf_file().unwrap()))
+            );
+        }
+        assert!(super::super::manage("status", "chat", root.path())
+            .unwrap()
+            .get("modelPath")
+            .is_none());
+    }
 
     #[test]
     fn respects_features_and_budget_without_loading_models() {
