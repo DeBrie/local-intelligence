@@ -436,10 +436,10 @@ mod tests {
         assert!((5100..=5700).contains(&mask.iter().filter(|id| **id == 126).count()));
         assert!(SEGMENTER.session_at(&model, false).unwrap());
         assert_eq!(run(), result);
-        assert!(unload());
+        assert!(SEGMENTER.unload_if_idle(std::time::Duration::ZERO));
         assert!(!SEGMENTER.session_at(&model, false).unwrap());
         assert_eq!(run(), result);
-        assert!(unload());
+        assert!(SEGMENTER.unload_if_idle(std::time::Duration::ZERO));
     }
 
     #[test]

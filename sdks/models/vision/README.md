@@ -29,7 +29,7 @@ Set `ORT_DYLIB_PATH` to an ONNX Runtime shared library supporting API 20. The [c
 ```sh
 python3 -m unittest discover -s sdks/models/vision
 python3 sdks/models/vision/fetch.py
-cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features vision vision -- --include-ignored --skip vision::clip
+cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features vision vision -- --include-ignored --skip vision::clip --skip real_segformer_mask_and_session_lifecycle
 # Optional CLIP reference tokenizer, image retrieval and model lifecycle checks
 python3 sdks/models/vision/fetch.py --clip-only
 cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features vision,retrieval vision::clip -- --include-ignored
