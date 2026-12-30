@@ -24,6 +24,8 @@ export interface Passage extends Document {
 }
 
 export interface RetrievalOptions {
+  /** Restrict candidates to these IDs before ranking. Omit for all documents, pass [] for none. */
+  documentIds?: readonly string[];
   limit?: number;
   minSimilarity?: number;
   /** Combined context in Unicode code points. */
@@ -177,6 +179,7 @@ export class Rag extends RetrievalIndex {
         'Expected sentence review and an absolute reviewModelPath',
       );
     const result = await this.execute<T>(op, {
+      documentIds: options.documentIds,
       reviewModelPath: options.reviewModelPath,
       reviewSentences: options.reviewSentences,
       question,

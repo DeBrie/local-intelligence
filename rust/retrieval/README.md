@@ -171,6 +171,18 @@ Use `recommended === true` to draw a reader's attention to the source. The ranki
 
 Reindex hybrid sources to prefer sentence boundaries at the 240-character limit. A sentence longer than the chunk budget may still split. Review and strict mode skip known fragments. Existing databases retain their original chunk boundaries.
 
+## Limiting retrieval to specific documents
+
+Pass `"documentIds": ["manual-v3", "appendix-v3"]` to
+`rag.retrieve` or `rag.answer` to select an exact, case-sensitive set of indexed
+document IDs. The filter runs before the lexical and dense candidate limits.
+Omitting the field searches the whole table. An empty list matches nothing.
+Null, non-array values, non-string elements and blank IDs are invalid.
+The caller must resolve the trusted document IDs for the requested revision.
+The filter cannot establish provenance or replace authorization checks.
+Older builds can silently ignore unknown fields. Pin and test the implementation
+and validate returned source IDs before using retrieved evidence.
+
 ## Strict answers with verbatim citations
 
 Set `answerMode` to `"strict"` on `rag.answer` when you want to show only matching source text. Try these two requests on the same database. No model is needed.

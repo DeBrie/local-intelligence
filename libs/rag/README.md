@@ -40,6 +40,8 @@ try {
 }
 ```
 
+Pass `{ documentIds: ['reset'] }` to `retrieve` or `answer` to search only those documents before ranking. Omit `documentIds` to search all documents. An empty array matches nothing.
+
 By default, `answer` returns numbered verbatim passages. For generated prose, pass a local generation function. Apps using the optional chat package can pass `generate` directly.
 
 ```typescript
