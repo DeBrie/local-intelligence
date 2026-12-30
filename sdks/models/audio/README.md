@@ -207,4 +207,12 @@ Use a consented, local 16 kHz mono PCM16 WAV of at least half a second. Install 
 
 The result is a list of turns with `start` and `end` in seconds and a one-based `speaker` number. IDs restart for every request. The SDK keeps embeddings in memory during the call and returns no embeddings. It groups 1.5-second windows by cosine similarity, skips nearly silent windows and combines adjacent matches. A trailing fragment shorter than half a second or a new speaker beyond the budget gets `null`. Set `maxSpeakers` from 1 to 32 (default 8) and `minSimilarity` from 0 to 1 (default 0.35). Higher thresholds can split one voice across multiple speakers.
 
+To test the pinned graph offline, set `LI_ECAPA_DIR` to the model directory above and `ORT_DYLIB_PATH` to the ONNX Runtime library. Use the existing audio fixture from `sdks/models/audio/fetch.py` at `dist/parity/audio/jfk.wav`. Run from the repository root.
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p local-intelligence-sdk --features audio --lib ecapa_infers_full_and_padded_windows -- --ignored
+```
+
+The test checks the graph digest and processes 1.5 seconds of speech, silence and a final second of the same recording. It checks that both speech turns have the same speaker and that padding does not extend the last turn.
+
 Two synthetic English voices alternating across four aligned turns on macOS yielded 1, 2, 1, 2. At a one-speaker limit the second voice was left unassigned. No real-meeting error rate has been measured. Noise, overlap and rapid turn changes can cause incorrect labels. Avoid identity or access decisions based on these numbers.

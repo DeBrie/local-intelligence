@@ -141,6 +141,53 @@ pub(super) fn run(
 mod tests {
     use super::*;
     #[test]
+    #[ignore = "requires LI_ECAPA_DIR, dist/parity/audio/jfk.wav and ORT_DYLIB_PATH"]
+    fn ecapa_infers_full_and_padded_windows() {
+        use sha2::{Digest, Sha256};
+        let model = std::path::PathBuf::from(std::env::var_os("LI_ECAPA_DIR").unwrap());
+        let mut graph = std::fs::File::open(model.join("ecapa.onnx")).unwrap();
+        let mut hash = Sha256::new();
+        std::io::copy(&mut graph, &mut hash).unwrap();
+        assert_eq!(
+            format!("{:x}", hash.finalize()),
+            "880b8a42812266d562950b6890722056c38d0eaacfa8d629ebd3b50ca5ff9222"
+        );
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/parity/audio/jfk.wav");
+        let mut wav = WavReader::open(source).unwrap();
+        assert_eq!(wav.spec(), WAV);
+        let voice = wav
+            .samples::<i16>()
+            .take(WINDOW)
+            .collect::<hound::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(voice.len(), WINDOW);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("turns.wav");
+        let mut writer = hound::WavWriter::create(&path, WAV).unwrap();
+        // Silence prevents adjacent turns being combined. The last second
+        // needs padding for ECAPA but must retain its true end time.
+        for sample in voice
+            .iter()
+            .copied()
+            .chain(std::iter::repeat_n(0, WINDOW))
+            .chain(voice[..RATE].iter().copied())
+        {
+            writer.write_sample(sample).unwrap();
+        }
+        writer.finalize().unwrap();
+        let request =
+            serde_json::json!({"modelPath": model, "audioPath": path, "intraOpNumThreads": 1});
+        let turns = super::super::execute("audio.diarize", &request, |_| true).unwrap();
+        assert_eq!(
+            turns,
+            serde_json::json!([
+                {"start": 0.0, "end": 1.5, "speaker": 1},
+                {"start": 3.0, "end": 4.0, "speaker": 1}
+            ])
+        );
+    }
+
+    #[test]
     fn assigns_recurring_voices_and_abstains_at_budget() {
         let mut groups = vec![];
         for (v, expected) in [
