@@ -975,3 +975,32 @@ fn frequency_questions_require_recurring_evidence_in_the_same_clause() {
         }
     }
 }
+
+#[test]
+fn frequency_questions_respect_members_only_schedules() {
+    let (store, handle) = fixture();
+    let call = |mut req: Value| {
+        req["handle"] = handle.clone();
+        dispatch_with(Some(&store), &req, "", None).unwrap()
+    };
+    for text in [
+        "The courier arrives every Friday for members only.",
+        "The courier arrives daily only for members.",
+        "The courier arrives (daily for members only).",
+        "The courier arrives (every Friday for members only).",
+        "The courier arrives (daily only for members).",
+    ] {
+        call(json!({"op":"rag.index","id":"route","text":text}));
+        for prefix in ["How often", "How frequently"] {
+            let ask = |suffix: &str| {
+                let question = format!("{prefix} does the courier arrive{suffix}?");
+                call(json!({"op":"rag.answer","answerMode":"strict","question":question}))
+            };
+            let general = ask("");
+            assert_eq!(general["status"], "no_match", "{prefix}");
+            assert_eq!(general["sources"], json!([]));
+            let qualified = ask(" for members");
+            assert_eq!(qualified["sources"][0]["text"], text, "{prefix}");
+        }
+    }
+}

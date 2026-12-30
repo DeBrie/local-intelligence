@@ -568,11 +568,18 @@ pub(super) fn incompatible(q: &str, lower: &str) -> bool {
         "what day ",
         "which day ",
         "how often ",
+        "how frequently ",
     ]
     .iter()
     .any(|prefix| q.starts_with(prefix))
     {
-        let statement = lower.trim_end_matches(['.', '!', ';']);
+        // Match the same parenthesized schedules as guard::frequency.
+        let statement = lower
+            .trim_end_matches(['.', '!', ';'])
+            .replace(['(', ')'], " ")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
         let restriction = statement
             .split_once(" only for ")
             .map(|(_, scope)| scope)
