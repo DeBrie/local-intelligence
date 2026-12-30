@@ -41,6 +41,10 @@ jobs:
   android:
     needs: plan
     if: needs.plan.outputs.build == 'true'
+    env:
+      # Host bindings are disposable. Keep space for the four release ABIs and APK.
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -60,8 +64,11 @@ jobs:
           rustup target add aarch64-linux-android x86_64-linux-android armv7-linux-androideabi i686-linux-android
           sdkmanager 'ndk;27.1.12297006' 'platforms;android-35'
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
-          apps/playground/android/gradlew -p sdks/android assembleDebugAndroidTest publishSdkPublicationToStagingRepository
+          apps/playground/android/gradlew --stacktrace -p sdks/android assembleDebugAndroidTest publishSdkPublicationToStagingRepository
           cp "sdks/android/build/staging/dev/localintelligence/local-intelligence/$VERSION/local-intelligence-$VERSION.aar" .
+      - name: Report Android runner storage on failure
+        if: failure()
+        run: df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
       - uses: actions/upload-artifact@v7
         with:
           name: android
