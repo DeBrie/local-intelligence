@@ -416,6 +416,16 @@ The published [sentiment weights](https://cdn.localintelligence.dev/models/disti
 
 The output is `dist/model-repair/distilbert-sst2/latest/model.onnx.data`. The script does not publish anything. Serve the file next to the exact graph and vocabulary on your model server. For local testing, initialize core with `cdnBaseUrl` pointing to a compatible server before initializing any feature.
 
+## Contributors
+
+Thank you to everyone who helps improve Local Intelligence, whether through code, tests, documentation, reviews or issue reports.
+
+- [Repository contributors](https://github.com/DeBrie/local-intelligence/graphs/contributors): GitHub's live contribution history.
+- [Merged pull requests](https://github.com/DeBrie/local-intelligence/pulls?q=is%3Apr+is%3Amerged): the people behind accepted changes.
+- [Release notes](https://github.com/DeBrie/local-intelligence/releases): automatically credit merged pull request authors and recognise first-time contributors when GitHub generates the notes.
+
+Want to contribute? See the [contributing guide](CONTRIBUTING.md).
+
 ## License
 
 [MIT](LICENSE) © [Local Intelligence](https://github.com/DeBrie/local-intelligence)

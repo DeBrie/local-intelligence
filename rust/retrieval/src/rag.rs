@@ -360,6 +360,16 @@ impl Rag {
         options: RetrievalOptions,
         strict: bool,
     ) -> Result<Vec<Passage>> {
+        self.retrieve_scoped(question, options, strict, None)
+    }
+
+    pub(crate) fn retrieve_scoped(
+        &self,
+        question: &str,
+        options: RetrievalOptions,
+        strict: bool,
+        scope: Option<&str>,
+    ) -> Result<Vec<Passage>> {
         if !(0.0..=1.0).contains(&options.min_similarity) {
             return Err(Error::Invalid("minSimilarity must be between zero and one"));
         }
@@ -392,6 +402,12 @@ impl Rag {
             values.push(term.into());
             values.push(weight.into());
         }
+        let filter = if let Some(ids) = scope {
+            values.push(ids.to_owned().into());
+            "WHERE d.doc_id IN (SELECT value FROM json_each(?))"
+        } else {
+            ""
+        };
         values.push(options.min_similarity.into());
         values.push(
             i64::try_from(options.limit)
@@ -404,6 +420,7 @@ impl Rag {
              SELECT d.doc_id, d.chunk, d.text, d.metadata, SUM(q.weight * p.weight) AS score {edges}
              FROM query q JOIN {t}_terms p ON p.term=q.term
              JOIN main.{t} d ON p.doc_id=d.doc_id AND p.chunk=d.chunk
+             {filter}
              GROUP BY d.doc_id,d.chunk HAVING score>=?
              ORDER BY {order},d.doc_id,d.chunk LIMIT ?"
         ))?;

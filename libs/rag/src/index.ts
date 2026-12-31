@@ -25,6 +25,8 @@ export interface Passage extends Document {
 }
 
 export interface RetrievalOptions {
+  /** Restrict candidates to these IDs before ranking. Omit for all documents, pass [] for none. */
+  documentIds?: readonly string[];
   limit?: number;
   minSimilarity?: number;
   /** Combined context in Unicode code points. */
@@ -165,6 +167,7 @@ export class Rag extends RetrievalIndex {
         'Sentence review requires retrieval with a local rerankerPath',
       );
     const result = await this.execute<T>(op, {
+      documentIds: options.documentIds,
       reviewSentences: options.reviewSentences,
       question,
       answerMode: options.answerMode,
