@@ -1,6 +1,7 @@
 import {
   LocalIntelligenceError,
   type HybridSearch,
+  type AnswerModeOptions,
   type DatabasePath,
   type LocalResponses,
   type Acceleration,
@@ -133,8 +134,7 @@ export class Rag extends RetrievalIndex {
   private async query<T>(
     op: 'rag.retrieve' | 'rag.answer',
     question: string,
-    options: RetrievalOptions & {
-      answerMode?: 'strict';
+    options: RetrievalOptions & AnswerModeOptions & {
       reviewSentences?: true;
     },
   ): Promise<T> {
@@ -168,6 +168,7 @@ export class Rag extends RetrievalIndex {
       reviewSentences: options.reviewSentences,
       question,
       answerMode: options.answerMode,
+      questionAliases: options.questionAliases,
       hybrid: this.options.hybrid,
       acceleration: this.options.acceleration,
       limit,
@@ -181,10 +182,8 @@ export class Rag extends RetrievalIndex {
   async answer(
     question: string,
     options: RetrievalOptions &
-      Pick<GenerationOptions, 'onDelta'> & {
-        /** Only emit matching source quotes. Never call the configured generator. */
-        answerMode?: 'strict';
-      } = {},
+      Pick<GenerationOptions, 'onDelta'> &
+      AnswerModeOptions = {},
   ): Promise<Answer> {
     const { signal, onDelta } = options;
     const result = await this.query<Answer>('rag.answer', question, options);
