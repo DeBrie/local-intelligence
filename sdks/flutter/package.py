@@ -56,7 +56,9 @@ def require_symbols(path, android=False):
                             "-platform_version", platform, "15.0", "15.0",
                             "-u", "_li_execute", "-u", "_li_free",
                             "-o", obj, path], check=True)
-            check_exports(["xcrun", "nm", "-gU", obj], path, arch)
+            # Rust can embed bitcode newer than Xcode's LLVM reader. The
+            # Flutter linker needs native Mach-O definitions for both roots.
+            check_exports(["xcrun", "nm", "--no-llvm-bc", "-gU", obj], path, arch)
 
 
 def stage_plugin(folder):

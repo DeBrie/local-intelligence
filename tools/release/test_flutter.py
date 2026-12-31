@@ -26,7 +26,7 @@ class FlutterArchiveTests(unittest.TestCase):
             self.assertEqual(cmd[9:13], ["-u", "_li_execute", "-u", "_li_free"])
             self.assertEqual(cmd[-1], path)
             self.assertTrue(link.call_args_list[i].kwargs["check"])
-            self.assertEqual(nm.call_args_list[i+1].args[0], ["xcrun", "nm", "-gU", cmd[-2]])
+            self.assertEqual(nm.call_args_list[i+1].args[0], ["xcrun", "nm", "--no-llvm-bc", "-gU", cmd[-2]])
 
     def test_missing_slice_stops_before_linking(self):
         with patch("subprocess.check_output", return_value="arm64"), patch("subprocess.run") as link:
@@ -43,6 +43,14 @@ class FlutterArchiveTests(unittest.TestCase):
             self.assertEqual(link.call_args.args[0][6], "ios")
         with patch("subprocess.check_output", return_value="arm64"), \
                 patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, "ld")):
+            with self.assertRaises(subprocess.CalledProcessError):
+                flutter.require_symbols(path)
+
+    def test_native_symbol_scan_failure_is_not_ignored(self):
+        path = Path("ios-arm64/lib.a")
+        with patch("subprocess.check_output", side_effect=[
+            "arm64", subprocess.CalledProcessError(1, "nm", output=SYMBOLS)
+        ]), patch("subprocess.run"):
             with self.assertRaises(subprocess.CalledProcessError):
                 flutter.require_symbols(path)
 
