@@ -109,6 +109,20 @@ We kept the earlier candidates and verifier scores fixed on the six development 
 
 A further classifier tried to recover declined answers using the adapter, verifier votes and token likelihoods. One exploratory setting reached 542/600 exact with five unsupported answers in a pooled development replay. That result cannot meet the per-round requirement on two disjoint rounds of 300. At least one round must contain three or more errors. When we selected the model and cutoff on the other five domains for each held-out domain, the combined result was 531/600 with five unsupported answers. We found no stable candidate to take into another blind series.
 
+### What can changing the thresholds achieve?
+
+On the six historical development collections, even a decision rule allowed to see the labels could accept at most **522/600** supported questions with four unsupported answers. Two disjoint passing rounds would need at least 540 exact and at most four unsupported. This bound applies to rules where increasing any of the three support scores cannot turn an acceptance into a decline. It assumes the same candidates, automatic decisions and numeric scores. It does not cover new verification signals.
+
+| Maximum unsupported | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Maximum exact | 400 | 477 | 505 | 514 | 522 | 544 |
+
+If a correct candidate is accepted, an unsupported candidate scoring at least as high on every axis has to be accepted too. The [calculation](../../verification_bounds.py) enumerates all combinations of these unavoidable errors within the budget. Even allowing a different decision rule for each triple, only 9 of the 20 ways to choose three domains could meet both requirements. No triple containing Rental could exceed 267 exact at two errors.
+
+Run `python benchmarks/accuracy/verification_bounds.py` without models. The [development scores](development.csv) use the zero-based question index in Verification (Business and Operations) or Extractive (the other four domains). The columns give the RoBERTa reader margin, the forward verifier margin and the sign-adjusted premise margin. An empty premise score means automatic acceptance. The 658 rows include 133 automatic hits, 449 other correct candidates and 76 unsupported questions. Of the 18 missing positives, 14 were filtered by the reader and four by the forward verifier. Two wrong passages were omitted because a correct candidate for the same question was accepted automatically or scored higher on all three axes.
+
+These margins came from the earlier cached development replay. That replay selected the top two candidates before reader filtering. The SDK filters before taking two, which adds 14 candidates on the cached retrieval scores. None is a correct answer. Recomputing model scores with different batch shapes can change borderline decisions.
+
 ## How the blind rounds work
 
 We fixed the [nine datasets](sha256.json) in commit `17590f4` before scoring. Each round uses three separately authored collections of 50 fictional English notes. Each author worked in a separate agent context in the shared workspace. We instructed authors to read only their own files. They received no model code, earlier questions or predictions. Each note has two sentences on one page. A light paraphrase asks about the first and an indirect question asks about the second. Each has a similar question with a missing or changed detail. This fixed sentence order and the limited variety of authors and documents can make the task easier than production search.
