@@ -81,6 +81,35 @@ class MLXLanguageModel:
         self._model, self._tokenizer = model, tokenizer
         self.adapter = path
 
+    def execute(self, request: str, on_delta=None) -> str:
+        """Run one JSON chat request against this model and return a JSON string."""
+        def unique_fields(pairs):
+            obj = dict(pairs)
+            if len(obj) != len(pairs):
+                raise ValueError("Duplicate MLX chat field")
+            return obj
+
+        if not isinstance(request, str):
+            raise TypeError("Expected a JSON string")
+        data = json.loads(request, object_pairs_hook=unique_fields)
+        if (not isinstance(data, dict) or data.get("op") != "chat"
+                or data.keys() - {"op", "prompt", "maxTokens"}):
+            raise ValueError("Expected a chat operation with prompt and optional maxTokens")
+        prompt = data.get("prompt")
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt.encode("utf-8")) > 65536:
+            raise ValueError("Expected a nonblank prompt up to 65536 UTF-8 bytes")
+        budget = data.get("maxTokens", 128)
+        if type(budget) is not int or not 1 <= budget <= 2048:
+            raise ValueError("Expected maxTokens in 1–2048")
+        if on_delta is not None and not callable(on_delta):
+            raise TypeError("Expected a callable on_delta")
+        reply = self.complete(
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=budget,
+            on_delta=on_delta,
+        )
+        return json.dumps(reply["text"], ensure_ascii=False)
+
     def complete(self, *, prompt=None, messages=None, max_tokens=128, on_delta=None):
         """Generate one greedy continuation or chat reply. Return False in on_delta to stop."""
         self._check_thread()
