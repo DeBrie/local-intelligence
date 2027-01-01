@@ -172,7 +172,7 @@ jobs:
           done
 
       - name: Build standalone Android SDK and Java and Kotlin tests
-        run: apps/playground/android/gradlew --stacktrace -p sdks/android assembleRelease assembleDebugAndroidTest
+        run: apps/playground/android/gradlew --stacktrace -p sdks/android assembleRelease assembleDebugAndroidTest testDebugUnitTest
 
       - name: Build Android
         run: |

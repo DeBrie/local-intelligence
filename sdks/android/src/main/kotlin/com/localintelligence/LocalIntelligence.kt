@@ -1,5 +1,6 @@
 package com.localintelligence
 
+import android.content.Context
 import org.json.JSONObject
 import org.json.JSONTokener
 import uniffi.local_intelligence_sdk.DeltaListener
@@ -12,6 +13,20 @@ object LocalIntelligence {
     @JvmStatic
     @Throws(SdkException::class)
     fun execute(request: String): String = executeNative(request)
+
+    /**
+     * Register once per app to release idle models asynchronously on memory pressure.
+     * Set unloadWhenHidden to also release them as soon as the UI becomes hidden.
+     * Close the handle to unregister and discard queued work. An active release may finish.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun observeMemoryPressure(context: Context, unloadWhenHidden: Boolean = false): AutoCloseable {
+        val app = requireNotNull(context.applicationContext) { "Expected an application context" }
+        val observer = MemoryPressureObserver(unloadWhenHidden, app::unregisterComponentCallbacks)
+        app.registerComponentCallbacks(observer)
+        return observer
+    }
 
     /** List packages, or manage one by operation or ID in an app-owned directory. */
     @JvmStatic

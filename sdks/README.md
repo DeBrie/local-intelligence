@@ -52,6 +52,31 @@ Use a worker thread for synchronous calls. Supply trusted app paths and use pers
 
 Supply model files separately. The [parity setup](tests/README.md) fetches checksum-verified evaluation fixtures. Review each model's usage terms before distribution. Android and iOS builds include ONNX Runtime. On hosts, set `ORT_DYLIB_PATH` to an ONNX Runtime library with API 20. The optional host feature `LI_FEATURES=full,chat` also enables GGUF files through llama.cpp and requires CMake and Clang. A streaming callback returns true to keep decoding or false to cancel. Cancellation raises a generation error.
 
+## Release idle models under memory pressure
+
+With a build from this checkout, register once for the lifetime of your mobile app. The opt-in handlers coalesce pending warnings, run the SDK’s `{"op":"unload"}` off the UI thread and skip active sessions. A later warning can retry. The next request reloads an evicted model from its local files, so it can take longer. These handlers cover SDK session caches. Apps still own external model objects, including standalone MLX and LiteRT-LM engines.
+
+On iOS, retain the monitor in an app-owned property. Dropping it or calling `stop()` removes the notification observer.
+
+```swift
+@MainActor final class AppModels {
+    private let pressure = MemoryPressureMonitor()
+    func stop() { pressure.stop() }
+}
+```
+
+On Android, retain the registration and close it when the owner stops. The default responds to running-low, critical, background or stronger trim events and legacy low-memory callbacks. Pass `unloadWhenHidden = true` to also release idle models when the UI becomes hidden. Callback availability varies across Android versions.
+
+```kotlin
+val pressure = LocalIntelligence.observeMemoryPressure(applicationContext)
+// When the owner stops
+pressure.close()
+```
+
+Stopping either registration discards queued work. An unload that already started can finish. No notification is guaranteed before the OS terminates a process. Select models within your app’s memory budget and use explicit unloading for predictable lifecycle transitions.
+
+For device validation, load a model and check its loaded status. Exercise a system warning both while idle and during a streamed response. Verify that idle models are released, active generation finishes and the next request can reload from disk. Repeat after stopping the registration to confirm the callback has been removed.
+
 ## Install the default models
 
 From a checkout with Python 3.9+ and curl, install all seven [portable defaults](../rust/sdk/src/defaults.json) into a directory of your choice. The complete download is about 511 MB. Specify `--only` to install a subset.
