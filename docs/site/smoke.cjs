@@ -44,10 +44,49 @@ async function main() {
       await page.click('#restore');
       await page.click('#apply');
       assert.equal(await page.textContent('#status'), 'No match');
+      for (const [lang, file] of Object.entries({
+        python: 'guide.py',
+        node: 'guide.cjs',
+        mobile: 'guide.ts',
+      })) {
+        await page.click('[data-lang="' + lang + '"]');
+        assert.equal(await page.textContent('#file'), file);
+        assert.equal(new URL(page.url()).searchParams.get('lang'), lang);
+      }
+      await context.setOffline(false);
+      await page.reload();
+      assert.equal(await page.textContent('#file'), 'guide.ts');
+      await page.click('nav a[href="./explore.html"]');
+      await page.waitForSelector('#catalogue article');
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      for (const app of ['documents', 'studio', 'voice']) {
+        const [download] = await Promise.all([
+          page.waitForEvent('download'),
+          page.click('a[href="./downloads/' + app + '.zip"]'),
+        ]);
+        assert.equal(await download.failure(), null);
+      }
+      await context.setOffline(true);
+      await page.selectOption('#task', 'chat');
+      await page.selectOption('#budget', '150');
+      assert.equal(await page.locator('#catalogue article').count(), 1);
+      await page.click('#catalogue summary');
+      assert.match(
+        await page.textContent('#catalogue details'),
+        /setup smollm2-135m/,
+      );
+      await page.fill('#filter', 'missing');
+      assert.match(await page.textContent('#count'), /No matches/);
+      await page.selectOption('#metric', 'matches');
+      assert.match(await page.textContent('#bars'), /9 \/ 12/);
       assert.deepEqual(errors, []);
       console.log(
         width,
-        'passed all offline searches, citations, edit and reset',
+        'passed offline searches, edits, languages, downloads, catalogue and charts',
       );
       await context.close();
     }

@@ -2,7 +2,7 @@
 
 ## Package dependencies
 
-**Core is the only required Local Intelligence peer.** Each [React Native feature](../README.md#packages) can be installed independently. Core has no feature dependencies. The [package tests](../tools/features.test.cjs) check manifests and source imports.
+**Core is the only required Local Intelligence peer.** Each [React Native feature](../GUIDE.md#packages) can be installed independently. Core has no feature dependencies. The [package tests](../tools/features.test.cjs) check manifests and source imports.
 
 Core includes the Rust bridge and SQLite with sqlite-vec. Applications can pass a generator to RAG without adding a required dependency on a particular chat implementation.
 
@@ -63,7 +63,7 @@ React Native feature packages use the [shared CDN defaults](../rust/sdk/src/defa
 
 Initial setup can require downloads. Keep each graph, vocabulary and external weights together in a model-specific directory. The [mobile model helper](../libs/core/src/featureModel.ts) distinguishes downloaded assets from a loaded session. The [shared model manager](../sdks/MODELS.md) stages explicit catalog downloads, checks sizes and SHA-256 digests, and only then exposes the completed directory. [Direct Hugging Face downloads](../sdks/MODELS.md#download-from-hugging-face) use separate directories and verify selected files against Hub metadata for one commit. Inference reads local files. Native cache downloads from the default CDN use the same pinned checks before promotion. BERT, embeddings, neural reranking, translation, MobileNet classification and chat each cache a session and accept one active request per engine. Switching models releases the old session. An unload request skips busy sessions. Object detection, OCR and audio release their sessions after inference.
 
-The Rust inference baseline uses CPU execution. Use [automatic ONNX provider selection](../sdks/INFERENCE.md#select-an-onnx-provider) to try compatible accelerators at session startup. A change to the requested provider policy or thread count creates a new session. Check the linked [package guides](../README.md#react-native-packages) before selecting a model or language pack. An unsupported operation should fail locally without forwarding user data to another service.
+The Rust inference baseline uses CPU execution. Use [automatic ONNX provider selection](../sdks/INFERENCE.md#select-an-onnx-provider) to try compatible accelerators at session startup. A change to the requested provider policy or thread count creates a new session. Check the linked [package guides](../GUIDE.md#react-native-packages) before selecting a model or language pack. An unsupported operation should fail locally without forwarding user data to another service.
 
 ## How retrieval fits together
 

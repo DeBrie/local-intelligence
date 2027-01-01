@@ -12,7 +12,9 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
     />
-    <title>Local Intelligence — On-device document search</title>
+    <title>
+      Local Intelligence — Build private AI applications that work offline
+    </title>
     <link rel="icon" type="image/svg+xml" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.mjs"></script>
@@ -28,6 +30,7 @@
         <a href="#demo">Demo</a>
         <a href="#quickstart">Quickstart</a>
         <a href="#guides">Guides</a>
+        <a href="./explore.html">Explore</a>
         <a class="external" href="https://github.com/DeBrie/local-intelligence"
           >GitHub</a
         >
@@ -37,10 +40,10 @@
       <section id="demo" class="frame spread" aria-label="Document search demo">
         <div class="search">
           <div class="kicker"><span class="dot"></span> Interactive demo</div>
-          <h1>Search documents<br /><em>on device.</em></h1>
+          <h1>Build private AI applications that <em>work offline.</em></h1>
           <p class="lede">
-            The Local Intelligence SDK brings search, OCR and text redaction to
-            your app. Try a word search in this tab.
+            Run language, vision, speech and document intelligence locally with
+            a shared Rust runtime. Try a word search in this tab.
           </p>
           <form id="search" role="search" autocomplete="off">
             <label for="question">Search the guide</label>
@@ -177,7 +180,8 @@
             <h2 id="install-title">Get a cited answer.</h2>
             <p>
               Index a passage and query it locally. This example needs no AI
-              model, API key or running server.
+              model, API key or running server. Switch languages below and share
+              the URL to keep your selection.
             </p>
             <p id="requirements"></p>
             <p class="note">
@@ -192,13 +196,19 @@
               href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/README.md"
               >All installation guides</a
             >
+            <p>
+              <a href="./explore.html"
+                >Explore models, tested platforms and benchmarks</a
+              >
+              or <a href="./explore.html#apps">download desktop examples</a>.
+            </p>
           </div>
           <div class="codebox">
             <div class="languages" role="group" aria-label="Choose platform">
-              <button type="button" aria-pressed="true" data-lang="node">
+              <button type="button" aria-pressed="false" data-lang="node">
                 Node.js
               </button>
-              <button type="button" aria-pressed="false" data-lang="python">
+              <button type="button" aria-pressed="true" data-lang="python">
                 Python
               </button>
               <button type="button" aria-pressed="false" data-lang="mobile">

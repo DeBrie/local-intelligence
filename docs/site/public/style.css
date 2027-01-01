@@ -116,6 +116,8 @@ nav,
   line-height: 1.25;
 }
 nav {
+  flex-wrap: wrap;
+  justify-content: center;
   gap: clamp(16px, 3vw, 34px);
   font-size: 0.92rem;
 }

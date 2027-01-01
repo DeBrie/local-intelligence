@@ -167,7 +167,14 @@ function selectPlatform(lang) {
       button.dataset.copy === 'install' ? 'Copy command' : 'Copy code';
 }
 for (const button of platforms) {
-  button.addEventListener('click', () => selectPlatform(button.dataset.lang));
+  button.addEventListener('click', () => {
+    const lang = button.dataset.lang;
+    selectPlatform(lang);
+    const url = new URL(location.href);
+    url.searchParams.set('lang', lang);
+    url.hash = 'quickstart';
+    history.replaceState(null, '', url);
+  });
 }
 for (const button of copyButtons) {
   const target = $(button.dataset.copy);
@@ -192,7 +199,8 @@ for (const button of copyButtons) {
     }, 2500);
   });
 }
-selectPlatform('node');
+const requested = new URLSearchParams(location.search).get('lang');
+selectPlatform(Object.hasOwn(quickstarts, requested) ? requested : 'python');
 
 const scenario = $('scenario');
 const request = JSON.parse($('request').textContent);
