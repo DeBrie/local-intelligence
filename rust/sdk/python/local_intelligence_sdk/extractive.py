@@ -212,7 +212,11 @@ class _Index:
 
 def _init(path, sources, check_premise, profile):
     global _worker
-    if profile in ("contextual", "extended"):
+    if profile == "edits":
+        from ._edits import EditIndex
+
+        _worker = EditIndex(path, sources)
+    elif profile in ("contextual", "extended"):
         from ._contextual import ContextualIndex
 
         _worker = ContextualIndex(path, sources, extended=profile == "extended")
@@ -234,6 +238,8 @@ class ExtractiveIndex:
     In this profile only uncertain candidates receive a second premise check.
     Its vote contributes to the score and can be outweighed by other signals.
     The extended profile adds a second decision rule for borderline candidates.
+    The edits profile uses an additional local classifier trained on paired
+    questions to check for unsupported details. It requires edits-v1.f64.
     Disable check_premise only to replay the original single-candidate experiment.
     """
 
@@ -245,7 +251,7 @@ class ExtractiveIndex:
         check_premise: bool = True,
         profile: str = "original",
     ):
-        if profile not in ("original", "contextual", "extended"):
+        if profile not in ("original", "contextual", "extended", "edits"):
             raise ValueError("Unknown extraction profile")
         if profile != "original" and not check_premise:
             raise ValueError("This profile requires premise checks")

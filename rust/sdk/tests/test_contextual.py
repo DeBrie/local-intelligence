@@ -20,7 +20,7 @@ class ContextualTest(unittest.TestCase):
         self.index.verifier = Mock()
 
     def test_public_index_routes_to_one_worker_and_preserves_input_order(self):
-        for profile in ("contextual", "extended"):
+        for profile in ("contextual", "extended", "edits"):
             with (
                 self.subTest(profile=profile),
                 patch("local_intelligence_sdk.extractive.ProcessPoolExecutor") as pool,
@@ -51,6 +51,7 @@ class ContextualTest(unittest.TestCase):
             {"profile": "unknown"},
             {"profile": "contextual", "check_premise": False},
             {"profile": "extended", "check_premise": False},
+            {"profile": "edits", "check_premise": False},
         ):
             with self.assertRaisesRegex(ValueError, "profile"):
                 ExtractiveIndex(Path("."), {"x": ReviewedDocument(("First.",))}, **kwargs)

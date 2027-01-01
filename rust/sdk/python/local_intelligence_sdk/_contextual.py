@@ -85,7 +85,7 @@ class _Verifier:
     def tokens(self, s):
         return self.tokenizer.encode(s, add_special_tokens=False).ids
 
-    def _hidden(self, rows, prompt):
+    def _inputs(self, rows, prompt):
         import mlx.core as mx
         from mlx_lm.models.cache import ArraysCache, ConcatenateKVCache
 
@@ -103,7 +103,7 @@ class _Verifier:
                 c = ConcatenateKVCache()
                 c.state = tuple(mx.broadcast_to(x, (len(rows), *x.shape[1:])) for x in p.state)
             cache.append(c)
-        return self.lm.model(inputs, cache=cache)
+        return inputs, cache
 
     def score(self, pairs, prompt):
         import mlx.core as mx
@@ -112,7 +112,8 @@ class _Verifier:
         for q, s in pairs:
             content = f" {q}\nPassage: {s}" if prompt == _PREMISE else f" {s}\nQuestion: {q}"
             rows.append(self.tokens(content + _SUFFIX))
-        hidden = self._hidden(rows, prompt)
+        inputs, cache = self._inputs(rows, prompt)
+        hidden = self.lm.model(inputs, cache=cache)
         # Score the last real token. Right padding cannot enter its causal context.
         last = hidden[mx.arange(len(rows)), mx.array([len(row) - 1 for row in rows])]
         logits = self.lm.lm_head(last)[:, self.choices].astype(mx.float32)
