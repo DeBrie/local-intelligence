@@ -121,6 +121,16 @@ static CHAT: std::sync::LazyLock<local_intelligence::SessionCache<Chat, GgufOpti
     std::sync::LazyLock::new(Default::default);
 
 #[cfg(feature = "chat")]
+fn chat_template(v: &Value) -> Result<Option<&str>, SdkError> {
+    v.get("chatTemplate")
+        .map(|name| {
+            name.as_str()
+                .ok_or_else(|| error("Expected string chatTemplate"))
+        })
+        .transpose()
+}
+
+#[cfg(feature = "chat")]
 fn with_gguf<T>(
     v: &Value,
     path: &std::path::Path,
@@ -170,16 +180,6 @@ fn with_gguf<T>(
         run,
     )
     .map_err(error)
-}
-
-#[cfg(feature = "chat")]
-fn chat_template(v: &Value) -> Result<Option<&str>, SdkError> {
-    v.get("chatTemplate")
-        .map(|name| {
-            name.as_str()
-                .ok_or_else(|| error("Expected string chatTemplate"))
-        })
-        .transpose()
 }
 
 #[cfg(feature = "chat")]
