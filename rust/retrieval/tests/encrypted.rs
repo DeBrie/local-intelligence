@@ -1,4 +1,4 @@
-use local_intelligence_retrieval::{dispatch_with, Hybrid, Retrieval};
+use local_intelligence_retrieval::{dispatch_with, Error, Hybrid, Retrieval};
 use serde_json::{json, Value};
 use std::fs;
 
@@ -175,6 +175,88 @@ fn encrypted_limits_are_checked_before_writes_and_on_each_open() {
     };
     assert!(copy(&small).is_err());
     copy(&file).unwrap();
+}
+
+fn assert_capacity_error(error: Error) {
+    match error {
+        Error::Database(rusqlite::Error::SqliteFailure(code, _)) => {
+            assert_eq!(code.code, rusqlite::ErrorCode::DiskFull);
+        }
+        Error::Invalid("Encrypted index exceeds its configured maxSizeMiB") => {}
+        other => panic!("expected a capacity error, got {other}"),
+    }
+}
+
+#[test]
+fn rejected_oversized_rag_write_preserves_the_last_encrypted_snapshot() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("index.li");
+    let file = json!({"encryptedPath":"index.li","keyHex":"07".repeat(32),"maxSizeMiB":1});
+    let call = |r: Value| dispatch_with(None, &r, dir.path().to_str().unwrap(), None);
+    let index = |location: &Value, price: &str, notes: &str| {
+        call(json!({
+            "op":"rag.index","databasePath":location,"id":"a",
+            "text":format!("Renewal costs {price}."),"metadata":{"notes":notes}
+        }))
+    };
+    index(&file, "£55", "original").unwrap();
+    let snapshot = fs::read(&path).unwrap();
+    // Exceed the page budget through the normal write API, without involving
+    // a tokenizer, an inference session or any invalid request fields.
+    let large = "x".repeat(1024 * 1024);
+    assert_capacity_error(index(&file, "£90", &large).unwrap_err());
+    assert_eq!(fs::read(&path).unwrap(), snapshot);
+
+    // Stateless dispatch reopens the encrypted file, including its postings.
+    let answer = |location: &Value| {
+        call(
+            json!({"op":"rag.answer","databasePath":location,"answerMode":"strict",
+            "question":"What does renewal cost?"}),
+        )
+    };
+    assert_eq!(answer(&file).unwrap()["answer"], "[1] Renewal costs £55.");
+    // The identical update must succeed when the caller raises the budget.
+    let mut expanded = file.clone();
+    expanded["maxSizeMiB"] = json!(2);
+    index(&expanded, "£90", &large).unwrap();
+    assert!(fs::metadata(&path).unwrap().len() > 1024 * 1024);
+    assert_capacity_error(answer(&file).unwrap_err());
+    assert_eq!(
+        answer(&expanded).unwrap()["answer"],
+        "[1] Renewal costs £90."
+    );
+}
+
+#[test]
+fn rejected_oversized_vector_write_preserves_a_reopened_index() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("vectors.li");
+    let file = json!({"encryptedPath":"vectors.li","keyHex":"08".repeat(32),"maxSizeMiB":1});
+    let call = |r: Value| dispatch_with(None, &r, dir.path().to_str().unwrap(), None);
+    let upsert = |location: &Value, text: &str, notes: &str| {
+        call(json!({
+            "op":"vector.upsert","databasePath":location,"modelId":"test","embeddingDimensions":2,
+            "entries":[{"id":"a","embedding":[1.0,0.0],"text":text,"metadata":{"notes":notes}}]
+        }))
+    };
+    let get = |location: &Value| {
+        call(
+            json!({"op":"vector.get","databasePath":location,"modelId":"test",
+            "embeddingDimensions":2,"id":"a"}),
+        )
+    };
+    upsert(&file, "original", "small").unwrap();
+    let snapshot = fs::read(&path).unwrap();
+    let large = "x".repeat(1024 * 1024);
+    assert_capacity_error(upsert(&file, "updated", &large).unwrap_err());
+    assert_eq!(fs::read(&path).unwrap(), snapshot);
+    assert_eq!(get(&file).unwrap()["text"], "original");
+    let mut expanded = file.clone();
+    expanded["maxSizeMiB"] = json!(2);
+    upsert(&expanded, "updated", &large).unwrap();
+    assert!(fs::metadata(&path).unwrap().len() > 1024 * 1024);
+    assert_capacity_error(get(&file).unwrap_err());
+    assert_eq!(get(&expanded).unwrap()["text"], "updated");
 }
 
 #[test]
