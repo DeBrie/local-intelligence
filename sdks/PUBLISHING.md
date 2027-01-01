@@ -1,11 +1,11 @@
 # Publishing Local Intelligence
 
-Choose one version group and run its command at the repository root with Python 3.11 or newer. These examples show patch bumps from the initial releases.
+Choose one version group and run its command at the repository root with Python 3.11 or newer. These examples assume SDK 0.3.0 and React Native 0.5.0 are the starting versions.
 
 | Group | Example | GitHub tag | Distribution |
 | --- | --- | --- | --- |
-| Standalone SDKs | `python3 tools/release/versions.py sdk 0.1.1` | `0.1.1` | Node on npm, PyPI, NuGet, crates.io, Maven Central, SwiftPM and C++ downloads |
-| React Native | `python3 tools/release/versions.py rn 0.3.1` | `v0.3.1` | All packages under `libs/` on npm, starting with core |
+| Standalone SDKs | `python3 tools/release/versions.py sdk 0.3.1` | `0.3.1` | Node and web on npm, Flutter mobile archive, Dart bindings, PyPI, NuGet, crates.io, Maven Central, SwiftPM and C++ downloads |
+| React Native | `python3 tools/release/versions.py rn 0.5.1` | `v0.5.1` | All packages under `libs/` on npm, starting with core |
 
 Omit the version to validate and print the current one. The tool updates manifests, internal dependencies and lockfiles together. Review the diff and merge the bump into `main`. Use stable `X.Y.Z` versions. A new version is public release authorization.
 
@@ -23,6 +23,29 @@ If an upload fails, use **Re-run failed jobs** on the original Actions run while
 
 npm can accept a tarball before it becomes visible to installers. The workflow waits up to an hour for core, then checks the remaining packages together. If npm reports processing, check the version and integrity before retrying. For authentication failures, audit the publisher settings below first.
 
+### npm recovery and first publication
+
+Run `npm whoami` with the package owner account. Audit every package separately with `python3 tools/release/npm_trust.py`. Add `--web` once the browser package exists. The audit checks the workflow filename, environment and direct publish permission across all connections. An expired or unvalidated connection may still have the expected settings. Review it in the [npm publisher settings](https://docs.npmjs.com/trusted-publishers/) if the job reports `ENEEDAUTH`. Never put an owner token in CI.
+
+For the existing 0.2.1 and v0.4.0 releases, compare GitHub and npm before retrying an interrupted upload. From the repository root, use fresh directories for each set of original tarballs.
+
+```sh
+gh release download 0.2.1 --pattern 'local-intelligence-sdk-*.tgz' --dir tmp/sdk-0.2.1
+gh release download v0.4.0 --pattern '*.tgz' --dir tmp/rn-0.4.0
+python3 tools/release/npm_audit.py sdk 0.2.1 tmp/sdk-0.2.1
+python3 tools/release/npm_audit.py rn 0.4.0 tmp/rn-0.4.0
+```
+
+The read-only audit checks the GitHub asset digests, archive manifests, npm integrity and latest tags independently of the checkout version. Missing uploads cause exit code 1. Stop on mismatched bytes or a newer release. After checking trust, rerun only the failed npm job from the original release run. Repeat the audit to confirm publication. Never rebuild a released version from a different checkout.
+
+The React Native build installs all tarballs together with strict peer dependencies before uploading. After publishing, each npm job installs the unpinned packages in an empty directory and checks which versions npm selected. Reproduce this with `python3 tools/release/npm_consumer.py rn` (or `sdk` or `web`). Pass a directory as the second argument to verify local tarballs instead.
+
+### Flutter and web
+
+The standalone workflow builds the browser tarball and a mobile Flutter archive from the same AAR and XCFrameworks used by Kotlin and Swift. Both downloads are covered by the SDK checksum list. For the first web release, if the name is unregistered, publish the verified browser tarball with the scope owner account using `npm publish ./local-intelligence-web-VERSION.tgz --access public --ignore-scripts`. Configure its trusted publisher before the next release.
+
+The pub.dev package contains only the Dart bindings. The Flutter archive includes all seven mobile slices and is distributed on GitHub separately. From a clean checkout of the tested main commit, run `dart pub get`, `dart analyze` and `dart pub publish --dry-run` in `sdks/flutter`. Once the matching native artifacts are available, publish with `dart pub publish` using the authorized pub.dev account. Verify a fresh consumer resolves the matching Dart and native versions.
+
 ## Publisher settings
 
 Both GitHub environments in `DeBrie/local-intelligence` must allow only the branch `main`, with no tag rules. Keep credentials out of build jobs.
@@ -30,7 +53,7 @@ Both GitHub environments in `DeBrie/local-intelligence` must allow only the bran
 | Environment | Workflow | Registry configuration |
 | --- | --- | --- |
 | `publish` | `publish.yaml` | npm trusted publishing for each React Native package |
-| `publish` | `sdk-publish.yml` | npm trusted publishing for `@local-intelligence/sdk` |
+| `publish` | `sdk-publish.yml` | npm trusted publishing for `@local-intelligence/sdk` and `@local-intelligence/web` |
 | `publish` | `sdk-publish.yml` | PyPI trusted publisher for `local-intelligence-sdk` |
 | `publish` | `sdk-publish.yml` | NuGet policy for new versions of `LocalIntelligence` with environment variable `NUGET_USER` set to the NuGet profile name |
 | `publish` | `sdk-publish.yml` | crates.io trusted publishers for `local-intelligence-tokenizer`, `local-intelligence-retrieval`, `local-intelligence` and `local-intelligence-sdk`, in publication order |

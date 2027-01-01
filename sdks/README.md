@@ -16,6 +16,12 @@ Try [indexing a passage in Python and searching it in Node.js](../README.md#gett
 
 In SDK 0.2.1, the [model manager](MODELS.md) adds discovery, explicit installation, verification and session controls across all clients. Use the checkout installer with the initial releases.
 
+## Windows release builds
+
+The 0.3.0 release workflow targets Windows x64 for Node, Python, C++ and .NET, plus Windows arm64 for Node. These builds are pending validation and publication. SDK 0.2.1 has no Windows binaries.
+
+On Windows, use the MSVC C++17 toolchain with the extracted CMake package. Keep the import library beside the DLL in the package and copy `local_intelligence_sdk.dll` next to the executable. For ONNX inference, set `ORT_DYLIB_PATH` to the absolute path of a matching `onnxruntime.dll`. Python can also discover it from an installed ONNX Runtime wheel.
+
 ## What runs locally
 
 The table describes this checkout. Build the client and native library from the same source revision for `vision.embed`, `model.compatibility`, `chat.completion`, `document.fields`, `voice.turn`, encrypted storage and the backup, statistics and clearing operations. These additions are outside SDK 0.2.1 and React Native 0.4.0.
@@ -228,19 +234,19 @@ Use `stream(request_json, callback)` with chat or generated RAG. Return a boolea
 For JavaScript or TypeScript running in Node.js, install [`@local-intelligence/sdk`](https://www.npmjs.com/package/@local-intelligence/sdk) with one of these commands. The native addon supports macOS and Linux (glibc) on x64 and arm64.
 
 ```sh
-npm install @local-intelligence/sdk
+npm install https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 ```
 
 ```sh
-pnpm add @local-intelligence/sdk
+pnpm add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 ```
 
 ```sh
-yarn add @local-intelligence/sdk
+yarn add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 ```
 
 ```sh
-bun add @local-intelligence/sdk
+bun add https://github.com/DeBrie/local-intelligence/releases/download/0.2.1/local-intelligence-sdk-0.2.1.tgz
 ```
 
 For a mobile app, use [React Native core](../README.md#react-native-packages).

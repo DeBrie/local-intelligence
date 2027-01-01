@@ -11,12 +11,25 @@ from pathlib import Path
 
 import versions
 from plan import plan
-from registry import get, npm, wait_for
+from registry import get, npm, python_files, wait_for
 from unittest.mock import patch
 from urllib.error import HTTPError
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_windows_wheel_required_from_sdk_030(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for version in ("0.2.1", "0.3.0"):
+                prefix = f"local_intelligence_sdk-{version}-cp39-abi3-"
+                for platform in ("macosx_11_0_arm64", "manylinux_2_17_x86_64"):
+                    (root / f"{prefix}{platform}.whl").touch()
+            self.assertEqual(len(python_files(root, "0.2.1")), 2)
+            with self.assertRaises(ValueError):
+                python_files(root, "0.3.0")
+            (root / f"{prefix}win_amd64.whl").touch()
+            self.assertEqual(len(python_files(root, "0.3.0")), 3)
+
     def test_skip_released_versions_and_separate_tags(self):
         for train in ("rn", "sdk"):
             self.assertEqual(plan(train, "0.3.0", ["0.3.0", "v0.3.0"], False), (False, False))
@@ -27,7 +40,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_bump_requires_all_manifests_to_agree(self):
         with tempfile.TemporaryDirectory() as folder:
-            for path in [*versions.LIBS, versions.LOCK, versions.NODE, versions.NUGET,
+            for path in [*versions.LIBS, versions.LOCK, versions.WEB, versions.DART, versions.NODE, versions.NUGET,
                          versions.ANDROID, Path("rust/Cargo.lock"),
                          *(Path("rust", crate, "Cargo.toml") for crate in versions.CRATES)]:
                 (folder / path.parent).mkdir(parents=True, exist_ok=True)
@@ -68,7 +81,8 @@ class ReleaseTests(unittest.TestCase):
                 path = Path(folder, f"local-intelligence-{name}-{version}.tgz")
                 with tarfile.open(path, "w:gz") as archive:
                     info = tarfile.TarInfo("package/package.json")
-                    data = json.dumps({"name": "@local-intelligence/" + name, "version": version}).encode()
+                    data = json.dumps({"name": "@local-intelligence/" + name, "version": version,
+                                       "peerDependencies": {"@local-intelligence/core": "^" + version}}).encode()
                     info.size = len(data)
                     archive.addfile(info, io.BytesIO(data))
                 digest = "sha512-" + base64.b64encode(hashlib.sha512(path.read_bytes()).digest()).decode()
@@ -78,7 +92,7 @@ class ReleaseTests(unittest.TestCase):
                     patch("registry.subprocess.run") as upload, patch("registry.time.sleep"), \
                     patch("registry.get") as read, patch("builtins.print"):
                 # Even after ten minutes, keep waiting for core without resubmitting it.
-                read.side_effect = [None] * 45 + [metadata["core"], None, None, None,
+                read.side_effect = [None] * 47 + [metadata["core"], None,
                                                   metadata["rag"], metadata["chat"]]
                 npm("rn", Path(folder), True)
                 self.assertEqual(upload.call_count, 3)

@@ -15,6 +15,10 @@ set_target_properties(LocalIntelligence::SDK PROPERTIES
     IMPORTED_LOCATION "${native}"
     INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/include"
     INTERFACE_COMPILE_FEATURES cxx_std_17)
+if(WIN32)
+    set_property(TARGET LocalIntelligence::SDK PROPERTY
+        IMPORTED_IMPLIB "${LI_NATIVE_DIR}/local_intelligence_sdk.dll.lib")
+endif()
 if(APPLE)
     set_property(TARGET LocalIntelligence::SDK PROPERTY
         IMPORTED_SONAME "@rpath/liblocal_intelligence_sdk.dylib")

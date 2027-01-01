@@ -20,11 +20,11 @@ inline std::string execute(const std::string &request, const listener &on_delta 
         std::exception_ptr failure;
     } state{on_delta, {}};
     li_listener emit = [](const unsigned char *bytes, size_t length, void *context) noexcept -> int {
-        auto &state = *static_cast<State *>(context);
+        auto &current = *static_cast<State *>(context);
         try {
-            return state.callback({reinterpret_cast<const char *>(bytes), length});
+            return current.callback({reinterpret_cast<const char *>(bytes), length});
         } catch (...) {
-            state.failure = std::current_exception();
+            current.failure = std::current_exception();
             return 0;
         }
     };

@@ -1298,7 +1298,7 @@ dependencies = [
 
 [[package]]
 name = "local-intelligence"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "cc",
  "encoding_rs",
@@ -1327,7 +1327,7 @@ dependencies = [
 
 [[package]]
 name = "local-intelligence-retrieval"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "ring",
  "rusqlite",
@@ -1342,7 +1342,7 @@ dependencies = [
 
 [[package]]
 name = "local-intelligence-sdk"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "ego-tree",
  "hayro",
@@ -1379,7 +1379,7 @@ dependencies = [
 
 [[package]]
 name = "local-intelligence-tokenizer"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde",
  "thiserror",

@@ -38,7 +38,7 @@ int main() {
             execute(line, [](std::string_view) { return false; });
             return 1;
         } catch (const std::runtime_error &error) {
-            assert(std::string(error.what()).find("cancelled") != std::string::npos);
+            if (std::string(error.what()).find("cancelled") == std::string::npos) return 1;
         }
         try {
             execute(line, [](std::string_view) -> bool { throw std::logic_error("callback"); });

@@ -25,23 +25,40 @@ flutter:
 """
 
 
+def check_exports(command, path, arch):
+    symbols = subprocess.check_output(command, text=True)
+    for name in ("li_execute", "li_free"):
+        if not re.search(rf"(?m) T _?{name}$", symbols):
+            raise ValueError(f"Missing {name} in {path} ({arch})")
+
+
 def require_symbols(path, android=False):
     if android:
         ndk = Path(os.getenv("ANDROID_NDK_HOME", Path(os.getenv("ANDROID_HOME",
                    Path.home() / "Library/Android/sdk")) / "ndk/27.1.12297006"))
         binary = ndk / "toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-nm"
-        commands = [[binary, "-D", "--defined-only", path]]
-    else:
-        arches = subprocess.check_output(["xcrun", "lipo", "-archs", path], text=True).split()
-        expected = {"arm64", "x86_64"} if "simulator" in path.parent.name else {"arm64"}
-        if set(arches) != expected:
-            raise ValueError(f"Missing iOS slices in {path}")
-        commands = [["xcrun", "nm", "-arch", arch, "-gU", path] for arch in arches]
-    for command in commands:
-        symbols = subprocess.check_output(command, text=True, stderr=subprocess.DEVNULL)
-        for name in ("li_execute", "li_free"):
-            if not re.search(rf"(?m) T _?{name}$", symbols):
-                raise ValueError(f"Missing {name} in {path}")
+        check_exports([binary, "-D", "--defined-only", path], path, path.parent.name)
+        return
+
+    arches = subprocess.check_output(["xcrun", "lipo", "-archs", path], text=True).split()
+    simulator = "simulator" in path.parent.name
+    expected = {"arm64", "x86_64"} if simulator else {"arm64"}
+    if set(arches) != expected:
+        raise ValueError(f"Missing iOS slices in {path}")
+
+    # Pull in the same roots as the Flutter podspec and Swift package. Check
+    # actual definitions in the linked object, not every archive member.
+    platform = "ios-simulator" if simulator else "ios"
+    with tempfile.TemporaryDirectory() as tmp:
+        for arch in arches:
+            obj = Path(tmp) / f"{arch}.o"
+            subprocess.run(["xcrun", "ld", "-r", "-arch", arch,
+                            "-platform_version", platform, "15.0", "15.0",
+                            "-u", "_li_execute", "-u", "_li_free",
+                            "-o", obj, path], check=True)
+            # Rust can embed bitcode newer than Xcode's LLVM reader. The
+            # Flutter linker needs native Mach-O definitions for both roots.
+            check_exports(["xcrun", "nm", "--no-llvm-bc", "-gU", obj], path, arch)
 
 
 def stage_plugin(folder):

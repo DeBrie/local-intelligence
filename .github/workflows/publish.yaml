@@ -52,6 +52,7 @@ jobs:
             )
           done
           python3 tools/release/registry.py check-npm rn packs
+          python3 tools/release/npm_consumer.py rn packs
       - uses: actions/upload-artifact@v7
         with:
           name: rn-tarballs
@@ -78,6 +79,7 @@ jobs:
           name: rn-tarballs
           path: packs
       - run: python3 tools/release/registry.py npm rn packs
+      - run: python3 tools/release/npm_consumer.py rn
   release:
     needs: [plan, build]
     if: needs.plan.outputs.live == 'true'

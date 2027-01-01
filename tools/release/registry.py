@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from versions import CRATES, LIBS, check
+from versions import CRATES, LIBS, check, semver
 
 
 def get(url):
@@ -41,12 +41,17 @@ def same(actual, expected, name):
         raise ValueError(f"{name} does not match the verified release")
 
 
-def npm(train, directory, publish):
-    version = check(train)
-    names = ["sdk"] if train == "sdk" else ["core"] + [
+def npm_archives(train, directory, version, *, combined=False):
+    semver(version)
+    if train not in ("rn", "sdk", "web"):
+        raise ValueError("Expected rn, sdk or web")
+    names = [train] if train in ("sdk", "web") else ["core"] + [
         p.parent.name for p in LIBS if p.parent.name != "core"]
     packages = [directory / f"local-intelligence-{name}-{version}.tgz" for name in names]
-    same(set(directory.glob("*.tgz")), set(packages), "npm package set")
+    if combined and train in ("sdk", "web"):
+        same(set(directory.glob(f"local-intelligence-{train}-*.tgz")), set(packages), "npm package set")
+    else:
+        same(set(directory.glob("*.tgz")), set(packages), "npm package set")
     # Validate the entire set before publishing core.
     for name, path in zip(names, packages):
         with tarfile.open(path) as archive:
@@ -55,40 +60,81 @@ def npm(train, directory, publish):
             for key in ("main", "types", "module", "react-native"):
                 if key in pkg:
                     archive.getmember("package/" + pkg[key].removeprefix("./"))
+            if train == "rn" and name != "core":
+                same(pkg["peerDependencies"]["@local-intelligence/core"], "^" + version, f"{name} core peer")
+            if name == "web":
+                archive.getmember("package/" + pkg["exports"]["default"].removeprefix("./"))
             if name == "sdk":
-                for target in ("linux-arm64", "linux-x64", "darwin-arm64", "darwin-x64"):
+                targets = ["linux-arm64", "linux-x64", "darwin-arm64", "darwin-x64"]
+                if semver(version) >= (0, 3, 0):
+                    same(set(pkg["os"]), {"darwin", "linux", "win32"}, "Node operating systems")
+                    same(set(pkg["cpu"]), {"x64", "arm64"}, "Node architectures")
+                    targets.extend(["win32-x64", "win32-arm64"])
+                for target in targets:
                     archive.getmember(f"package/dist/sdks/typescript/local_intelligence_sdk.{target}.node")
+    return dict(zip(names, packages))
+
+
+def npm_integrity(path):
+    with path.open("rb") as stream:
+        return "sha512-" + base64.b64encode(hashlib.file_digest(stream, "sha512").digest()).decode()
+
+
+def npm_visible(name, version, integrity):
+    url = f"https://registry.npmjs.org/@local-intelligence%2f{name}"
+    raw = get(url)
+    if raw is None:
+        return False
+    metadata = json.loads(raw)
+    latest = metadata["dist-tags"].get("latest")
+    if latest and semver(latest) > semver(version):
+        raise ValueError(f"{name} latest is already newer than {version}")
+    entry = metadata["versions"].get(version)
+    if entry is None:
+        return False
+    same(entry["dist"]["integrity"], integrity, name)
+    same(latest, version, f"{name} latest")
+    return True
+
+
+def npm(train, directory, publish, *, combined=False):
+    version = check(train)
+    packages = npm_archives(train, directory, version, combined=combined)
     if not publish:
         return
 
-    def visible(name, integrity):
-        url = f"https://registry.npmjs.org/@local-intelligence%2f{name}"
-        metadata = json.loads(get(url) or b"{}")
-        entry = metadata.get("versions", {}).get(version)
-        if not entry:
-            return False
-        same(entry["dist"]["integrity"], integrity, name)
-        same(metadata["dist-tags"]["latest"], version, f"{name} latest")
-        return True
+    # Check every existing release before writing anything. A retry must
+    # never mix different tarballs under a single fixed version.
+    digests = {}
+    for name, path in packages.items():
+        integrity = npm_integrity(path)
+        if npm_visible(name, version, integrity):
+            print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+        else:
+            digests[name] = (path, integrity)
 
     pending = {}
-    for name, path in zip(names, packages):
-        integrity = "sha512-" + base64.b64encode(hashlib.sha512(path.read_bytes()).digest()).decode()
-        if not visible(name, integrity):
+    for name, (path, integrity) in digests.items():
+        try:
             subprocess.run(["npm", "publish", str(path.resolve()), "--ignore-scripts", "--access",
                             "public", "--provenance", "--registry=https://registry.npmjs.org/"], check=True)
-            # npm can accept a tarball well before serving it. Keep core first,
-            # then allow processing of independent features to overlap.
-            if name == "core":
-                wait_for(lambda: visible(name, integrity), attempts=240)
-            else:
-                pending[name] = integrity
-                continue
-        print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+        except subprocess.CalledProcessError:
+            workflow = "publish.yaml" if train == "rn" else "sdk-publish.yml"
+            print(f"Check @local-intelligence/{name} publisher settings for {workflow}, "
+                  "environment publish and direct publishing. Check registry processing before retrying.",
+                  file=sys.stderr)
+            raise
+        # npm can accept a tarball well before serving it. Keep core first,
+        # then allow processing of independent features to overlap.
+        if name == "core":
+            wait_for(lambda: npm_visible(name, version, integrity), attempts=240)
+            print(f"Verified @local-intelligence/{name}@{version}", flush=True)
+        else:
+            pending[name] = integrity
 
     def verified():
         for name, integrity in list(pending.items()):
-            if visible(name, integrity):
+            if npm_visible(name, version, integrity):
                 del pending[name]
                 print(f"Verified @local-intelligence/{name}@{version}", flush=True)
         return not pending
@@ -125,8 +171,11 @@ def crates(version):
 
 def python_files(directory, version):
     wheels = sorted(directory.glob(f"local_intelligence_sdk-{version}-*.whl"))
-    same(len(wheels), 2, "Python wheel count")
-    for marker in ("macosx", "manylinux"):
+    markers = ["macosx", "manylinux"]
+    if semver(version) >= (0, 3, 0):
+        markers.append("win_amd64")
+    same(len(wheels), len(markers), "Python wheel count")
+    for marker in markers:
         same(sum(marker in path.name for path in wheels), 1, marker)
     return wheels
 

@@ -13,7 +13,8 @@ def _configure_runtime():
         return
     for path in wheel.files or ():
         if str(path.parent) == "onnxruntime/capi" and (
-            path.name.startswith("libonnxruntime.so.")
+            path.name == "onnxruntime.dll"
+            or path.name.startswith("libonnxruntime.so.")
             or (path.name.startswith("libonnxruntime.") and path.name.endswith(".dylib"))
         ):
             library = wheel.locate_file(path)

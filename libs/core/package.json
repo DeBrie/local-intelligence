@@ -1,6 +1,6 @@
 {
   "name": "@local-intelligence/core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "React Native bridge to the cross-platform Local Intelligence SDK for on-device AI and retrieval",
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",

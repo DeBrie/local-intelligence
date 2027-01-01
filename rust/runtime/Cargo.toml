@@ -1,6 +1,6 @@
 [package]
 name = "local-intelligence"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
 description = "Local Intelligence on-device inference runtime for ONNX and GGUF models"
@@ -17,7 +17,7 @@ vulkan = ["chat", "dep:llama-cpp-sys-2", "dep:cc"]
 [dependencies]
 llama-cpp-2 = { version = "0.1", default-features = false, optional = true }
 encoding_rs = { version = "0.8", optional = true }
-local-intelligence-tokenizer = { version = "0.2.1", path = "../tokenizer", optional = true }
+local-intelligence-tokenizer = { version = "0.3.0", path = "../tokenizer", optional = true }
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 

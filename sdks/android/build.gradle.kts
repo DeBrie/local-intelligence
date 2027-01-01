@@ -82,7 +82,7 @@ dependencies {
 val sdkPublication = publishing.publications.register<MavenPublication>("sdk") {
     groupId = "dev.localintelligence"
     artifactId = "local-intelligence"
-    version = "0.2.1"
+    version = "0.3.0"
     afterEvaluate { from(components["release"]) }
     pom {
         name.set("Local Intelligence")
