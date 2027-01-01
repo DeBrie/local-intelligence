@@ -151,3 +151,37 @@ jobs:
         with:
           name: nuget
           path: packages/*.nupkg
+
+  nuget-windows-consumer:
+    needs: nuget
+    runs-on: windows-2025
+    env:
+      NUGET_PACKAGES: ${{ runner.temp }}/local-intelligence-nuget-consumer-packages
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget
+          path: packages
+      - name: Install assembled NuGet package and exercise the Windows runtime
+        run: |
+          $version = python tools/release/versions.py sdk
+          if ($LASTEXITCODE -ne 0) { throw 'SDK version check failed' }
+          dotnet new console -o consumer --no-restore --framework net10.0
+          if ($LASTEXITCODE -ne 0) { throw 'Consumer creation failed' }
+          Copy-Item sdks/tests/dotnet/Program.cs consumer/Program.cs
+          dotnet add consumer/consumer.csproj package LocalIntelligence --version $version --source "$PWD/packages"
+          if ($LASTEXITCODE -ne 0) { throw 'NuGet consumer restore failed' }
+          $request = '{"op":"device"}'
+          $response = $request | dotnet run --no-restore --project consumer/consumer.csproj
+          if ($LASTEXITCODE -ne 0) { throw 'NuGet consumer failed to execute' }
+          $device = $response | ConvertFrom-Json
+          if ($device.cpuThreads -lt 1) { throw 'Invalid device response from NuGet runtime' }
