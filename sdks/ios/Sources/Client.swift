@@ -29,11 +29,43 @@ public enum Client {
     public struct Package: Decodable, Sendable {
         public let id, name, operation, format, platform, source: String
         public let sizeBytes: Int
+        /// Planning estimate for a single request. Actual peak usage may vary.
+        public let estimatedWorkingSetMiB: Int
+        public let memoryEstimateBasis, sourceUrl, verification: String
         public let isDefault: Bool
+    }
+
+    public struct Compatibility: Decodable, Sendable {
+        public struct Assessment: Decodable, Sendable {
+            public let package: Package
+            public let compatible: Bool
+            public let reason: String?
+
+            private enum CodingKeys: CodingKey { case compatible, reason }
+
+            public init(from decoder: Decoder) throws {
+                package = try Package(from: decoder)
+                let values = try decoder.container(keyedBy: CodingKeys.self)
+                compatible = try values.decode(Bool.self, forKey: .compatible)
+                reason = try values.decodeIfPresent(String.self, forKey: .reason)
+            }
+        }
+
+        public struct Backends: Decodable, Sendable {
+            public let onnx, gguf: [String]
+            public let visionChat, lora: Bool
+        }
+
+        public let device: Device
+        public let memoryMiB: Int?
+        public let recommendedChat: String?
+        public let backends: Backends
+        public let models: [Assessment]
     }
 
     public struct ModelStatus: Decodable, Sendable {
         public let id, path, state: String
+        public let modelPath, projectorPath: String?
         public let loaded, verified: Bool
     }
 
@@ -43,6 +75,19 @@ public enum Client {
 
     public static func models() throws -> [Package] {
         try call(["op": "model.list"], as: [Package].self)
+    }
+
+    /// Check local engine availability and optional per-package budgets without downloading files.
+    public static func compatibility(
+        modelId: String? = nil, maxDownloadBytes: Int? = nil, maxWorkingSetMiB: Int? = nil
+    ) throws -> Compatibility {
+        struct Request: Encodable {
+            let op = "model.compatibility"
+            let modelId: String?
+            let maxDownloadBytes, maxWorkingSetMiB: Int?
+        }
+        return try call(Request(modelId: modelId, maxDownloadBytes: maxDownloadBytes,
+                                maxWorkingSetMiB: maxWorkingSetMiB), as: Compatibility.self)
     }
 
     public static func models(_ action: ModelAction, modelId: String, modelRoot: String) throws -> ModelStatus {

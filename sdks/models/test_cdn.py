@@ -27,6 +27,27 @@ class ReviewedModels(unittest.TestCase):
         import catalog
         self.assertEqual(json.loads(catalog.CATALOG.read_text()), catalog.catalog())
 
+    def test_catalogue_pins_complete_gguf_packages(self):
+        import catalog
+        entries = catalog.catalog()
+        self.assertEqual(len(entries), len({entry['id'] for entry in entries}))
+        packages = {entry['id']: entry for entry in entries
+                    if any(name.endswith('.gguf') for name in entry['files'])}
+        self.assertEqual(set(packages), {
+            'qwen2.5-0.5b-instruct-q4_k_m', 'qwen3-0.6b-q8_0',
+            'smollm2-135m-instruct-q4_k_m', 'smolvlm-256m-instruct-q8_0'})
+        for mid, entry in packages.items():
+            with self.subTest(model=mid):
+                self.assertNotIn(mid, cdn.DEFAULTS.values())
+                self.assertRegex(entry['base'], r'^https://huggingface[.]co/[^/]+/[^/]+/resolve/[0-9a-f]{40}$')
+                files = entry['files']
+                self.assertEqual(len(files), 2 if entry['operation'] == 'vision.chat' else 1)
+                self.assertEqual(sum(name.startswith('mmproj-') for name in files), len(files) - 1)
+                for name, (size, digest) in files.items():
+                    self.assertTrue(name.endswith('.gguf'))
+                    self.assertGreater(size, 0)
+                    self.assertRegex(digest, r'^[0-9a-f]{64}$')
+
     def test_sdk_assets_are_reviewed(self):
         assets = checksums('bert.sha256')
         manifests = [cdn.manifest_path(mid) for mid in cdn.DEFAULTS.values()]

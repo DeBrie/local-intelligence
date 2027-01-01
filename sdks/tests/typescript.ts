@@ -3,8 +3,45 @@ import { readFileSync } from 'node:fs';
 import { execute, models, stream, type Request } from '../typescript';
 
 assert.ok(execute({ op: 'device' }).cpuThreads > 0);
-assert.ok(models('list').some((entry) => entry.operation === 'chat'));
+const chat = models('list').find(
+  (entry) => entry.operation === 'chat' && entry.isDefault,
+);
+assert.ok(chat);
+assert.ok(chat.estimatedWorkingSetMiB > 0);
+assert.ok(chat.memoryEstimateBasis.length > 0);
+assert.match(chat.sourceUrl, /^https:\/\//);
+assert.equal(chat.verification, 'size-and-sha256');
+const preflight = {
+  op: 'model.compatibility',
+  modelId: chat.id,
+  maxDownloadBytes: chat.sizeBytes,
+} as const;
+const [baseline] = execute(preflight).models;
+const limited = execute({
+  ...preflight,
+  maxWorkingSetMiB: chat.estimatedWorkingSetMiB - 1,
+});
+assert.equal(limited.recommendedChat, null);
+assert.deepEqual(limited.models, [
+  {
+    ...chat,
+    compatible: false,
+    reason: baseline.compatible ? 'working-set-budget' : baseline.reason,
+  },
+]);
+
 function checkRequestTypes() {
+  // @ts-expect-error a working set budget is a number of MiB
+  execute({ op: 'model.compatibility', maxWorkingSetMiB: '128' });
+  const vision = models('status', 'smolvlm-256m-instruct-q8_0', '/models');
+  if (vision.state === 'ready' && vision.modelPath && vision.projectorPath)
+    execute({
+      op: 'vision.chat',
+      modelPath: vision.modelPath,
+      projectorPath: vision.projectorPath,
+      imagePath: '/dog.jpg',
+      prompt: 'What animal is this?',
+    });
   const hub = {
     op: 'model.huggingface',
     repoId: 'Xenova/all-MiniLM-L6-v2',

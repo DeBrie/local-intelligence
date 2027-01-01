@@ -24,7 +24,6 @@ static DEFAULTS: LazyLock<Value> =
     LazyLock::new(|| serde_json::from_str(include_str!("defaults.json")).unwrap());
 static FILES: RwLock<()> = RwLock::new(());
 const MEDIUM_CHAT: &str = "smollm2-360m-instruct-int8";
-#[cfg(test)]
 const LARGE_CHAT: &str = "smollm2-1.7b-instruct-int8";
 
 #[cfg(target_vendor = "apple")]
@@ -202,7 +201,8 @@ fn download_agent() -> ureq::Agent {
 
 impl Model {
     fn is_default(&self) -> bool {
-        default_directory(&self.operation).is_none_or(|id| id == self.id)
+        self.operation != "vision.chat"
+            && default_directory(&self.operation).is_none_or(|id| id == self.id)
     }
 
     fn legacy(&self) -> bool {
@@ -213,9 +213,79 @@ impl Model {
     }
 
     fn gguf_file(&self) -> Option<&str> {
-        let name = self.files.keys().next()?;
-        (self.operation == "chat" && self.files.len() == 1 && name.ends_with(".gguf"))
-            .then(|| filename(name))
+        let name = self
+            .files
+            .keys()
+            .map(|name| filename(name))
+            .find(|name| name.ends_with(".gguf") && !name.starts_with("mmproj-"))?;
+        match (self.operation.as_str(), self.files.len()) {
+            ("chat", 1) => Some(name),
+            ("vision.chat", 2) if self.projector_file()?.strip_prefix("mmproj-") == Some(name) => {
+                Some(name)
+            }
+            _ => None,
+        }
+    }
+
+    fn projector_file(&self) -> Option<&str> {
+        self.files
+            .keys()
+            .map(|name| filename(name))
+            .find(|name| name.starts_with("mmproj-") && name.ends_with(".gguf"))
+    }
+
+    fn source_url(&self) -> String {
+        self.base
+            .clone()
+            .unwrap_or_else(|| format!("{CDN}/{}/latest", self.id))
+    }
+
+    // Planning allowances for a single request, not observed peaks or admission
+    // limits. Include a second copy for ONNX weight packing and reserve scratch
+    // space for the runtime. Longer prompts and GPU placement can cost more.
+    fn working_set(&self, size_bytes: u64) -> (u64, String) {
+        let package = size_bytes.div_ceil(1 << 20);
+        let (copies, scratch, extra, detail) = if self.operation == "vision.chat" {
+            // describe() allocates the full context and a per-image projector.
+            // Include both files in the package and allow extra image workspace.
+            (
+                1,
+                128,
+                512,
+                " + 512 MiB image and KV allowance for 8192 tokens".to_owned(),
+            )
+        } else if self.gguf_file().is_some() {
+            (
+                1,
+                128,
+                256,
+                " + 256 MiB KV allowance for 1024 tokens".to_owned(),
+            )
+        } else if self.operation == "semantic-search" {
+            (1, 64, 0, String::new())
+        } else if self.operation == "chat" {
+            // portable_chat::State holds input and output KV tensors during a
+            // decode step. At 1024 tokens each layer/head pair costs 1 MiB:
+            // 2 sets * 2 K/V * 64 values * 4 bytes * 1024. Also budget prefill
+            // logits (49152 * 4 bytes * 1024) even if the peaks do not coincide.
+            let kv = match self.id.as_str() {
+                MEDIUM_CHAT => 32 * 5,
+                LARGE_CHAT => 24 * 32,
+                _ => 30 * 3,
+            };
+            (
+                2,
+                128,
+                192 + kv,
+                format!(" + 192 MiB logits + {kv} MiB KV for 1024 tokens"),
+            )
+        } else {
+            (2, 128, 0, String::new())
+        };
+        (
+            copies * package + scratch + extra,
+            format!("Estimated {copies} x {package} MiB package + {scratch} MiB runtime/scratch{detail}"),
+        )
     }
 
     fn info(&self) -> Value {
@@ -224,8 +294,23 @@ impl Model {
             _ if self.gguf_file().is_some() => "gguf",
             _ => "onnx",
         };
+        let size_bytes = self.files.values().map(|(size, _)| size).sum();
+        let (working_set, basis) = self.working_set(size_bytes);
+        // Dynamically resolved Hub packages can include regular Git blobs
+        // alongside LFS objects. Don't promise SHA-256 for those files.
+        let verification = if self
+            .files
+            .values()
+            .any(|(_, digest)| digest.starts_with("git:"))
+        {
+            "size-and-sha256-or-git-blob-sha1"
+        } else {
+            "size-and-sha256"
+        };
         json!({"id":self.id,"name":self.name,"operation":self.operation,
-            "sizeBytes":self.files.values().map(|(size,_)|size).sum::<u64>(),
+            "sizeBytes":size_bytes,"estimatedWorkingSetMiB":working_set,
+            "memoryEstimateBasis":basis,"sourceUrl":self.source_url(),
+            "verification":verification,
             "isDefault":self.is_default(),"format":format,
             "platform":if self.operation=="semantic-search" {"android"} else {"portable"},
             "source":if self.base.is_some() {"huggingface"} else {"cdn"}})
@@ -301,10 +386,7 @@ impl Model {
             .prefix(".li-install-")
             .tempdir_in(parent)
             .map_err(io_error)?;
-        let base = self
-            .base
-            .clone()
-            .unwrap_or_else(|| format!("{CDN}/{}/latest", self.id));
+        let base = self.source_url();
         for (remote, (size, digest)) in &self.files {
             let dest = stage.path().join(filename(remote));
             let mut output = File::create_new(&dest).map_err(io_error)?;
@@ -374,6 +456,14 @@ impl Model {
         }
         let _dir = path.canonicalize().map_err(io_error)?;
         if let Some(_file) = self.gguf_file() {
+            // vision.chat shares the text cache. The projector is opened per
+            // image, so load verifies both files but only primes the decoder.
+            // Keep unload available even in a chat-only build.
+            if action == "load" && self.operation == "vision.chat" && !cfg!(feature = "vlm") {
+                return Err(error(
+                    "MODEL_UNSUPPORTED: vision.chat requires the vlm feature",
+                ));
+            }
             #[cfg(feature = "chat")]
             {
                 let file = _dir.join(_file);
@@ -537,6 +627,9 @@ pub fn request(v: &Value) -> Result<Value> {
         "verified":matches!(op,"model.download"|"model.verify"|"model.load")});
     if let Some(file) = model.gguf_file() {
         result["modelPath"] = json!(path.join(file));
+        if let Some(projector) = model.projector_file() {
+            result["projectorPath"] = json!(path.join(projector));
+        }
     }
     Ok(result)
 }
@@ -569,7 +662,7 @@ mod tests {
     fn catalog_and_identifiers_are_bounded() {
         let temp = tempfile::tempdir().unwrap();
         let models = manage("list", "", temp.path()).unwrap();
-        assert_eq!(models.as_array().unwrap().len(), 17);
+        assert_eq!(models.as_array().unwrap().len(), 19);
         for id in ["", "unknown", "../chat", "/tmp"] {
             assert!(manage("download", id, temp.path()).is_err());
         }
@@ -578,6 +671,90 @@ mod tests {
         assert_eq!(status["state"], "missing");
         assert!(manage("verify", "speech", temp.path()).is_err());
         assert_eq!(temp.path().read_dir().unwrap().count(), 0);
+    }
+
+    #[test]
+    fn catalog_reports_sources_and_estimates_without_verifying_local_files() {
+        for model in CATALOG.iter() {
+            let info = model.info();
+            let package = info["sizeBytes"].as_u64().unwrap().div_ceil(1 << 20);
+            let estimate = info["estimatedWorkingSetMiB"].as_u64().unwrap();
+            assert!(estimate > package);
+            assert!(info["memoryEstimateBasis"]
+                .as_str()
+                .unwrap()
+                .starts_with("Estimated "));
+            assert_eq!(info["verification"], "size-and-sha256");
+            assert!(info.get("verified").is_none());
+            assert!(model.files.values().all(|(size, digest)| *size > 0
+                && digest.len() == 64
+                && digest.bytes().all(|b| b.is_ascii_hexdigit())));
+            if let Some(base) = &model.base {
+                assert_eq!(info["sourceUrl"], base.as_str());
+            } else {
+                assert_eq!(info["sourceUrl"], format!("{CDN}/{}/latest", model.id));
+            }
+        }
+        let mut hub = fixture();
+        hub.files.insert(
+            "tokenizer.json".into(),
+            (1, format!("git:{}", "a".repeat(40))),
+        );
+        assert_eq!(
+            hub.info()["verification"],
+            "size-and-sha256-or-git-blob-sha1"
+        );
+    }
+
+    #[test]
+    fn estimates_round_up_and_include_runtime_and_chat_buffers() {
+        let over_one_mib = (1 << 20) + 1;
+        for (id, expected) in [
+            ("embed", 4 + 128),
+            ("minilm-l6-v2", 2 + 64),
+            ("smollm2-135m-instruct-q4_k_m", 2 + 128 + 256),
+            ("smolvlm-256m-instruct-q8_0", 2 + 128 + 512),
+            ("chat", 4 + 128 + 192 + 90),
+            (MEDIUM_CHAT, 4 + 128 + 192 + 160),
+            (LARGE_CHAT, 4 + 128 + 192 + 768),
+        ] {
+            assert_eq!(
+                lookup(id).unwrap().working_set(over_one_mib).0,
+                expected,
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "set LI_SMOLLM_GGUF to the pinned SmolLM2 135M Q4_K_M file"]
+    fn verify_local_smollm_gguf() {
+        let root = tempfile::tempdir().unwrap();
+        let model = lookup("smollm2-135m-instruct-q4_k_m").unwrap();
+        let path = model.path(root.path()).unwrap();
+        fs::create_dir(&path).unwrap();
+        let copy = path.join(model.gguf_file().unwrap());
+        let source = std::env::var_os("LI_SMOLLM_GGUF").expect("set LI_SMOLLM_GGUF");
+        io::copy(
+            &mut File::open(source).unwrap(),
+            &mut File::create_new(&copy).unwrap(),
+        )
+        .unwrap();
+        let verify = || manage("verify", &model.id, root.path());
+        let installed = verify().unwrap();
+        assert_eq!(installed["verified"], true);
+        assert_eq!(installed["modelPath"], json!(copy));
+        // Change just the magic byte so the length check still succeeds.
+        File::options()
+            .write(true)
+            .open(copy)
+            .unwrap()
+            .write_all(&[0])
+            .unwrap();
+        assert!(verify()
+            .unwrap_err()
+            .to_string()
+            .contains("MODEL_INTEGRITY"));
     }
 
     #[test]

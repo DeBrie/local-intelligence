@@ -331,9 +331,16 @@ export interface ModelInfoEntry {
   name: string;
   operation: string;
   sizeBytes: number;
+  /** Estimated memory for one request in MiB. Actual peak usage may vary. */
+  estimatedWorkingSetMiB: number;
+  /** Assumptions used to calculate the working set. */
+  memoryEstimateBasis: string;
   format: 'onnx' | 'tflite' | 'gguf';
   platform: 'portable' | 'android';
   source: 'cdn' | 'huggingface';
+  sourceUrl: string;
+  /** Checks applied to package files during verification. */
+  verification: string;
   isDefault: boolean;
 }
 
@@ -347,8 +354,10 @@ export type ModelAction =
 export interface ManagedModel {
   id: string;
   path: string;
-  /** Single-file GGUF inference path inside the managed directory. */
+  /** GGUF inference path inside the managed directory. */
   modelPath?: string;
+  /** Companion vision projector for a multimodal GGUF package. */
+  projectorPath?: string;
   state: 'missing' | 'incomplete' | 'corrupt' | 'ready';
   loaded: boolean;
   verified: boolean;
@@ -375,7 +384,13 @@ export type Request =
           files: readonly string[];
         }
     ))
-  | { op: 'model.compatibility'; modelId?: string; maxDownloadBytes?: number }
+  | {
+      op: 'model.compatibility';
+      modelId?: string;
+      maxDownloadBytes?: number;
+      /** Optional inclusive limit on estimated memory in MiB. */
+      maxWorkingSetMiB?: number;
+    }
   | ({
       op: 'vision.chat';
       modelPath: string;
@@ -591,6 +606,7 @@ export interface Responses
         | 'engine-not-built'
         | 'runtime-unavailable'
         | 'download-budget'
+        | 'working-set-budget'
         | null;
     })[];
   };
