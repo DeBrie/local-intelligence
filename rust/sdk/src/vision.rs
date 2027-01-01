@@ -10,9 +10,11 @@ use serde_json::{json, Value};
 use std::{path::Path, sync::LazyLock};
 
 // Compiling an accelerated graph can cost hundreds of warm inferences.
-// Keep exactly one session, keyed by directory, provider policy and threads.
+// Keep one session per task, keyed by directory, provider policy and threads.
 pub(super) static CLASSIFIER: LazyLock<SessionCache<Session, SessionOptions>> =
     LazyLock::new(Default::default);
+static SEGMENTER: LazyLock<SessionCache<Session, SessionOptions>> = LazyLock::new(Default::default);
+
 pub(super) fn load_classifier(
     dir: &Path,
     options: SessionOptions,
@@ -34,7 +36,9 @@ struct Request<'a> {
 }
 
 pub fn unload() -> bool {
-    CLASSIFIER.unload_if_idle(std::time::Duration::ZERO) | clip::unload()
+    CLASSIFIER.unload_if_idle(std::time::Duration::ZERO)
+        | SEGMENTER.unload_if_idle(std::time::Duration::ZERO)
+        | clip::unload()
 }
 
 pub fn execute(op: &str, request: &Value) -> Result<Value> {
@@ -55,6 +59,7 @@ pub fn execute(op: &str, request: &Value) -> Result<Value> {
     let dir = Path::new(r.model_path);
     let image = read_image(r.image_path)?;
     match op {
+        "vision.segment" => segment(dir, &image, options),
         "vision.classify" => classify(
             dir,
             &image,
@@ -175,6 +180,65 @@ fn labels(path: &Path, count: usize) -> Result<Vec<String>> {
     Ok(labels)
 }
 
+// SegFormer-B0 ADE20K. Return the native decoder grid so the bridge has
+// a fixed payload independent of source resolution. Labels are zero-based.
+fn segment(dir: &Path, image: &RgbImage, options: SessionOptions) -> Result<Value> {
+    let config: Value =
+        serde_json::from_slice(&std::fs::read(dir.join("config.json")).map_err(error)?)
+            .map_err(error)?;
+    let labels = segmentation_labels(&config)?;
+    let resized = imageops::resize(image, 512, 512, imageops::Triangle);
+    let pixels = input(&resized, 512, 512, 0., imagenet_pixel)?;
+    let dir = dir.canonicalize().map_err(error)?;
+    let logits = SEGMENTER
+        .run_with_options(
+            &dir,
+            options,
+            |path, opts| {
+                local_intelligence::onnx::session_with_options(&path.join("model.onnx"), opts)
+            },
+            |model| Ok(infer(model, pixels, &[1, 150, 128, 128])),
+        )
+        .map_err(error)??;
+    let mask = class_grid(&logits, 128 * 128);
+    Ok(json!({"width":128, "height":128, "labels":labels, "mask":mask}))
+}
+
+fn segmentation_labels(config: &Value) -> Result<Vec<&str>> {
+    let map = config["id2label"]
+        .as_object()
+        .filter(|m| m.len() == 150)
+        .ok_or_else(|| error("Expected 150 ADE20K labels"))?;
+    (0..150)
+        .map(|i| {
+            map.get(&i.to_string())
+                .and_then(Value::as_str)
+                .filter(|s| !s.trim().is_empty() && s.len() <= 256)
+                .ok_or_else(|| error("Invalid ADE20K label"))
+        })
+        .collect()
+}
+
+fn class_grid(scores: &[f32], area: usize) -> Vec<u8> {
+    let mut mask = vec![0; area];
+    for (class, plane) in scores.chunks_exact(area).enumerate().skip(1) {
+        for (i, &score) in plane.iter().enumerate() {
+            if score > scores[mask[i] as usize * area + i] {
+                mask[i] = class as u8;
+            }
+        }
+    }
+    mask
+}
+
+fn imagenet_pixel([r, g, b]: [u8; 3]) -> [f32; 3] {
+    [
+        (r as f32 / 255. - 0.485) / 0.229,
+        (g as f32 / 255. - 0.456) / 0.224,
+        (b as f32 / 255. - 0.406) / 0.225,
+    ]
+}
+
 fn classify(
     dir: &Path,
     image: &RgbImage,
@@ -187,13 +251,7 @@ fn classify(
     let side = (w.min(h) * 224 / 256).max(1);
     let crop = imageops::crop_imm(image, (w - side) / 2, (h - side) / 2, side, side);
     let rgb = imageops::resize(&*crop, 224, 224, imageops::Triangle);
-    let pixels = input(&rgb, 224, 224, 0., |[r, g, b]| {
-        [
-            (r as f32 / 255. - 0.485) / 0.229,
-            (g as f32 / 255. - 0.456) / 0.224,
-            (b as f32 / 255. - 0.406) / 0.225,
-        ]
-    })?;
+    let pixels = input(&rgb, 224, 224, 0., imagenet_pixel)?;
     let dir = dir.canonicalize().map_err(error)?;
     let mut scores = CLASSIFIER
         .run_with_options(&dir, options, load_classifier, |model| {
@@ -343,6 +401,68 @@ fn best(scores: &[f32]) -> (usize, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "requires LI_SEGFORMER_DIR, dist/parity/vision/dog.jpg and ORT_DYLIB_PATH"]
+    fn real_segformer_mask_and_session_lifecycle() {
+        use sha2::{Digest, Sha256};
+        let model = std::path::PathBuf::from(
+            std::env::var_os("LI_SEGFORMER_DIR").expect("See sdks/models/vision/README.md"),
+        )
+        .canonicalize()
+        .unwrap();
+        let image = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/parity/vision/dog.jpg");
+        for (file, expected) in [
+            (
+                model.join("model.onnx"),
+                "3e5c18a4be395f16646438d54c42377ddc202edfa33d5eced0c9506de75c44c2",
+            ),
+            (
+                image.clone(),
+                "f3f87bb8ab3c26c7ecfd3ac60421d7f32b0503d1d6c5baf8bac42ed93d86351a",
+            ),
+        ] {
+            let digest = Sha256::digest(std::fs::read(&file).unwrap());
+            assert_eq!(
+                format!("{digest:x}"),
+                expected,
+                "Unexpected fixture {file:?}"
+            );
+        }
+        let request = json!({"modelPath": model, "imagePath": image, "intraOpNumThreads": 1});
+        let run = || execute("vision.segment", &request).unwrap();
+        let result = run();
+        assert_eq!(result["width"], 128);
+        assert_eq!(result["height"], 128);
+        assert_eq!(result["labels"].as_array().unwrap().len(), 150);
+        assert_eq!(result["labels"][126], "animal");
+        let mask = result["mask"].as_array().unwrap();
+        assert_eq!(mask.len(), 128 * 128);
+        assert!(mask.iter().all(|id| id.as_u64().is_some_and(|id| id < 150)));
+        // A central animal and broad coverage check tolerate rounding at edges.
+        assert_eq!(mask[64 * 128 + 64], 126);
+        assert!((5100..=5700).contains(&mask.iter().filter(|id| **id == 126).count()));
+        assert!(SEGMENTER.session_at(&model, false).unwrap());
+        assert_eq!(run(), result);
+        assert!(SEGMENTER.unload_if_idle(std::time::Duration::ZERO));
+        assert!(!SEGMENTER.session_at(&model, false).unwrap());
+        assert_eq!(run(), result);
+        assert!(SEGMENTER.unload_if_idle(std::time::Duration::ZERO));
+    }
+
+    #[test]
+    fn segmentation_uses_planar_logits_and_keeps_first_tie() {
+        let scores = [2., -4., 1., 2., -3., 0., 0., -5., 3.];
+        assert_eq!(class_grid(&scores, 3), [0, 1, 2]);
+        let mut config = json!({"id2label":{}});
+        for id in 0..150 {
+            config["id2label"][id.to_string()] = json!(format!("class{id}"));
+        }
+        assert_eq!(segmentation_labels(&config).unwrap()[12], "class12");
+        config["id2label"]["12"] = json!("  ");
+        assert!(segmentation_labels(&config).is_err());
+        assert!(segmentation_labels(&json!({})).is_err());
+    }
 
     #[test]
     fn rejects_bad_options_before_opening_files() {

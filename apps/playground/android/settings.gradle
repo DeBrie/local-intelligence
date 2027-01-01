@@ -25,6 +25,12 @@ rootProject.name = 'Playground'
 
 include ':app'
 
+// Compile each optional chat adapter in isolation without linking it into the demo.
+if (providers.gradleProperty("localIntelligenceChatEngine").isPresent()) {
+    include ':local-intelligence-chat'
+    project(':local-intelligence-chat').projectDir = new File(rootProject.projectDir, '../../../libs/chat/android')
+}
+
 include ':local-intelligence-speech'
 project(':local-intelligence-speech').projectDir = new File(rootProject.projectDir, '../../../libs/speech/android')
 

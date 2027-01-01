@@ -91,12 +91,31 @@ Add `toolRouting` to `chat.tools` to let a local MiniLM encoder choose among the
 }
 ```
 
-- Give each tool a distinct, nonempty description. Omit `toolChoice` or use `auto`. The router returns `null` on ties, weak similarity or an insufficient lead over the runner-up. With one tool only the similarity cutoff applies.
+- Give each tool a distinct, nonempty description. Omit `toolChoice` or use `auto`. The router returns `null` on ties, weak similarity or an insufficient lead over the runner-up. With one tool and no negative examples only the similarity cutoff applies.
 - Both thresholds accept values from 0 to 1. Defaults are 0.45 minimum cosine similarity and 0.05 minimum lead. The example uses stricter settings to reduce false selections. Scores are uncalibrated. Measure how often supported and unsupported requests are accepted on a separate development set before deploying.
 - If the selected tool takes no arguments, the response contains its name and `arguments: {}`. Otherwise supply a top-level chat `modelPath` or `modelRoot` in addition to the encoder. The generator can only supply arguments conforming to the selected schema. An encoder failure raises an error and never falls back to unrestricted selection.
-- Only the most recent catalog's description vectors are cached in the encoder session. Unloading the session clears them. The router rejects inputs that exceed the encoder's sequence limit.
+- Only the most recent catalog's descriptions, examples and vectors are cached in the encoder session. Unloading the session clears them. The router rejects inputs that exceed the encoder's sequence limit.
 
-See [routing accuracy and abstention rates](../benchmarks/accuracy/tools/README.md). Even the stricter policy selected a tool for 45 unsupported requests. Keep authorization and confirmation in the application.
+#### Distinguish similar unsupported requests
+
+With a source build, optionally add these fields inside `toolRouting`. Use application-defined examples and avoid storing user prompts in the catalog.
+
+```json
+{
+  "modelPath": "/models/minilm",
+  "minSimilarity": 0.70,
+  "minMargin": 0.10,
+  "examples": {
+    "train_times": ["Show upcoming departures"],
+    "ticket_refund": ["Return my unused ticket"]
+  },
+  "negativeExamples": ["Buy a train ticket", "Check my refund status"]
+}
+```
+
+The router scores each tool by its closest description or example. All negative examples form a separate group that can only cause abstention. The winning tool must beat that group and every other tool by the configured margin. A tie returns `null`. The two fields together accept 256 examples, each nonblank and at most 1,024 UTF-8 bytes within the encoder token limit. Unknown tool names fail validation. Extra examples add encoding work when the catalog changes.
+
+In the [Banking77 evaluation](../benchmarks/accuracy/tools/README.md) adding examples reduced unsupported proposals from 43 to 12 at the same thresholds. Keep authorization and confirmation in the application.
 
 ## Select an ONNX provider
 
@@ -133,7 +152,13 @@ const labels = await executeLocal({
 });
 ```
 
-Each successful result reports session load time, median graph time over five warm runs, raw output cosine similarity to CPU and kernel counts from a separate profiling session. A fused subgraph can count as a single kernel. An empty map means placement could not be verified. The recommendation requires a measured non-CPU kernel, cosine of at least 0.999 and a median more than 5% faster than CPU. Otherwise it returns CPU. The SDK keeps the first compatible provider policy for `auto`. Apply `recommended` explicitly to use the measured result.
+Each successful result reports session load time, median graph time over five warm runs, raw output cosine similarity to CPU and kernel counts from a separate profiling session. A fused subgraph can count as a single kernel. An empty map means placement could not be verified. The recommendation requires a measured non-CPU kernel, cosine of at least 0.999 and a median more than 5% faster than CPU. Otherwise it returns CPU. The SDK keeps the first compatible provider policy for `auto`. To require a provider, apply `recommended` explicitly.
+
+### Reuse measurements
+
+After running the benchmark in this checkout, set `acceleration: 'measured'` on an embedding, routing or classification request in the same process. Use the same graph and `intraOpNumThreads` setting. The next session tries the recommended accelerator, falling back to CPU if unavailable or unable to open the graph. CPU is also used before calibration and for graphs with no matching result. QNN still needs explicit selection.
+
+The runtime remembers up to 16 accelerator choices in memory. It checks canonical path, file length, modification time and thread setting when opening the graph. It stores no user inputs. Existing sessions keep their provider until unloaded. After changing weights, unload the old session and repeat the benchmark. Use `acceleration.probe` with `measured` and the graph file path to check the selected provider.
 
 Timing excludes file decoding, preprocessing and cold load. Verify task quality, energy use and end-to-end latency with representative inputs before deploying. Repeat when the graph, runtime or device changes. MobileNet reuses one session per process and replaces it on a path or policy change. Use `unload` to release idle sessions.
 

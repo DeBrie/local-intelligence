@@ -1,5 +1,6 @@
 import {
   classifyImage,
+  segmentImage,
   detectObjects,
   embedImage,
   embedImageQuery,
@@ -81,4 +82,21 @@ it('rejects invalid paths and empty image queries before inference', async () =>
     'query',
   );
   expect(executeLocal).not.toHaveBeenCalled();
+});
+
+it('requires a local SegFormer directory and an image', async () => {
+  const options = { modelPath: '/models/ade' };
+  await segmentImage('/image.jpg', options);
+  expect(executeLocal).toHaveBeenCalledWith({
+    op: 'vision.segment',
+    imagePath: '/image.jpg',
+    ...options,
+  });
+  await expect(
+    segmentImage('/image.jpg', { modelPath: 'remote' }),
+  ).rejects.toThrow('model path');
+  await expect(
+    segmentImage('https://example.org/image', options),
+  ).rejects.toThrow('image path');
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
 });

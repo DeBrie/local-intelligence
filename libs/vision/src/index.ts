@@ -95,3 +95,13 @@ export async function detectObjects(
     throw new TypeError('iOS requires a local .mlmodelc detector path');
   return (await vision()).detectObjects(imagePath, modelPath);
 }
+
+/** A row-major 128×128 grid of zero-based ADE20K class IDs. */
+export async function segmentImage(
+  imagePath: string,
+  options: OnnxOptions & { modelPath: string },
+) {
+  validateImage(imagePath);
+  validateModel(options);
+  return executeLocal({ ...options, op: 'vision.segment', imagePath });
+}

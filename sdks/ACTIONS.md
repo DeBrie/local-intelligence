@@ -69,3 +69,26 @@ Every proposal requires `action`. The parser applies the following additional ch
 String arguments must contain non-whitespace text. Scroll and wait values must be finite numbers with magnitude at most `2**53 - 1`. URL checks are syntactic and make no network requests.
 
 Run `python3 rust/sdk/tests/test_actions.py` from the repository root to test the parser without a native build.
+
+## Connect a proposal to a reviewed app control
+
+Use `dispatch_reviewed_click` with a screenshot of your own app. Supply only controls the user can safely select. The helper maps a Fara-7B or 1.5 left click to a single registered callback. It never clicks through to the operating system. All other action types are rejected.
+
+```python
+from local_intelligence_sdk.actions import dispatch_reviewed_click
+
+pages = [1]
+frame = lambda: f"page-{pages[-1]}"
+proposal = '{"name":"computer_use","arguments":{"action":"left_click","coordinate":[720,450]}}'
+ran = dispatch_reviewed_click(
+    proposal,
+    screenshot_size=(1440, 900),
+    viewport_size=(100, 50),
+    targets={"Next page": ((50, 25, 100, 50), lambda: pages.append(pages[-1] + 1))},
+    frame_id="page-1",
+    current_frame=frame,
+    approve=lambda name, point: input(f"Allow {name} at {point}? [y/N] ") == "y",
+)
+```
+
+Bounds include the left and top edges and exclude the right and bottom. Run on the UI thread, supply a fresh frame ID for every capture and invalidate it whenever content, focus or layout changes. The example uses monotonically increasing pages. Use a unique revision in a navigable app. The helper checks the frame before and after the callback that asks for approval. Only literal `True` authorizes the captured host handler. An unregistered point, stale frame or refusal returns `False`. Overlapping matches or invalid proposals raise `ValueError`. Handler exceptions propagate without retry.

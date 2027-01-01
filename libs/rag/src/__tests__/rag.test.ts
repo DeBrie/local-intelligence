@@ -389,3 +389,40 @@ it('scopes retrieval and answer sources before ranking documents', async () => {
     await rag.close();
   }
 });
+
+it('uses strict question aliases only for an exact match and quotes the original source', async () => {
+  const rag = new Rag({ databasePath: ':memory:' });
+  const strict = { answerMode: 'strict' as const };
+  const options = {
+    ...strict,
+    questionAliases: [
+      {
+        subjects: ['Atlas'],
+        patterns: ['Who runs {subject}?'],
+        canonical: 'Who is the {subject} project owner?',
+      },
+    ],
+  };
+  await rag.initialize();
+  try {
+    const quote = 'The Atlas project owner is Maya Chen.';
+    await rag.index({ id: 'atlas', text: quote });
+    const result = await rag.answer('Who runs Atlas?', options);
+    expect(result).toMatchObject({
+      status: 'ok',
+      answer: `[1] ${quote}`,
+      sources: [{ id: 'atlas', text: quote }],
+      grounding: {
+        reason: 'supported',
+        matchedQuestion: 'Who is the Atlas project owner?',
+      },
+    });
+
+    const qualified = 'Who runs Atlas in May?';
+    const original = await rag.answer(qualified, strict);
+    expect(original.status).toBe('no_match');
+    await expect(rag.answer(qualified, options)).resolves.toEqual(original);
+  } finally {
+    await rag.close();
+  }
+});
