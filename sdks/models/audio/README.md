@@ -65,11 +65,11 @@ The [original Wav2Vec2 model](https://huggingface.co/facebook/wav2vec2-base-960h
 
 The `transcribe` request accepts a local `audioPath` to mono 16 or 24 kHz PCM16 WAV of at least 25 ms. Kokoro audio is downsampled internally. The result contains uppercase `text` and word-level `segments` with `text`, `start` and `end` in seconds. Times approximate CTC emissions on a 20 ms grid. Longer files run in 12-second windows with one second of additional context on each side.
 
-Set `ORT_DYLIB_PATH` to an ONNX Runtime library with API 20. Run the default fixture checks or the [full parity suite](../../tests/README.md).
+Set `ORT_DYLIB_PATH` to an ONNX Runtime library with API 20. Run the default fixture checks or the [full parity suite](../../tests/README.md). The default command skips the [speaker inference test](#experimental-speaker-turns), which needs a separate ECAPA model.
 
 ```sh
 python3 sdks/models/audio/fetch.py
-cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features audio audio:: -- --include-ignored
+cargo test --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features audio audio:: -- --include-ignored --skip ecapa_infers_full_and_padded_windows
 ```
 
 ## Incremental transcription
@@ -168,3 +168,51 @@ val answer = voice.askImage(question, selectedFrame, visionModel, projector)
 ```
 
 This stops pending speech and sends one `vision.chat` request using the selected image and a compatible GGUF model and projector. It returns text to the app. The bridge does not open a camera, infer a file path from speech, request permissions, speak the answer or add the frame to chat history. The host controls the lifetime of the original file.
+
+## Spanish and French files
+
+The SDK supports opt-in Wav2Vec2 XLSR transcription for local WAV files. Each model requires about 355 MB of downloads. Review the upstream model terms before use. The installer flattens the three files into the returned `modelPath`. Keep that directory intact.
+
+Send this request once with a writable model root, then use the returned path in `transcribe`.
+
+```json
+{
+  "op": "model.huggingface",
+  "mode": "download",
+  "modelRoot": "/absolute/cache",
+  "repoId": "XDcobra/wav2vec2-large-xlsr-53-spanish-ONNX",
+  "revision": "ce8c6ded2261a6dd5b902cbbcd46d330f7e92c37",
+  "files": ["onnx/model_int8.onnx", "vocab.json", "export_manifest.json"],
+  "maxDownloadBytes": 356000000
+}
+```
+
+```json
+{"op":"transcribe","modelPath":"/returned/model/directory","language":"es","audioPath":"/recording.wav"}
+```
+
+Use `es` or `es-ES` for [Spanish](https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-spanish-ONNX). For [French](https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-french-ONNX), set `repoId` to `XDcobra/wav2vec2-large-xlsr-53-french-ONNX`, revision to `3c0b587393628693a0188aef25d29d6212dc8130` and language to `fr` or `fr-FR`. The loader checks the export language and vocabulary before opening the graph. The default model, live recognition and synthesis remain English. Short synthetic tests on macOS only establish that the models load and decode. Evaluate accuracy, memory and latency on your devices and accents before deploying.
+
+## Experimental speaker turns
+
+Use a consented, local 16 kHz mono PCM16 WAV of at least half a second. Install the [fixed-window ECAPA export](https://huggingface.co/kenrunio/transcriber-speaker-onnx/tree/4467ef1f92829ca0ff4bbdaa70d31f7d7d25c12c) separately. Keep the model license with the graph.
+
+```json
+{"op":"model.huggingface","mode":"download","repoId":"kenrunio/transcriber-speaker-onnx","revision":"4467ef1f92829ca0ff4bbdaa70d31f7d7d25c12c","files":["ecapa.onnx","LICENSE"],"modelRoot":"/absolute/cache","maxDownloadBytes":85000000}
+```
+
+```json
+{"op":"audio.diarize","modelPath":"/returned/model/directory","audioPath":"/meeting.wav","maxSpeakers":4,"minSimilarity":0.35}
+```
+
+The result is a list of turns with `start` and `end` in seconds and a one-based `speaker` number. IDs restart for every request. The SDK keeps embeddings in memory during the call and returns no embeddings. It groups 1.5-second windows by cosine similarity, skips nearly silent windows and combines adjacent matches. A trailing fragment shorter than half a second or a new speaker beyond the budget gets `null`. Set `maxSpeakers` from 1 to 32 (default 8) and `minSimilarity` from 0 to 1 (default 0.35). Higher thresholds can split one voice across multiple speakers.
+
+To test the pinned graph offline, set `LI_ECAPA_DIR` to the model directory above and `ORT_DYLIB_PATH` to the ONNX Runtime library. Use the existing audio fixture from `sdks/models/audio/fetch.py` at `dist/parity/audio/jfk.wav`. Run from the repository root.
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p local-intelligence-sdk --features audio --lib ecapa_infers_full_and_padded_windows -- --ignored
+```
+
+The test checks the graph digest and processes 1.5 seconds of speech, silence and a final second of the same recording. It checks that both speech turns have the same speaker and that padding does not extend the last turn.
+
+Two synthetic English voices alternating across four aligned turns on macOS yielded 1, 2, 1, 2. At a one-speaker limit the second voice was left unassigned. No real-meeting error rate has been measured. Noise, overlap and rapid turn changes can cause incorrect labels. Avoid identity or access decisions based on these numbers.
