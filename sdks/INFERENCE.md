@@ -24,6 +24,18 @@ The portable engine in the source checkout accepts an optional initial system or
 
 The result contains `text`, `finishReason` (`stop` or `length`) and `usage` with `prompt_tokens`, `completion_tokens` and `total_tokens`. Streaming emits only the incremental text. Use a maximum of 128 messages and 65,536 bytes of message text within the model's 8,192-token context. For a loopback HTTP endpoint, see the [local server](SERVER.md).
 
+#### Reuse a portable chat prompt
+
+Set `promptCacheKey` on `chat.completion` to opt in on this checkout. Supply a nonblank key of at most 128 UTF-8 bytes from trusted host code. Give each conversation a distinct key, including across accounts. Never forward a key from an untrusted client.
+
+```json
+{"op":"chat.completion","modelRoot":"./models","prompt":"Paris is the capital of","maxTokens":8,"promptCacheKey":"session-81"}
+```
+
+Repeat the request and inspect `usage.prompt_tokens_details.cached_tokens`. A miss reports zero. The full prompt still counts toward the context limit. The current model session retains one in-memory checkpoint of at most 32 MiB of KV tensors for the supported SmolLM2 graphs, plus token IDs and bookkeeping. During generation the live cache and model working memory are additional. Inputs up to 64 tokens can be reused exactly. Longer inputs save a 64-token batch boundary before the final batch, subject to the memory limit. Reuse requires the same key and an exact token match through that boundary.
+
+Treat the checkpoint as sensitive prompt data. An unkeyed generation, a different key, cancellation during generation, a model or session options change, or successful `{"op":"unload"}` of the idle chat session discards it. No checkpoint is written to disk. Requests rejected before generation do not clear a prior checkpoint. This feature is limited to portable ONNX chat.
+
 ## Extract a typed value
 
 Send this request through `execute` or React Native Core's `executeLocal`.

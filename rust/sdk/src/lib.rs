@@ -281,6 +281,9 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             .ok_or_else(|| error(format!("Expected string field {key}")))
     };
     let op = string("op")?;
+    if v.get("promptCacheKey").is_some() && op != "chat.completion" {
+        return Err(error("promptCacheKey requires chat.completion"));
+    }
     if (v.get("adapterPath").is_some() || v.get("adapterScale").is_some())
         && !(cfg!(feature = "chat")
             && matches!(
