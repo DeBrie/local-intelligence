@@ -43,3 +43,33 @@ it('does not silently switch providers after a download failure', async () => {
   expect(mockNative.extractText).not.toHaveBeenCalled();
   expect(executeLocal).not.toHaveBeenCalled();
 });
+
+it('requests optional tables from the SDK and keeps original line indices', async () => {
+  const tables = [
+    {
+      rows: [
+        [0, 1],
+        [2, 3],
+        [4, 5],
+      ],
+    },
+  ];
+  const bounds = { x: 0, y: 0, width: 0.1, height: 0.1 };
+  const lines = ['Item', 'Count', 'Milk', '2', 'Bread', '3'].map((text) => ({
+    text,
+    bounds,
+  }));
+  jest.mocked(executeLocal).mockResolvedValueOnce({ text: '', lines, tables });
+  const result = await extractText('/page.png', { includeTables: true });
+  expect(result.tables?.[0].rows[1].map((i) => result.lines[i].text)).toEqual([
+    'Milk',
+    '2',
+  ]);
+  expect(executeLocal).toHaveBeenCalledWith(
+    expect.objectContaining({ includeTables: true }),
+  );
+  await expect(
+    extractText('/page.png', { provider: 'platform', includeTables: true }),
+  ).rejects.toThrow('SDK provider');
+  expect(mockNative.extractText).not.toHaveBeenCalled();
+});

@@ -160,3 +160,20 @@ const result = await rag.answer('Who runs Atlas?', {
 ```
 
 For this match, `result.grounding?.matchedQuestion` is `Who is the Atlas project owner?`. Quotes keep the original source wording. The rule leaves “Who runs Atlas in May?” unchanged.
+
+### Highlight a phrase for human review
+
+In a source build, optionally add a local question-answering reader to a sentence review. This requires the [evaluated MiniLM and MS MARCO pair](https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/accuracy/README.md), no custom rerank threshold and a hybrid index. Supply the absolute directory containing the reader's `model_quantized.onnx` and `vocab.txt`.
+
+```ts
+const [hit] = await rag.retrieve(question, {
+  reviewSentences: true,
+  reviewModelPath: '/models/reader',
+  minSimilarity: 0,
+  limit: 3,
+});
+const hint = hit?.review?.span;
+if (hint) showPassage(hit.text, hint.startIndex, hint.endIndex);
+```
+
+The optional span is a verbatim substring within the first recommended sentence. The offsets count UTF-16 units from the beginning of the passage and the end is exclusive. Show the surrounding passage and source. A highlighted phrase can be misleading on an unsupported question. Keep the strict answer separate. See [evaluation and reader setup](https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/accuracy/READER.md).

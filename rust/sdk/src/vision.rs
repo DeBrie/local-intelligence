@@ -31,6 +31,8 @@ struct Request<'a> {
     image_path: &'a str,
     min_confidence: Option<f32>,
     limit: Option<usize>,
+    #[serde(default)]
+    include_tables: bool,
 }
 
 pub fn unload() -> bool {
@@ -72,7 +74,13 @@ pub fn execute(op: &str, request: &Value) -> Result<Value> {
             r.limit.unwrap_or(100),
             options,
         ),
-        "ocr" => ocr::recognize(dir, &image, r.min_confidence.unwrap_or(0.5), options),
+        "ocr" => ocr::recognize(
+            dir,
+            &image,
+            r.min_confidence.unwrap_or(0.5),
+            r.include_tables,
+            options,
+        ),
         _ => Err(error("Unknown vision operation")),
     }
 }
@@ -83,7 +91,7 @@ pub(super) fn recognize_page(
     image: &RgbImage,
     options: local_intelligence::onnx::SessionOptions,
 ) -> Result<Value> {
-    ocr::recognize(dir, image, 0.5, options)
+    ocr::recognize(dir, image, 0.5, false, options)
 }
 
 pub(super) fn read_image(path: &str) -> Result<RgbImage> {
