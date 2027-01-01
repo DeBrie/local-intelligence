@@ -99,6 +99,16 @@ We also tried smaller entailment models, extra verifier examples, classifying th
 
 We also fit linear classifiers to internal states from the frozen 9B model on 527 ambiguous candidates from those six development domains. For each held-out domain, the other five supplied both the training examples and the inner validation folds for choosing a classifier and cutoff. Including 133 automatic correct accepts, this returned 514/600 exact answers with eight false approvals. We did not add this classifier to the SDK.
 
+### Development after both blind series
+
+All 27 unsupported answers in A–F were on pairs whose supported question the reader answered exactly. Nineteen were near matches to indirect questions. This suggests testing whether the reader can learn to distinguish a changed detail from a paraphrase.
+
+After recording both series, we treated all 18 collections as development data. We combined them with Services from Verification and eight Extractive collections, excluding the six development domains in the table above. This gave 2,700 pairs. For each pair we gave the same evidence to both questions, starting from the existing RoBERTa adapter. We optimized a binary classification loss plus a ranking penalty for failing to score the supported question above the changed one. During evaluation each question was still scored independently.
+
+We kept the earlier candidates and verifier scores fixed on the six development domains and replaced only the reader margin in the extended decision rule. The original score was 518 exact and five unsupported out of 600 per class. The four successive training epochs gave 522/5, 508/5, 520/6 and 521/8 exact/unsupported. No epoch met both targets on any of the 20 ways to choose three of the six domains. These overlapping subsets are a sensitivity check on cached predictions. They are not independent trials. We kept this adaptation out of the SDK.
+
+A further classifier tried to recover declined answers using the adapter, verifier votes and token likelihoods. One exploratory setting reached 542/600 exact with five unsupported answers in a pooled development replay. That result cannot meet the per-round requirement on two disjoint rounds of 300. At least one round must contain three or more errors. When we selected the model and cutoff on the other five domains for each held-out domain, the combined result was 531/600 with five unsupported answers. We found no stable candidate to take into another blind series.
+
 ## How the blind rounds work
 
 We fixed the [nine datasets](sha256.json) in commit `17590f4` before scoring. Each round uses three separately authored collections of 50 fictional English notes. Each author worked in a separate agent context in the shared workspace. We instructed authors to read only their own files. They received no model code, earlier questions or predictions. Each note has two sentences on one page. A light paraphrase asks about the first and an indirect question asks about the second. Each has a similar question with a missing or changed detail. This fixed sentence order and the limited variety of authors and documents can make the task easier than production search.
