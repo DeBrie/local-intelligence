@@ -97,10 +97,25 @@ export interface RetrievalEvidence {
     | 'context_too_small';
 }
 
+export type AnswerModeOptions =
+  | { answerMode?: 'strict'; questionAliases?: never }
+  | {
+      /** Only emit matching source quotes. Never call the configured generator. */
+      answerMode: 'strict';
+      /** Whole-question templates using one {subject} from the supplied list. */
+      questionAliases?: readonly {
+        subjects: readonly string[];
+        patterns: readonly string[];
+        canonical: string;
+      }[];
+    };
+
 export type Answer = {
   evidence?: RetrievalEvidence;
   /** Present on strict answers, independently of any neural score cutoff. */
   grounding?: {
+    /** Canonical question when an application alias matched. */
+    matchedQuestion?: string;
     reason:
       | 'supported'
       | 'insufficient_evidence'
@@ -383,6 +398,11 @@ export type Request =
         | { imagePath: string; text?: never }
         | { text: string; imagePath?: never }
       ))
+  | ({
+      op: 'vision.segment';
+      modelPath: string;
+      imagePath: string;
+    } & OnnxOptions)
   | ({ op: 'vision.classify' | 'vision.detect'; limit?: number } & ImageInput)
   | ({ op: 'ocr' } & ImageInput)
   | ({
@@ -516,9 +536,9 @@ export type Request =
       ))
   | ({
       op: 'rag.answer';
-      answerMode?: 'strict';
       reviewSentences?: never;
-    } & Question &
+    } & AnswerModeOptions &
+      Question &
       Partial<ChatGeneration>);
 
 export interface Responses
@@ -565,6 +585,12 @@ export interface Responses
   translate: string;
   /** Unit-length 512-dimensional CLIP vector for an image or text query. */
   'vision.embed': number[];
+  'vision.segment': {
+    width: number;
+    height: number;
+    labels: string[];
+    mask: number[];
+  };
   'vision.classify': ImageLabel[];
   'vision.detect': DetectedObject[];
   ocr: { text: string; lines: TextLine[] };
