@@ -210,9 +210,14 @@ class _Index:
         return results
 
 
-def _init(path, sources, check_premise):
+def _init(path, sources, check_premise, profile):
     global _worker
-    _worker = _Index(path, sources, check_premise)
+    if profile == "contextual":
+        from ._contextual import ContextualIndex
+
+        _worker = ContextualIndex(path, sources)
+    else:
+        _worker = _Index(path, sources, check_premise)
 
 
 def _ask(questions):
@@ -225,10 +230,25 @@ class ExtractiveIndex:
     A local verifier chooses between quoting a complete source sentence and
     abstaining. A citation can still be wrong. Use as a context manager to
     release the worker and its copy of the approved text after use.
+    Set profile="contextual" for page-aware retrieval and the larger verifier.
+    In this profile only uncertain candidates receive a second premise check.
+    Its vote contributes to the score and can be outweighed by other signals.
     Disable check_premise only to replay the original single-candidate experiment.
     """
 
-    def __init__(self, path: Path, documents: dict[str, ReviewedDocument], *, check_premise: bool = True):
+    def __init__(
+        self,
+        path: Path,
+        documents: dict[str, ReviewedDocument],
+        *,
+        check_premise: bool = True,
+        profile: str = "original",
+    ):
+        if profile not in ("original", "contextual"):
+            raise ValueError("Unknown extraction profile")
+        if profile == "contextual" and not check_premise:
+            raise ValueError("The contextual profile requires premise checks")
+        self._batch_size = 64 if profile == "contextual" else 8
         sources = list(_sentences(documents))
         if not sources:
             raise ValueError("No complete sentences eligible for extraction")
@@ -237,7 +257,7 @@ class ExtractiveIndex:
             mp_context=multiprocessing.get_context("spawn"),
         )
         try:
-            self._pool.submit(_init, Path(path).resolve(), sources, check_premise).result()
+            self._pool.submit(_init, Path(path).resolve(), sources, check_premise, profile).result()
         except BaseException:
             self.close()
             raise
@@ -251,8 +271,8 @@ class ExtractiveIndex:
             raise TypeError("Expected question strings")
         return [
             answer
-            for i in range(0, len(questions), 8)
-            for answer in self._pool.submit(_ask, questions[i : i + 8]).result()
+            for i in range(0, len(questions), self._batch_size)
+            for answer in self._pool.submit(_ask, questions[i : i + self._batch_size]).result()
         ]
 
     def ask(self, question: str) -> dict:
