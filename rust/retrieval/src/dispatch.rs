@@ -243,15 +243,28 @@ impl Store {
             (Self::Rag(rag), "rag.retrieve" | "rag.answer") => {
                 let question = string(req, "question")?;
                 let mut options = RetrievalOptions::deserialize(req)?;
+                let scope = match req.get("documentIds") {
+                    None => None,
+                    Some(Value::Array(ids))
+                        if ids
+                            .iter()
+                            .all(|id| id.as_str().is_some_and(|s| !s.trim().is_empty())) =>
+                    {
+                        Some(serde_json::to_string(ids)?)
+                    }
+                    _ => {
+                        return Err(Error::Invalid(
+                            "documentIds must be an array of nonempty strings",
+                        ))
+                    }
+                };
                 let sources = if let Some(engine) = hybrid {
                     if req.get("minSimilarity").is_none() {
                         options.min_similarity = 0.45;
                     }
-                    rag.retrieve_hybrid_candidates(question, options, engine, strict)?
-                } else if strict {
-                    rag.retrieve_candidates(question, options, true)?
+                    rag.retrieve_hybrid_scoped(question, options, engine, strict, scope.as_deref())?
                 } else {
-                    rag.retrieve(question, options)?
+                    rag.retrieve_scoped(question, options, strict, scope.as_deref())?
                 };
                 if op == "rag.answer" {
                     json!(Answer::extracts(sources))
