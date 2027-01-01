@@ -6,7 +6,13 @@ import json
 import sys
 from pathlib import Path
 
-from consistent import consistency, evaluate, round_totals, validate_cases
+from consistent import (
+    consistency,
+    evaluate,
+    round_totals,
+    validate_cases,
+    validate_report,
+)
 from verification import ROOT
 
 BASE = ROOT / "consistent"
@@ -96,7 +102,21 @@ def manifest(series):
     return BASE / ("sha256.json" if series == "first" else f"{series}-sha256.json")
 
 
-def measure(cases, models, profile):
+def archived_gains(name, report):
+    """Match the first run's recovery-only record to its named collection."""
+    lines = (BASE / "recovery-run.txt").read_text().splitlines()
+    (i,) = [i for i, line in enumerate(lines) if line.split()[1:3] == [name, "exact"]]
+    if i == 0 or not lines[i - 1].startswith("Recovered "):
+        raise ValueError(f"Missing recovery details for {name}")
+    extra = json.loads(lines[i - 1].removeprefix("Recovered "))
+    validate_report(extra)
+    for key in ("exact", "incorrect", "unsupported"):
+        if not set(extra[key]).issubset(report[key]):
+            raise ValueError(f"Unexpected recovery in {name}")
+    return extra
+
+
+def measure(cases, models, profile, *, gains=None):
     from local_intelligence_sdk.documents import ReviewedDocument
     from local_intelligence_sdk.extractive import ExtractiveIndex
 
@@ -116,6 +136,8 @@ def measure(cases, models, profile):
         for key in ("exact", "incorrect", "unsupported"):
             if not set(extra[key]).issubset(reports[key]):
                 raise ValueError("Unexpected fallback outcome")
+        if gains is not None:
+            gains.update(extra)
         print("Recovered", json.dumps(extra), file=sys.stderr, flush=True)
         return reports
     if profile == "disputes":
@@ -193,7 +215,10 @@ def main():
         else:
             reports = {}
             for name in names:
-                reports[name] = measure(cases[name], args.models, profile)
+                gains = {}
+                reports[name] = measure(cases[name], args.models, profile, gains=gains)
+                if args.check and profile == "recovery" and gains != archived_gains(name, reports[name]):
+                    raise ValueError(f"Recovery replay differs for {name}")
                 if frozen != fingerprint(args.series, args.models):
                     raise ValueError("Reader or input manifest changed during evaluation")
                 stats = reports[name]
@@ -221,6 +246,9 @@ def main():
 
         if set(reports) != set(names):
             raise ValueError(f"Wrong set names for {tag}")
+        if args.summary and profile == "recovery":
+            for name in names:
+                archived_gains(name, reports[name])
         results[tag] = reports
         print(tag, round_totals(reports), file=sys.stderr)
     if not args.check and not args.summary:

@@ -1,6 +1,6 @@
 # Retrieval and PII accuracy
 
-See [token-level evidence checks](holdout/consistent/edits.md), the [page-aware reader and per-round targets](holdout/consistent/README.md), [local extractive reader and blind evaluations](holdout/extractive/README.md), [600-question evidence verification experiment](holdout/verification/README.md), [semantic QA checks](holdout/semantics/README.md) and [review of exposed fragments](holdout/reliability/README.md) for the current results. The [earlier model comparison](holdout/models/coverage.md) measures the tradeoff between balanced and high-recall masking.
+See [all 15 rounds of local evidence verification](holdout/consistent/README.md), [the candidate recovery study](holdout/consistent/recovery.md), [local extractive reader and blind evaluations](holdout/extractive/README.md), [600-question evidence verification experiment](holdout/verification/README.md), [semantic QA checks](holdout/semantics/README.md) and [review of exposed fragments](holdout/reliability/README.md) for the current results. The [earlier model comparison](holdout/models/coverage.md) measures the tradeoff between balanced and high-recall masking.
 
 The [runner](evaluate.py) measures the public Rust SDK through its [JSONL driver](../../rust/sdk/examples/parity.rs). It sends the original documents and questions through the SDK. Python reads the labels and scores the returned IDs and spans. No generated answers, network services or mocked predictions participate in scoring.
 

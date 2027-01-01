@@ -1,17 +1,35 @@
-# Page-aware retrieval in rounds A–F
+# Local evidence verification across 15 blind rounds
 
-See [token-level verification in rounds G–I](edits.md) and [disputed evidence in J–L](disputes.md) for subsequent experiments.
+**The consistency target remains open.** No round met both thresholds. We require at least 270 exact citations and at most two unsupported answers in each of three consecutive rounds with one frozen reader. A round with three unsupported answers is exactly 1% and fails. We count every fresh round and never combine results to decide a pass.
+
+| Round | Reader | Exact / 300 | Unsupported / 300 | Both targets |
+| --- | --- | ---: | ---: | --- |
+| [A](a.json) | Contextual | 256 (85.3%) | 2 (0.67%) | No |
+| [B](b.json) | Contextual | 254 (84.7%) | 2 (0.67%) | No |
+| [C](c.json) | Contextual | 228 (76.0%) | 6 (2.00%) | No |
+| [D](d.json) | Extended | 267 (89.0%) | 4 (1.33%) | No |
+| [E](e.json) | Extended | 265 (88.3%) | 8 (2.67%) | No |
+| [F](f.json) | Extended | 270 (90.0%) | 5 (1.67%) | No |
+| [G](g.json) | Edits | 274 (91.3%) | 7 (2.33%) | No |
+| [H](h.json) | Edits | 278 (92.7%) | 15 (5.00%) | No |
+| [I](i.json) | Edits | 276 (92.0%) | 14 (4.67%) | No |
+| [J](j.json) | Disputes | 266 (88.7%) | 2 (0.67%) | No |
+| [K](k.json) | Disputes | 269 (89.7%) | 3 (1.00%) | No |
+| [L](l.json) | Disputes | 261 (87.0%) | 4 (1.33%) | No |
+| [M](m.json) | Recovery | 263 (87.7%) | 11 (3.67%) | No |
+| [N](n.json) | Recovery | 270 (90.0%) | 8 (2.67%) | No |
+| [O](o.json) | Recovery | 253 (84.3%) | 14 (4.67%) | No |
+
+The five series used different questions, so a change in scores can reflect difficulty as well as model behavior. Each collection contains short, fictional English notes written by a separate agent under a common brief. The measurements describe these samples only.
+
+- The first six rounds tested the contextual and extended profiles.
+- [Rounds G–I](edits.md) tested an opt-in SDK classifier for changes in question wording.
+- [Rounds J–L](disputes.md) added a second opinion from internal verifier states in the benchmark.
+- [Rounds M–O](recovery.md) checked the strongest result when the span reader discarded every candidate. The report separates new answers from ordinary decisions on the same questions.
+
+## Earlier findings from rounds A–F
 
 **None of the six rounds met both requirements.** Round F reached 90% exact, but five unsupported answers exceeded its limit of two. Rounds A and B stayed under 1% unsupported and both missed the coverage target. Only Hospitality passed both checks at the individual collection level, where a single unsupported answer would be 1%. Both profiles remain experimental and opt-in.
-
-| Frozen profile | Round | Exact answers | Unsupported answers | Passed |
-| --- | --- | ---: | ---: | --- |
-| Contextual | A | 256/300 (85.3%) | 2/300 (0.67%) | No |
-| Contextual | B | 254/300 (84.7%) | 2/300 (0.67%) | No |
-| Contextual | C | 228/300 (76.0%) | 6/300 (2.00%) | No |
-| Extended | D | 267/300 (89.0%) | 4/300 (1.33%) | No |
-| Extended | E | 265/300 (88.3%) | 8/300 (2.67%) | No |
-| Extended | F | 270/300 (90.0%) | 5/300 (1.67%) | No |
 
 Across 3,600 questions the reader never quoted the wrong source for a supported question. It still answered 27 questions with no supporting evidence. For example, Conservation row 19 asks how often a camera needs its memory card changed. The note says a single charge lasts nine nights. Battery life cannot establish storage capacity.
 

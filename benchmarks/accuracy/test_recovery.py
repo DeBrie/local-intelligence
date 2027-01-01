@@ -7,7 +7,7 @@ import unittest
 from collections import Counter
 from unittest.mock import Mock, patch
 
-from consistent_run import BASE, RECOVERY, fixtures
+from consistent_run import BASE, RECOVERY, archived_gains, fixtures
 from verification_bounds import DOMAINS
 
 try:
@@ -22,6 +22,24 @@ class BlindSetsTest(unittest.TestCase):
         names = {name for domains in RECOVERY.values() for name in domains}
         self.assertEqual(len(names), 9)
         self.assertEqual(set(fixtures("recovery")), names)
+
+    def test_paired_contributions(self):
+        lines = (BASE / "recovery-run.txt").read_text().splitlines()
+        gains = {}
+        for tag, names in RECOVERY.items():
+            results = json.loads((BASE / f"{tag}.json").read_text())
+            gains[tag] = [0, 0, 0, 0]
+            for name in names:
+                (position,) = [i for i, line in enumerate(lines) if line.startswith(f"{tag} {name} exact ")]
+                row = json.loads(lines[position - 1].removeprefix("Recovered "))
+                self.assertEqual(archived_gains(name, results[name]), row)
+                for i, key in enumerate(("exact", "incorrect", "unsupported")):
+                    self.assertTrue(set(row[key]).issubset(results[name][key]))
+                    self.assertEqual(len(row[key]), len(set(row[key])))
+                    gains[tag][i] += len(row[key])
+                self.assertEqual(row["indirect"], sum(j % 4 == 2 for j in row["exact"]))
+                gains[tag][3] += row["indirect"]
+        self.assertEqual(gains, {"m": [1, 0, 0, 0], "n": [2, 0, 0, 0], "o": [1, 0, 1, 0]})
 
 
 @unittest.skipIf(local_intelligence_sdk is None or np is None, "Install the local Python SDK and NumPy")
@@ -59,10 +77,26 @@ class RecoveryTest(unittest.TestCase):
         self.assertEqual(index._forward.call_args.args[0], [("low", src[2])])
         self.assertEqual(index._retrieve.call_count, 2)
 
+    def test_batch_indexing_records_only_recovered_answers(self):
+        from local_intelligence_sdk.extractive import _answer
+        from recovery_reader import _run
+
+        answers = [_answer(("doc", 1, str(i)), 25) for i in range(66)]
+        with patch("recovery_reader.RecoveryIndex") as cls:
+            index = cls.return_value
+
+            def answer(questions):
+                index.recovered = {len(questions) - 1}
+                return [answers[i] for i in questions]
+
+            index.answer.side_effect = answer
+            primary, added = _run("unused", [], list(range(66)))
+        self.assertEqual(primary, answers)
+        self.assertEqual([i for i, a in enumerate(added) if a["sources"]], [63, 65])
+
     def test_archived_candidates(self):
         from local_intelligence_sdk.documents import ReviewedDocument
         from local_intelligence_sdk.extractive import _sentences
-
         from recovery_reader import confident
 
         with (BASE / "low-confidence.csv").open() as stream:

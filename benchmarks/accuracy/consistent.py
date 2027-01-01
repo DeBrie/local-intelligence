@@ -65,7 +65,7 @@ def evaluate(cases, ask_many):
         raise ValueError("Malformed response or unknown source") from error
 
 
-def _validate_report(report):
+def validate_report(report):
     if not isinstance(report, dict) or set(report) != {"exact", "incorrect", "unsupported", "indirect"}:
         raise ValueError("Expected an extractive report")
     seen = set()
@@ -87,7 +87,7 @@ def round_totals(reports):
         raise ValueError("Expected three named sets")
     counts = {"exact": 0, "incorrect": 0, "unsupported": 0, "indirect": 0}
     for report in reports.values():
-        _validate_report(report)
+        validate_report(report)
         for key in ("exact", "incorrect", "unsupported"):
             counts[key] += len(report[key])
         counts["indirect"] += report["indirect"]

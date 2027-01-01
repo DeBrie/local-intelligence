@@ -105,8 +105,23 @@ class ConsistencyTest(unittest.TestCase):
             [(266, 2, 0, 121), (269, 3, 0, 126), (261, 4, 0, 121)],
         )
 
+    def test_recovery_snapshot(self):
+        self.assertEqual(len(fixtures("recovery")), 9)
+        results = {}
+        for tag, names in SERIES["recovery"][0].items():
+            results[tag] = json.loads((BASE / f"{tag}.json").read_text())
+            self.assertEqual(set(results[tag]), set(names))
+        self.assertEqual(consistency(results), False)
+        self.assertEqual(
+            [
+                (t["exact"], t["unsupported"], t["incorrect"], t["indirect"])
+                for t in map(round_totals, results.values())
+            ],
+            [(263, 11, 0, 121), (270, 8, 0, 127), (253, 14, 0, 113)],
+        )
+
     def test_cli_target_exits_one_for_failed_series(self):
-        for series in ("first", "followup", "verification", "alternative"):
+        for series in ("first", "followup", "verification", "alternative", "recovery"):
             args = ["consistent_run.py", "--summary", "--series", series, "--require-target"]
             with (
                 self.subTest(series=series),
@@ -118,7 +133,7 @@ class ConsistencyTest(unittest.TestCase):
             self.assertEqual(caught.exception.code, 1)
 
     def test_first_run_fingerprints_and_counts(self):
-        for series in ("verification", "alternative"):
+        for series in ("verification", "alternative", "recovery"):
             with self.subTest(series=series):
                 reader = json.loads((BASE / f"{series}-reader.json").read_text())
                 manifest = BASE / f"{series}-sha256.json"

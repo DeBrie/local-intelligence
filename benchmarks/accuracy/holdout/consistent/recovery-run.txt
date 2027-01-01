@@ -1,0 +1,23 @@
+SHA256 {"_comparison.py": "8a750a79da8efecae39fc3a3220876065e12a9b49bc029119857f6b231c4c896", "_contextual.py": "c774fb4e8cbfffa162f25aca4091ea719d55b04d50287a0dcca8990f245443c2", "_edits.py": "40d70008388addabd586c9f8dac488c87c5eb19128e9a72211f792d6b0b6e0ab", "_reader.py": "90374e3d8e4280127cd12f2701691e5178bbfdb3240cc51afb5fa416a74b078f", "disputes-v1.f32": "5b993280caf86bb4b43467a9bb05e6e9c5588b088cfde23e611b123c3255f7a3", "edits-v1.f64": "658d30a08ae7bde54899e8137e610aa7b1ac2704bcb1ea90c0a6da0c33ce17c5", "evidence.py": "260a84bc0db40ac219572801045ef86491128863fabdc88751ff89391ce7ee62", "extractive.py": "418308aeab83f1747cc6c4d1fcb983acc279b5d8cce49978379ce6dcb095c966", "probe.py": "6b6d9ba1ec92ff46ffd38d0c36a0f3330f3164f7bc18e1bb77556f408d05fad5", "probe_reader.py": "9ea55a5242de1cad50f1b40e1c432778f9a0f275a5aeb7ad7854642ed0d32a9f", "recovery-sha256.json": "57930d3d30636d5fd44336f054caed42159f93ec3de26510d9300721dd541c7d", "recovery_reader.py": "434cccb8e7c72d61dc73f703f50d04b5d870b48b05f0f8b484bdb68b7913253e"}
+Recovered {"exact": [], "incorrect": [], "unsupported": [], "indirect": 0}
+m dance exact 92 unsupported 5 incorrect 0 indirect 43
+Recovered {"exact": [56], "incorrect": [], "unsupported": [], "indirect": 0}
+m mills exact 82 unsupported 3 incorrect 0 indirect 34
+Recovered {"exact": [], "incorrect": [], "unsupported": [], "indirect": 0}
+m printing exact 89 unsupported 3 incorrect 0 indirect 44
+m {'per_class': 300, 'exact': 263, 'incorrect': 0, 'unsupported': 11, 'indirect': 121, 'target_met': False}
+Recovered {"exact": [132], "incorrect": [], "unsupported": [], "indirect": 0}
+n boats exact 93 unsupported 5 incorrect 0 indirect 45
+Recovered {"exact": [], "incorrect": [], "unsupported": [], "indirect": 0}
+n laundry exact 89 unsupported 2 incorrect 0 indirect 41
+Recovered {"exact": [160], "incorrect": [], "unsupported": [], "indirect": 0}
+n daycare exact 88 unsupported 1 incorrect 0 indirect 41
+n {'per_class': 300, 'exact': 270, 'incorrect': 0, 'unsupported': 8, 'indirect': 127, 'target_met': False}
+Recovered {"exact": [20], "incorrect": [], "unsupported": [165], "indirect": 0}
+o airports exact 86 unsupported 3 incorrect 0 indirect 39
+Recovered {"exact": [], "incorrect": [], "unsupported": [], "indirect": 0}
+o flowers exact 86 unsupported 10 incorrect 0 indirect 39
+Recovered {"exact": [], "incorrect": [], "unsupported": [], "indirect": 0}
+o cinemas exact 81 unsupported 1 incorrect 0 indirect 35
+o {'per_class': 300, 'exact': 253, 'incorrect': 0, 'unsupported': 14, 'indirect': 113, 'target_met': False}
+All rounds passed False
