@@ -34,7 +34,7 @@ Set `promptCacheKey` on `chat.completion` to opt in on this checkout. Supply a n
 
 Repeat the request and inspect `usage.prompt_tokens_details.cached_tokens`. A miss reports zero. The full prompt still counts toward the context limit. The current model session retains one in-memory checkpoint of at most 32 MiB of KV tensors for the supported SmolLM2 graphs, plus token IDs and bookkeeping. During generation the live cache and model working memory are additional. Inputs up to 64 tokens can be reused exactly. Longer inputs save a 64-token batch boundary before the final batch, subject to the memory limit. Reuse requires the same key and an exact token match through that boundary.
 
-Treat the checkpoint as sensitive prompt data. An unkeyed generation, a different key, cancellation during generation, a model or session options change, or successful `{"op":"unload"}` of the idle chat session discards it. No checkpoint is written to disk. Requests rejected before generation do not clear a prior checkpoint. This feature is limited to portable ONNX chat.
+Treat the checkpoint as sensitive prompt data. An unkeyed generation, a different key, cancellation during generation, a model or session options change, or successful `{"op":"unload"}` of the idle chat session discards it. No checkpoint is written to disk. In the same model session, validation failures including an over-budget context leave the previous checkpoint intact. Changing sessions can evict the previous model before prompt validation. This feature is limited to portable ONNX chat.
 
 ## Extract a typed value
 

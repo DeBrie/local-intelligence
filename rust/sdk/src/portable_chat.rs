@@ -235,16 +235,16 @@ impl Model {
         key: Option<&str>,
         mut emit: impl FnMut(&str) -> bool,
     ) -> Result<Completion, Error> {
-        let previous = self.prefix.take();
         if tokens.len() + max_tokens > CONTEXT {
             return Err(Error::Invalid(
                 "Prompt and generation exceed context window",
             ));
         }
+        let previous = self.prefix.take();
         let target = checkpoint(tokens.len(), self.layers, self.heads);
         let hit =
             previous.filter(|entry| matches_prefix(&entry.key, &entry.ids, key, tokens, target));
-        let (mut state, mut token) = match hit {
+        let (mut state, first) = match hit {
             Some(entry) => (entry.state, entry.next),
             None => (State::new(self.layers, self.heads)?, 0),
         };
@@ -253,12 +253,24 @@ impl Model {
         // Hold one immutable snapshot. The next step uses shared ORT input
         // handles and produces new outputs. Never retain generated tokens.
         if key.is_some() && cached == target && target > 0 {
-            saved = Some((state.snapshot()?, token));
+            saved = Some((state.snapshot()?, first));
         }
-        for batch in tokens[cached..].chunks(BATCH) {
-            let end = state.length + batch.len();
+        // Walk the original batch boundaries even on a hit. Skip an entire
+        // cached batch without invoking ORT or modifying the saved state.
+        let mut skip = cached;
+        // Prefill in bounded batches to avoid allocating 8192 x 49152 logits.
+        let mut token = 0;
+        for batch in tokens.chunks(64) {
+            let last = state.length + batch.len() == tokens.len();
+            if skip > 0 {
+                skip = skip
+                    .checked_sub(batch.len())
+                    .ok_or(Error::Invalid("Invalid cache boundary"))?;
+                token = first;
+                continue;
+            }
             // The next prompt may end exactly at this checkpoint.
-            let need_token = end == tokens.len() || (key.is_some() && end == target);
+            let need_token = last || (key.is_some() && state.length + batch.len() == target);
             token = state.advance(&mut self.session, batch, |row| {
                 if need_token {
                     Self::choose(&self.tokenizer, row, decoder.as_deref_mut())
@@ -492,6 +504,12 @@ mod tests {
                 .unwrap()
         };
         assert_eq!(counts(&run(&req)), 0);
+        // A rejected request in the same session must not evict a valid key.
+        let mut oversized = req.clone();
+        oversized["prompt"] = " hello".repeat(8192).into();
+        oversized["promptCacheKey"] = "bob".into();
+        let err = completion(&oversized, |_| true).unwrap_err();
+        assert!(err.to_string().contains("exceed context window"), "{err}");
         let hot = run(&req);
         assert_eq!(
             counts(&hot),
