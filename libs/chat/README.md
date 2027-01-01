@@ -101,7 +101,33 @@ const answer = await generate('Describe a lunar eclipse.', {
 
 Provide a compatible text model in app storage. The adapter opens a fresh engine and conversation on its worker thread, emits text fragments and closes both after each request. Confirm model licensing, available memory and cancellation on your target device. Check for duplicate TensorFlow Lite dependencies if another package provides an older runtime. Remove the property and rebuild to use MediaPipe again.
 
-To verify on a supported physical device, disable networking after model setup, check that concatenated fragments match the resolved answer and cancel another prompt during generation.
+The LiteRT-LM 0.21.0 Android archive includes Java 25 bytecode. The playground's Android Gradle Plugin 8.8.0 bundles a D8 compiler that fails with `Unsupported class file major version 69`. If your app encounters that error, use a compatible compiler. The playground uses Google's [R8 override](https://r8.googlesource.com/r8/+/HEAD/#replacing-r8-in-android-gradle-plugin) only for the LiteRT-LM build. In Groovy, add this block inside the existing `pluginManagement` block in your root `settings.gradle`. It affects all Android modules in that build.
+
+```groovy
+if (settings.providers.gradleProperty("localIntelligenceChatEngine").orNull == "litertlm") {
+    buildscript {
+        repositories { google() }
+        dependencies { classpath("com.android.tools:r8:8.13.25") }
+    }
+}
+```
+
+#### Check LiteRT-LM on a phone
+
+Use a physical ARM64 Android test phone with USB debugging enabled. From the repository root, install the workspace dependencies and configure JDK 17, Android SDK 35, ADB and Python 3.11+. Set `ANDROID_SERIAL` to the phone's ADB serial, `LITERT_MODEL` to the absolute path of a local instruction model and `LITERT_SHA256` to its expected SHA-256 from a trusted source. Check the model's licence and device memory requirements first.
+
+```sh
+apps/playground/android/gradlew -p apps/playground/android \
+  -PlocalIntelligenceChatEngine=litertlm :local-intelligence-chat:assembleDebugAndroidTest
+adb -s "$ANDROID_SERIAL" install -r \
+  libs/chat/android/build/outputs/apk/androidTest/debug/local-intelligence-chat-debug-androidTest.apk
+python3 sdks/tests/android_litert.py --serial "$ANDROID_SERIAL" \
+  --model "$LITERT_MODEL" --sha256 "$LITERT_SHA256" --output litert.json
+```
+
+The test APK includes the production CPU adapter. Weights stay outside the APK. The runner stages the model in a temporary app-private directory and checks its digest on both host and phone. For an offline check, disable the phone's network access before running the Python command.
+
+A passing report requires the streamed fragments to match the final answer, cancellation on the first nonempty fragment of a second request, then another successful answer after reloading. The fixed prompt asks for the capital of France. The check accepts only “Paris” with optional final punctuation. Both elapsed times include engine initialization, generation and shutdown. Treat this as a lifecycle check on a single model and phone. It cannot establish general answer quality or accelerator speed. Use a new report filename on each run.
 
 ## A bounded tool loop
 

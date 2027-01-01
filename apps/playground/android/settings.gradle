@@ -1,4 +1,11 @@
 pluginManagement {
+    // The D8 bundled with AGP 8.8 cannot read LiteRT-LM 0.21.0 bytecode.
+    if (settings.providers.gradleProperty("localIntelligenceChatEngine").orNull == "litertlm") {
+        buildscript {
+            repositories { google() }
+            dependencies { classpath("com.android.tools:r8:8.13.25") }
+        }
+    }
     includeBuild("../../../node_modules/@react-native/gradle-plugin")
     repositories {
         google()
