@@ -8,16 +8,14 @@ on:
       - 'sdks/gguf/**'
       - 'sdks/ios/**'
       - 'sdks/android/**'
-      - 'rust/mobile/build.sh'
-      - 'rust/mobile/vulkan.sh'
-      - 'rust/sdk/**'
-      - 'rust/runtime/build.rs'
+      # Both archives link the SDK, runtime, tokenizer and retrieval crates.
+      # Cover new shared sources and workspace build settings by default.
+      - 'rust/**'
+      - 'apps/playground/android/gradle/wrapper/**'
+      - 'apps/playground/android/gradlew'
       - 'libs/core/ios/prepare-onnxruntime.sh'
       - 'tools/release/versions.py'
-      - 'rust/runtime/src/chat.rs'
-      - 'rust/runtime/src/android_vulkan.c'
-      - 'rust/runtime/Cargo.toml'
-      - 'rust/Cargo.lock'
+      - 'LICENSE'
 
 permissions:
   contents: read
