@@ -15,6 +15,7 @@ from local_intelligence_sdk.extractive import ExtractiveIndex, _sentences
 class ContextualTest(unittest.TestCase):
     def setUp(self):
         self.index = object.__new__(ContextualIndex)
+        self.index.extended = False
         self.index.reader = Mock()
         self.index.verifier = Mock()
 
@@ -116,6 +117,22 @@ class ContextualTest(unittest.TestCase):
         self.assertFalse(any(math.isfinite(x) for x in results[:3]))
         self.assertTrue(math.isfinite(results[3]))
         self.assertEqual(len(index.verifier.score.call_args.args[0]), 2)
+
+    def test_extended_review_keeps_strong_objections_and_skips_nonfinite_scores(self):
+        index = self.index
+        pairs = [("Q?", "A.")] * 5
+        margins = [8] * 5
+
+        def score(extended):
+            index.extended = extended
+            index.verifier.score.side_effect = [
+                [1.25, 1.25, 1.25, 1.25, 0.25],
+                [-1.5, -4, math.nan, 1.0, -1.0],
+            ]
+            return [x > 1.07 for x in index._scores(pairs, margins)]
+
+        self.assertEqual(score(False), [False, False, False, True, False])
+        self.assertEqual(score(True), [True, False, False, True, False])
 
     def test_empty_shortlist_never_invokes_large_model(self):
         index = self.index

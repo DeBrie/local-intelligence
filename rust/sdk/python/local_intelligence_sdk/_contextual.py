@@ -125,7 +125,8 @@ def _terms(text):
 
 
 class ContextualIndex:
-    def __init__(self, path, sources):
+    def __init__(self, path, sources, *, extended=False):
+        self.extended = extended
         from ._reader import Reader
 
         self._index(_Model(path / _ENCODER), sources)
@@ -232,7 +233,19 @@ class ContextualIndex:
             for i, y in zip(disputed, reverse):
                 if math.isfinite(y):
                     scores[i] = forward[i] + 0.6 * y + 0.04 * margins[i]
+                    if self.extended and forward[i] > 0:
+                        scores[i] = max(scores[i], self._extend(margins[i], forward[i], y))
         return scores
+
+    @staticmethod
+    def _extend(margin, support, premise):
+        """Score an alternate rule on the same scale as the original decision."""
+        # Require positive direct support. Cap it so high confidence alone
+        # cannot swamp a strong objection from the premise check.
+        support = min(support, 1.5)
+        objection = min(premise + 1.0, 0.0)
+        alternative = support + 0.04 * margin + 0.6 * objection
+        return _CUTOFF + (alternative - 0.90)
 
     def answer(self, questions):
         results = [_answer(None, 0) for _ in questions]

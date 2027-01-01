@@ -212,10 +212,10 @@ class _Index:
 
 def _init(path, sources, check_premise, profile):
     global _worker
-    if profile == "contextual":
+    if profile in ("contextual", "extended"):
         from ._contextual import ContextualIndex
 
-        _worker = ContextualIndex(path, sources)
+        _worker = ContextualIndex(path, sources, extended=profile == "extended")
     else:
         _worker = _Index(path, sources, check_premise)
 
@@ -233,6 +233,7 @@ class ExtractiveIndex:
     Set profile="contextual" for page-aware retrieval and the larger verifier.
     In this profile only uncertain candidates receive a second premise check.
     Its vote contributes to the score and can be outweighed by other signals.
+    The extended profile adds a second decision rule for borderline candidates.
     Disable check_premise only to replay the original single-candidate experiment.
     """
 
@@ -244,11 +245,11 @@ class ExtractiveIndex:
         check_premise: bool = True,
         profile: str = "original",
     ):
-        if profile not in ("original", "contextual"):
+        if profile not in ("original", "contextual", "extended"):
             raise ValueError("Unknown extraction profile")
-        if profile == "contextual" and not check_premise:
-            raise ValueError("The contextual profile requires premise checks")
-        self._batch_size = 64 if profile == "contextual" else 8
+        if profile != "original" and not check_premise:
+            raise ValueError("This profile requires premise checks")
+        self._batch_size = 64 if profile != "original" else 8
         sources = list(_sentences(documents))
         if not sources:
             raise ValueError("No complete sentences eligible for extraction")
