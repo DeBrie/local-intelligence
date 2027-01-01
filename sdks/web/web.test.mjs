@@ -183,7 +183,11 @@ function ggufFixture() {
     entries: [],
     exits: 0,
     isModelLoaded: () => false,
-    async loadModel() {},
+    async loadModel(blobs, options) {
+      assert.equal(blobs.length, 1);
+      assert.ok(blobs[0] instanceof Blob);
+      assert.deepEqual(options, { n_ctx: 2048, n_batch: 64, n_threads: 1 });
+    },
     getModelMetadata: () => ({
       meta: { 'general.basename': 'smollm2', 'general.file_type': '15' },
       hparams: { nVocab: 49152, nLayer: 30, nCtxTrain: 8192 },
@@ -201,7 +205,9 @@ function ggufFixture() {
     async samplingInit({ temp }) {
       assert.equal(temp, 0);
     },
-    async samplingAccept() {},
+    async samplingAccept(tokens) {
+      assert.ok(tokens.length > 0 && tokens.every(Number.isInteger));
+    },
     async samplingSample() {
       const byte = [0xe2, 0x82, 0xac][index++];
       return { token: byte ?? 2, piece: Uint8Array.of(byte) };
