@@ -426,3 +426,61 @@ it('uses strict question aliases only for an exact match and quotes the original
     await rag.close();
   }
 });
+
+it('filters strict count and alias answers before conflicting evidence is assessed', async () => {
+  const rag = new Rag({ databasePath: ':memory:' });
+  const options = {
+    answerMode: 'strict' as const,
+    questionAliases: [
+      {
+        subjects: ['Rose Theatre'],
+        patterns: ['How many technicians work at {subject}?'],
+        canonical: 'How many technicians work for {subject}?',
+      },
+    ],
+  };
+  await rag.initialize();
+  try {
+    const quote = 'Rose Theatre employs three technicians.';
+    await rag.index({ id: 'current', text: quote });
+    await rag.index({
+      id: 'old',
+      text: 'Rose Theatre employs five technicians.',
+    });
+    await rag.index({
+      id: 'proposal',
+      text: 'Rose Theatre employs three technicians per show.',
+    });
+    const question = 'How many technicians work at Rose Theatre?';
+    const result = await rag.answer(question, {
+      ...options,
+      documentIds: ['current'],
+    });
+    expect(result).toMatchObject({
+      status: 'ok',
+      answer: `[1] ${quote}`,
+      sources: [{ id: 'current', text: quote }],
+      grounding: {
+        reason: 'supported',
+        matchedQuestion: 'How many technicians work for Rose Theatre?',
+      },
+    });
+    expect(
+      (
+        await rag.answer(question, {
+          ...options,
+          documentIds: ['current', 'old'],
+        })
+      ).status,
+    ).toBe('no_match');
+    expect(
+      (await rag.answer(question, { ...options, documentIds: ['proposal'] }))
+        .status,
+    ).toBe('no_match');
+    expect(
+      (await rag.answer(question, { ...options, documentIds: [] })).status,
+    ).toBe('no_match');
+  } finally {
+    await rag.close();
+  }
+});

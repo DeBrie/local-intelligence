@@ -151,20 +151,36 @@ pub(super) fn annotate(
     question: &str,
     items: &mut [Value],
 ) -> Result<(), Error> {
+    let Some(item) = items
+        .first_mut()
+        .filter(|hit| hit["review"]["recommended"] == true)
+    else {
+        return Ok(());
+    };
     CACHE.run_with_options(path, policy, Reader::load, |reader| {
-        if let Some(item) = items
-            .first_mut()
-            .filter(|hit| hit["review"]["recommended"] == true)
-        {
-            reader.highlight(question, &mut item["review"])?;
-        }
-        Ok(())
+        reader.highlight(question, &mut item["review"])
     })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn skips_reader_setup_without_a_recommended_first_passage() {
+        let missing = tempfile::tempdir().unwrap();
+        let annotate_hits =
+            |items: &mut [Value]| annotate(missing.path(), Default::default(), "which?", items);
+        annotate_hits(&mut []).unwrap();
+        let mut hits = [
+            json!({"review":{"recommended":false}}),
+            json!({"review":{"recommended":true,"quote":"red box"}}),
+        ];
+        let before = hits.clone();
+        annotate_hits(&mut hits).unwrap();
+        assert_eq!(hits, before);
+        assert!(annotate_hits(&mut hits[1..]).is_err());
+    }
 
     #[test]
     fn excludes_query_special_tokens_and_ties_and_preserves_utf16() {

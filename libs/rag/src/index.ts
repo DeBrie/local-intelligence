@@ -140,10 +140,11 @@ export class Rag extends RetrievalIndex {
   private async query<T>(
     op: 'rag.retrieve' | 'rag.answer',
     question: string,
-    options: RetrievalOptions & AnswerModeOptions & {
-      reviewSentences?: true;
-      reviewModelPath?: string;
-    },
+    options: RetrievalOptions &
+      AnswerModeOptions & {
+        reviewSentences?: true;
+        reviewModelPath?: string;
+      },
   ): Promise<T> {
     const {
       signal,
