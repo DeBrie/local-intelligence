@@ -39,9 +39,11 @@
   "files": [
     "cli.cjs",
     "dist/libs/core/src/sdkTypes.*",
+    "dist/libs/core/src/localAI.*",
     "dist/PHONEME-NOTICES.txt",
     "dist/PDF-FONT-NOTICES.txt",
     "dist/sdks/typescript/index.*",
+    "dist/sdks/typescript/worker.*",
     "dist/sdks/typescript/local_intelligence_sdk.*.node"
   ],
   "scripts": {

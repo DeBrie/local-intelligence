@@ -14,6 +14,8 @@ For iOS, run `pod install` in the iOS directory. Rebuild the app on each target 
 
 ## Usage
 
+The source build includes [useTranscription](https://github.com/DeBrie/local-intelligence/blob/main/sdks/LOCAL-AI.md#react-native-hooks) for file transcription, loading state and ignoring stale results.
+
 ```ts
 import { transcribe } from '@local-intelligence/transcription';
 

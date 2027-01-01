@@ -169,7 +169,7 @@ fn package(
 
 pub(super) fn request(v: &Value) -> Result<Value> {
     run(v, resolve, |model, path, receipt| {
-        model.download(path, Some(receipt))
+        model.download(path, Some(receipt), |_| true)
     })
 }
 

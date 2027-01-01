@@ -1,0 +1,21 @@
+{
+  "name": "create-local-intelligence-app",
+  "description": "Start a Local Intelligence Node or Expo application",
+  "license": "MIT",
+  "version": "0.1.0",
+  "bin": {
+    "create-local-intelligence-app": "index.cjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "files": [
+    "index.cjs",
+    "templates"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DeBrie/local-intelligence.git",
+    "directory": "tools/create-local-intelligence-app"
+  }
+}

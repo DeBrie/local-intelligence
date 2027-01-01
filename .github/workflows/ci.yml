@@ -89,6 +89,7 @@ jobs:
         run: |
           sdks/tests/run.sh
           python3 sdks/tests/cli.py node sdks/typescript/cli.cjs
+          node --test sdks/typescript/localAI.test.cjs tools/create-local-intelligence-app/starter.test.cjs
           cargo build --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features full --example parity
           PARITY=rust/target/debug/examples/parity node --test docs/site/*.test.mjs
           python3 benchmarks/accuracy/strict/strict_qa.py --check

@@ -244,6 +244,7 @@ type Search = { limit?: number; minSimilarity?: number };
 type Question = Database &
   OnnxOptions & { hybrid?: HybridSearch } & Search & {
     question: string;
+    documentIds?: readonly string[];
     maxContextChars?: number;
   };
 export type ModelLocation =
@@ -681,3 +682,20 @@ export interface Responses
   'rag.retrieve': Passage[];
   'rag.answer': Answer;
 }
+
+/** Download events carry a cumulative byte count. Inference events contain text. */
+export type StreamRequest =
+  | (Extract<
+      Request,
+      {
+        op:
+          | 'chat'
+          | 'chat.completion'
+          | 'vision.chat'
+          | 'rag.answer'
+          | 'transcribe'
+          | 'voice.turn';
+      }
+    > &
+      ModelLocation)
+  | { op: 'model.download'; modelId: string; modelRoot: string };

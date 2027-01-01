@@ -200,6 +200,30 @@ fn download_agent() -> ureq::Agent {
         .new_agent()
 }
 
+// Bound the number of bridge calls even when the network returns tiny chunks.
+fn copy_download(
+    mut input: impl Read,
+    output: &mut File,
+    mut progress: impl FnMut(u64) -> Result<()>,
+) -> Result<()> {
+    let mut buffer = vec![0; 65536];
+    let mut pending = 0;
+    loop {
+        let n = input
+            .read(&mut buffer)
+            .map_err(|e| error(format!("MODEL_DOWNLOAD: {e}")))?;
+        if n == 0 {
+            return progress(pending);
+        }
+        output.write_all(&buffer[..n]).map_err(io_error)?;
+        pending += n as u64;
+        if pending >= 256 * 1024 {
+            progress(pending)?;
+            pending = 0;
+        }
+    }
+}
+
 impl Model {
     fn is_default(&self) -> bool {
         default_directory(&self.operation).is_none_or(|id| id == self.id)
@@ -290,7 +314,7 @@ impl Model {
         &self,
         path: &Path,
         receipt: Option<&[u8]>,
-        fetch: impl Fn(&str, u64, &mut File) -> Result<()>,
+        mut fetch: impl FnMut(&str, u64, &mut File) -> Result<()>,
     ) -> Result<()> {
         if directory(path)? {
             return self.verify(path, false);
@@ -330,16 +354,33 @@ impl Model {
         }
     }
 
-    fn download(&self, path: &Path, receipt: Option<&[u8]>) -> Result<()> {
+    fn download(
+        &self,
+        path: &Path,
+        receipt: Option<&[u8]>,
+        mut emit: impl FnMut(&str) -> bool,
+    ) -> Result<()> {
+        let mut bytes = 0;
+        let mut progress = |count: u64| {
+            bytes += count;
+            if emit(&bytes.to_string()) {
+                Ok(())
+            } else {
+                Err(error("MODEL_CANCELLED: download interrupted"))
+            }
+        };
         let agent = download_agent();
         self.install(path, receipt, |url, size, output| {
+            progress(0)?;
             let mut response = agent
                 .get(url)
                 .call()
                 .map_err(|e| error(format!("MODEL_DOWNLOAD: {e}")))?;
-            io::copy(&mut response.body_mut().as_reader().take(size + 1), output)
-                .map_err(|e| error(format!("MODEL_DOWNLOAD: {e}")))?;
-            Ok(())
+            copy_download(
+                response.body_mut().as_reader().take(size + 1),
+                output,
+                &mut progress,
+            )
         })
     }
 
@@ -485,6 +526,10 @@ fn prepare(v: &Value) -> Result<Value> {
 
 /// Process the same model request as the other SDK bindings.
 pub fn request(v: &Value) -> Result<Value> {
+    request_with_progress(v, |_| true)
+}
+
+pub(super) fn request_with_progress(v: &Value, emit: impl FnMut(&str) -> bool) -> Result<Value> {
     let op = field(v, "op")?;
     if op == "model.huggingface" {
         return huggingface::request(v);
@@ -526,7 +571,7 @@ pub fn request(v: &Value) -> Result<Value> {
     match op {
         "model.status" => (),
         "model.verify" | "model.load" => model.verify(&path, false)?,
-        "model.download" => model.download(&path, None)?,
+        "model.download" => model.download(&path, None, emit)?,
         "model.delete" => model.delete(&path)?,
         "model.unload" => (),
         _ => return Err(error("MODEL_INVALID: unknown model operation")),
@@ -653,6 +698,33 @@ mod tests {
             assert!(err.to_string().starts_with(code), "{err}");
         }
         assert_eq!(temp.path().read_dir().unwrap().count(), 0);
+    }
+
+    #[test]
+    fn cancelled_transfer_removes_stage_and_allows_retry() {
+        let root = tempfile::tempdir().unwrap();
+        let m = fixture();
+        let dest = m.path(root.path()).unwrap();
+        let mut seen = 0;
+        let failure = m.install(&dest, None, |_, _, f| {
+            copy_download(io::repeat(0).take(500000), f, |n| {
+                seen += n;
+                Err(error("cancelled"))
+            })
+        });
+        assert_eq!(failure.unwrap_err().to_string(), "cancelled");
+        assert_eq!(seen, 256 * 1024);
+        assert_eq!(root.path().read_dir().unwrap().count(), 0);
+        let mut total = 0;
+        m.install(&dest, None, |_, _, f| {
+            copy_download(&b"abc"[..], f, |n| {
+                total += n;
+                Ok(())
+            })
+        })
+        .unwrap();
+        assert_eq!(total, 3);
+        m.verify(&dest, false).unwrap();
     }
 
     #[test]

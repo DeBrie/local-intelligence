@@ -26,8 +26,8 @@ export default [
           allow: [
             '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
             '^\\.\\./\\.\\./jest\\.library$',
-            // The standalone Node SDK packages this shared schema without React Native.
-            '^\\.\\./\\.\\./libs/core/src/sdkTypes$',
+            // The standalone Node SDK packages the shared schema and client without React Native.
+            '^\\.\\./\\.\\./libs/core/src/(sdkTypes|localAI)$',
           ],
           depConstraints: [
             {
