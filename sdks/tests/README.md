@@ -81,24 +81,33 @@ The test compares CPU and available ONNX providers, classifies the sample image,
 
 ## Sustained Android inference
 
-Use the [Vulkan setup](../../rust/mobile/README.md#vulkan-on-android) for a 64-bit Android test phone. The standalone SDK test APK is sufficient. The following commands build from source and install only on the selected development device. Use an absolute path to a trusted instruction model. MiniLM uses the fixture under `dist/parity/language/minilm`.
+Use the [Vulkan setup](../../rust/mobile/README.md#vulkan-on-android) for a 64-bit Android test phone. Rebuild the standalone SDK test APK from the same commit as the host runner. The timing test requires the native `gguf.benchmark` operation. The following commands install only on the selected development device. Use an absolute path to a trusted instruction model. MiniLM uses the fixture under `dist/parity/language/minilm`.
 
 ```sh
 export LI_MOBILE_GGUF=vulkan
 export PATH="$ANDROID_HOME/cmake/3.22.1/bin:$ANDROID_HOME/platform-tools:$PATH"
 apps/playground/android/gradlew -p sdks/android assembleDebugAndroidTest
 adb -s "$ANDROID_SERIAL" install -r sdks/android/build/outputs/apk/androidTest/debug/local-intelligence-debug-androidTest.apk
-python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --workload gguf \
+python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --require-physical --workload gguf \
   --gguf "$LI_CHAT_MODEL" --policy vulkan --seconds 180 --baseline-seconds 60 --output vulkan.json
-python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --workload gguf \
+python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --require-physical --workload gguf \
   --gguf "$LI_CHAT_MODEL" --policy cpu --seconds 180 --baseline-seconds 60 --output cpu.json
 python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --workload embed \
   --policy auto --seconds 180 --baseline-seconds 60 --output minilm.json
 ```
 
+The `--require-physical` flag rejects emulator signals, missing device identification and a non-ARM64 process. Omit it for an emulator smoke run. Inspect the hardware and model names as a separate check. Detection uses ADB properties and the Android build identity and cannot prove device authenticity.
+
 For battery measurements, connect through wireless debugging and unplug the device before starting. Keep brightness, screen state, power mode and background apps stable. Let the phone cool between runs. Alternate provider order and repeat at least three times before making a device recommendation. CPU remains the default SDK policy. This test defaults to `auto` and records any fallback. Required providers must match the probe. For NNAPI, use the separate integration test above to check how many kernels were actually delegated.
 
 Each report includes the model digest, device and policy, an idle baseline, provider probe time, a separate warmup, and a timed loop with monotonic timestamps. The final request may finish after the target duration. The GGUF workload streams a fixed counting prompt with a 64-token cap, verifies every stream against the completed message and records output bytes. First delta measures time to the first nonempty text fragment. Output lengths can differ between providers. The embedding workload checks a normalized 384-element vector. Compare median and p95 request latency, throughput and the first and last fifth medians when there are at least ten calls.
+
+For GGUF, the APK checks the transferred file against the host SHA-256 before the baseline. This warms the filesystem cache. The report records `modelSha256`, `prompt` and `maxTokens`. For matched CPU runs use the same file on both phones.
+
+- `loadMs` is the duration of the first `gguf.probe` call, including opening the model and checking placement. It shares the session with generation and equals `probeMs`. Inspect `placement.provider` and `offloadedLayers` for actual placement.
+- `firstTokenMs` measures native generation until the first sampled token. `firstVisibleDeltaMs` includes the callback bridge and waits for non-whitespace text. One text fragment can represent multiple tokens.
+- `generatedTokens` excludes the end token. For requests with two or more samples, divide `generatedTokens - 1` by `decodeMs / 1000` for decode tokens per second. The interval ends on the last sampled token. Exclude warmup from summaries.
+- `peakResidentBytes` reads the test process lifetime high-water mark from Linux `VmHWM`. An inaccessible counter gives null. This includes earlier work in the process and excludes memory held only by GPU drivers.
 
 [PowerManager](https://developer.android.com/reference/android/os/PowerManager) thermal status is available on API 29+. The test samples between calls about once per second and checks thermal status during generation. It stops at severe thermal status, 10% remaining charge or 50,000 calls. A stopped run returns a partial report and fails the command. An in-flight synchronous call can delay detection. Battery temperature describes the battery cell.
 

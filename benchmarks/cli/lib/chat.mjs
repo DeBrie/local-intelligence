@@ -18,7 +18,9 @@ export function median(values) {
   if (!values.length) return null;
   const sorted = values.toSorted((a, b) => a - b);
   const mid = Math.floor(values.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  return sorted.length % 2
+    ? sorted[mid]
+    : sorted[mid - 1] + (sorted[mid] - sorted[mid - 1]) / 2;
 }
 
 const digest = (value) =>
@@ -89,7 +91,26 @@ export function summarize(report) {
       raw.rows.length === configuration.repetitions + 1,
     'Expected one warmup followed by all repetitions',
   );
+  check(
+    raw.timing === undefined || (!external && raw.timing === 'sampled'),
+    'Unknown timing method',
+  );
+  check(
+    (raw.prompt === undefined || raw.prompt === workload.prompt) &&
+      (raw.maxTokens === undefined || raw.maxTokens === workload.maxTokens),
+    'Unexpected runner workload',
+  );
   for (const row of raw.rows) {
+    if (raw.timing === 'sampled') {
+      check(
+        positive(row.lastMs) &&
+          row.lastMs <= row.elapsedMs &&
+          (row.tokens === 1
+            ? row.lastMs === row.firstMs
+            : row.lastMs > row.firstMs),
+        'Invalid final token timestamp',
+      );
+    }
     check(
       positive(row.firstMs) &&
         positive(row.elapsedMs) &&
@@ -110,8 +131,12 @@ export function summarize(report) {
     : timed
         .filter((row) => row.tokens > 1)
         .map(
-          (row) => ((row.tokens - 1) * 1000) / (row.elapsedMs - row.firstMs),
+          (row) =>
+            ((row.tokens - 1) * 1000) /
+            ((raw.timing === 'sampled' ? row.lastMs : row.elapsedMs) -
+              row.firstMs),
         );
+  check(rates.every(positive), 'Invalid decode rate');
   return {
     engine,
     comparisonBlocker: external
@@ -137,6 +162,10 @@ export function compare(reports) {
   );
   const [first, ...rest] = reports;
   check(
+    typeof first.version === 'string' && first.version.trim(),
+    'Missing benchmark version',
+  );
+  check(
     reports.every(
       (r) =>
         r.version === first.version && r.runnerSha256 === first.runnerSha256,
@@ -145,7 +174,8 @@ export function compare(reports) {
   );
   for (const other of rest) {
     check(
-      isDeepStrictEqual(first.configuration, other.configuration),
+      isDeepStrictEqual(first.configuration, other.configuration) &&
+        first.raw.timing === other.raw.timing,
       'Incompatible device, model, workload or conditions',
     );
     check(

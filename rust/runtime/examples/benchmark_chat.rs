@@ -28,7 +28,7 @@ fn direct(
     backend: &LlamaBackend,
     model: &LlamaModel,
     request: &Request,
-    mut emit: impl FnMut(&str),
+    mut sampled: impl FnMut(),
 ) -> Result<(String, usize)> {
     let template = model.chat_template(None)?;
     let user = LlamaChatMessage::new("user".into(), request.prompt.clone())?;
@@ -59,6 +59,7 @@ fn direct(
         if vocab.is_eog(token) {
             break;
         }
+        sampled();
         generated += 1;
         let bytes = vocab.token_to_piece(token, false, None);
         let mut delta = String::with_capacity(bytes.len() * 3 + 4);
@@ -67,7 +68,6 @@ fn direct(
             return Err("incomplete UTF-8 decoding".into());
         }
         if !delta.is_empty() {
-            emit(&delta);
             output.push_str(&delta);
         }
         if generated < request.max_tokens {
@@ -127,31 +127,37 @@ fn main() -> Result<()> {
     for _ in 0..=request.repetitions {
         let start = Instant::now();
         let mut first = None;
-        let mut emit = |_: &str| {
-            first.get_or_insert_with(|| ms(start));
+        let mut last = 0.0;
+        let sampled = || {
+            last = ms(start);
+            first.get_or_insert(last);
         };
         let (text, tokens) = match &mut chat {
-            Some(chat) => {
-                chat.generate_counted(&request.prompt, request.max_tokens, None, None, |s| {
-                    emit(s);
-                    true
-                })?
-            }
+            Some(chat) => chat.generate_observed(
+                &request.prompt,
+                request.max_tokens,
+                None,
+                None,
+                |_| true,
+                sampled,
+            )?,
             None => {
                 let (model, backend) = raw.as_ref().unwrap();
-                direct(backend, model, &request, emit)?
+                direct(backend, model, &request, sampled)?
             }
         };
         let elapsed = ms(start);
         if text.trim().is_empty() {
             return Err("empty output".into());
         }
-        rows.push(json!({"firstMs":first,"elapsedMs":elapsed,"tokens":tokens,
-            "outputSha256":format!("{:x}",Sha256::digest(text.as_bytes()))}));
+        rows.push(
+            json!({"firstMs":first,"lastMs":last,"elapsedMs":elapsed,"tokens":tokens,
+            "outputSha256":format!("{:x}",Sha256::digest(text.as_bytes()))}),
+        );
     }
     println!(
         "{}",
-        json!({"engine":request.engine,"loadMs":load_ms,"peakRssBytes":peak_bytes(),
+        json!({"engine":request.engine,"timing":"sampled","loadMs":load_ms,"peakRssBytes":peak_bytes(),
         "provider":"cpu","threads":4,"template":"embedded","temperature":0,"cache":"fresh-context",
         "rows":rows})
     );

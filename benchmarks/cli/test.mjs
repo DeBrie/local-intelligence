@@ -188,3 +188,105 @@ test('checked-in host evidence reproduces the summaries and excludes the unmatch
   assert.equal(run('compare', ...paths.slice(0, 2)).summaries.length, 2);
   assert.throws(() => run('compare', ...paths), /Unverified/);
 });
+
+test('host comparisons reject missing versions, inconsistent settings and impossible rates', () => {
+  const r = report();
+  r.version = undefined;
+  assert.throws(() => compare([r, r]), /version/);
+  r.raw.maxTokens = 10;
+  assert.throws(() => summarize(r), /workload/);
+  delete r.raw.maxTokens;
+  r.raw.rows[1] = row(1e-310, 2e-310, 4);
+  assert.throws(() => summarize(r), /rate/);
+});
+
+test('sample timestamps exclude end-of-call overhead and require the same timing convention', () => {
+  const r = report();
+  r.raw.timing = 'sampled';
+  r.raw.rows.forEach((s) => (s.lastMs = s.elapsedMs));
+  r.raw.rows[1].lastMs = 60;
+  assert.equal(summarize(r).medianDecodeTokensPerSecond, 35);
+  assert.throws(() => compare([r, report()]), /Incompatible/);
+  r.raw.rows[1].lastMs = 111;
+  assert.throws(() => summarize(r), /timestamp/);
+});
+
+test('GGUF phones distinguish first sample from visible text and exclude warmup', () => {
+  const call = {
+    latencyMs: 200,
+    firstTokenMs: 10,
+    firstVisibleDeltaMs: 40,
+    generatedTokens: 6,
+    decodeMs: 100,
+  };
+  const r = {
+    ...workload,
+    workload: 'gguf',
+    placement: { provider: 'cpu', offloadedLayers: 0 },
+    policy: 'cpu',
+    hardware: 'iPhone',
+    environment: 'iOS-device',
+    status: 'complete',
+    modelSha256: 'b'.repeat(64),
+    completed: 1,
+    warmup: { ...call, firstTokenMs: 30 },
+    requests: [call],
+    loadMs: 130,
+    probeMs: 130,
+    peakResidentBytes: 1024,
+    phases: [
+      {
+        name: 'load',
+        samples: [0, 1].map((completed) => ({
+          completed,
+          seconds: completed * 30,
+          reading: { batteryState: 'charging' },
+        })),
+      },
+    ],
+  };
+  const expected = device(r);
+  assert.equal(expected.medianFirstTokenMs, 10);
+  assert.equal(expected.medianFirstVisibleDeltaMs, 40);
+  assert.equal(expected.medianDecodeTokensPerSecond, 50);
+  assert.equal(expected.batteryPercentagePoints, null);
+  assert.throws(() => device({ ...r, policy: 'metal' }), /provider/);
+  assert.throws(() => device({ ...r, requests: [] }), /count/);
+  assert.throws(
+    () => device({ ...r, requests: [{ ...call, generatedTokens: 65 }] }),
+    /token/,
+  );
+  const a = {
+    ...r,
+    environment: 'Android-device',
+    deviceModel: 'Android',
+    emulator: false,
+    stopReason: 'complete',
+    abi: 'arm64-v8a',
+    is64Bit: true,
+    config: {
+      emulator: false,
+      policy: 'cpu',
+      workload: 'gguf',
+      weightSha256: r.modelSha256,
+    },
+    load: {
+      requests: [{ ...call, endMs: 200 }],
+      elapsedMs: 200,
+      summary: { requests: 1 },
+      samples: [{ elapsedMs: 0 }, { elapsedMs: 200 }],
+    },
+  };
+  assert.equal(device(a).medianDecodeTokensPerSecond, 50);
+  assert.throws(
+    () => device({ ...a, modelSha256: 'c'.repeat(64) }),
+    /workload/,
+  );
+  assert.throws(
+    () => device({ ...a, environment: 'Android-emulator' }),
+    /workload/,
+  );
+  a.load.requests[0].generatedTokens = 1;
+  a.load.requests[0].decodeMs = 0;
+  assert.equal(device(a).medianDecodeTokensPerSecond, null);
+});

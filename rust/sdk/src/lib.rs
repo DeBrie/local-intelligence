@@ -121,6 +121,16 @@ static CHAT: std::sync::LazyLock<local_intelligence::SessionCache<Chat, GgufOpti
     std::sync::LazyLock::new(Default::default);
 
 #[cfg(feature = "chat")]
+fn chat_template(v: &Value) -> Result<Option<&str>, SdkError> {
+    v.get("chatTemplate")
+        .map(|name| {
+            name.as_str()
+                .ok_or_else(|| error("Expected string chatTemplate"))
+        })
+        .transpose()
+}
+
+#[cfg(feature = "chat")]
 fn with_gguf<T>(
     v: &Value,
     path: &std::path::Path,
@@ -213,13 +223,7 @@ fn generate_filtered(
     ));
     #[cfg(feature = "chat")]
     {
-        let template = v
-            .get("chatTemplate")
-            .map(|name| {
-                name.as_str()
-                    .ok_or_else(|| error("Expected string chatTemplate"))
-            })
-            .transpose()?;
+        let template = chat_template(v)?;
         with_gguf(v, &path, |model| {
             if let Some(d) = decoder {
                 model.generate_filtered(
@@ -291,6 +295,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
                     | "chat.tools"
                     | "rag.answer"
                     | "gguf.probe"
+                    | "gguf.benchmark"
             )
             && v["modelPath"]
                 .as_str()
@@ -306,9 +311,8 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
     let _inference = models::inference_guard(match op {
         "pii.redact" => "pii",
         "voice.turn" => "chat",
-        "chat.tools" | "chat.structured" | "chat.completion" | "gguf.probe" | "vision.chat" => {
-            "chat"
-        }
+        "chat.tools" | "chat.structured" | "chat.completion" | "gguf.probe" | "gguf.benchmark"
+        | "vision.chat" => "chat",
         _ => op,
     })?;
     let result = match op {
@@ -356,6 +360,34 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
                 max_tokens,
                 _emit
             ))?)
+        }
+        #[cfg(feature = "chat")]
+        "gguf.benchmark" => {
+            let path = std::path::Path::new(string("modelPath")?)
+                .canonicalize()
+                .map_err(error)?;
+            let prompt = string("prompt")?;
+            let budget = serde_json::from_value(v.get("maxTokens").cloned().unwrap_or(json!(128)))
+                .map_err(error)?;
+            let template = chat_template(&v)?;
+            with_gguf(&v, &path, |model| {
+                // Placement and model loading are timed separately by the host.
+                let start = std::time::Instant::now();
+                let mut first = None;
+                let mut last = start;
+                let (text, count) =
+                    model.generate_observed(prompt, budget, template, None, _emit, || {
+                        last = std::time::Instant::now();
+                        first.get_or_insert(last);
+                    })?;
+                let first =
+                    first.ok_or(local_intelligence::Error::Invalid("No generated tokens"))?;
+                Ok(json!({
+                    "text": text, "generatedTokens": count,
+                    "firstTokenMs": first.duration_since(start).as_secs_f64() * 1000.0,
+                    "decodeMs": last.duration_since(first).as_secs_f64() * 1000.0
+                }))
+            })?
         }
         #[cfg(feature = "chat")]
         "gguf.probe" => {
@@ -699,6 +731,40 @@ mod tests {
         }
         assert_eq!(session_options(&json!({})).unwrap().acceleration, Cpu);
         assert!(session_options(&json!({"acceleration":"gpu"})).is_err());
+    }
+
+    #[cfg(feature = "chat")]
+    #[test]
+    #[ignore = "set LI_CHAT_MODEL to the pinned SmolLM2 GGUF"]
+    fn mobile_gguf_timings() {
+        let path = std::env::var("LI_CHAT_MODEL").unwrap();
+        let mut request = json!({"op":"gguf.benchmark", "modelPath":path,
+            "ggufAcceleration":"cpu", "prompt":"List all the integers from 1 through 100 in order, one per line."});
+        for count in [1, 64] {
+            request["maxTokens"] = json!(count);
+            let mut deltas = String::new();
+            let raw = dispatch(request.to_string(), |s| {
+                deltas.push_str(s);
+                true
+            })
+            .unwrap();
+            let response: Value = serde_json::from_str(&raw).unwrap();
+            assert_eq!(response["text"], deltas);
+            assert_eq!(response["generatedTokens"], count);
+            assert!(response["firstTokenMs"].as_f64().unwrap() > 0.0);
+            let decode = response["decodeMs"].as_f64().unwrap();
+            if count == 1 {
+                assert_eq!(decode, 0.0);
+            } else {
+                assert!(decode > 0.0);
+            }
+            assert_eq!(
+                dispatch(request.to_string(), |_| false)
+                    .unwrap_err()
+                    .to_string(),
+                "Generation cancelled"
+            );
+        }
     }
 
     #[cfg(feature = "onnx")]

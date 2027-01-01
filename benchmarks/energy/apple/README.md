@@ -1,6 +1,6 @@
 # Apple inference, battery and thermal checks
 
-Use these probes to compare a quiet baseline with sustained MiniLM inference. Both run locally using the same fixed input, CPU execution, two intra-op threads and one request at a time. Each embedding must contain 384 finite numbers. On macOS you can also [compare CPU and Metal GGUF chat](#macos-gguf-chat). Run the commands from the repository root with Xcode selected.
+Use these probes to compare a quiet baseline with sustained MiniLM inference. Both run locally using the same fixed input, CPU execution, two intra-op threads and one request at a time. Each embedding must contain 384 finite numbers. For GGUF chat, use the [iOS](#ios-gguf-chat) or [macOS](#macos-gguf-chat) probe. Run the commands from the repository root with Xcode selected.
 
 See [physical M4 results and measurement limits](results.md).
 
@@ -26,6 +26,21 @@ DEVELOPMENT_TEAM="$TEAM_ID" benchmarks/energy/apple/ios.sh --device "$DEVICE_UDI
 
 Confirm `environment` is `iOS-device`. Samples include the system thermal state, low power mode, battery percentage when available and battery state (`unplugged`, `charging`, `full` or `unknown`). Monitoring is restored to its previous setting on exit. iOS reports coarse battery levels. A short run can show no percentage change even while consuming energy. No iOS wattage, joules or temperature in degrees are inferred.
 
+### iOS GGUF chat
+
+Build the SDK from this checkout for the native `gguf.benchmark` operation. Set `GGUF` to an absolute path to the same trusted instruction model used on Android. This replaces the MiniLM fixture for this invocation. The runner compares the test bundle's model SHA-256 on the phone with the staged file on the build host. Check that digest against the expected weights before comparing runs.
+
+```sh
+LI_MOBILE_GGUF=metal sdks/ios/build.sh
+GGUF=/absolute/path/to/instruct.gguf GGUF_POLICY=cpu DEVELOPMENT_TEAM="$TEAM_ID" \
+  BASELINE_SECONDS=60 LOAD_SECONDS=180 benchmarks/energy/apple/ios.sh --device "$DEVICE_UDID" > iphone-gguf.json
+node benchmarks/cli/cli.mjs device iphone-gguf.json
+```
+
+Use `GGUF_POLICY=cpu` (default), `metal` for strict Metal offload on a device, or `auto` to permit CPU fallback. Inspect `placement.provider` and `offloadedLayers`. `loadMs` measures the placement probe after unloading the previous session. Hashing may warm the filesystem cache. The runner times one warmup after the probe and excludes it from sustained throughput. `peakResidentBytes`, when available, is the test process's lifetime high-water RSS including startup, file verification and warmup.
+
+The fixed prompt and 64-token cap match Android. The SDK times the first sampled token (`firstTokenMs`) and interval from the first to last sampled token (`decodeMs`). `generatedTokens` excludes the end token. A one-token completion has zero decode interval. Swift times the first non-whitespace streamed text (`firstVisibleDeltaMs`) and the full streaming call (`latencyMs`) separately. The test checks the stream against the reply and records the output length without saving its text. A long request can delay thermal readings until that call finishes.
+
 ### Simulator smoke check
 
 ```sh
@@ -33,7 +48,7 @@ xcrun simctl list devices booted
 benchmarks/energy/apple/ios.sh --simulator "$SIMULATOR_UDID" > simulator.json
 ```
 
-This checks local model execution and the report format with a one-second baseline and three seconds of load. The test target and script both check the selected environment. Simulator reports contain `environment: "iOS-simulator"`, mark thermal readings unavailable and omit battery and power fields. Exclude them from phone performance and battery comparisons. Two deterministic XCTests also cover early stopping and energy calculations.
+This checks local model execution and the report format with a one-second baseline and three seconds of load. The test target and script both check the selected environment. Simulator reports contain `environment: "iOS-simulator"`, mark thermal readings unavailable and omit battery and power fields. Exclude them from phone performance and battery comparisons. XCTests also check early stopping, energy calculations, provider placement and streaming metrics. Set `GGUF` and use the CPU policy with a GGUF-enabled simulator build for a chat smoke check.
 
 ## macOS host
 

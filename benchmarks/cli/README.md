@@ -43,7 +43,7 @@ Use a stable non-identifying label for each physical machine. Set the quantisati
 
 - `local` calls the Rust runtime's `Chat`. `llama.cpp` uses the lockfile's llama-cpp-2 bindings directly. Both use the embedded template, one user turn, greedy decoding, four CPU threads and a fresh context per request. The input matches the Android GGUF test. Each process loads once, runs one excluded warmup, then runs the requested number of serial completions (1–1,000).
 - Load time includes backend initialisation and opening mapped weights on the Rust paths. Hashing before launch warms the filesystem cache. First inference may still fault in pages. Peak RSS covers the whole runner process, including warmup, and excludes the CLI parent.
-- First-token latency runs from request start through the first nonempty UTF-8 delta. Decode tokens/s uses (sampled tokens − 1) divided by seconds from that delta until the call returns. The count excludes end-of-generation. A token can produce no visible text, so this measures user-visible streaming. Single-token responses have no decode rate. The summary gives medians and the number of usable rates.
+- In current Rust runs (`timing: sampled`), first-token latency ends at the first non-EOG sample. Decode tokens/s uses (sampled tokens − 1) divided by the time between the first and last samples. Earlier reports without that marker timed the first UTF-8 delta through return, which only approximates decode speed. The CLI keeps those reports separate. Single-token responses have no decode rate. The summary gives medians and the number of usable rates.
 - `compare` recomputes from raw samples. It rejects different inputs, environments, builds, output digests or token counts. Repeat both orders with cooling between runs. Keep every attempt, disclose failures and report spread across runs before drawing conclusions.
 
 ### RunAnywhere on Apple silicon
@@ -82,14 +82,18 @@ Size is the exact file length in bytes. Compare the same release app with and wi
 Follow the [Android instrumentation](https://github.com/DeBrie/local-intelligence/tree/main/sdks/tests#sustained-android-inference) or [Apple XCTest](https://github.com/DeBrie/local-intelligence/tree/main/benchmarks/energy/apple#physical-measurement) setup first. Use wireless debugging, unplug, fix screen brightness and power mode and cool between runs.
 
 ```sh
-python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --workload gguf \
+python3 sdks/tests/android-hardware.py --serial "$ANDROID_SERIAL" --require-physical --workload gguf \
   --gguf "$GGUF" --policy cpu --baseline-seconds 60 --seconds 180 --output android.json
-DEVELOPMENT_TEAM="$TEAM_ID" BASELINE_SECONDS=60 LOAD_SECONDS=180 \
+GGUF="$GGUF" GGUF_POLICY=cpu DEVELOPMENT_TEAM="$TEAM_ID" BASELINE_SECONDS=60 LOAD_SECONDS=180 \
   benchmarks/energy/apple/ios.sh --device "$DEVICE_UDID" > iphone.json
 node benchmarks/cli/cli.mjs device android.json
 node benchmarks/cli/cli.mjs device iphone.json
 ```
 
-These are independent diagnostics. The iPhone test runs MiniLM, while the Android example runs GGUF chat. The importer keeps the original report, rejects simulated and incomplete runs, and shows OS thermal states alongside the change in calls/s between the first and last fifths (Android requests or iOS sampling intervals, at least ten). A slowdown alone cannot establish thermal throttling. Inspect the trace and idle baseline.
+These are independent diagnostics. Both examples use the same GGUF, prompt and 64-token cap. Rebuild the test bundles from this revision with GGUF enabled. Check the SHA-256, actual placement and OS before interpreting results. Run a separate test with `--policy vulkan` or `GGUF_POLICY=metal` on compatible devices.
+
+The first placement probe includes model load. One warmup is excluded. The native `gguf.benchmark` operation times the first sampled token after the session is acquired, and records the interval through the last non-EOG sample. The mobile bridge separately times the first non-whitespace text from request start. Peak RSS covers the process lifetime including warmup, when the OS exposes it.
+
+The importer keeps the original report, rejects simulated and incomplete runs, and shows OS thermal states alongside the change in calls/s between the first and last fifths (Android requests or iOS sampling intervals, at least ten). A slowdown alone cannot establish thermal throttling. Inspect the trace and idle baseline.
 
 Android uses the existing runner's checked whole-device energy or charge counters in mWh. iOS reports coarse battery percentage-point loss. Zero points can hide real discharge. Missing or unreliable readings and phases shorter than 30 seconds give null for battery use. Do not equate battery percentage with energy or attribute whole-system discharge to one library.

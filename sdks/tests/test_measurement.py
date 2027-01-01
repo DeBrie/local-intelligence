@@ -1,4 +1,7 @@
+import runpy
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from measurement import annotate, percentiles, summarize
 
@@ -75,3 +78,79 @@ class MeasurementTests(unittest.TestCase):
             varied = dict(report, baseline=phase())
             varied["baseline"]["samples"][1].update(change)
             self.assertNotIn("deviceDeltaMeanW", annotate(varied))
+
+
+class AndroidHardwareTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.runner = runpy.run_path(str(Path(__file__).with_name("android-hardware.py")))
+
+    def setUp(self):
+        self.config = {
+            "workload": "gguf",
+            "policy": "cpu",
+            "weightSha256": "a" * 64,
+            "emulator": False,
+        }
+        self.report = {
+            "config": self.config,
+            "modelSha256": self.config["weightSha256"],
+            "environment": "Android-device",
+            "abi": "arm64-v8a",
+            "is64Bit": True,
+            "deviceModel": "phone",
+            "hardware": "arm",
+            "emulator": False,
+            "placement": {"provider": "cpu", "offloadedLayers": 0},
+            "stopReason": "complete",
+        }
+
+    @patch("subprocess.check_output")
+    def test_android_emulator_signals(self, prop):
+        flag = self.runner["emulator_flag"]
+        self.assertTrue(flag(["adb", "-s", "emulator-5554"]))
+        prop.assert_not_called()
+        for replies, expected in [
+            ([b"0", b""], False),
+            ([b"", b"1"], True),
+            ([b"true"], True),
+            ([b"unknown"], True),
+        ]:
+            prop.side_effect = replies
+            self.assertEqual(flag(["adb", "-s", "device"]), expected)
+
+    def test_reject_virtual_and_unidentified_hardware(self):
+        verify = self.runner["verify_sustained"]
+        verify(self.report, self.config, True)
+        for override in [
+            {"emulator": True},
+            {"environment": "Android-emulator"},
+            {"abi": "x86_64"},
+            {"is64Bit": False},
+            {"hardware": "unknown"},
+            {"deviceModel": ""},
+        ]:
+            with self.subTest(override=override), self.assertRaises(SystemExit):
+                verify(dict(self.report, **override), self.config, True)
+        verify(dict(self.report, emulator=True), self.config, False)
+        self.config["emulator"] = True
+        with self.assertRaisesRegex(SystemExit, "Conflicting"):
+            verify(self.report, self.config, False)
+
+    def test_reject_wrong_model_and_provider(self):
+        verify = self.runner["verify_sustained"]
+        for override in [
+            {"config": {}},
+            {"modelSha256": "b" * 64},
+            {"placement": {"provider": "vulkan", "offloadedLayers": 3}},
+            {"placement": {"provider": "cpu", "offloadedLayers": 1}},
+        ]:
+            with self.subTest(override=override), self.assertRaises(SystemExit):
+                verify(dict(self.report, **override), self.config, True)
+        self.config["policy"] = "auto"
+        verify(self.report, self.config, True)
+        self.report["placement"] = {"provider": "vulkan", "offloadedLayers": 0}
+        with self.assertRaises(SystemExit):
+            verify(self.report, self.config, True)
+        self.report["placement"]["offloadedLayers"] = 3
+        verify(self.report, self.config, True)

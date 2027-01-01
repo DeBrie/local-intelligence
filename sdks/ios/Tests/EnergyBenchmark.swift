@@ -76,8 +76,8 @@ struct EnergyPlacement: Codable {
     let fallbackReason: String?
 
     func matches(_ policy: String) -> Bool {
-        guard provider == policy, fallbackReason == nil else { return false }
-        switch policy {
+        guard policy == "auto" || (provider == policy && fallbackReason == nil) else { return false }
+        switch provider {
         case "cpu": return offloadedLayers == 0
         case "metal": return offloadedLayers > 0
         default: return false
@@ -88,6 +88,11 @@ struct EnergyPlacement: Codable {
 struct EnergyChatCall: Codable {
     let latencyMs: Double
     let outputBytes: Int
+    // The Mac JSONL driver only reports the complete response.
+    var firstVisibleDeltaMs: Double?
+    var generatedTokens: Int?
+    var firstTokenMs: Double?
+    var decodeMs: Double?
 }
 
 struct EnergyReport: Codable {
@@ -113,6 +118,10 @@ struct EnergyReport: Codable {
     let baselineSystemWatts: Double?
     let loadSystemWatts: Double?
     let loadSystemWh: Double?
+    var modelSha256: String?
+    var prompt: String?
+    var loadMs: Double?
+    var peakResidentBytes: Int?
 
     func json() throws -> String {
         let encoder = JSONEncoder()
@@ -126,6 +135,7 @@ enum EnergyBenchmark {
         case invalidDuration, invalidEmbedding, noResponse, invalidArguments, unexpectedPlacement, emptyReply
     }
     static let maxTokens = 64
+    static let prompt = "List all the integers from 1 through 100 in order, one per line."
 
     static func request(model: String) throws -> String {
         let payload: [String: Any] = [
@@ -141,6 +151,7 @@ enum EnergyBenchmark {
 
     static func run(environment: String, hardware: String, baseline: Int, load: Int,
                     ggufPolicy: String? = nil, probe: (() throws -> Data)? = nil,
+                    streamChat: (() throws -> EnergyChatCall)? = nil,
                     read: () -> EnergyReading, infer: () throws -> Data) throws -> EnergyReport {
         guard (1...120).contains(baseline), (1...600).contains(load) else { throw Failure.invalidDuration }
         let started = ISO8601DateFormatter().string(from: Date())
@@ -152,6 +163,12 @@ enum EnergyBenchmark {
         var requests = [EnergyChatCall]()
         func clock() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e9 }
         func call(warming: Bool = false) throws -> Double {
+            if let streamChat {
+                guard ggufPolicy != nil else { throw Failure.invalidArguments }
+                let call = try streamChat()
+                if warming { warmup = call } else { requests.append(call) }
+                return call.latencyMs
+            }
             let start = clock()
             let output = try infer()
             let elapsed = (clock() - start) * 1000
@@ -218,7 +235,8 @@ enum EnergyBenchmark {
         }
         return EnergyReport(
             environment: environment, hardware: hardware, os: ProcessInfo.processInfo.operatingSystemVersionString,
-            started: started, workload: ggufPolicy == nil ? "MiniLM embed CPU, 2 intra-op threads, serial" : "GGUF chat, serial",
+            started: started, workload: streamChat != nil ? "gguf" :
+                (ggufPolicy == nil ? "MiniLM embed CPU, 2 intra-op threads, serial" : "GGUF chat, serial"),
             policy: ggufPolicy, placement: placement, probeMs: probeMs, maxTokens: ggufPolicy == nil ? nil : maxTokens,
             warmup: warmup, requests: ggufPolicy == nil ? nil : requests, phases: phases,
             status: phases.last?.stopReason ?? "complete", completed: timings.count,

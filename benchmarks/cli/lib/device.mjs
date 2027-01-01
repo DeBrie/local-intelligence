@@ -1,4 +1,4 @@
-import { check, median } from './chat.mjs';
+import { check, median, workload } from './chat.mjs';
 
 // Check the Android runner's summary against the raw BatteryManager counters.
 function verifyEnergy(samples, source, mwh) {
@@ -125,9 +125,102 @@ function apple(report) {
   };
 }
 
+const positive = (v) => Number.isFinite(v) && v > 0;
+
+function mobileChat(report, summary) {
+  const android = summary.platform === 'android';
+  const policy = android ? report.config.policy : report.policy;
+  const { provider, offloadedLayers } = report.placement ?? {};
+  const { modelSha256, peakResidentBytes, loadMs } = report;
+  const requests = android ? report.load.requests : report.requests;
+  const accelerator = android ? 'vulkan' : 'metal';
+  check(
+    report.prompt === workload.prompt &&
+      report.maxTokens === workload.maxTokens &&
+      typeof modelSha256 === 'string' &&
+      /^[a-f0-9]{64}$/.test(modelSha256) &&
+      typeof summary.device === 'string' &&
+      summary.device.trim() &&
+      (!android ||
+        (report.environment === 'Android-device' &&
+          report.is64Bit === true &&
+          report.abi === 'arm64-v8a' &&
+          report.config.weightSha256 === modelSha256)),
+    'Unverified mobile GGUF workload',
+  );
+  check(
+    (policy === 'auto' || policy === provider) &&
+      ((provider === 'cpu' && offloadedLayers === 0) ||
+        (provider === accelerator &&
+          Number.isSafeInteger(offloadedLayers) &&
+          offloadedLayers > 0)),
+    'Unexpected GGUF provider',
+  );
+  check(
+    positive(loadMs) &&
+      loadMs === report.probeMs &&
+      (peakResidentBytes == null ||
+        (Number.isSafeInteger(peakResidentBytes) && peakResidentBytes > 0)) &&
+      Array.isArray(requests) &&
+      requests.length > 0 &&
+      (android || requests.length === report.completed),
+    'Invalid mobile load, RSS or request count',
+  );
+  for (const row of [report.warmup, ...requests]) {
+    const {
+      latencyMs,
+      generatedTokens,
+      firstTokenMs,
+      firstVisibleDeltaMs,
+      decodeMs,
+    } = row ?? {};
+    check(
+      Number.isSafeInteger(generatedTokens) &&
+        generatedTokens >= 1 &&
+        generatedTokens <= workload.maxTokens &&
+        positive(latencyMs) &&
+        positive(firstTokenMs) &&
+        positive(firstVisibleDeltaMs) &&
+        firstTokenMs <= firstVisibleDeltaMs &&
+        firstVisibleDeltaMs <= latencyMs &&
+        (generatedTokens === 1 ? decodeMs === 0 : positive(decodeMs)) &&
+        firstTokenMs + decodeMs <= latencyMs,
+      'Invalid mobile token sample',
+    );
+  }
+  const rates = requests
+    .filter((r) => r.generatedTokens > 1)
+    .map((r) => ((r.generatedTokens - 1) * 1000) / r.decodeMs);
+  check(rates.every(positive), 'Invalid mobile decode rate');
+  return {
+    policy,
+    provider,
+    offloadedLayers,
+    modelSha256,
+    loadMs,
+    peakResidentBytes: peakResidentBytes ?? null,
+    medianFirstTokenMs: median(requests.map((r) => r.firstTokenMs)),
+    medianFirstVisibleDeltaMs: median(
+      requests.map((r) => r.firstVisibleDeltaMs),
+    ),
+    medianDecodeTokensPerSecond: median(rates),
+    decodeSamples: rates.length,
+  };
+}
+
 /** Show early/late throughput alongside OS thermal readings without inferring causation. */
 export function device(report) {
   const summary = report.config ? android(report) : apple(report);
+  // Legacy Android diagnostics have no sample-level token accounting.
+  if (
+    summary.workload === 'gguf' &&
+    (!report.config ||
+      report.environment !== undefined ||
+      report.modelSha256 !== undefined ||
+      report.warmup?.generatedTokens !== undefined)
+  ) {
+    Object.assign(summary, mobileChat(report, summary));
+  }
   const { firstCallsPerSecond: first, lastCallsPerSecond: last } = summary;
   check(
     Number.isFinite(summary.durationSeconds) &&
