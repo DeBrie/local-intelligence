@@ -155,8 +155,6 @@ jobs:
   nuget-windows-consumer:
     needs: nuget
     runs-on: windows-2025
-    env:
-      NUGET_PACKAGES: ${{ runner.temp }}/local-intelligence-nuget-consumer-packages
     steps:
       - uses: actions/checkout@v6
         with:
@@ -172,6 +170,8 @@ jobs:
           name: nuget
           path: packages
       - name: Install assembled NuGet package and exercise the Windows runtime
+        env:
+          NUGET_PACKAGES: ${{ runner.temp }}/local-intelligence-nuget-consumer-packages
         run: |
           $version = python tools/release/versions.py sdk
           if ($LASTEXITCODE -ne 0) { throw 'SDK version check failed' }
