@@ -94,6 +94,21 @@ These are sizing heuristics. The SDK reads physical memory on Apple platforms an
 
 When you supply `modelRoot`, chat and generative answers prefer a 360M installation with the expected file sizes on eligible devices. Otherwise they use the compact installation. Inference never downloads a model. To try 1.7B, run `setup smollm2-1.7b-instruct-int8` and supply the returned `path` as `modelPath`. To prepare a fallback, run `setup chat` or `setup smollm2-360m-instruct-int8`. The `chat` model ID alias, `defaults` profile and React Native CDN cache keep the compact model for compatibility. Pass a specific verified package's `path` as `modelPath` to force a choice. Use its explicit ID to verify, unload or delete it.
 
+## Use a managed GGUF file
+
+These optional packages require a [GGUF-enabled source build](INFERENCE.md). Check `model.compatibility` with the exact ID before downloading. The default chat model and `chat-auto` stay on ONNX.
+
+| Model ID | Publisher revision | Download |
+| --- | --- | --- |
+| `qwen2.5-0.5b-instruct-q4_k_m` | [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) | 491 MB |
+| `qwen3-0.6b-q8_0` | [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a) | 639 MB |
+
+```json
+{"op":"model.download","modelRoot":"./models","modelId":"qwen3-0.6b-q8_0"}
+```
+
+After verification, pass the returned `modelPath` to `chat`. The `path` field identifies the enclosing directory. Qwen3 can include reasoning tags in the raw text. Use the same ID and root with `model.load`, `model.status`, `model.unload` or `model.delete`. Loading explicitly uses CPU. To try GPU placement, pass `ggufAcceleration: "auto"` during inference and check `gguf.probe`.
+
 ## Try a translation
 
 The first download fetches the English-to-Spanish model (about 116 MB). Repeating the request verifies an existing installation locally. Run the following in a Python environment with the updated extension.

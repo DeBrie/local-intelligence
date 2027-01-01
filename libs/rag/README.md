@@ -40,6 +40,8 @@ try {
 }
 ```
 
+Pass `{ documentIds: ['reset'] }` to `retrieve` or `answer` to search only those documents before ranking. Omit `documentIds` to search all documents. An empty array matches nothing.
+
 By default, `answer` returns numbered verbatim passages. For generated prose, pass a local generation function. Apps using the optional chat package can pass `generate` directly.
 
 ```typescript
@@ -141,3 +143,20 @@ try {
 ```
 
 An early termination fee question returns `no_match` on this document. The English filter checks for matching words in the same sentence and skips masked text. It can miss paraphrases or return a topical passage that does not fully answer the question. Review the [matching rules and limits](https://github.com/DeBrie/local-intelligence/blob/main/rust/retrieval/README.md#strict-answers-with-verbatim-citations).
+
+If your application treats running a project as ownership, pass `questionAliases` with `answerMode: 'strict'`. The same option works on a direct `rag.answer` request.
+
+```ts
+const result = await rag.answer('Who runs Atlas?', {
+  answerMode: 'strict',
+  questionAliases: [
+    {
+      subjects: ['Atlas'],
+      patterns: ['Who runs {subject}?'],
+      canonical: 'Who is the {subject} project owner?',
+    },
+  ],
+});
+```
+
+For this match, `result.grounding?.matchedQuestion` is `Who is the Atlas project owner?`. Quotes keep the original source wording. The rule leaves “Who runs Atlas in May?” unchanged.

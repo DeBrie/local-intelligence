@@ -15,6 +15,7 @@
     "*.podspec",
     "!ios/build",
     "!android/build",
+    "!android/src/test",
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",

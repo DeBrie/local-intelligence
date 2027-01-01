@@ -1,0 +1,90 @@
+{
+  "dataset": "Banking77",
+  "testSha256": "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d",
+  "method": "examples",
+  "model": "minilm",
+  "weightSha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+  "trainSha256": "b06e26ac675513959a63135f11b94ea7786ed02da65db93a5650d8838cbc664b",
+  "positiveExamples": 42,
+  "negativeExamples": 213,
+  "thresholds": {
+    "minSimilarity": 0.7,
+    "minMargin": 0.1
+  },
+  "selected": 171,
+  "coverage": 0.7125,
+  "accuracyWhenSelected": 1.0,
+  "unsupported": 2840,
+  "falseCalls": 12,
+  "unsupportedAbstentionRate": 0.995774647887324,
+  "precisionAcrossAllCalls": 0.9344262295081968,
+  "correct": 171,
+  "count": 240,
+  "accuracy": 0.7125,
+  "macroF1": 0.8056818255323005,
+  "confusion": {
+    "activate_my_card": {
+      "activate_my_card": 35,
+      "cancel_transfer": 0,
+      "change_pin": 0,
+      "lost_or_stolen_card": 0,
+      "request_refund": 0,
+      "terminate_account": 0,
+      "abstain": 5
+    },
+    "cancel_transfer": {
+      "activate_my_card": 0,
+      "cancel_transfer": 30,
+      "change_pin": 0,
+      "lost_or_stolen_card": 0,
+      "request_refund": 0,
+      "terminate_account": 0,
+      "abstain": 10
+    },
+    "change_pin": {
+      "activate_my_card": 0,
+      "cancel_transfer": 0,
+      "change_pin": 32,
+      "lost_or_stolen_card": 0,
+      "request_refund": 0,
+      "terminate_account": 0,
+      "abstain": 8
+    },
+    "lost_or_stolen_card": {
+      "activate_my_card": 0,
+      "cancel_transfer": 0,
+      "change_pin": 0,
+      "lost_or_stolen_card": 22,
+      "request_refund": 0,
+      "terminate_account": 0,
+      "abstain": 18
+    },
+    "request_refund": {
+      "activate_my_card": 0,
+      "cancel_transfer": 0,
+      "change_pin": 0,
+      "lost_or_stolen_card": 0,
+      "request_refund": 26,
+      "terminate_account": 0,
+      "abstain": 14
+    },
+    "terminate_account": {
+      "activate_my_card": 0,
+      "cancel_transfer": 0,
+      "change_pin": 0,
+      "lost_or_stolen_card": 0,
+      "request_refund": 0,
+      "terminate_account": 26,
+      "abstain": 14
+    },
+    "unsupported": {
+      "activate_my_card": 1,
+      "cancel_transfer": 0,
+      "change_pin": 1,
+      "lost_or_stolen_card": 7,
+      "request_refund": 3,
+      "terminate_account": 0,
+      "abstain": 2828
+    }
+  }
+}

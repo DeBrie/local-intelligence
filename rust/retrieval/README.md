@@ -171,6 +171,18 @@ Use `recommended === true` to draw a reader's attention to the source. The ranki
 
 Reindex hybrid sources to prefer sentence boundaries at the 240-character limit. A sentence longer than the chunk budget may still split. Review and strict mode skip known fragments. Existing databases retain their original chunk boundaries.
 
+## Limiting retrieval to specific documents
+
+Pass `"documentIds": ["manual-v3", "appendix-v3"]` to
+`rag.retrieve` or `rag.answer` to select an exact, case-sensitive set of indexed
+document IDs. The filter runs before the lexical and dense candidate limits.
+Omitting the field searches the whole table. An empty list matches nothing.
+Null, non-array values, non-string elements and blank IDs are invalid.
+The caller must resolve the trusted document IDs for the requested revision.
+The filter cannot establish provenance or replace authorization checks.
+Older builds can silently ignore unknown fields. Pin and test the implementation
+and validate returned source IDs before using retrieved evidence.
+
 ## Strict answers with verbatim citations
 
 Set `answerMode` to `"strict"` on `rag.answer` when you want to show only matching source text. Try these two requests on the same database. No model is needed.
@@ -197,3 +209,28 @@ The answer is `[1] The service agreement expires on 30 June 2027.` The quote aft
 - Matching uses normalized words, a limited set of inflections and paraphrases, and cues for the expected answer type. For example, a payment deadline alone cannot answer a fee question. A small set of question forms in other languages is supported. The filter does not translate, join facts across sentences, or correct digits in the returned text.
 - Reindex existing documents to enable normalized lookup and checks for sentences clipped by chunk boundaries. New indexes store zero-weight lookup terms and boundary flags alongside ordinary term postings. Lexical strict search can use these extra terms at the default zero `minSimilarity`. A positive threshold still requires the original literal score. Ordinary retrieval continues to return full passages. Hybrid search uses its own ranking and checks the same boundary flags before passing text to strict mode.
 - Strict mode skips fragments split across indexed chunks. A claim that spans a page break may still look complete on one page. Language, ambiguous references, conditions, unusual OCR damage and conflicting evidence outside the shortlist can all lead to omissions or incorrect support. Review the original source before taking action. An abstention does not establish that the answer is absent.
+
+### Application vocabulary for strict answers
+
+Use `questionAliases` on a strict `rag.answer` request when your application knows that two questions mean the same thing. For example, a project directory may define “runs” as project ownership. Leave out the rule for services where the operator and the owner can differ.
+
+```json
+{
+  "op": "rag.answer",
+  "databasePath": "projects.sqlite",
+  "answerMode": "strict",
+  "question": "Who runs Atlas?",
+  "questionAliases": [{
+    "subjects": ["Atlas", "North Star-2"],
+    "patterns": ["Who runs {subject}?", "Who is in charge of {subject}?"],
+    "canonical": "Who is the {subject} project owner?"
+  }]
+}
+```
+
+The SDK matches the whole question once, ignoring case, whitespace differences and an optional final question mark. Only listed subjects can match. For example, “Who runs Atlas in London?” keeps its original wording. A match sets `grounding.matchedQuestion` to the canonical question, even when no quote qualifies. The same question drives ranking and strict evidence checks. Original text, metadata, thresholds and quote budgets are preserved.
+
+Keep rules in trusted application configuration. The application is responsible for semantic equivalence. The SDK checks evidence for the canonical question and cannot verify that a rewrite preserves intent. A renewal price may differ from an extension price. Only configure that mapping for products where those prices are equivalent.
+
+Supply 1–32 rules, each with 1–16 literal patterns and 1–128 subjects. Each pattern and canonical question must contain exactly one `{subject}` slot and at least one letter outside it. Templates are limited to 256 UTF-8 bytes. Subjects are limited to 128 bytes and must contain a letter or number, with no control characters, braces or question marks. Invalid configurations and simultaneous matches with different canonical questions return errors. Omit the field to use the existing behavior.
+Questions over 4096 bytes bypass alias matching.

@@ -12,6 +12,33 @@ npm install @local-intelligence/core @local-intelligence/chat
 
 For iOS, run `pod install` in the iOS directory. Rebuild the app on each target platform.
 
+## Stream a reply in React Native
+
+The `useChat` hook requires a build from this checkout. Rendering the component starts no downloads. The first call to `send` prepares the default model. To choose another model, pass the same options as `generate`, excluding `signal` and `onDelta`.
+
+```tsx
+import { Button, Text, View } from 'react-native';
+import { useChat } from '@local-intelligence/chat';
+
+export default function App() {
+  const { text, status, error, send, cancel } = useChat();
+  const busy = status === 'generating';
+  return (
+    <View style={{ padding: 48 }}>
+      <Button
+        title={busy ? 'Stop' : 'Ask'}
+        onPress={() => busy ? cancel() : void send('Describe a lunar eclipse.')}
+      />
+      <Text>{error?.message ?? text}</Text>
+    </View>
+  );
+}
+```
+
+The hook ignores repeated sends while busy. Stop keeps partial text. A new send waits for the cancelled request to finish releasing its resources. Unmounting cancels active and waiting requests. A shared model download can continue. Each new prompt clears the previous output and error. The hook keeps no conversation history.
+
+For Expo, use a [development build](https://docs.expo.dev/workflow/using-libraries/) with matching Core and Chat packages. Expo Go lacks the native modules. Put the component in the app entry point or a route and [compile locally](https://docs.expo.dev/guides/local-app-development/) with `npx expo run:android` or `npx expo run:ios`. Rebuild after changing native packages. Allow network access for the first download, then try another prompt offline.
+
 ## Usage
 
 ```ts
@@ -48,6 +75,8 @@ Check the proposed arguments and permissions before taking action. `selectTool` 
 
 Pass `{ toolRouting: { modelPath: '/models/minilm', minSimilarity: 0.70, minMargin: 0.10 } }` as the third argument to `selectTool` to use [semantic routing](https://github.com/DeBrie/local-intelligence/blob/main/sdks/INFERENCE.md#semantic-tool-routing). Give every tool a description. This mode returns `null` for ambiguous or weak matches. Tools with empty parameter objects need no generator. For tools with arguments, also supply an explicit top-level `modelPath` to a local chat model. Semantic routing never downloads the default chat model. Use automatic tool choice only.
 
+Source builds accept `toolRouting.examples` keyed by tool name and `toolRouting.negativeExamples` for nearby requests that should return `null`. For example, a refund tool can accept “Return my ticket” and decline “Check my refund status”. See [example configuration](https://github.com/DeBrie/local-intelligence/blob/main/sdks/INFERENCE.md#distinguish-similar-unsupported-requests).
+
 For [GGUF-enabled builds](https://github.com/DeBrie/local-intelligence/blob/main/rust/mobile/README.md#optional-gguf-chat), supply an absolute `.gguf` file as `modelPath`. The SDK uses the embedded chat template unless you override `chatTemplate`. Use `ggufAcceleration: 'auto'` to try Android Vulkan or Apple Metal with CPU fallback in a GPU-enabled build. Specify `'vulkan'` or `'metal'` to require that backend.
 
 ## Platform models
@@ -55,7 +84,22 @@ For [GGUF-enabled builds](https://github.com/DeBrie/local-intelligence/blob/main
 Pass `{ provider: 'platform' }` to `generate` for the system adapter. Supplying `modelPath` alone also selects this adapter for compatibility, except for `.gguf` files.
 
 - iOS requires the iOS 26 SDK and iOS 26 or newer with Apple Intelligence enabled, available and fully installed. Inference uses the on-device system language model. Unsupported devices reject with `UNSUPPORTED_PLATFORM` or `MODEL_NOT_READY`.
-- Android requires a local [MediaPipe LLM Inference](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference/android) model file suitable for the device. Supply the absolute `modelPath` in app storage. The Android adapter uses the deprecated MediaPipe LLM Inference API in tasks-genai 0.10.35. Only one request runs at a time. A second request rejects with `BUSY`.
+- Android accepts one platform request at a time. A second request rejects with `BUSY`. The default build preserves existing [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference/android) model files using the deprecated tasks-genai 0.10.35 API.
+
+### Android LiteRT-LM
+
+To try [LiteRT-LM](https://ai.google.dev/edge/litert-lm/android) with this checkout, set `localIntelligenceChatEngine=litertlm` in the app's `android/gradle.properties` and rebuild. This selects the 0.21.0 CPU adapter in place of MediaPipe. It requires a 64-bit ARM or x86 process. The portable SDK and GGUF paths are independent of this setting.
+
+```ts
+const answer = await generate('Describe a lunar eclipse.', {
+  provider: 'platform',
+  modelPath: '/absolute/path/to/model.litertlm',
+  onDelta: appendText,
+  signal: controller.signal,
+});
+```
+
+Provide a compatible text model in app storage. The adapter opens a fresh engine and conversation on its worker thread, emits text fragments and closes both after each request. Confirm model licensing, available memory and cancellation on your target device. Check for duplicate TensorFlow Lite dependencies if another package provides an older runtime. Remove the property and rebuild to use MediaPipe again.
 
 To verify on a supported physical device, disable networking after model setup, check that concatenated fragments match the resolved answer and cancel another prompt during generation.
 

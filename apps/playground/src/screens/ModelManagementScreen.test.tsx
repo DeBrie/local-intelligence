@@ -45,50 +45,70 @@ jest.mock('@local-intelligence/core', () => ({
   executeLocal: jest.fn(),
 }));
 
+const installed = {
+  state: 'ready',
+  sizeBytes: 12000000,
+  path: '/models/translator.model',
+} as const;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(getModelStatus).mockResolvedValue(installed);
+});
 afterEach(() => jest.restoreAllMocks());
 
-it('manages a compatible download, releases sessions and confirms deletion', async () => {
-  const confirm = jest
-    .spyOn(Alert, 'alert')
-    .mockImplementation(() => undefined);
+it('downloads a compatible model only when asked', async () => {
   const status = jest.mocked(getModelStatus);
   status.mockResolvedValue({ state: 'not_downloaded' });
   const view = render(<ModelManagementScreen />);
   const download = await view.findByText('Download');
   expect(status).toHaveBeenCalledTimes(1);
   expect(downloadModel).not.toHaveBeenCalled();
-  status.mockResolvedValue({
-    state: 'ready',
-    sizeBytes: 12000000,
-    path: '/models/translator.model',
-  });
-  jest.mocked(downloadModel).mockResolvedValue('/models/translator.model');
+  status.mockResolvedValue(installed);
+  jest.mocked(downloadModel).mockResolvedValue(installed.path);
   fireEvent.press(download);
   expect(await view.findByText('Available offline')).toBeTruthy();
   expect(downloadModel).toHaveBeenCalledWith(
     'translator',
     expect.any(Function),
   );
+});
 
+it('shows verification errors and lets the user retry', async () => {
+  const view = render(<ModelManagementScreen />);
   jest
     .mocked(verifyCachedModel)
     .mockRejectedValueOnce(new Error('MODEL_INTEGRITY'))
     .mockResolvedValue(true);
-  fireEvent.press(view.getByText('Verify'));
+  fireEvent.press(await view.findByText('Verify'));
   expect(await view.findByText('MODEL_INTEGRITY')).toBeTruthy();
-  fireEvent.press(view.getByText('Verify'));
+  fireEvent.press(await view.findByText('Verify'));
   expect(
     await view.findByText('Verified against the SDK catalog'),
   ).toBeTruthy();
   expect(verifyCachedModel).toHaveBeenCalledWith('translator');
+});
 
+it('releases idle sessions without deleting installed models', async () => {
+  const view = render(<ModelManagementScreen />);
+  await view.findByText('Available offline');
   jest.mocked(executeLocal).mockResolvedValue(true);
   fireEvent.press(view.getByText('Release idle sessions'));
   expect(await view.findByText('Released idle SDK sessions')).toBeTruthy();
   expect(executeLocal).toHaveBeenCalledWith({ op: 'unload' });
-  fireEvent.press(view.getByText('Delete'));
   expect(deleteModel).not.toHaveBeenCalled();
-  status.mockResolvedValue({ state: 'not_downloaded' });
+  expect(view.getByText('Available offline')).toBeTruthy();
+});
+
+it('waits for destructive confirmation before deleting an installed model', async () => {
+  const confirm = jest
+    .spyOn(Alert, 'alert')
+    .mockImplementation(() => undefined);
+  const view = render(<ModelManagementScreen />);
+  fireEvent.press(await view.findByText('Delete'));
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(deleteModel).not.toHaveBeenCalled();
+  jest.mocked(getModelStatus).mockResolvedValue({ state: 'not_downloaded' });
   jest.mocked(deleteModel).mockResolvedValue(true);
   act(() =>
     confirm.mock.calls[0][2]
@@ -101,7 +121,6 @@ it('manages a compatible download, releases sessions and confirms deletion', asy
 });
 
 it('loads and releases an installed PII model without deleting or downloading it', async () => {
-  jest.clearAllMocks();
   const id = 'bert-small-pii';
   (models as jest.Mock).mockResolvedValueOnce([
     {
@@ -115,13 +134,11 @@ it('loads and releases an installed PII model without deleting or downloading it
       isDefault: true,
     },
   ]);
-  jest
-    .mocked(getModelStatus)
-    .mockResolvedValue({
-      state: 'ready',
-      sizeBytes: 114000000,
-      path: '/models/pii.onnx',
-    });
+  jest.mocked(getModelStatus).mockResolvedValue({
+    state: 'ready',
+    sizeBytes: 114000000,
+    path: '/models/pii.onnx',
+  });
   const idle = {
     modelId: id,
     status: 'not_ready' as const,
