@@ -27,10 +27,16 @@ VERIFICATION = {
     "h": ("apparel", "observatories", "recycling"),
     "i": ("registry", "trekking", "electronics"),
 }
+ALTERNATIVE = {
+    "j": ("fleet", "grocers", "planning"),
+    "k": ("jewellery", "post", "collections"),
+    "l": ("museums", "coworking", "farming"),
+}
 SERIES = {
     "first": (ROUNDS, "contextual"),
     "followup": (FOLLOWUP, "extended"),
     "verification": (VERIFICATION, "edits"),
+    "alternative": (ALTERNATIVE, "disputes"),
 }
 
 
@@ -89,6 +95,10 @@ def measure(cases, models, profile):
     from local_intelligence_sdk.extractive import ExtractiveIndex
 
     docs = {d: ReviewedDocument(tuple(pages)) for d, pages in cases["documents"].items()}
+    if profile == "disputes":
+        from probe_reader import ask
+
+        return evaluate(cases, lambda questions: ask(models, docs, questions))
     with ExtractiveIndex(models, docs, profile=profile) as index:
         return evaluate(cases, index.ask_many)
 
@@ -99,9 +109,15 @@ def fingerprint(series, models):
 
     path = Path(sdk.__file__).parent
     files = [path / name for name in ("_contextual.py", "_reader.py", "extractive.py", "evidence.py")]
-    if series == "verification":
+    if series in ("verification", "alternative"):
         files.extend(
             [path / "_edits.py", path / "_comparison.py", models / "roberta-base-squad2" / "edits-v1.f64"]
+        )
+    if series == "alternative":
+        from probe import FILE
+
+        files.extend(
+            [models / FILE, Path(__file__).with_name("probe.py"), Path(__file__).with_name("probe_reader.py")]
         )
     files.append(manifest(series))
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
@@ -111,7 +127,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("models", type=Path, nargs="?")
     parser.add_argument("--series", choices=SERIES, default="first")
-    parser.add_argument("--round", choices=(*ROUNDS, *FOLLOWUP, *VERIFICATION))
+    parser.add_argument("--round", choices=(*ROUNDS, *FOLLOWUP, *VERIFICATION, *ALTERNATIVE))
     parser.add_argument(
         "--check", action="store_true", help="Require the same exact, incorrect and unsupported row IDs"
     )
@@ -137,10 +153,10 @@ def main():
         frozen = fingerprint(args.series, args.models)
         if (
             args.check
-            and args.series == "verification"
-            and frozen != json.loads((BASE / "verification-reader.json").read_text())
+            and args.series in ("verification", "alternative")
+            and frozen != json.loads((BASE / f"{args.series}-reader.json").read_text())
         ):
-            raise ValueError("Reader, classifier or inputs differ from the frozen verification series")
+            raise ValueError("Reader, classifier or inputs differ from the frozen series")
         print("SHA256", json.dumps(frozen, sort_keys=True), file=sys.stderr, flush=True)
     results = {}
     for tag, names in rounds.items():
