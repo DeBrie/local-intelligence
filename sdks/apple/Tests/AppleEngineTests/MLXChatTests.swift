@@ -4,9 +4,9 @@ import XCTest
 
 private final class FixtureTurn: ChatTurn {
     let produce: (String) -> AsyncThrowingStream<String, Error>
-    let cleanup: () -> Void
+    let cleanup: @Sendable () async -> Void
 
-    init(cleanup: @escaping () -> Void = {},
+    init(cleanup: @escaping @Sendable () async -> Void = {},
          produce: @escaping (String) -> AsyncThrowingStream<String, Error>) {
         self.produce = produce
         self.cleanup = cleanup
@@ -16,7 +16,7 @@ private final class FixtureTurn: ChatTurn {
         produce(prompt)
     }
 
-    nonisolated(nonsending) func synchronize() async { cleanup() }
+    nonisolated(nonsending) func synchronize() async { await cleanup() }
 }
 
 @MainActor
@@ -99,6 +99,46 @@ final class MLXChatTests: XCTestCase {
         var recorded = [String]()
         for await event in events { recorded.append(event) }
         XCTAssertEqual(recorded, ["stop", "cleanup", "cleanup"])
+    }
+
+    func testBusyUntilCancelledTurnFinishesCleanup() async throws {
+        let enteredCleanup = XCTestExpectation(description: "MLX cleanup started")
+        let (release, gate) = AsyncStream<Void>.makeStream()
+        defer { gate.finish() }
+        let model = LocalMLXModel { limit in
+            FixtureTurn(cleanup: {
+                // Only block the first turn. If an overlapping request is
+                // incorrectly admitted, let it complete so the test fails.
+                guard limit == 1 else { return }
+                enteredCleanup.fulfill()
+                for await _ in release { break }
+            }) { prompt in
+                AsyncThrowingStream { continuation in
+                    continuation.yield(prompt)
+                    // Leave the first stream open until the callback cancels it.
+                    if limit != 1 { continuation.finish() }
+                }
+            }
+        }
+        let active = Task {
+            try await model.complete("stop", maxTokens: 1) { _ in false }
+        }
+        defer { active.cancel() }
+        let started = await XCTWaiter.fulfillment(of: [enteredCleanup], timeout: 5)
+        guard started == .completed else { return XCTFail("Cancellation skipped cleanup") }
+        do {
+            _ = try await model.complete("overlap")
+            XCTFail("Another turn started before cleanup finished")
+        } catch let error as LocalMLXModel.Failure {
+            XCTAssertEqual(error, .busy)
+        }
+        gate.finish()
+        do {
+            _ = try await active.value
+            XCTFail("Expected cancellation after cleanup")
+        } catch is CancellationError {}
+        let reply = try await model.complete("retry")
+        XCTAssertEqual(reply, "retry")
     }
 
     func testBusyWhileWaitingForProducerAndTaskCancellation() async throws {
