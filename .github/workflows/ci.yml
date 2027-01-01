@@ -39,6 +39,8 @@ jobs:
           python3 -m unittest discover -s sdks/tests -p test_measurement.py
           python3 sdks/tests/android_qnn_test.py
           python3 rust/sdk/tests/test_actions.py
+          python3 rust/sdk/tests/test_genai.py
+          node --test sdks/web/web.test.mjs
           python3 -m unittest discover -s benchmarks/accuracy
           python3 -m unittest discover -s benchmarks/accuracy/strict
           python3 -m unittest discover -s benchmarks/accuracy/tools

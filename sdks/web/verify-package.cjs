@@ -53,7 +53,7 @@ try {
       `
     import assert from 'node:assert/strict';
     import * as sdk from '@local-intelligence/web';
-    for (const method of ['openGraph','openChat','openMiniLM','openClassifier','openTranscriber','openKokoro','openVisionLanguage','voiceTurn']) assert.equal(typeof sdk[method],'function');
+    for (const method of ['openGraph','openChat','openGgufChat','openMiniLM','openClassifier','openTranscriber','openKokoro','openVisionLanguage','voiceTurn']) assert.equal(typeof sdk[method],'function');
     await assert.rejects(sdk.openGraph(new Uint8Array()), /ONNX bytes/);
   `,
     ],

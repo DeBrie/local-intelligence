@@ -13,6 +13,7 @@
     "runtime.mjs",
     "wordpiece.mjs",
     "chat.mjs",
+    "gguf.mjs",
     "voice.mjs",
     "vision.mjs",
     "index.d.ts"

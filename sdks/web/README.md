@@ -148,3 +148,32 @@ PROVIDER=webgpu TASKS=search,chat,vision node browser.test.cjs
 Use the default `node browser.test.cjs` for Chrome WASM without optional speech-synthesis and VLM bundles. A real voice turn loads three models into one browser context and can use substantial memory. The tests check example outputs, cancellation and source identity. They do not measure general model quality or guarantee performance on other hardware.
 
 The `fallback` check uses `auto`, intentionally rejects WebGPU session creation when GPU support is exposed and runs MiniLM and SmolLM2 on the actual WASM backend. It aborts the first answer after one delta, then checks a fresh answer for a numbered source, matching streamed text and the expected fact. The three targets are installed Chrome (Chromium), Playwright WebKit and Playwright Firefox. Playwright WebKit tests the engine used by Safari. It does not test Apple's shipping Safari application. Safari WebDriver requires the user's Allow Remote Automation preference.
+
+## Optional local Q4 chat with Wllama
+
+For this checkout, install `@wllama/wllama@2.3.7` in the consuming app. Serve its `esm/single-thread/wllama.wasm` from your own origin. The SDK accepts a browser `File` or `Blob` and a fresh [Wllama](https://github.com/ngxson/wllama) instance. It uses a single WebAssembly thread.
+
+Use [SmolLM2 135M Instruct Q4_K_M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/tree/09816acd5d99df7be770d85ea30822623dab342c) and review the base model and conversion terms before redistribution. The tested file is 105,454,432 bytes with SHA-256 `2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d`. Verify that digest during provisioning. The loader checks the GGUF header, model metadata and ChatML tokens. It does not authenticate the file. Budget additional RAM for WebAssembly, model copies, working buffers and the KV cache.
+
+```js
+import { Wllama } from '@wllama/wllama/esm/index.js';
+import { openGgufChat } from '@local-intelligence/web';
+
+const runtime = new Wllama({
+  'single-thread/wllama.wasm': new URL('/wasm/wllama.wasm', location.href).href,
+});
+const chat = await openGgufChat(verifiedFile, runtime);
+try {
+  const reply = await chat.generate('What is the capital of France?', {
+    maxTokens: 24,
+    onDelta: (part) => console.log(part),
+  });
+  console.log(reply.completionTokens);
+} finally {
+  await chat.close();
+}
+```
+
+The adapter owns the runtime until close. Run one request at a time. The 2,048-token context includes the ChatML prompt, system message and generation budget. Each request clears previous KV state before prefill. Returning `false` from a callback cancels generation with `AbortError`. Wait for the request to settle before retrying or closing. No model URL is accepted.
+
+For the optional browser smoke test, install the Web SDK development dependencies, install Wllama 2.3.7 under `sdks/web` with `--no-save --no-package-lock` and use a local Chrome installation. From the repository root, run `LI_CHAT_MODEL=/path/to/SmolLM2-135M-Instruct-Q4_K_M.gguf node --test sdks/web/gguf.test.cjs`. The test serves only the specified model and test modules on loopback.
