@@ -135,6 +135,17 @@ impl Rag {
         engine: &mut Hybrid<'_>,
         strict: bool,
     ) -> Result<Vec<Passage>> {
+        self.retrieve_hybrid_scoped(question, options, engine, strict, None)
+    }
+
+    pub(crate) fn retrieve_hybrid_scoped(
+        &self,
+        question: &str,
+        options: RetrievalOptions,
+        engine: &mut Hybrid<'_>,
+        strict: bool,
+        scope: Option<&str>,
+    ) -> Result<Vec<Passage>> {
         if !(0.0..=1.0).contains(&options.min_similarity) {
             return Err(Error::Invalid("minSimilarity must be between zero and one"));
         }
@@ -191,9 +202,11 @@ impl Rag {
         let mut stmt = tx.prepare(&format!(
             "WITH lex AS (
                SELECT rowid AS id, rank FROM {t}_fts WHERE {t}_fts MATCH ?1
+               AND (?4 IS NULL OR rowid IN (SELECT id FROM {t}_dense WHERE doc_id IN (SELECT value FROM json_each(?4))))
                ORDER BY rank, rowid LIMIT ?2
              ), sem AS (
                SELECT id, vec_distance_cosine(embedding,?3) AS distance FROM {t}_dense
+               WHERE ?4 IS NULL OR doc_id IN (SELECT value FROM json_each(?4))
                ORDER BY distance, id LIMIT ?2
              ), ranks AS (
                SELECT id, row_number() OVER (ORDER BY rank,id) AS pos FROM lex
@@ -205,7 +218,7 @@ impl Rag {
              SELECT d.doc_id, d.chunk, d.text, d.metadata, 1-vec_distance_cosine(e.embedding,?3), f.rrf {edges}
              FROM fused f JOIN {t}_dense e ON e.id=f.id JOIN main.{t} d USING(doc_id,chunk)"
         ))?;
-        let mut rows = stmt.query(params![expr, depth, vector])?;
+        let mut rows = stmt.query(params![expr, depth, vector, scope])?;
         let mut candidates = Vec::new();
         while let Some(row) = rows.next()? {
             let text: String = row.get(2)?;

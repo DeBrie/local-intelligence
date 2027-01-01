@@ -351,3 +351,29 @@ it('opens an encrypted index and clears all of its passages', async () => {
     cleanup();
   }
 });
+
+it('scopes retrieval and answer sources before ranking documents', async () => {
+  const rag = new Rag({ databasePath: ':memory:' });
+  try {
+    await rag.initialize();
+    await rag.index({ id: 'old', text: 'Atlas owner' });
+    await rag.index({
+      id: 'current',
+      text: 'The Atlas project owner is Maya Chen.',
+    });
+    const question = 'Atlas owner';
+    for (const [options, expected] of [
+      [{ limit: 1 }, ['old']],
+      [{ limit: 1, documentIds: ['current'] }, ['current']],
+      [{ limit: 1, documentIds: [] }, []],
+    ] as const) {
+      const passages = await rag.retrieve(question, options);
+      expect(passages.map(({ id }) => id)).toEqual(expected);
+      const answer = await rag.answer(question, options);
+      expect(answer.sources.map(({ id }) => id)).toEqual(expected);
+      expect(answer.status).toBe(expected.length ? 'ok' : 'no_match');
+    }
+  } finally {
+    await rag.close();
+  }
+});
