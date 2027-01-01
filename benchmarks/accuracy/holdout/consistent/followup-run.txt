@@ -1,0 +1,14 @@
+SHA256 {"_contextual.py": "4e2a2cf2e9bbf6a1459eb435d157a75422b7507348fbba3ea9b927cd639b96fc", "_reader.py": "90374e3d8e4280127cd12f2701691e5178bbfdb3240cc51afb5fa416a74b078f", "evidence.py": "260a84bc0db40ac219572801045ef86491128863fabdc88751ff89391ce7ee62", "extractive.py": "9a25275415e16a8c2599dc667392c5ce223419f25bad61cc0d8d8c8dfcab550d", "followup-sha256.json": "1d5d676ffe986e5951404d6254492df5f42ddbbe2228a4e362a8e40499e4cf72"}
+d rail exact 88 unsupported 1 incorrect 0 indirect 40
+d markets exact 94 unsupported 1 incorrect 0 indirect 45
+d sports exact 85 unsupported 2 incorrect 0 indirect 36
+d {'per_class': 300, 'exact': 267, 'incorrect': 0, 'unsupported': 4, 'indirect': 121, 'target_met': False}
+e theatre exact 94 unsupported 3 incorrect 0 indirect 47
+e clinic exact 83 unsupported 2 incorrect 0 indirect 39
+e forestry exact 88 unsupported 3 incorrect 0 indirect 41
+e {'per_class': 300, 'exact': 265, 'incorrect': 0, 'unsupported': 8, 'indirect': 127, 'target_met': False}
+f archives exact 90 unsupported 1 incorrect 0 indirect 41
+f hospitality exact 91 unsupported 0 incorrect 0 indirect 44
+f conservation exact 89 unsupported 4 incorrect 0 indirect 41
+f {'per_class': 300, 'exact': 270, 'incorrect': 0, 'unsupported': 5, 'indirect': 126, 'target_met': False}
+All rounds passed False

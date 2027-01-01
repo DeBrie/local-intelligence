@@ -1,11 +1,13 @@
 """Model-free checks for fresh blind extractive rounds."""
 
+import io
 import json
 import unittest
-from unittest.mock import Mock
+from contextlib import redirect_stderr
+from unittest.mock import Mock, patch
 
 from consistent import consistency, evaluate, round_totals, validate_cases
-from consistent_run import BASE, ROUNDS, fixtures
+from consistent_run import BASE, FOLLOWUP, ROUNDS, fixtures, main
 
 
 def _cases():
@@ -60,6 +62,28 @@ class ConsistencyTest(unittest.TestCase):
             [(t["exact"], t["unsupported"]) for t in map(round_totals, results.values())],
             [(256, 2), (254, 2), (228, 6)],
         )
+
+    def test_followup_results(self):
+        results = {}
+        for tag, names in FOLLOWUP.items():
+            results[tag] = json.loads((BASE / f"{tag}.json").read_text())
+            self.assertEqual(set(results[tag]), set(names))
+        self.assertEqual(
+            [(t["exact"], t["unsupported"]) for t in map(round_totals, results.values())],
+            [(267, 4), (265, 8), (270, 5)],
+        )
+
+    def test_cli_target_is_enforced_for_both_series(self):
+        for series in ("first", "followup"):
+            args = ["consistent_run.py", "--summary", "--series", series, "--require-target"]
+            with (
+                self.subTest(series=series),
+                patch("sys.argv", args),
+                redirect_stderr(io.StringIO()),
+                self.assertRaises(SystemExit) as caught,
+            ):
+                main()
+            self.assertEqual(caught.exception.code, 1)
 
     def test_scoring_restores_order_and_does_not_send_labels(self):
         cases = _cases()

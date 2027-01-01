@@ -3,13 +3,13 @@
 import math
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import numpy as np
 from local_intelligence_sdk._contextual import _PREMISE, _PROMPT, ContextualIndex
 from local_intelligence_sdk.documents import ReviewedDocument
 from local_intelligence_sdk.evidence import _TooLong
-from local_intelligence_sdk.extractive import ExtractiveIndex, _sentences
+from local_intelligence_sdk.extractive import ExtractiveIndex, _ask, _init, _sentences
 
 
 class ContextualTest(unittest.TestCase):
@@ -19,8 +19,39 @@ class ContextualTest(unittest.TestCase):
         self.index.reader = Mock()
         self.index.verifier = Mock()
 
+    def test_public_index_routes_to_one_worker_and_preserves_input_order(self):
+        for profile in ("contextual", "extended"):
+            with (
+                self.subTest(profile=profile),
+                patch("local_intelligence_sdk.extractive.ProcessPoolExecutor") as pool,
+            ):
+                tasks = pool.return_value.submit
+                tasks.side_effect = lambda fn, *args: Mock(
+                    result=Mock(return_value=args[0] if fn is _ask else None)
+                )
+                questions = [f"Q{i}?" for i in range(129)]
+                with ExtractiveIndex(
+                    Path("."), {"x": ReviewedDocument(("First.",))}, profile=profile
+                ) as index:
+                    self.assertEqual(index.ask_many(questions), questions)
+                    self.assertEqual(index.ask("One?"), "One?")
+                    self.assertEqual(index.ask_many([]), [])
+                    with self.assertRaises(TypeError):
+                        index.ask_many("text")
+                    with self.assertRaises(TypeError):
+                        index.ask_many([None])
+                tasks.assert_any_call(_init, Path.cwd(), [("x", 1, "First.")], True, profile)
+                self.assertEqual(
+                    [len(c.args[1]) for c in tasks.call_args_list if c.args[0] is _ask], [64, 64, 1, 1]
+                )
+                pool.return_value.shutdown.assert_called_once_with()
+
     def test_requires_valid_profile_and_approved_sources(self):
-        for kwargs in ({"profile": "unknown"}, {"profile": "contextual", "check_premise": False}):
+        for kwargs in (
+            {"profile": "unknown"},
+            {"profile": "contextual", "check_premise": False},
+            {"profile": "extended", "check_premise": False},
+        ):
             with self.assertRaisesRegex(ValueError, "profile"):
                 ExtractiveIndex(Path("."), {"x": ReviewedDocument(("First.",))}, **kwargs)
         with self.assertRaises(TypeError):
@@ -118,7 +149,13 @@ class ContextualTest(unittest.TestCase):
         self.assertTrue(math.isfinite(results[3]))
         self.assertEqual(len(index.verifier.score.call_args.args[0]), 2)
 
-    def test_extended_review_keeps_strong_objections_and_skips_nonfinite_scores(self):
+    def test_extended_limit_only_applies_to_the_additional_rule(self):
+        self.index.extended = True
+        self.index.verifier.score.side_effect = [[4.4], [-5.0]]
+        (score,) = self.index._scores([("Q?", "A.")], [8])
+        self.assertAlmostEqual(score, 1.72)
+
+    def test_extended_review_penalizes_objections_and_skips_nonfinite_scores(self):
         index = self.index
         pairs = [("Q?", "A.")] * 5
         margins = [8] * 5

@@ -1,7 +1,21 @@
-# Page-aware retrieval on three independent rounds
+# Page-aware retrieval across two blind evaluations
 
-**None of the three rounds passed both targets.** Rounds A and B stayed under 1% unsupported. Round C missed both thresholds. Across the three rounds the reader declined 162 supported questions, including 141 indirect ones. All returned sentences on supported questions matched the correct document and page.
-Each round needs at least 90% exact answers and fewer than 1% answers to unsupported questions. We report each round separately.
+**None of the six rounds met both requirements.** Round F reached 90% exact, but five unsupported answers exceeded its limit of two. Rounds A and B stayed under 1% unsupported and both missed the coverage target. Only Hospitality passed both checks at the individual collection level, where a single unsupported answer would be 1%. Both profiles remain experimental and opt-in.
+
+| Frozen profile | Round | Exact answers | Unsupported answers | Passed |
+| --- | --- | ---: | ---: | --- |
+| Contextual | A | 256/300 (85.3%) | 2/300 (0.67%) | No |
+| Contextual | B | 254/300 (84.7%) | 2/300 (0.67%) | No |
+| Contextual | C | 228/300 (76.0%) | 6/300 (2.00%) | No |
+| Extended | D | 267/300 (89.0%) | 4/300 (1.33%) | No |
+| Extended | E | 265/300 (88.3%) | 8/300 (2.67%) | No |
+| Extended | F | 270/300 (90.0%) | 5/300 (1.67%) | No |
+
+Across 3,600 questions the reader never quoted the wrong source for a supported question. It still answered 27 questions with no supporting evidence. For example, Conservation row 19 asks how often a camera needs its memory card changed. The note says a single charge lasts nine nights. Battery life cannot establish storage capacity.
+
+## First series
+
+Across the three rounds the reader declined 162 supported questions, including 141 indirect ones. All returned sentences on supported questions matched the correct document and page.
 
 | Round and collection | Light | Indirect | Exact | Wrong source | Unsupported | Round passed |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -18,13 +32,55 @@ Each round needs at least 90% exact answers and fewer than 1% answers to unsuppo
 | [Campus](campus/documents.json) | 49/50 | 35/50 | 84/100 | 0 | 1/100 | |
 | **[Round C](c.json)** | 140/150 | 88/150 | **228/300 (76.0%)** | 0 | **6/300 (2.00%)** | No |
 
-The [first-run log](first-run.txt) records the input manifest and reader file hashes. All nine collections ran in one invocation of the SDK at commit `fd1ad99`. No round was discarded.
+The [first-run log](first-run.txt) records the input manifest and reader file hashes. One invocation of the benchmark runner created a fresh SDK index per collection at commit `fd1ad99`. No round was discarded.
 
 ### Errors worth checking
 
 In Workshops row 19, a guest wants to give up a booking. The corresponding note describes how a different guest claims an available place. In Garden row 61 the question asks about selling an item to a shop. The note describes the shop selling it. These are near matches with a different direction of action. The index needs to distinguish who does what before it can safely increase coverage.
 
-## Retrieval and verification
+## Follow-up with a revised decision rule
+
+After A, B and C missed the target, we froze another [nine collections](followup-sha256.json) in commit `f757b3d`. Nine additional agents each wrote one set in separate contexts. Three further agents checked them before inference. They corrected 21 questions, keeping the labels and citations fixed. The zero-based indices were Rail 6, 82 and 150, Markets 48, Sports 74, 75, 107 and 168, Theatre 6, 94, 132 and 144, Clinic 34 and 46, Forestry 10, Archives 86 and 162, Hospitality 190 and Conservation 118, 126 and 194. The same validation checks apply, including a comparison with the first series.
+
+### What changed
+
+The optional `profile="extended"` reuses the same model scores. It preserves the original acceptance rule. A candidate in the intermediate band with a positive first vote gets an additional chance. Cap the support margin at 1.5, add 0.04 times the reader margin and subtract 0.6 times the amount by which the second margin falls below −1. Require that sum to exceed 0.9. Rank candidates by the larger of the two margins above their respective thresholds. This can recover a valid answer when a paraphrase leads to a weak objection. It can also let a false premise through.
+
+Across the six earlier development domains, the revised rule returned 518/600 exact answers with five unsupported answers in a cached replay. We explored a further check that drafted a short answer or named a mismatch, then asked whether the evidence supported it. Both prompt variants voted against every candidate in a 137-pair diagnostic. Scoring the initial missing-evidence token was also unreliable across domains. Both SDK profiles return only verbatim quotes or an abstention.
+
+| Development collection | Contextual exact | Extended exact | Unsupported in each |
+| --- | ---: | ---: | ---: |
+| Business | 87 | 89 | 0 |
+| Finance | 82 | 84 | 1 |
+| Manufacturing | 86 | 91 | 1 |
+| Operations | 87 | 89 | 0 |
+| Public services | 78 | 81 | 0 |
+| Rental | 78 | 84 | 3 |
+
+The table shows why an overall rate can be misleading. Rental alone accounts for three out of five false approvals. On these cached candidates, lowering the common final cutoff enough to get 540 correct answers would also admit at least 17 unsupported answers for the contextual rule and 18 for the extended rule. These exploratory development results do not estimate performance on new documents.
+
+The [follow-up log](followup-run.txt) records the first run on D, E and F. The code at commit `56e743f` stayed fixed for all three. No questions were removed or relabeled after inference. The two series use different questions, so a change in scores cannot be attributed to the change in decision rule alone.
+
+| Round and collection | Light | Indirect | Exact | Wrong source | Unsupported | Round passed |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Rail](rail/documents.json) | 48/50 | 40/50 | 88/100 | 0 | 1/100 | |
+| [Markets](markets/documents.json) | 49/50 | 45/50 | 94/100 | 0 | 1/100 | |
+| [Sports](sports/documents.json) | 49/50 | 36/50 | 85/100 | 0 | 2/100 | |
+| **[Round D](d.json)** | 146/150 | 121/150 | **267/300 (89.0%)** | 0 | **4/300 (1.33%)** | No |
+| [Theatre](theatre/documents.json) | 47/50 | 47/50 | 94/100 | 0 | 3/100 | |
+| [Clinic](clinic/documents.json) | 44/50 | 39/50 | 83/100 | 0 | 2/100 | |
+| [Forestry](forestry/documents.json) | 47/50 | 41/50 | 88/100 | 0 | 3/100 | |
+| **[Round E](e.json)** | 138/150 | 127/150 | **265/300 (88.3%)** | 0 | **8/300 (2.67%)** | No |
+| [Archives](archives/documents.json) | 49/50 | 41/50 | 90/100 | 0 | 1/100 | |
+| [Hospitality](hospitality/documents.json) | 47/50 | 44/50 | 91/100 | 0 | 0/100 | |
+| [Conservation](conservation/documents.json) | 48/50 | 41/50 | 89/100 | 0 | 4/100 | |
+| **[Round F](f.json)** | 144/150 | 126/150 | **270/300 (90.0%)** | 0 | **5/300 (1.67%)** | No |
+
+### Where the reader still fails
+
+Of the 98 supported questions declined in D–F, 76 were indirect. For all 17 false approvals in those rounds, the reader correctly answered the matching supported question. The difference can be a single word. Theatre row 77 asks about collecting a picnic hamper, while the source gives a deadline for selling one. Clinic row 57 asks about a spare key when the note mentions only the key. An accurate citation does not resolve these distinctions.
+
+## Retrieval and verification in the first series
 
 The [reader](../../../../rust/sdk/python/local_intelligence_sdk/_contextual.py) uses the same hashed MiniLM encoder and locally trained RoBERTa adapter as the [previous experiment](../extractive/README.md). It adds page context to ranking and uses a 4-bit Qwen3.5 9B model for verification. The local language model scores two tokens. It cannot supply any of the quoted text.
 
@@ -39,11 +95,13 @@ The earlier Verification and Extractive sets now count as development data. On t
 
 We explored score combinations on six earlier domains, Business, Finance, Manufacturing, Operations, Public services and Rental. An exploratory replay from cached candidate scores gave 498/600 exact with five unsupported answers at the chosen cutoff. A cutoff of zero gave 540/600 with 17 unsupported answers. These figures are calibration diagnostics. Candidate filtering order, batch shapes and numerical rounding can differ from the final SDK.
 
-We also tried smaller entailment models, extra verifier examples, classifying the type of mismatch, asking for an offending phrase and comparing token probabilities under faithful and misleading question prompts. Some helped individual domains. None gave a reliable enough improvement across domains to justify the extra inference passes. We kept both main prompts and their cutoffs fixed for the blind run.
+We also tried smaller entailment models, extra verifier examples, classifying the type of mismatch, asking for an offending phrase and comparing token probabilities under faithful and misleading question prompts. Some helped individual domains. None gave a reliable enough improvement across domains to justify the extra inference passes. We kept the prompts and cutoffs fixed throughout each three-round run.
+
+We also fit linear classifiers to internal states from the frozen 9B model on 527 ambiguous candidates from those six development domains. For each held-out domain, the other five supplied both the training examples and the inner validation folds for choosing a classifier and cutoff. Including 133 automatic correct accepts, this returned 514/600 exact answers with eight false approvals. We did not add this classifier to the SDK.
 
 ## How the blind rounds work
 
-We fixed the [nine datasets](sha256.json) in commit `17590f4` before scoring. Each round uses three separately authored collections of 50 fictional English notes. Each author worked in a separate agent context without access to the code, earlier questions, predictions or the other sets. Each note has two sentences on one page. A light paraphrase asks about the first and an indirect question asks about the second. Each has a similar question with a missing or changed detail. This fixed sentence order and the limited variety of authors and documents can make the task easier than production search.
+We fixed the [nine datasets](sha256.json) in commit `17590f4` before scoring. Each round uses three separately authored collections of 50 fictional English notes. Each author worked in a separate agent context in the shared workspace. We instructed authors to read only their own files. They received no model code, earlier questions or predictions. Each note has two sentences on one page. A light paraphrase asks about the first and an indirect question asks about the second. Each has a similar question with a missing or changed detail. This fixed sentence order and the limited variety of authors and documents can make the task easier than production search.
 
 Three further agents reviewed the rounds without seeing the model or any predictions. They corrected 28 questions before the lock. The zero-based rows were Harbor 2 and 94, Housing 10, 64, 72, 118, 168 and 194, Arts 15, 18, 31, 120, 142, 154, 186, 196 and 197, Garden 33, 154 and 163, Insurance 162, 180 and 182, Library 78, 84 and 94, Utilities 55 and Campus 162. Workshops had no changes. The [runner](../../consistent_run.py) verifies the hashes, citation text and uniqueness of questions and quotes, including comparisons with the Extractive, Verification, Semantics and Paraphrases fixtures.
 
@@ -71,11 +129,12 @@ The same [input limits](../extractive/README.md#ask-over-a-small-set-of-approved
 
 ## Reproduction
 
-The summary and tests need no model files. The target check exits with status 1 if any round falls short.
+The summary and tests need no model files. Each target check exits with status 1 on the published results because at least one round in that series falls short. Run them separately.
 
 ```sh
 python benchmarks/accuracy/consistent_run.py --summary
 python benchmarks/accuracy/consistent_run.py --summary --require-target
+python benchmarks/accuracy/consistent_run.py --series followup --summary --require-target
 python -m unittest discover -s benchmarks/accuracy
 ```
 
@@ -88,6 +147,7 @@ python -m pip install './rust/sdk[contextual]' numpy==2.6.0 onnxruntime==1.32.0 
 export HF_HUB_OFFLINE=1
 python rust/sdk/tests/test_contextual.py
 python benchmarks/accuracy/consistent_run.py "$MODELS" --check
+python benchmarks/accuracy/consistent_run.py "$MODELS" --series followup --check
 ```
 
 The replay checks which questions were exact, incorrect, unsupported or declined. It does not compare the text of incorrect answers. To evaluate another version without comparing snapshots, omit `--check`. The runner prints reports to standard output and counts to standard error. Any subsequent runs on these inputs are regressions.
