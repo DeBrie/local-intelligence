@@ -29,7 +29,7 @@ class TrainingTest(unittest.TestCase):
 
         training = {Path(d).name for d in _DOMAINS}
         self.assertTrue(training.isdisjoint(DOMAINS))
-        for series in ("verification", "alternative"):
+        for series in ("verification", "alternative", "recovery"):
             self.assertTrue(training.isdisjoint(fixtures(series)))
 
     def test_alignment_is_local_to_each_pair(self):
