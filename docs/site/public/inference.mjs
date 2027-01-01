@@ -1,5 +1,6 @@
 import * as sdk from './sdk/index.mjs';
 import { allocatedBytes } from './heap.mjs';
+import { ensureStreamAsyncIterator } from './stream-iterator.mjs';
 import sizes from './sizes.mjs';
 
 let session;
@@ -68,6 +69,7 @@ async function load(mode, provider) {
     options,
   );
   if (mode === 'voice') {
+    ensureStreamAsyncIterator();
     const { phonemize } = await import('./phonemizer.js');
     const transcriber = await sdk.openTranscriber(
       await bytes('transcribe/model_quantized.onnx'),

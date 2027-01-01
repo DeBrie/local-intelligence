@@ -77,7 +77,7 @@ Use `chat.generate(prompt, options)` directly for standalone chat. A conversatio
 
 ## Private documents and PII review
 
-These helpers work without a model. `detectPII(text)` returns non-overlapping candidate spans with UTF-16 offsets suitable for `text.slice(start, end)`. `redactPII(text)` also returns a masked draft. The local patterns cover common email addresses, phone numbers, US Social Security number formats, checksum-valid card numbers and IPv4 addresses. Expect false positives and missed identifiers, including names. Always let a person check and edit the draft. Text inputs are limited to 65,536 UTF-16 units.
+These helpers work without a model. `detectPII(text)` returns non-overlapping candidate spans with UTF-16 offsets suitable for `text.slice(start, end)`. `redactPII(text)` also returns a masked draft. The local patterns cover common email addresses, phone numbers, US Social Security number formats, checksum-valid card numbers and IPv4 addresses. Expect false positives and missed identifiers, including names. Always let a person check and edit the draft. Detection and redaction inputs are limited to 65,536 UTF-16 units. Approved text passed to `documentPassages` can contain up to 131,072 UTF-16 units to allow for redaction markers and edits.
 
 `reviewDocument(file)` accepts a non-empty UTF-8 Blob up to 64 KiB, including plain text and Markdown. It returns `source`, `text` (masked) and `findings`. Keep the original in the review UI. Only pass explicitly approved text to the index. Render untrusted excerpts as text. PDF, OCR and rich document formats require separate extraction.
 

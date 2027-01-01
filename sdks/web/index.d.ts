@@ -163,7 +163,7 @@ export function redactPII(text: string): Redaction;
 export function reviewDocument(
   file: Blob,
 ): Promise<Redaction & { source: string }>;
-/** Prepare numbered passages for MiniLM from manually approved text. */
+/** Prepare numbered passages for MiniLM from manually approved text up to 131,072 UTF-16 units. */
 export function documentPassages(
   reviewedText: string,
 ): { id: string; text: string }[];

@@ -1,12 +1,14 @@
 const limit = 64 * 1024;
+// Redaction markers can expand the text; leave bounded room for manual edits too.
+const reviewedLimit = 2 * limit;
 
-function check(text) {
+function check(text, maxLength = limit) {
   if (
     typeof text !== 'string' ||
-    text.length > limit ||
+    text.length > maxLength ||
     /[^\P{Cc}\t\n\r\f]/u.test(text)
   )
-    throw new Error('Expected plain text up to 65,536 characters');
+    throw new Error('Expected plain text up to ' + maxLength + ' UTF-16 units');
 }
 
 function validCard(value) {
@@ -96,7 +98,7 @@ export async function reviewDocument(file) {
 
 /** Split only approved text into numbered MiniLM passages, preserving paragraph order. */
 export function documentPassages(reviewedText) {
-  check(reviewedText);
+  check(reviewedText, reviewedLimit);
   if (!reviewedText.trim())
     throw new Error('Review the document before indexing');
   const passages = [];

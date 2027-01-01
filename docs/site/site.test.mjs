@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { guide, search, strictExamples } from './public/search.mjs';
+import { ensureStreamAsyncIterator } from './public/stream-iterator.mjs';
 
 const read = (file) =>
   readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
@@ -73,6 +74,42 @@ test('six playground panels use local assets and opt-in workers', () => {
   assert.ok(html.includes("worker-src 'self';"));
   assert.doesNotMatch(read('playground.mjs'), /innerHTML|localStorage|fetch\(/);
   assert.doesNotMatch(read('inference.mjs'), /https?:|localStorage/);
+});
+
+test('voice stream compatibility preserves native iteration and unlocks fallback readers', async () => {
+  const nativeIterator = ReadableStream.prototype[Symbol.asyncIterator];
+  ensureStreamAsyncIterator();
+  assert.equal(ReadableStream.prototype[Symbol.asyncIterator], nativeIterator);
+  class LegacyStream {
+    constructor() {
+      this.stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue('first');
+          controller.enqueue('second');
+          controller.close();
+        },
+      });
+    }
+    getReader() {
+      return this.stream.getReader();
+    }
+  }
+  ensureStreamAsyncIterator(LegacyStream.prototype);
+  const iterator = LegacyStream.prototype[Symbol.asyncIterator];
+  ensureStreamAsyncIterator(LegacyStream.prototype);
+  assert.equal(LegacyStream.prototype[Symbol.asyncIterator], iterator);
+  const stream = new LegacyStream();
+  const values = [];
+  for await (const value of stream) values.push(value);
+  assert.deepEqual(values, ['first', 'second']);
+  assert.equal(stream.stream.locked, false);
+
+  const early = new LegacyStream();
+  for await (const value of early) {
+    assert.equal(value, 'first');
+    break;
+  }
+  assert.equal(early.stream.locked, false);
 });
 
 const parity = process.env.PARITY;

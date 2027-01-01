@@ -209,6 +209,23 @@ test('file review rejects binary, malformed UTF-8, oversized and empty documents
   assert.throws(() => documentPassages('  '));
 });
 
+test('expanded redaction drafts can be approved without relaxing input limits', async () => {
+  const input = 'a@b.co '.repeat(9000);
+  const { text } = await reviewDocument(new Blob([input]));
+  assert.equal(text.length, 72000);
+  const passages = documentPassages(text);
+  assert.deepEqual(
+    passages
+      .map((p) => p.text)
+      .join(' ')
+      .split(/\s+/),
+    Array(9000).fill('[EMAIL]'),
+  );
+  assert.throws(() => detectPII(text));
+  assert.throws(() => documentPassages('x'.repeat(131073)));
+  assert.throws(() => documentPassages('valid\0text'));
+});
+
 test('long passages fit MiniLM even across surrogate pairs and expanding characters', () => {
   const text = '!'.repeat(253) + '🚲' + 'İ'.repeat(420);
   const passages = documentPassages(text);
