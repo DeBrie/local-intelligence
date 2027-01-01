@@ -1,5 +1,7 @@
 # Native model checks
 
+Start with the [standalone benchmark CLI](cli/README.md) for reproducible runtime comparisons and [model evaluation criteria](cli/MODELS.md). The native app below checks the React Native APIs.
+
 The runner exercises the public package APIs against real models in a dedicated benchmark app. Android and iOS use the same React Native entry point in `native.js`. These are small, hand-written regression samples. Scores apply only to these inputs.
 
 | Suite           | Inputs                                                             | Required score              |

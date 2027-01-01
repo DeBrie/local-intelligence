@@ -296,6 +296,20 @@ impl Chat {
         filter: Option<&mut TokenFilter<'_>>,
         emit: impl FnMut(&str) -> bool,
     ) -> Result<String, Error> {
+        self.generate_counted(prompt, max_tokens, chat_template, filter, emit)
+            .map(|(text, _)| text)
+    }
+
+    /// Return the response and sampled token count, excluding EOG. A UTF-8
+    /// fragment can span multiple tokens, so counting callbacks is incorrect.
+    pub fn generate_counted(
+        &mut self,
+        prompt: &str,
+        max_tokens: usize,
+        chat_template: Option<&str>,
+        filter: Option<&mut TokenFilter<'_>>,
+        emit: impl FnMut(&str) -> bool,
+    ) -> Result<(String, usize), Error> {
         if prompt.trim().is_empty() || prompt.len() > 1_048_576 || !(1..=4096).contains(&max_tokens)
         {
             return Err(Error::Invalid("invalid prompt or generation budget"));
@@ -410,6 +424,7 @@ impl Chat {
             return Err(Error::Invalid("projected image exceeds context window"));
         }
         self.decode(ctx, position, max_tokens, None, emit)
+            .map(|(text, _)| text)
     }
 
     /// Both prefill paths leave the final input logits ready for sampling.
@@ -420,12 +435,13 @@ impl Chat {
         max_tokens: usize,
         mut filter: Option<&mut TokenFilter<'_>>,
         mut emit: impl FnMut(&str) -> bool,
-    ) -> Result<String, Error> {
+    ) -> Result<(String, usize), Error> {
         let vocab = self.model.vocab();
         let mut batch = LlamaBatch::new(1, 1);
         let mut sampler = LlamaSampler::greedy();
         let mut decoder = encoding_rs::UTF_8.new_decoder_without_bom_handling();
         let mut result = String::new();
+        let mut generated = 0;
         for step in 0..max_tokens {
             let token = if let Some(select) = filter.as_deref_mut() {
                 let logits = ctx.get_logits();
@@ -454,6 +470,7 @@ impl Chat {
             if vocab.is_eog(token) {
                 break;
             }
+            generated += 1;
             let bytes = vocab.token_to_piece(token, false, None);
             let mut delta = String::with_capacity(bytes.len() * 3 + 4);
             let (_, consumed, _) = decoder.decode_to_string(&bytes, &mut delta, false);
@@ -474,7 +491,7 @@ impl Chat {
                 ctx.decode(&mut batch).map_err(engine)?;
             }
         }
-        Ok(result)
+        Ok((result, generated))
     }
 }
 
@@ -524,8 +541,8 @@ mod tests {
         assert_eq!(result, full);
         assert!(!result.is_empty());
         let mut count = 0;
-        let filtered = model
-            .generate_filtered(
+        let (filtered, generated) = model
+            .generate_counted(
                 prompt,
                 8,
                 Some("chatml"),
@@ -541,6 +558,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(filtered, "{");
+        assert_eq!(generated, 1);
         assert_eq!(count, 2);
         assert!(matches!(
             model.generate_filtered(
