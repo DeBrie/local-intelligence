@@ -1,0 +1,40 @@
+name: Optional Apple engines
+on:
+  pull_request:
+    paths:
+      - 'sdks/apple/**'
+      - '.github/workflows/apple-engines.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'sdks/apple/**'
+      - '.github/workflows/apple-engines.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-engines-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apple:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: sdks/apple
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check Metal compiler
+        run: |
+          xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+          xcrun metal --version
+      - name: Test local engine adapters without model weights
+        run: swift test --force-resolved-versions
+      - name: Build for iOS without signing
+        run: |
+          xcodebuild -scheme LocalIntelligenceApple-Package \
+            -destination 'generic/platform=iOS' -disableAutomaticPackageResolution \
+            -clonedSourcePackagesDirPath "$PWD/.build" CODE_SIGNING_ALLOWED=NO build

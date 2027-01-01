@@ -213,5 +213,60 @@ class Fara15Test(unittest.TestCase):
                 parse15(output)
 
 
+class ReviewedClickTest(unittest.TestCase):
+    def setUp(self):
+        self.events = []
+        self.frame = "page-a"
+        self.targets = {"Next": ((50, 25, 100, 50), lambda: self.events.append("next"))}
+
+    def dispatch(self, output=None, approve=lambda *_: True):
+        return actions.dispatch_reviewed_click(
+            output or call("left_click", coordinate=[720, 450]),
+            screenshot_size=(1440, 900),
+            viewport_size=(100, 50),
+            targets=self.targets,
+            frame_id="page-a",
+            current_frame=lambda: self.frame,
+            approve=approve,
+        )
+
+    def test_scales_and_invokes_only_the_reviewed_callback(self):
+        def approve(name, point):
+            self.events.append((name, point))
+            self.targets.clear()
+            return True
+
+        self.assertTrue(self.dispatch(approve=approve))
+        self.assertEqual(self.events, [("Next", (50, 25)), "next"])
+
+    def test_denial_and_changed_frame_do_not_run_callbacks(self):
+        for result in [False, None, 1, "yes"]:
+            self.assertFalse(self.dispatch(approve=lambda *_: result))
+
+        def navigate(*_):
+            self.frame = "page-b"
+            return True
+
+        self.assertFalse(self.dispatch(approve=navigate))
+        self.assertFalse(self.dispatch(approve=lambda *_: self.fail()))
+        self.assertEqual(self.events, [])
+
+    def test_outside_or_ambiguous_points_never_reach_approval(self):
+        self.assertFalse(self.dispatch(call("left_click", coordinate=[719, 450]),
+                                       approve=lambda *_: self.fail()))
+        for bounds in [(20, 10, 52, 30), (0, 0, 101, 2), (1, 1, 1, 1)]:
+            self.targets["Other"] = (bounds, lambda: self.fail())
+            with self.assertRaises(ValueError):
+                self.dispatch(approve=lambda *_: self.fail())
+        self.assertEqual(self.events, [])
+
+    def test_rejects_non_click_actions(self):
+        for output in [call("type", text="go"), call("key", keys=["Enter"]),
+                       call("visit_url", url="https://example.org")]:
+            with self.assertRaises(ValueError):
+                self.dispatch(output, approve=lambda *_: self.fail())
+        self.assertEqual(self.events, [])
+
+
 if __name__ == "__main__":
     unittest.main()

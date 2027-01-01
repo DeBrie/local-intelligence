@@ -568,11 +568,19 @@ pub(super) fn incompatible(q: &str, lower: &str) -> bool {
         "what day ",
         "which day ",
         "how often ",
+        "how frequently ",
     ]
     .iter()
     .any(|prefix| q.starts_with(prefix))
     {
-        let statement = lower.trim_end_matches(['.', '!', ';']);
+        // Treat parentheses as word separators in both the schedule and the group name.
+        let normalize = |text: &str| {
+            text.split(|c: char| c.is_whitespace() || matches!(c, '(' | ')'))
+                .filter(|word| !word.is_empty())
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        let statement = normalize(lower.trim_end_matches(['.', '!', ';']));
         let restriction = statement
             .split_once(" only for ")
             .map(|(_, scope)| scope)
@@ -589,7 +597,8 @@ pub(super) fn incompatible(q: &str, lower: &str) -> bool {
                     .map(|(scope, _)| scope)
             });
         if let Some(group) = restriction {
-            if !format!(" {} ", q.trim_end_matches('?')).contains(&format!(" {group} ")) {
+            let question = normalize(q.trim_end_matches('?'));
+            if !format!(" {question} ").contains(&format!(" {group} ")) {
                 return true;
             }
         }

@@ -81,7 +81,7 @@ pub(super) fn row(values: Vec<i64>) -> Result<Tensor<i64>, Error> {
 }
 
 pub(super) struct MiniLm {
-    // At most the most recent 32 tool descriptions. Session eviction releases
+    // At most 32 tool descriptions and 256 examples. Session eviction releases
     // these vectors along with the exact encoder that produced them.
     #[cfg(any(feature = "chat", feature = "portable-chat"))]
     pub(super) tool_descriptions: Vec<(String, Vec<f32>)>,

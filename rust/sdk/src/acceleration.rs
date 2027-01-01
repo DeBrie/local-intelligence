@@ -213,6 +213,7 @@ pub(super) fn benchmark(request: &Value) -> Result<Value> {
             "medianMs":sample.median_ms,"cosine":score,"kernels":counts}),
         );
     }
+    onnx::remember_measurement(graph, options.threads, best.0);
     Ok(json!({"recommended":best.0,"results":results}))
 }
 

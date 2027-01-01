@@ -4,14 +4,19 @@ This benchmark measures **which action is selected**. The SDK never executes the
 
 ## SDK routing with abstention
 
-The Rust `chat.tools` router embeds the original request and six tool descriptions with local MiniLM on the M4 CPU. It declines requests below the minimum cosine similarity or the minimum lead over the runner-up. These two policies were fixed before this run. Both allow the result `null`. The held-out split includes 240 supported examples and 2,840 queries belonging to the other 71 intents. Treat those as unsupported for this six-tool catalog. Some requests in related categories may also resemble an available tool.
+The Rust `chat.tools` router embeds the original request and six tool descriptions with local MiniLM on the M4 CPU. It declines requests below the minimum cosine similarity or the minimum lead over the runner-up. Each policy allows the result `null`. The held-out split includes 240 supported examples and 2,840 queries belonging to the other 71 intents. Treat those as unsupported for this six-tool catalog. Some requests in related categories may also resemble an available tool.
 
 | Policy | Similarity / lead | Selected on supported | Correct among those | Abstained on unsupported | Precision across all selections |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Default](semantic.json) | 0.45 / 0.05 | 214/240 | 211/214 | 2,139/2,840 | 211/915 (23.1%) |
 | [Cautious](cautious.json) | 0.70 / 0.10 | 145/240 | 145/145 | 2,795/2,840 | 145/190 (76.3%) |
+| [Cautious with examples on 1.20.1](examples-1.20.1.json) | 0.70 / 0.10 | 168/240 | 168/168 | 2,829/2,840 | 168/179 (93.9%) |
+| [Cautious replay on ONNX Runtime 1.32.0](cautious-1.32.0.json) | 0.70 / 0.10 | 149/240 | 149/149 | 2,797/2,840 | 149/192 (77.6%) |
+| [Cautious with examples on 1.32.0](examples.json) | 0.70 / 0.10 | 171/240 | 171/171 | 2,828/2,840 | 171/183 (93.4%) |
 
-The cautious policy left 95 supported requests unanswered and made 45 selections for unsupported queries. The default policy left 26 supported requests unanswered and made 701 selections for unsupported queries. High accuracy on supported selections alone can conceal substantial false-call risk. Use confirmation or human review for consequential actions. Choose thresholds on separate development data representative of your intended traffic.
+Compare rows using the same runtime. Replaying the original cautious configuration with ONNX Runtime 1.20.1 reproduced the stored report exactly. With examples the same runtime reduced unsupported proposals from 45 to 11. The last two rows used ONNX Runtime 1.32.0 on the same M4 CPU. The example run used seven requests for each supported tool and three for each unsupported category, taken in file order from the separate Banking77 training split. No test prompts were supplied as examples. The SDK took the highest similarity within each group and applied the same cautious thresholds across groups. On 1.32.0 it missed 69 supported requests and proposed actions for 12 unsupported requests. This measures a known set of alternative intents. Unknown intents and different traffic mixes can change precision. The extra 255 embeddings increase first-request work and remain cached for the current catalog.
+
+The original cautious policy run left 95 supported requests unanswered and made 45 selections for unsupported queries. The default policy left 26 supported requests unanswered and made 701 selections for unsupported queries. High accuracy on supported selections alone can conceal substantial false-call risk. Use confirmation or human review for consequential actions. Choose thresholds on separate development data representative of your intended traffic.
 
 The JSON field `accuracy` counts abstentions on supported requests as misses. `macroF1` also penalizes selections from the unsupported row as false positives. `accuracyWhenSelected` measures correctness conditional on a supported request receiving a selection. `precisionAcrossAllCalls` includes selections on unsupported requests in the denominator. The router uses the same descriptions as the forced-choice experiment and needs no generative model here.
 
@@ -43,11 +48,13 @@ From the repository root, prepare the [MiniLM model and ONNX Runtime](../README.
 ```sh
 mkdir -p tmp/accuracy
 curl -fL 'https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/test.csv' -o tmp/accuracy/banking.csv
+curl -fL 'https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/train.csv' -o tmp/accuracy/banking-train.csv
 cargo build --locked --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features language,chat --example parity
 runner=benchmarks/accuracy/tools/routing.py
 driver=rust/target/debug/examples/parity
 python3 "$runner" --csv tmp/accuracy/banking.csv --driver "$driver" --method semantic --model dist/parity/language/minilm
 python3 "$runner" --csv tmp/accuracy/banking.csv --driver "$driver" --method cautious --model dist/parity/language/minilm
+python3 "$runner" --csv tmp/accuracy/banking.csv --train tmp/accuracy/banking-train.csv --driver "$driver" --method examples --model dist/parity/language/minilm
 python3 "$runner" --csv tmp/accuracy/banking.csv --driver "$driver" --method embed --model dist/parity/language/minilm
 python3 "$runner" --csv tmp/accuracy/banking.csv --driver "$driver" --method chat.tools --model "$LI_CHAT_MODEL"
 ```

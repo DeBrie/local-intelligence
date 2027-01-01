@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import math
-from typing import Any
+from typing import Any, Callable, Mapping
 from urllib.parse import urlsplit
 
 _FARA_7B = {
@@ -179,3 +179,51 @@ def _parse_action(output, fields, screenshot_size, viewport_size):
     if "status" in args and args["status"] not in ("success", "failure"):
         raise ValueError("Invalid termination status")
     return args
+
+
+def dispatch_reviewed_click(
+    output: str,
+    *,
+    screenshot_size: tuple[int, int],
+    viewport_size: tuple[int, int],
+    targets: Mapping[str, tuple[tuple[int, int, int, int], Callable[[], None]]],
+    frame_id: str,
+    current_frame: Callable[[], str],
+    approve: Callable[[str, tuple[int, int]], bool],
+) -> bool:
+    """Map one Fara click to an approved host control on an unchanged frame.
+
+    Bounds are half-open (left, top, right, bottom) in viewport coordinates.
+    Run synchronously on the host UI thread. Hosts must invalidate the frame
+    when content, focus, layout, navigation or available controls change.
+    """
+    if not _string(frame_id):
+        raise ValueError("Expected a non-empty host frame ID")
+    proposal = parse_fara15_action(
+        output, screenshot_size=screenshot_size, viewport_size=viewport_size
+    )
+    if proposal["action"] != "left_click":
+        raise ValueError("Only left_click can select a host control")
+    x, y = proposal["coordinate"]
+    selected = None
+    for name, (bounds, handler) in targets.items():
+        if not _string(name) or not callable(handler):
+            raise ValueError("Expected named host callbacks")
+        left, top, right, bottom = bounds
+        if (
+            any(type(n) is not int for n in bounds)
+            or not 0 <= left < right <= viewport_size[0]
+            or not 0 <= top < bottom <= viewport_size[1]
+        ):
+            raise ValueError("Expected an in-bounds host control")
+        if left <= x < right and top <= y < bottom:
+            if selected is not None:
+                raise ValueError("Ambiguous host control")
+            selected = (name, handler)
+    if selected is None or current_frame() != frame_id:
+        return False
+    name, handler = selected
+    if approve(name, (x, y)) is not True or current_frame() != frame_id:
+        return False
+    handler()
+    return True

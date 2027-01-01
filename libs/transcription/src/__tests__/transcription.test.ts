@@ -1,4 +1,4 @@
-import { transcribe } from '../index';
+import { diarize, transcribe } from '../index';
 import { prepareDefaultModel, executeLocal } from '@local-intelligence/core';
 const mockNative = { transcribe: jest.fn() };
 jest.mock('@local-intelligence/core', () => ({
@@ -53,5 +53,53 @@ it('keeps the existing platform behavior for Android Vosk and other languages', 
     'en-US',
     '/model',
   );
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
+});
+
+it.each(['es', 'es-ES', 'fr', 'fr-FR'])(
+  'uses a supplied SDK model for %s',
+  async (language) => {
+    await transcribe('/test.wav', {
+      provider: 'sdk',
+      language,
+      modelPath: '/local/xlsr',
+    });
+    expect(executeLocal).toHaveBeenCalledWith({
+      op: 'transcribe',
+      language,
+      modelPath: '/local/xlsr',
+      audioPath: '/test.wav',
+    });
+    expect(prepareDefaultModel).not.toHaveBeenCalled();
+    expect(mockNative.transcribe).not.toHaveBeenCalled();
+  },
+);
+
+it('does not download English for an unsupported or unconfigured SDK locale', async () => {
+  for (const options of [
+    { language: 'es' },
+    { language: 'de', modelPath: '/local/xlsr' },
+  ]) {
+    await expect(
+      transcribe('/test.wav', { provider: 'sdk', ...options }),
+    ).rejects.toThrow('matching');
+  }
+  expect(executeLocal).not.toHaveBeenCalled();
+  expect(prepareDefaultModel).not.toHaveBeenCalled();
+});
+
+it('uses only an explicit local speaker model', async () => {
+  const options = { modelPath: '/models/ecapa', maxSpeakers: 3 };
+  await diarize('/meeting.wav', options);
+  expect(executeLocal).toHaveBeenCalledWith({
+    op: 'audio.diarize',
+    audioPath: '/meeting.wav',
+    ...options,
+  });
+  await expect(diarize('remote', options)).rejects.toThrow('local');
+  await expect(
+    diarize('/meeting.wav', { modelPath: 'missing' }),
+  ).rejects.toThrow('local');
+  expect(mockNative.transcribe).not.toHaveBeenCalled();
   expect(prepareDefaultModel).not.toHaveBeenCalled();
 });
