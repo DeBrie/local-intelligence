@@ -16,3 +16,11 @@ node benchmarks/cli/cli.mjs compare benchmarks/cli/evidence/local.json benchmark
 The [RunAnywhere 0.20.31 diagnostic](runanywhere.json) used the same weights, prompt, host, CPU request and token cap. Its native log reported four threads, a 2,048-token context and 64 generated tokens on each call. Its public stream reported 62 output tokens each time. The returned text digest differed. Context allocation, cache policy, load boundaries and Node process overhead also differ or remain unverified. Keep these observations separate. The CLI deliberately returns an error when this report is supplied to `compare`.
 
 No physical phone, battery or thermal results are included.
+
+## Native token timestamps
+
+A second run on the same shared Mac used the updated runner. The [Local Intelligence](local-sampled.json) and [direct llama.cpp](llama.cpp-sampled.json) reports record the first and last non-EOG sample before UTF-8 conversion. Both paths produced the same 64 tokens by count and matching text digests across one warmup and five timed requests. Keep this pass separate from the earlier visible-text timings. The order and uncontrolled background load still preclude ranking the engines.
+
+```sh
+node benchmarks/cli/cli.mjs compare benchmarks/cli/evidence/local-sampled.json benchmarks/cli/evidence/llama.cpp-sampled.json
+```
