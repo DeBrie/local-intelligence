@@ -48,6 +48,7 @@ def _round(name, exact=90, unsupported=0):
 class ConsistencyTest(unittest.TestCase):
     def test_pinned_inputs(self):
         self.assertEqual(len(fixtures()), 9)
+        self.assertEqual(len(fixtures("followup")), 9)
 
     def test_published_results(self):
         results = {}

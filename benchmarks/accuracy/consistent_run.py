@@ -17,11 +17,19 @@ ROUNDS = {
 }
 
 
+FOLLOWUP = {
+    "d": ("rail", "markets", "sports"),
+    "e": ("theatre", "clinic", "forestry"),
+    "f": ("archives", "hospitality", "conservation"),
+}
+SERIES = {"first": (ROUNDS, "contextual"), "followup": (FOLLOWUP, "extended")}
+
+
 def normalized(text):
     return " ".join(text.casefold().split())
 
 
-def fixtures():
+def fixtures(series="first"):
     """Reject duplicate questions or quotes and changed files before running inference."""
     prior = set()
     historical = {"extractive": 12, "verification": 3, "semantics": 16, "paraphrases": 14}
@@ -33,11 +41,15 @@ def fixtures():
             for cases in json.loads(path.read_text(encoding="utf-8")).values():
                 prior.update(normalized(row[1]) for row in cases["questions"])
                 prior.update(normalized(row[4]) for row in cases["questions"] if len(row) == 5)
-    files = json.loads((BASE / "sha256.json").read_text())
-    if set(files) != {name for names in ROUNDS.values() for name in names}:
+    rounds, _ = SERIES[series]
+    if series != "first":
+        for cases in fixtures().values():
+            prior.update(normalized(text) for row in cases["questions"] for text in row[1::3])
+    files = json.loads(manifest(series).read_text())
+    if set(files) != {name for names in rounds.values() for name in names}:
         raise ValueError("Wrong set names in checksum file")
     all_cases = {}
-    for names in ROUNDS.values():
+    for names in rounds.values():
         for name in names:
             content = (BASE / name / "documents.json").read_bytes()
             if hashlib.sha256(content).hexdigest() != files[name]:
@@ -54,29 +66,34 @@ def fixtures():
     return all_cases
 
 
-def measure(cases, models):
+def manifest(series):
+    return BASE / ("sha256.json" if series == "first" else "followup-sha256.json")
+
+
+def measure(cases, models, profile):
     from local_intelligence_sdk.documents import ReviewedDocument
     from local_intelligence_sdk.extractive import ExtractiveIndex
 
     docs = {d: ReviewedDocument(tuple(pages)) for d, pages in cases["documents"].items()}
-    with ExtractiveIndex(models, docs, profile="contextual") as index:
+    with ExtractiveIndex(models, docs, profile=profile) as index:
         return evaluate(cases, index.ask_many)
 
 
-def fingerprint():
+def fingerprint(series):
     """Identify the Python inference code and fixed model file digests."""
     import local_intelligence_sdk.extractive as sdk
 
     path = Path(sdk.__file__).parent
     files = [path / name for name in ("_contextual.py", "_reader.py", "extractive.py", "evidence.py")]
-    files.append(BASE / "sha256.json")
+    files.append(manifest(series))
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("models", type=Path, nargs="?")
-    parser.add_argument("--round", choices=ROUNDS)
+    parser.add_argument("--series", choices=SERIES, default="first")
+    parser.add_argument("--round", choices=(*ROUNDS, *FOLLOWUP))
     parser.add_argument(
         "--check", action="store_true", help="Require the same exact, incorrect and unsupported row IDs"
     )
@@ -94,12 +111,15 @@ def main():
         parser.error("Pass a local model directory or --summary")
     if args.require_target and args.round:
         parser.error("Consistency requires all rounds")
-    cases = fixtures()
+    rounds, profile = SERIES[args.series]
+    if args.round and args.round not in rounds:
+        parser.error("Choose a round in this series")
+    cases = fixtures(args.series)
     if not args.summary:
-        frozen = fingerprint()
+        frozen = fingerprint(args.series)
         print("SHA256", json.dumps(frozen, sort_keys=True), file=sys.stderr, flush=True)
     results = {}
-    for tag, names in ROUNDS.items():
+    for tag, names in rounds.items():
         if args.round and args.round != tag:
             continue
         path = BASE / f"{tag}.json"
@@ -108,8 +128,8 @@ def main():
         else:
             reports = {}
             for name in names:
-                reports[name] = measure(cases[name], args.models)
-                if frozen != fingerprint():
+                reports[name] = measure(cases[name], args.models, profile)
+                if frozen != fingerprint(args.series):
                     raise ValueError("Reader or input manifest changed during evaluation")
                 stats = reports[name]
                 print(
