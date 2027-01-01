@@ -96,7 +96,10 @@
   ],
   "overrides": {
     "@jest/reporters": {
-      "glob": "^14.0.9"
+      "glob": "^15.0.20"
+    },
+    "@module-federation/dts-plugin": {
+      "ws": "8.23.4"
     },
     "@nx/devkit": {
       "minimatch": "^11.0.27"
@@ -111,10 +114,10 @@
     "css-what": "^8.1.0",
     "fast-xml-parser": "^5.12.2",
     "jest-config": {
-      "glob": "^14.0.9"
+      "glob": "^15.0.20"
     },
     "jest-runtime": {
-      "glob": "^14.0.9"
+      "glob": "^15.0.20"
     },
     "nx": {
       "axios": "^1.23.0",
@@ -126,7 +129,7 @@
     },
     "test-exclude": {
       ".": "^7.0.2",
-      "glob": "^14.0.9",
+      "glob": "^15.0.20",
       "minimatch": "^11.0.27"
     }
   }
