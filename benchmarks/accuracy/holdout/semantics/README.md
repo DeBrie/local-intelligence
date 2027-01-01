@@ -11,7 +11,7 @@ Each document set contains 50 notes with two self-contained statements each. One
 | [P](p/documents.json), [Q](q/documents.json) · indirect everyday and factual questions | 200 | 6 | 6 | 8 | 200/200 |
 | [R](r/documents.json), [S](s/documents.json) · everyday policies and events | 200 | 1 | 1 | 6 | 200/200 |
 | [T](t/documents.json) · varied actions with explicit participants | 100 | 37 | 42 | 52 | 100/100 |
-| [U](u/documents.json), [V](v/documents.json), [W](w/documents.json) · processes, services and organizations | 300 | 35 | 39 | 43 | 300/300 |
+| [U](u/documents.json), [V](v/documents.json), [W](w/documents.json) · processes, services and organizations | 300 | 35 | 39 | 48 | 300/300 |
 | [X](x/documents.json), [Y](y/documents.json), [Z](z/documents.json) · light and indirect paraphrases | 300 | 48 | 51 | 52 | 300/300 |
 | [Contrasts](contrast.json) · near misses | 48 | 12 | 12 | 15 | 48/48 |
 | [Methods](methods/documents.json) | 100 | 3 | 4 | 7 | 100/100 |
@@ -19,7 +19,7 @@ Each document set contains 50 notes with two self-contained statements each. One
 | [Scope](scope/documents.json) | 100 | 35 | 42 | 43 | 100/100 |
 | [General](general/documents.json) | 100 | 4 | 4 | 4 | 100/100 |
 | [Natural](natural/documents.json) | 100 | 3 | 4 | 4 | 100/100 |
-| **All new sets** | **1,648** | **186** | **207** | **236** | **1,648/1,648** |
+| **All new sets** | **1,648** | **186** | **207** | **241** | **1,648/1,648** |
 
 [Before](baseline.json) records the local full SDK at the start of this round. [First run](first.json) records what each set returned when first opened. P, Q and the contrasts were diagnostics on the original build.
 
@@ -29,9 +29,11 @@ General and Natural were withheld until the last build was frozen. General tests
 
 The original build gave 13 unsupported answers across the new sets. One used a word from a purpose clause as a modifier of the object. Others swapped the participants, the cause and effect, or the beginning and end of an event. On first use there were five false answers on the contrasts, one each on P and R, two on T and four on Scope. The first runs on W and X each lost a previously correct answer about a means or ingredient. The current build recovered both.
 
-Across all new examples, the revised SDK returned 236 exact answers, up from 186. On the [earlier suites](../paraphrases/README.md) it returned 586, up from 560. Together these replays yielded **822 of 3,843 supported answers**, up from 746, and **3,777 of 3,777 correct abstentions**. No previously correct answer was lost. These combined numbers include examples used in development. They are regression results.
+Across all new examples, the revised SDK returned 241 exact answers, up from 186. On the [earlier suites](../paraphrases/README.md) it returned 586, up from 560. Together these replays yielded **827 of 3,843 supported answers**, up from 746, and **3,777 of 3,777 correct abstentions**. No previously correct answer was lost. These combined numbers include examples used in development. They are regression results.
 
 ## What changed
+
+The latest replay gained five answers on W for staff and facility counts. The questions informed the change, so the first-run scores stay unchanged. Matching requires the same organization, item and qualifications. A per-show staffing level does not establish a total headcount.
 
 The local matcher checks the participants, action, tense, object and requested detail across changes in voice or word order. It recognizes some completed events described by nouns, for example an inspection by a technician. It distinguishes the payer from the payee and a loan from a gift. It checks which task a tool or material was used for. The SDK still quotes the original sentence verbatim.
 

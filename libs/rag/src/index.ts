@@ -128,7 +128,11 @@ export class Rag extends RetrievalIndex {
 
   retrieve(
     question: string,
-    options: RetrievalOptions & { reviewSentences?: true } = {},
+    options: RetrievalOptions &
+      (
+        | { reviewSentences?: never; reviewModelPath?: never }
+        | { reviewSentences: true; reviewModelPath?: string }
+      ) = {},
   ): Promise<Passage[]> {
     return this.query('rag.retrieve', question, options);
   }
@@ -136,9 +140,11 @@ export class Rag extends RetrievalIndex {
   private async query<T>(
     op: 'rag.retrieve' | 'rag.answer',
     question: string,
-    options: RetrievalOptions & AnswerModeOptions & {
-      reviewSentences?: true;
-    },
+    options: RetrievalOptions &
+      AnswerModeOptions & {
+        reviewSentences?: true;
+        reviewModelPath?: string;
+      },
   ): Promise<T> {
     const {
       signal,
@@ -166,8 +172,16 @@ export class Rag extends RetrievalIndex {
       throw new Error(
         'Sentence review requires retrieval with a local rerankerPath',
       );
+    if (
+      options.reviewModelPath !== undefined &&
+      (!options.reviewSentences || !options.reviewModelPath?.startsWith('/'))
+    )
+      throw new Error(
+        'Expected sentence review and an absolute reviewModelPath',
+      );
     const result = await this.execute<T>(op, {
       documentIds: options.documentIds,
+      reviewModelPath: options.reviewModelPath,
       reviewSentences: options.reviewSentences,
       question,
       answerMode: options.answerMode,

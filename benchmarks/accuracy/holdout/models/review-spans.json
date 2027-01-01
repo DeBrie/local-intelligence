@@ -1,0 +1,34 @@
+{
+  "confirmation-blind": {
+    "positive": 36,
+    "span_in_gold_sentence": 2,
+    "unsupported": 36,
+    "unsupported_span": 1
+  },
+  "fresh-one": {
+    "positive": 36,
+    "span_in_gold_sentence": 2,
+    "unsupported": 36
+  },
+  "fresh-three": {
+    "positive": 40,
+    "span_in_gold_sentence": 4,
+    "unsupported": 40
+  },
+  "fresh-two": {
+    "positive": 30,
+    "span_in_gold_sentence": 3,
+    "unsupported": 30
+  },
+  "qa-blind": {
+    "positive": 40,
+    "span_in_gold_sentence": 3,
+    "unsupported": 40
+  },
+  "qa-control": {
+    "positive": 40,
+    "span_in_gold_sentence": 5,
+    "unsupported": 40,
+    "unsupported_span": 1
+  }
+}

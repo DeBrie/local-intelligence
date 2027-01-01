@@ -86,6 +86,14 @@ export interface Passage extends Match {
     /** Optional first-hit ranking hint. Neither field verifies the answer. */
     supportScore?: number;
     recommended?: boolean;
+    /** Candidate inside the quote, with passage-relative UTF-16 offsets. */
+    span?: {
+      text: string;
+      startIndex: number;
+      endIndex: number;
+      /** Raw logit difference over the no-answer position. */
+      margin: number;
+    };
   };
 }
 
@@ -410,7 +418,7 @@ export type Request =
       imagePath: string;
     } & OnnxOptions)
   | ({ op: 'vision.classify' | 'vision.detect'; limit?: number } & ImageInput)
-  | ({ op: 'ocr' } & ImageInput)
+  | ({ op: 'ocr'; includeTables?: boolean } & ImageInput)
   | ({
       op: 'speech';
       text: string;
@@ -534,15 +542,18 @@ export type Request =
   | ({ op: 'rag.remove'; id: string } & Database)
   | ({ op: 'rag.retrieve' } & Question &
       (
-        | { reviewSentences?: never }
+        | { reviewSentences?: never; reviewModelPath?: never }
         | {
             reviewSentences: true;
+            /** Optional local SQuAD 2 reader for the first search result. */
+            reviewModelPath?: string;
             hybrid: Extract<HybridSearch, { rerankerPath: string }>;
           }
       ))
   | ({
       op: 'rag.answer';
       reviewSentences?: never;
+      reviewModelPath?: never;
     } & AnswerModeOptions &
       Question &
       Partial<ChatGeneration>);
@@ -599,7 +610,7 @@ export interface Responses
   };
   'vision.classify': ImageLabel[];
   'vision.detect': DetectedObject[];
-  ocr: { text: string; lines: TextLine[] };
+  ocr: { text: string; lines: TextLine[]; tables?: { rows: number[][] }[] };
   speech: { outputPath: string; sampleRate: number; duration: number };
   'audio.diarize': Array<{
     start: number;

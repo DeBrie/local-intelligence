@@ -14,6 +14,8 @@ export interface TextLine {
 export interface OcrResult {
   text: string;
   lines: TextLine[];
+  /** Candidate grids of zero-based line indices, in reading order. */
+  tables?: { rows: number[][] }[];
 }
 
 interface Ocr extends TurboModule {
@@ -23,7 +25,13 @@ interface Ocr extends TurboModule {
 /** Recognize text in a local image or a rasterized document page. */
 export async function extractText(
   imagePath: string,
-  { provider = 'sdk' }: { provider?: 'sdk' | 'platform' } = {},
+  {
+    provider = 'sdk',
+    includeTables = false,
+  }: {
+    provider?: 'sdk' | 'platform';
+    includeTables?: boolean;
+  } = {},
 ): Promise<OcrResult> {
   if (!imagePath.startsWith('/'))
     throw new TypeError('Expected an absolute local image path');
@@ -31,8 +39,11 @@ export async function extractText(
     return executeLocal({
       op: 'ocr',
       imagePath,
+      ...(includeTables && { includeTables }),
       modelPath: await prepareDefaultModel('ocr'),
     });
+  if (includeTables)
+    throw new TypeError('Table detection requires the SDK provider');
   await initialize();
   return TurboModuleRegistry.getEnforcing<Ocr>(
     'LocalIntelligenceOcr',
