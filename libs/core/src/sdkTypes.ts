@@ -134,7 +134,7 @@ export type OnnxProvider =
   | 'cuda'
   | 'directml'
   | 'qnn';
-export type Acceleration = 'auto' | OnnxProvider;
+export type Acceleration = 'auto' | 'measured' | OnnxProvider;
 export type GgufAcceleration = 'cpu' | 'auto' | 'metal' | 'vulkan';
 export type ProviderBenchmark = {
   recommended: OnnxProvider;
@@ -207,6 +207,10 @@ export type ToolDefinition = {
 export interface ToolRouting {
   /** Local MiniLM encoder directory. */
   modelPath: string;
+  /** Application-provided example requests, grouped by exact tool name. */
+  examples?: Readonly<Record<string, readonly string[]>>;
+  /** Requests to decline, including easily confused unsupported intents. */
+  negativeExamples?: readonly string[];
   /** Minimum cosine similarity, defaults to 0.45. */
   minSimilarity?: number;
   /** Minimum lead over the next tool, defaults to 0.05. Ties abstain. */

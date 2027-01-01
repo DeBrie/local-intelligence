@@ -3,7 +3,12 @@
 use super::{engine, resolve_threads, Error, Session};
 use ort::ep::{self, ExecutionProvider};
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::{
+    collections::VecDeque,
+    path::{Path, PathBuf},
+    sync::Mutex,
+    time::SystemTime,
+};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -11,6 +16,8 @@ pub enum Acceleration {
     #[default]
     Cpu,
     Auto,
+    /// Reuse this process's measured provider for this graph, otherwise CPU.
+    Measured,
     CoreML,
     Nnapi,
     Cuda,
@@ -133,7 +140,7 @@ impl Acceleration {
             Self::Nnapi => advertised(ep::NNAPI::default()),
             Self::Cuda => advertised(ep::CUDA::default()),
             Self::DirectML => advertised(ep::DirectML::default()),
-            Self::Auto => false,
+            Self::Auto | Self::Measured => false,
         }
     }
 
@@ -179,13 +186,66 @@ impl Acceleration {
                 ep::DirectML::default().build()
             }
             Self::Cpu => return builder.commit_from_file(model).map_err(engine),
-            Self::Auto => unreachable!(),
+            Self::Auto | Self::Measured => unreachable!(),
         };
         builder = builder
             .with_execution_providers([ep.error_on_failure()])
             .map_err(engine)?;
         builder.commit_from_file(model).map_err(engine)
     }
+}
+
+// A measurement is local to this process (one ORT instance) and graph.
+#[derive(PartialEq, Eq)]
+struct Graph {
+    path: PathBuf,
+    modified: SystemTime,
+    bytes: u64,
+    threads: Option<u32>,
+}
+
+impl Graph {
+    fn new(model: &Path, threads: Option<u32>) -> Option<Self> {
+        let path = model.canonicalize().ok()?;
+        let meta = path.metadata().ok()?;
+        Some(Self {
+            path,
+            modified: meta.modified().ok()?,
+            bytes: meta.len(),
+            threads,
+        })
+    }
+}
+
+static MEASUREMENTS: Mutex<VecDeque<(Graph, Acceleration)>> = Mutex::new(VecDeque::new());
+
+/// Remember the benchmark's eligible provider for the next measured session.
+/// Qualcomm HTP requires explicit vendor provisioning even after profiling.
+pub fn remember_measurement(model: &Path, threads: Option<u32>, provider: Acceleration) {
+    let Some(graph) = Graph::new(model, threads) else {
+        return;
+    };
+    let Ok(mut cache) = MEASUREMENTS.lock() else {
+        return;
+    };
+    cache.retain(|(entry, _)| entry.path != graph.path || entry.threads != threads);
+    if !matches!(
+        provider,
+        Acceleration::Auto | Acceleration::Measured | Acceleration::Qnn | Acceleration::Cpu
+    ) {
+        cache.push_front((graph, provider));
+        cache.truncate(16);
+    }
+}
+
+fn measured(model: &Path, threads: Option<u32>) -> Option<Acceleration> {
+    let graph = Graph::new(model, threads)?;
+    MEASUREMENTS
+        .lock()
+        .ok()?
+        .iter()
+        .find(|(entry, _)| entry == &graph)
+        .map(|(_, provider)| *provider)
 }
 
 /// Candidate order for automatic placement, ending with CPU.
@@ -237,6 +297,14 @@ pub fn open_with_profile(
     profile: Option<&Path>,
 ) -> Result<(Session, Acceleration), Error> {
     let threads = resolve_threads(options.threads)?;
+    if options.acceleration == Acceleration::Measured {
+        initialize()?;
+        let preferred = measured(model, options.threads).filter(|p| p.available());
+        let candidates = [preferred.unwrap_or(Acceleration::Cpu), Acceleration::Cpu];
+        return choose(Acceleration::Auto, &candidates, |p| {
+            p.open(model, threads, profile)
+        });
+    }
     if options.acceleration == Acceleration::Cpu {
         initialize()?;
         return Acceleration::Cpu
@@ -258,6 +326,20 @@ mod tests {
         let error = load_runtime(&path).unwrap_err().to_string();
         assert!(error.contains("ORT_DYLIB_PATH"), "{error}");
     }
+    #[test]
+    fn measurements_are_scoped_and_exclude_explicit_only_providers() {
+        let graph = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+        remember_measurement(&graph, Some(2), Cuda);
+        assert_eq!(measured(&graph, Some(2)), Some(Cuda));
+        assert_eq!(measured(&graph, None), None);
+        assert_eq!(measured(&graph.with_extension("other"), Some(2)), None);
+        remember_measurement(&graph, Some(2), Qnn);
+        assert_eq!(measured(&graph, Some(2)), None);
+        remember_measurement(&graph, Some(2), DirectML);
+        remember_measurement(&graph, Some(2), Cpu);
+        assert_eq!(measured(&graph, Some(2)), None);
+    }
+
     #[test]
     fn qnn_requires_an_explicit_policy_and_never_falls_back() {
         assert!(choose(Qnn, &[Cpu], |_| Ok(())).is_err());

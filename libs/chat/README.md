@@ -75,6 +75,8 @@ Check the proposed arguments and permissions before taking action. `selectTool` 
 
 Pass `{ toolRouting: { modelPath: '/models/minilm', minSimilarity: 0.70, minMargin: 0.10 } }` as the third argument to `selectTool` to use [semantic routing](https://github.com/DeBrie/local-intelligence/blob/main/sdks/INFERENCE.md#semantic-tool-routing). Give every tool a description. This mode returns `null` for ambiguous or weak matches. Tools with empty parameter objects need no generator. For tools with arguments, also supply an explicit top-level `modelPath` to a local chat model. Semantic routing never downloads the default chat model. Use automatic tool choice only.
 
+Source builds accept `toolRouting.examples` keyed by tool name and `toolRouting.negativeExamples` for nearby requests that should return `null`. For example, a refund tool can accept “Return my ticket” and decline “Check my refund status”. See [example configuration](https://github.com/DeBrie/local-intelligence/blob/main/sdks/INFERENCE.md#distinguish-similar-unsupported-requests).
+
 For [GGUF-enabled builds](https://github.com/DeBrie/local-intelligence/blob/main/rust/mobile/README.md#optional-gguf-chat), supply an absolute `.gguf` file as `modelPath`. The SDK uses the embedded chat template unless you override `chatTemplate`. Use `ggufAcceleration: 'auto'` to try Android Vulkan or Apple Metal with CPU fallback in a GPU-enabled build. Specify `'vulkan'` or `'metal'` to require that backend.
 
 ## Platform models

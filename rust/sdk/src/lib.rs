@@ -686,6 +686,7 @@ mod tests {
         for (name, policy) in [
             ("cpu", Cpu),
             ("auto", Auto),
+            ("measured", Measured),
             ("coreml", CoreML),
             ("nnapi", Nnapi),
             ("cuda", Cuda),
