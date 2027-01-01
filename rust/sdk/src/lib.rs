@@ -321,7 +321,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             vision::execute(op, &v)?
         }
         #[cfg(feature = "audio")]
-        "speech" | "transcribe" => audio::execute(op, &v, _emit)?,
+        "speech" | "transcribe" | "audio.diarize" => audio::execute(op, &v, _emit)?,
         #[cfg(all(feature = "audio", feature = "portable-chat"))]
         "voice.turn" => audio::voice_turn(&v, _emit)?,
         #[cfg(feature = "onnx")]

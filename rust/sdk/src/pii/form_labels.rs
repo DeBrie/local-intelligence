@@ -2,6 +2,7 @@
 //! Only match a complete label. Names of events, venues and documents
 //! should not match a substring of a label for a person's name.
 use std::{collections::HashMap, sync::LazyLock};
+use unicode_normalization::UnicodeNormalization;
 
 // Keep these aliases separate from patterns used in free text. Exact
 // assignments also work for values without capitalization or ASCII digits.
@@ -21,7 +22,11 @@ const LABELS: &[(&str, &str)] = &[
 ];
 
 fn key(label: &str) -> String {
+    // Normalize only the small label. Keep all byte offsets in the input.
     label
+        .nfkc()
+        .collect::<String>()
+        .replace(['’', '‘', 'ʼ'], "'")
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -50,8 +55,30 @@ pub(super) fn scan(text: &str, mut emit: impl FnMut(usize, usize, &'static str))
         if label.len() > 128 || value.is_empty() {
             continue;
         }
-        if let Some(kind) = INDEX.get(&key(label)) {
-            emit(end - value.len(), end, kind);
+        let label = label.trim();
+        let label = label
+            .strip_prefix(['-', '*', '•'])
+            .filter(|s| s.starts_with(char::is_whitespace))
+            .unwrap_or(label)
+            .trim_start();
+        // Accept **label**: value and **label:** value. Never strip
+        // arbitrary leading punctuation from a potentially private value.
+        let (label, value) = match label.strip_prefix("**") {
+            Some(inner) => {
+                if let Some(name) = inner.strip_suffix("**") {
+                    (name, value)
+                } else if let Some(rest) = raw.strip_prefix("**") {
+                    (inner, rest.trim())
+                } else {
+                    continue;
+                }
+            }
+            None => (label, value),
+        };
+        if !value.is_empty() {
+            if let Some(kind) = INDEX.get(&key(label)) {
+                emit(end - value.len(), end, kind);
+            }
         }
     }
 }
@@ -59,6 +86,14 @@ pub(super) fn scan(text: &str, mut emit: impl FnMut(usize, usize, &'static str))
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn copied_labels_keep_exact_offsets_and_require_complete_headings() {
+        let text = "🍃\n- **Pre\u{301}nom** :  Zoë  \r\n• **Numéro d'adhérent:**  X 9\n* 学生番号：文\n- **Nom du produit**: public\n**Vorname**: **Ada**\n**Nachname:**   ";
+        let mut found = Vec::new();
+        scan(text, |a, b, _| found.push(&text[a..b]));
+        assert_eq!(found, ["Zoë", "X 9", "文", "**Ada**"]);
+    }
 
     #[test]
     fn local_assignments_preserve_offsets_and_public_headings() {
