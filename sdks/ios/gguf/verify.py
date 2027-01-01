@@ -23,9 +23,9 @@ def verify(package):
     ]:
         sdk = package / "dist/local_intelligence_sdkFFI.xcframework" / folder / "liblocal_intelligence_sdk.a"
         ort = package / "dist/onnxruntime.xcframework" / folder / "onnxruntime.framework/onnxruntime"
-        for binary in (sdk, ort):
-            subprocess.run(["xcrun", "lipo", binary, "-verify_arch", *architectures], check=True)
         for arch in architectures:
+            for binary in (sdk, ort):
+                subprocess.run(["xcrun", "lipo", binary, "-verify_arch", arch], check=True)
             names = subprocess.check_output(["xcrun", "nm", "-arch", arch, "-gUj", sdk], text=True)
             check_slice(set(names.splitlines()), folder.endswith("-simulator"))
 
