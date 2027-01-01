@@ -267,6 +267,34 @@ impl Chat {
             .with_n_threads_batch(4)
     }
 
+    fn prompt_tokens(
+        &self,
+        prompt: &str,
+        max_tokens: usize,
+        chat_template: Option<&str>,
+    ) -> Result<Vec<LlamaToken>, Error> {
+        let template = match chat_template {
+            Some(name) => named_template(name)?,
+            None => self.model.chat_template(None).map_err(|_| {
+                Error::Invalid("GGUF has no readable chat template. Supply chatTemplate")
+            })?,
+        };
+        let user = LlamaChatMessage::new("user".into(), prompt.into()).map_err(engine)?;
+        let formatted = self
+            .model
+            .apply_chat_template(&template, &[user], true)
+            .map_err(engine)?;
+        let vocab = self.model.vocab();
+        let tokens = vocab.tokenize(formatted.as_bytes(), true, true);
+        let capacity = self.model.n_ctx_train().min(8192);
+        if tokens.is_empty() || tokens.len() + max_tokens > capacity as usize {
+            return Err(Error::Invalid(
+                "prompt and generation exceed context window",
+            ));
+        }
+        Ok(tokens)
+    }
+
     /// The callback receives ordered UTF-8 fragments. Return false to cancel
     /// decoding immediately. Each request gets an independent context.
     pub fn generate(
@@ -298,6 +326,10 @@ impl Chat {
         filter: Option<&mut TokenFilter<'_>>,
         emit: impl FnMut(&str) -> bool,
     ) -> Result<String, Error> {
+        if prompt.trim().is_empty() || prompt.len() > 1_048_576 || !(1..=4096).contains(&max_tokens)
+        {
+            return Err(Error::Invalid("invalid prompt or generation budget"));
+        }
         let tokens = self.prompt_tokens(prompt, max_tokens, chat_template)?;
         let params = self.context_params((tokens.len() + max_tokens) as u32, tokens.len() as u32);
         let mut ctx = self
@@ -311,38 +343,6 @@ impl Chat {
         batch.add_sequence(&tokens, 0, false).map_err(engine)?;
         ctx.decode(&mut batch).map_err(engine)?;
         self.decode(ctx, tokens.len() as i32, max_tokens, filter, emit)
-    }
-
-    fn prompt_tokens(
-        &self,
-        prompt: &str,
-        max_tokens: usize,
-        chat_template: Option<&str>,
-    ) -> Result<Vec<LlamaToken>, Error> {
-        if prompt.trim().is_empty() || prompt.len() > 1_048_576 || !(1..=4096).contains(&max_tokens)
-        {
-            return Err(Error::Invalid("invalid prompt or generation budget"));
-        }
-        let template = match chat_template {
-            Some(name) => named_template(name)?,
-            None => self.model.chat_template(None).map_err(|_| {
-                Error::Invalid("GGUF has no readable chat template. Supply chatTemplate")
-            })?,
-        };
-        let user = LlamaChatMessage::new("user".into(), prompt.into()).map_err(engine)?;
-        let formatted = self
-            .model
-            .apply_chat_template(&template, &[user], true)
-            .map_err(engine)?;
-        let vocab = self.model.vocab();
-        let tokens = vocab.tokenize(formatted.as_bytes(), true, true);
-        let capacity = self.model.n_ctx_train().min(8192);
-        if tokens.is_empty() || tokens.len() + max_tokens > capacity as usize {
-            return Err(Error::Invalid(
-                "prompt and generation exceed context window",
-            ));
-        }
-        Ok(tokens)
     }
 
     /// Describe one RGB frame using a matching local llama.cpp vision projector.

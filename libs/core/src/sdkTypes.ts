@@ -488,6 +488,15 @@ export type Request =
         })
     ))
   | { op: 'gguf.probe'; modelPath: string; ggufAcceleration?: GgufAcceleration }
+  | {
+      op: 'acceleration.benchmark';
+      modelPath: string;
+      workload: 'embed' | 'vision.classify';
+      scratchPath: string;
+      intraOpNumThreads?: number;
+    }
+  | { op: 'acceleration.providers' }
+  | ({ op: 'acceleration.probe'; modelPath: string } & OnnxOptions)
   | ({
       op: 'gguf.speculative';
       modelPath: string;
@@ -503,15 +512,6 @@ export type Request =
       chatTemplate?: ChatTemplate;
       ggufAcceleration?: GgufAcceleration;
     } & AdapterOptions)
-  | {
-      op: 'acceleration.benchmark';
-      modelPath: string;
-      workload: 'embed' | 'vision.classify';
-      scratchPath: string;
-      intraOpNumThreads?: number;
-    }
-  | { op: 'acceleration.providers' }
-  | ({ op: 'acceleration.probe'; modelPath: string } & OnnxOptions)
   | ({ op: 'document.extract' } & DocumentFile & OnnxOptions)
   | ({ op: 'document.fields'; fields: readonly string[] } & DocumentSource &
       OnnxOptions)

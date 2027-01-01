@@ -41,6 +41,10 @@ impl Chat {
         draft_tokens: usize,
         mut emit: impl FnMut(&str) -> bool,
     ) -> Result<SpeculativeResult, Error> {
+        if prompt.trim().is_empty() || prompt.len() > 1_048_576 || !(1..=4096).contains(&max_tokens)
+        {
+            return Err(Error::Invalid("invalid prompt or generation budget"));
+        }
         if !(1..=8).contains(&draft_tokens) {
             return Err(Error::Invalid("Expected draftTokens in 1..=8"));
         }

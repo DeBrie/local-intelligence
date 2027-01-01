@@ -355,8 +355,9 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
     }
     // A streaming callback may re-enter the SDK. Never wait for its own session.
     let _inference = models::inference_guard(match op {
+        "gguf.speculative" => "chat",
         "pii.redact" => "pii",
-        "voice.turn" | "gguf.speculative" => "chat",
+        "voice.turn" => "chat",
         "chat.tools" | "chat.structured" | "chat.completion" | "gguf.probe" | "vision.chat" => {
             "chat"
         }
