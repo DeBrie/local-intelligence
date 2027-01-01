@@ -75,12 +75,42 @@ Use `chat.generate(prompt, options)` directly for standalone chat. A conversatio
 
 `index.embed(text)` returns a normalized 384-element Float32Array. Split inputs into passages of at most 256 WordPiece tokens including special tokens. `search(query, {limit, minScore})` ranks by cosine similarity. Use `remove(id)` or `clear()` to delete entries. Closing the session clears the in-memory index.
 
-## Audio and a spoken conversation
+## Private documents and PII review
 
-Use the Wav2Vec2 and Kokoro models from the [audio fixtures](https://github.com/DeBrie/local-intelligence/blob/main/sdks/models/audio/README.md). Provide a local English phonemizer, such as `phonemizer@1.2.1`. Its dictionary loader requires async iteration over ReadableStream. The repository's browser test includes a WebKit compatibility shim to load before that optional module. Review third-party asset licenses and notices when distributing them.
+These helpers work without a model. `detectPII(text)` returns non-overlapping candidate spans with UTF-16 offsets suitable for `text.slice(start, end)`. `redactPII(text)` also returns a masked draft. The local patterns cover common email addresses, phone numbers, US Social Security number formats, checksum-valid card numbers and IPv4 addresses. Expect false positives and missed identifiers, including names. Always let a person check and edit the draft. Detection and redaction inputs are limited to 65,536 UTF-16 units. Approved text passed to `documentPassages` can contain up to 131,072 UTF-16 units to allow for redaction markers and edits.
+
+`reviewDocument(file)` accepts a non-empty UTF-8 Blob up to 64 KiB, including plain text and Markdown. It returns `source`, `text` (masked) and `findings`. Keep the original in the review UI. Only pass explicitly approved text to the index. Render untrusted excerpts as text. PDF, OCR and rich document formats require separate extraction.
 
 ```js
-import { phonemize } from 'phonemizer';
+const draft = await sdk.reviewDocument(file);
+editor.value = draft.text;
+
+// Call this from the approval action with a dedicated MiniLM session.
+async function searchReviewed(index, question) {
+  index.clear();
+  try {
+    for (const { id, text } of sdk.documentPassages(editor.value)) {
+      await index.upsert(id, text);
+    }
+    return await index.answer(question, { limit: 2 });
+  } finally {
+    index.clear();
+  }
+}
+```
+
+`documentPassages` splits paragraphs into numbered passages sized for the MiniLM tokenizer. The IDs are passage numbers, independent of printed page numbers. The [playground](../../docs/site/README.md) shows the complete flow.
+
+## Audio and a spoken conversation
+
+Use the Wav2Vec2 and Kokoro models from the [audio fixtures](https://github.com/DeBrie/local-intelligence/blob/main/sdks/models/audio/README.md). Provide a local English phonemizer through the callback. The playground and browser tests use the pinned MIT HeadTTS English G2P source and BSD CMUdict data (see the [playground notes](../../docs/site/README.md)). Review third-party asset licences and notices when distributing them.
+
+```js
+// Example: stage the same pinned English modules, dictionary and adapter
+// as docs/site/build.py beside your app. Initialise before going offline.
+import { Language } from './headtts/modules/language-en-us.mjs';
+import { createEnglishPhonemizer } from './english-phonemizer.mjs';
+const phonemize = createEnglishPhonemizer(Language, await text('headtts/dictionaries/en-us.txt'));
 
 const transcriber = await sdk.openTranscriber(await bytes('asr/model_quantized.onnx'), await json('asr/vocab.json'), options);
 const prefix = 'kokoro-82m-v1-int8/';
@@ -108,7 +138,7 @@ try {
 }
 ```
 
-Use a local PNG, JPEG or WebP Blob. For visual questions use the optional `@huggingface/transformers@3.8.1` browser bundle and SmolVLM-256M-Instruct q8. Serve its matching runtime files from a separate same-origin directory. The VLM loader rejects remote model IDs or URLs. It expects an origin-relative model folder and local-only runtime settings.
+Use a local PNG, JPEG or WebP Blob. For download progress, pass an optional `onProgress(file, loaded)` callback to `openVisionLanguage`. It receives cumulative bytes per file from Transformers.js. For visual questions use the optional `@huggingface/transformers@3.8.1` browser bundle and SmolVLM-256M-Instruct q8. Serve its matching runtime files from a separate same-origin directory. The VLM loader rejects remote model IDs or URLs. It expects an origin-relative model folder and local-only runtime settings.
 
 ```js
 import * as transformers from '@huggingface/transformers';
@@ -132,7 +162,7 @@ VLM inference uses one image without high-resolution tiling. It defaults to WASM
 
 ## Reproduce browser checks
 
-The test harness serves only local files over loopback and blocks external requests. It disables fetch during inference. Provide the repository's `dist/parity` fixtures for chat, vision, audio and language. The first two setup commands below download test browsers and pinned optional test assets. The latter include the [SmolVLM q8 files](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/tree/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx), Transformers.js and phonemizer. Omit `--download` to recheck the cached files offline.
+The test harness serves only local files over loopback and blocks external requests. It disables fetch during inference. Provide the repository's `dist/parity` fixtures for chat, vision, audio and language. The first two setup commands below download test browsers and pinned optional test assets. The latter include the [SmolVLM q8 files](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/tree/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx), Transformers.js and the HeadTTS English G2P source/dictionary. Omit `--download` to recheck the cached files offline.
 
 ```sh
 cd sdks/web

@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tokenizer } from './wordpiece.mjs';
-import { openGraph } from './index.mjs';
+import {
+  openGraph,
+  detectPII,
+  redactPII,
+  reviewDocument,
+  documentPassages,
+  openVisionLanguage,
+} from './index.mjs';
 
 test('strict WordPiece boundaries and rollback', () => {
   const encode = tokenizer('[PAD]\n[UNK]\n[CLS]\n[SEP]\nword\n##s\n!');
@@ -85,7 +92,6 @@ test('cancelled voice turns stop before inference and reject empty input', async
 });
 
 test('vision language requires local paths and disabled remote loading', async () => {
-  const { openVisionLanguage } = await import('./index.mjs');
   for (const path of [
     'http://example.test/model',
     '//example.test/model',
@@ -173,4 +179,87 @@ test('citation events precede text, cannot edit evidence and can cancel generati
   }
   assert.equal(tensors, 0);
   assert.ok(released);
+});
+
+test('redactions preserve surrounding Unicode and expose only offsets and kinds', () => {
+  const input =
+    '🚲 a+b@example.org, (415) 555-0198, +44 7700 900123, 123-45-6789, 192.0.2.1, 4111 1111 1111 1111.';
+  const { text, findings } = redactPII(input);
+  assert.equal(text, '🚲 [EMAIL], [PHONE], [PHONE], [SSN], [IPV4], [CARD].');
+  assert.deepEqual(findings[0], { start: 3, end: 18, type: 'email' });
+  assert.deepEqual(
+    detectPII('2026-03-05 and 999.999.999.999 or 4111111111111112'),
+    [],
+  );
+  assert.equal(redactPII('1-800-555-1234').text, '[PHONE]');
+  assert.throws(() => detectPII('x'.repeat(65537)));
+});
+
+test('file review rejects binary, malformed UTF-8, oversized and empty documents', async () => {
+  for (const content of ['\0', Uint8Array.of(255), 'x'.repeat(65537), '  '])
+    await assert.rejects(reviewDocument(new Blob([content])));
+  const { source, text } = await reviewDocument(
+    new Blob(['Contact hi@example.org.\n\nPay by Friday.']),
+  );
+  assert.match(source, /hi@/);
+  assert.deepEqual(documentPassages(text.replace('Friday', 'Monday')), [
+    { id: '1', text: 'Contact [EMAIL].' },
+    { id: '2', text: 'Pay by Monday.' },
+  ]);
+  assert.throws(() => documentPassages('  '));
+});
+
+test('expanded redaction drafts can be approved without relaxing input limits', async () => {
+  const input = 'a@b.co '.repeat(9000);
+  const { text } = await reviewDocument(new Blob([input]));
+  assert.equal(text.length, 72000);
+  const passages = documentPassages(text);
+  assert.deepEqual(
+    passages
+      .map((p) => p.text)
+      .join(' ')
+      .split(/\s+/),
+    Array(9000).fill('[EMAIL]'),
+  );
+  assert.throws(() => detectPII(text));
+  assert.throws(() => documentPassages('x'.repeat(131073)));
+  assert.throws(() => documentPassages('valid\0text'));
+});
+
+test('long passages fit MiniLM even across surrogate pairs and expanding characters', () => {
+  const text = '!'.repeat(253) + '🚲' + 'İ'.repeat(420);
+  const passages = documentPassages(text);
+  assert.equal(passages.map((p) => p.text).join(''), text);
+  for (const p of passages) {
+    assert.ok(p.text.toLowerCase().length <= 254);
+    assert.ok(p.text.isWellFormed());
+  }
+});
+
+test('vision reports file bytes for both processor and model loading', async () => {
+  const progress = [];
+  function loader(file) {
+    return {
+      async from_pretrained(folder, options) {
+        assert.equal(folder, '/local/SmolVLM');
+        assert.equal(options.local_files_only, true);
+        options.progress_callback({ status: 'initiate', file });
+        options.progress_callback({ status: 'progress', file, loaded: 32 });
+        return { dispose: () => undefined };
+      },
+    };
+  }
+  const session = await openVisionLanguage('/local/SmolVLM', {
+    transformers: {
+      env: { allowLocalModels: true, allowRemoteModels: false },
+      AutoProcessor: loader('config.json'),
+      AutoModelForVision2Seq: loader('model.onnx'),
+    },
+    onProgress: (file, bytes) => progress.push([file, bytes]),
+  });
+  assert.deepEqual(progress, [
+    ['config.json', 32],
+    ['model.onnx', 32],
+  ]);
+  await session.close();
 });

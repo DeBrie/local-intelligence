@@ -94,7 +94,7 @@ export async function openClassifier(bytes, labelsText, options) {
 /** SmolVLM-256M, with an application-supplied local Transformers.js runtime. */
 export async function openVisionLanguage(
   folder,
-  { transformers, provider = 'wasm' } = {},
+  { transformers, provider = 'wasm', onProgress } = {},
 ) {
   if (typeof folder !== 'string' || !/^\/(?:[\w-]+\/)*[\w-]+$/.test(folder))
     throw new Error('Expected an origin-relative local model folder');
@@ -110,6 +110,10 @@ export async function openVisionLanguage(
   if (env.allowRemoteModels !== false || env.allowLocalModels !== true)
     throw new Error('Configure Transformers.js for local files only');
   const settings = { local_files_only: true };
+  if (onProgress)
+    settings.progress_callback = ({ status, file, loaded }) => {
+      if (status === 'progress') onProgress(file, loaded);
+    };
   const processor = await AutoProcessor.from_pretrained(folder, settings);
   let selected =
     provider === 'auto'

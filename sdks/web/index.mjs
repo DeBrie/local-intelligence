@@ -2,6 +2,12 @@ import { tokenizer } from './wordpiece.mjs';
 
 import { openGraph, checkpoint, emit } from './runtime.mjs';
 export { openGraph };
+export {
+  detectPII,
+  redactPII,
+  reviewDocument,
+  documentPassages,
+} from './documents.mjs';
 export { openChat } from './chat.mjs';
 export { openTranscriber, openKokoro } from './voice.mjs';
 export { openClassifier, openVisionLanguage } from './vision.mjs';

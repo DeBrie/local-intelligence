@@ -1,5 +1,5 @@
 // Exercise the deployed site in an isolated browser context with sample data.
-const { chromium } = require('playwright-core');
+const { chromium } = require('../../sdks/web/node_modules/playwright-core');
 const assert = require('node:assert/strict');
 
 async function main() {

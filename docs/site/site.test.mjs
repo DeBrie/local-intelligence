@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { guide, search, strictExamples } from './public/search.mjs';
+import { normaliseEnglish } from './public/english-phonemizer.mjs';
 
 const read = (file) =>
   readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
@@ -43,7 +44,9 @@ test('all local assets, script targets and anchor links exist', () => {
   )) {
     assert.ok(ids.includes(id), 'Missing target ' + id);
   }
-  for (const [, id] of read('app.mjs').matchAll(/\$\('([^']+)'\)/g)) {
+  for (const [, id] of (read('app.mjs') + read('playground.mjs')).matchAll(
+    /\$\('([^']+)'\)/g,
+  )) {
     assert.ok(ids.includes(id), 'Missing script target ' + id);
   }
   for (const [, asset] of html.matchAll(/(?:src|href)="\.\/([^"]+)"/g))
@@ -52,6 +55,32 @@ test('all local assets, script targets and anchor links exist', () => {
   assert.ok(html.includes("form-action 'none'"));
   assert.doesNotMatch(html, /src="https?:/);
   assert.doesNotMatch(read('app.mjs'), /innerHTML|localStorage|fetch\(/);
+});
+
+test('six playground panels use local assets and opt-in workers', () => {
+  const modes = [...html.matchAll(/data-mode="(\w+)"/g)].map(
+    ([, mode]) => mode,
+  );
+  assert.deepEqual(modes, [
+    'chat',
+    'documents',
+    'pii',
+    'voice',
+    'vision',
+    'benchmark',
+  ]);
+  for (const mode of modes) assert.ok(html.includes('id="' + mode + '"'));
+  assert.ok(html.includes("connect-src 'self';"));
+  assert.ok(html.includes("worker-src 'self';"));
+  assert.doesNotMatch(read('playground.mjs'), /innerHTML|localStorage|fetch\(/);
+  assert.doesNotMatch(read('inference.mjs'), /https?:|localStorage/);
+});
+
+test('English text normalization preserves units and common titles', () => {
+  assert.equal(
+    normaliseEnglish('Dr. Smith paid £12.50 & $1. It’s 20%.'),
+    "Doctor Smith paid 12.50 pounds and 1 dollar. It's 20 percent.",
+  );
 });
 
 const parity = process.env.PARITY;
