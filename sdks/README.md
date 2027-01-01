@@ -50,6 +50,8 @@ The same API supports device information, WordPiece, sentiment, PII spans, model
 
 Use a worker thread for synchronous calls. Supply trusted app paths and use persistent SQLite files for requests that share an index. Document text and metadata are stored in the database. Token and entity offsets are UTF-16 code units with an exclusive end.
 
+For GGUF chat on phones, use the [opt-in Android and iOS packages](gguf/README.md).
+
 Supply model files separately. The [parity setup](tests/README.md) fetches checksum-verified evaluation fixtures. Review each model's usage terms before distribution. Android and iOS builds include ONNX Runtime. On hosts, set `ORT_DYLIB_PATH` to an ONNX Runtime library with API 20. The optional host feature `LI_FEATURES=full,chat` also enables GGUF files through llama.cpp and requires CMake and Clang. A streaming callback returns true to keep decoding or false to cancel. Cancellation raises a generation error.
 
 ## Install the default models

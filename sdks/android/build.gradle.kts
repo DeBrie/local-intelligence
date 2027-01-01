@@ -8,7 +8,11 @@ plugins {
     signing
 }
 
-val generated = file("../dist")
+// Keep opt-in publication outputs separate, including native slices, notices
+// and Gradle intermediates. Rebuilding the portable SDK must never pick them up.
+val ggufPackage = providers.gradleProperty("ggufPackage").orNull == "true"
+if (ggufPackage) layout.buildDirectory.set(file("build/gguf-release"))
+val generated = if (ggufPackage) layout.buildDirectory.dir("native").get().asFile else file("../dist")
 val rust = file("../../rust")
 // Optional operator-supplied native runtime. Only the instrumentation APK
 // receives these files. The release artifact keeps the normal ORT dependency.
@@ -25,6 +29,7 @@ val qnnTestLibraries = providers.environmentVariable("LI_QNN_JNI_DIR").orNull?.l
 }
 val prepareNotices by tasks.registering(Sync::class) {
     from(rust.resolve("sdk")) { include("PHONEME-NOTICES.txt", "PDF-FONT-NOTICES.txt") }
+    if (ggufPackage) from("../gguf/NOTICES.txt") { rename { "GGUF-NOTICES.txt" } }
     into(layout.buildDirectory.dir("generated/sdkNotices"))
 }
 val prepareSdk by tasks.registering(Exec::class) {
@@ -39,6 +44,11 @@ val prepareSdk by tasks.registering(Exec::class) {
     outputs.dir(generated.resolve("host/uniffi"))
     outputs.dir(generated.resolve("android"))
     commandLine("bash", rust.resolve("mobile/build.sh"), "android", "sdk")
+    if (ggufPackage) {
+        environment("LI_MOBILE_GGUF", "vulkan")
+        environment("LI_MOBILE_VLM", "0")
+        args(generated.absolutePath)
+    }
 }
 tasks.named("preBuild").configure { dependsOn(prepareSdk, prepareNotices) }
 
@@ -61,8 +71,10 @@ android {
     }
     publishing {
         singleVariant("release") {
-            withSourcesJar()
-            withJavadocJar()
+            if (!ggufPackage) {
+                withSourcesJar()
+                withJavadocJar()
+            }
         }
     }
     compileOptions {
@@ -81,11 +93,11 @@ dependencies {
 
 val sdkPublication = publishing.publications.register<MavenPublication>("sdk") {
     groupId = "dev.localintelligence"
-    artifactId = "local-intelligence"
+    artifactId = if (ggufPackage) "local-intelligence-gguf" else "local-intelligence"
     version = "0.2.1"
     afterEvaluate { from(components["release"]) }
     pom {
-        name.set("Local Intelligence")
+        name.set(if (ggufPackage) "Local Intelligence GGUF" else "Local Intelligence")
         description.set("On-device inference, tokenization and retrieval for Android")
         url.set("https://localintelligence.dev")
         licenses {
@@ -112,7 +124,7 @@ publishing.repositories.maven {
     name = "staging"
     url = layout.buildDirectory.dir("staging").get().asFile.toURI()
 }
-providers.environmentVariable("MAVEN_SIGNING_KEY").orNull?.let { key ->
+if (!ggufPackage) providers.environmentVariable("MAVEN_SIGNING_KEY").orNull?.let { key ->
     signing {
         useInMemoryPgpKeys(key, providers.environmentVariable("MAVEN_SIGNING_PASSWORD").orNull)
         sign(sdkPublication.get())
