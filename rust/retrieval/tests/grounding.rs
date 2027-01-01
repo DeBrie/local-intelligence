@@ -951,6 +951,28 @@ fn frequency_questions_require_recurring_evidence_in_the_same_clause() {
         ("The courier arrives at noon.", false),
         ("The courier arrives on Tuesday.", false),
         (
+            "The courier arrives at noon (mail is collected weekly).",
+            false,
+        ),
+        ("The courier arrives (weekly mail is collected).", false),
+        (
+            "The courier arrives (every Friday mail is collected).",
+            false,
+        ),
+        (
+            "The courier arrives (twice a day mail is collected).",
+            false,
+        ),
+        (
+            "The courier arrives at noon (mail (is collected weekly)).",
+            false,
+        ),
+        (
+            "The courier arrives weekly (mail is collected daily).",
+            true,
+        ),
+        ("The courier arrives at noon (every two weeks).", true),
+        (
             "The courier arrives at noon and mail is collected weekly.",
             false,
         ),
