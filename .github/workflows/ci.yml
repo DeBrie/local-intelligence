@@ -164,6 +164,13 @@ jobs:
             rust/mobile/tests/vulkan-loader.c -ldl -o "$RUNNER_TEMP/vulkan-loader-test"
           "$RUNNER_TEMP/vulkan-loader-test"
 
+      - name: Compile and test each Android platform chat adapter
+        working-directory: apps/playground/android
+        run: |
+          for engine in mediapipe litertlm; do
+            ./gradlew -PlocalIntelligenceChatEngine="$engine" :local-intelligence-chat:testDebugUnitTest
+          done
+
       - name: Build standalone Android SDK and Java and Kotlin tests
         run: apps/playground/android/gradlew --stacktrace -p sdks/android assembleRelease assembleDebugAndroidTest
 

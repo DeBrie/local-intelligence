@@ -149,7 +149,7 @@ fn io_error(e: io::Error) -> SdkError {
     error(format!("MODEL_IO: {e}"))
 }
 
-#[cfg(feature = "onnx")]
+#[cfg(any(feature = "onnx", feature = "chat"))]
 fn engine_error(e: local_intelligence::Error) -> SdkError {
     match e {
         local_intelligence::Error::Busy => error(format!("MODEL_BUSY: {e}")),
@@ -212,10 +212,21 @@ impl Model {
         )
     }
 
+    fn gguf_file(&self) -> Option<&str> {
+        let name = self.files.keys().next()?;
+        (self.operation == "chat" && self.files.len() == 1 && name.ends_with(".gguf"))
+            .then(|| filename(name))
+    }
+
     fn info(&self) -> Value {
+        let format = match self.operation.as_str() {
+            "semantic-search" => "tflite",
+            _ if self.gguf_file().is_some() => "gguf",
+            _ => "onnx",
+        };
         json!({"id":self.id,"name":self.name,"operation":self.operation,
             "sizeBytes":self.files.values().map(|(size,_)|size).sum::<u64>(),
-            "isDefault":self.is_default(),"format":if self.operation=="semantic-search" {"tflite"} else {"onnx"},
+            "isDefault":self.is_default(),"format":format,
             "platform":if self.operation=="semantic-search" {"android"} else {"portable"},
             "source":if self.base.is_some() {"huggingface"} else {"cdn"}})
     }
@@ -362,6 +373,25 @@ impl Model {
             return Ok(false);
         }
         let _dir = path.canonicalize().map_err(io_error)?;
+        if let Some(_file) = self.gguf_file() {
+            #[cfg(feature = "chat")]
+            {
+                let file = _dir.join(_file);
+                if action == "load" {
+                    return super::with_gguf(&json!({}), &file, |_| Ok(true));
+                }
+                return super::CHAT
+                    .session_at(&file, action == "unload")
+                    .map(|used| used && action != "unload")
+                    .map_err(engine_error);
+            }
+            #[cfg(not(feature = "chat"))]
+            return if action == "load" {
+                Err(error("MODEL_UNSUPPORTED: GGUF requires the chat feature"))
+            } else {
+                Ok(false)
+            };
+        }
         #[allow(unused_macros)]
         macro_rules! cached {
             ($cache:expr, $load:expr) => {{
@@ -503,10 +533,12 @@ pub fn request(v: &Value) -> Result<Value> {
     }
     let state = model.inspect(&path, false, false)?;
     let loaded = model.session(&path, op.trim_start_matches("model."))?;
-    Ok(
-        json!({"id":model.id,"path":path,"state":state,"loaded":loaded,
-        "verified":matches!(op,"model.download"|"model.verify"|"model.load")}),
-    )
+    let mut result = json!({"id":model.id,"path":path,"state":state,"loaded":loaded,
+        "verified":matches!(op,"model.download"|"model.verify"|"model.load")});
+    if let Some(file) = model.gguf_file() {
+        result["modelPath"] = json!(path.join(file));
+    }
+    Ok(result)
 }
 
 /// Convenience entry point for callers that don't construct JSON requests.
@@ -537,7 +569,7 @@ mod tests {
     fn catalog_and_identifiers_are_bounded() {
         let temp = tempfile::tempdir().unwrap();
         let models = manage("list", "", temp.path()).unwrap();
-        assert_eq!(models.as_array().unwrap().len(), 15);
+        assert_eq!(models.as_array().unwrap().len(), 17);
         for id in ["", "unknown", "../chat", "/tmp"] {
             assert!(manage("download", id, temp.path()).is_err());
         }
@@ -668,6 +700,28 @@ mod tests {
         m.verify(temp.path(), true).unwrap();
         fs::write(temp.path().join("fixture.onnx"), "bad").unwrap();
         assert!(m.verify(temp.path(), true).is_err());
+    }
+
+    #[cfg(feature = "chat")]
+    #[test]
+    #[ignore = "set LI_GGUF_ROOT to the directory containing both verified Qwen packages"]
+    fn gguf_lifecycle() {
+        let root = PathBuf::from(std::env::var_os("LI_GGUF_ROOT").unwrap());
+        for id in ["qwen2.5-0.5b-instruct-q4_k_m", "qwen3-0.6b-q8_0"] {
+            let model = manage("load", id, &root).unwrap();
+            assert_eq!(model["verified"], true);
+            assert_eq!(model["loaded"], true);
+            let request = json!({"op":"chat","modelPath":model["modelPath"],
+                "prompt":"What is the capital of France? /no_think","maxTokens":32});
+            let response = crate::execute(request.to_string()).unwrap();
+            assert!(!serde_json::from_str::<String>(&response)
+                .unwrap()
+                .trim()
+                .is_empty());
+            assert_eq!(manage("status", id, &root).unwrap()["loaded"], true);
+            assert_eq!(manage("unload", id, &root).unwrap()["loaded"], false);
+            assert_eq!(manage("status", id, &root).unwrap()["loaded"], false);
+        }
     }
 
     #[cfg(feature = "full")]

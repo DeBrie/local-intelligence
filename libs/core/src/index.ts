@@ -61,6 +61,7 @@ export type {
   GgufAcceleration,
   ProviderBenchmark,
   HybridSearch,
+  AnswerModeOptions,
   RetrievalEvidence,
   ToolRouting,
   PiiProtection,

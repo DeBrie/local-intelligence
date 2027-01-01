@@ -5,9 +5,15 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val chatEngine = providers.gradleProperty("localIntelligenceChatEngine").orElse("mediapipe").get()
+require(chatEngine in setOf("mediapipe", "litertlm")) {
+    "localIntelligenceChatEngine must be mediapipe or litertlm"
+}
+
 android {
     namespace = "com.localintelligence.chat"
     compileSdk = 35
+    sourceSets["main"].java.srcDir("src/$chatEngine/java")
 
     defaultConfig {
         minSdk = 24
@@ -27,5 +33,10 @@ kotlin {
 
 dependencies {
     implementation("com.facebook.react:react-android")
-    implementation("com.google.mediapipe:tasks-genai:0.10.35")
+    if (chatEngine == "litertlm") {
+        implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
+    } else {
+        implementation("com.google.mediapipe:tasks-genai:0.10.35")
+    }
+    testImplementation("junit:junit:4.13.2")
 }

@@ -1,20 +1,21 @@
 //! Syntactic checks independent of retrieval score. A new word in a
 //! matching clause is not, by itself, a value for the requested field.
 use super::lexicon::{keywords, lemma};
-use super::{has_number_or_time, is_number};
+use super::{has_clock, has_number_or_time, is_number};
 use std::collections::BTreeSet;
 
 pub(super) fn unsupported(text: &str) -> bool {
     // A bound is affirmative evidence. Exempt only the operator, so a
     // second negation elsewhere in the sentence still disqualifies it.
     let normalized = text
+        .replace(['(', ')'], " ")
         .replace("not more than ", "at most ")
         .replace("no more than ", "at most ")
         .replace("no later than ", "by ")
         .replace("no less than ", "at least ");
     let words = normalized
         .split_whitespace()
-        .map(|w| w.trim_matches(['.', ',', ';', '!']));
+        .map(|w| w.trim_matches(['.', ',', ';', '!', ':']));
     if words.clone().any(|word| {
         [
             "not",
@@ -49,9 +50,9 @@ pub(super) fn unsupported(text: &str) -> bool {
     }) {
         return true;
     }
-    if normalized
-        .split_whitespace()
-        .zip(normalized.split_whitespace().skip(1))
+    if words
+        .clone()
+        .zip(words.skip(1))
         .any(|(word, next)| match word {
             "no" => !matches!(
                 next.trim_end_matches(['.', ',']),
@@ -639,29 +640,102 @@ pub(super) fn selection(clause: &str, target: &str, required: &BTreeSet<String>)
     false
 }
 
+fn recurring_word(word: &str) -> bool {
+    matches!(
+        word.trim_matches(['.', ',', ':']),
+        "daily"
+            | "hourly"
+            | "nightly"
+            | "weekly"
+            | "fortnightly"
+            | "monthly"
+            | "quarterly"
+            | "yearly"
+            | "annually"
+            | "mondays"
+            | "tuesdays"
+            | "wednesdays"
+            | "thursdays"
+            | "fridays"
+            | "saturdays"
+            | "sundays"
+    )
+}
+
+/// A parenthetical cadence can qualify the surrounding claim, but a
+/// separate assertion inside parentheses must not lend it a schedule.
+/// Accept only temporal adjuncts, optionally qualified by a group that
+/// the question itself names. Nested parentheses in group names are
+/// treated as word separators.
+fn cadence_adjunct(group: &str, required: &BTreeSet<String>) -> bool {
+    let group = group.trim();
+    let cadence = if let Some((cadence, scope)) = group
+        .split_once(" only for ")
+        .or_else(|| group.split_once(" for "))
+    {
+        let scope = keywords(scope.trim_end_matches(" only"));
+        if scope.is_empty() || !scope.is_subset(required) {
+            return false;
+        }
+        cadence
+    } else {
+        group
+    };
+    #[rustfmt::skip]
+    const TEMPORAL: &[&str] = &[
+        "every", "each", "interval", "intervals", "once", "twice", "times", "a", "an", "per",
+        "other", "alternate", "at", "on", "in", "hour", "hours", "day", "days", "night",
+        "nights", "week", "weeks", "month", "months", "year", "years", "quarter", "quarters",
+        "fortnight", "fortnights", "minute", "minutes", "monday", "tuesday", "wednesday",
+        "thursday", "friday", "saturday", "sunday", "weekday", "weekdays", "weekend", "weekends",
+        "noon", "midnight", "am", "pm", "morning", "evening", "afternoon",
+    ];
+    cadence.split_whitespace().all(|word| {
+        recurring_word(word) || is_number(word) || has_clock(word) || TEMPORAL.contains(&word)
+    }) && frequency_words(&format!(" {cadence} "), required)
+}
+
 /// A one-off date or a duration of the activity is not a cadence.
 pub(super) fn frequency(clause: &str, required: &BTreeSet<String>) -> bool {
-    let recurrent = clause.split_whitespace().any(|w| {
-        matches!(
-            w.trim_end_matches('.'),
-            "daily"
-                | "hourly"
-                | "nightly"
-                | "weekly"
-                | "fortnightly"
-                | "monthly"
-                | "quarterly"
-                | "yearly"
-                | "annually"
-                | "mondays"
-                | "tuesdays"
-                | "wednesdays"
-                | "thursdays"
-                | "fridays"
-                | "saturdays"
-                | "sundays"
-        )
-    });
+    if !clause.contains(['(', ')']) {
+        return frequency_words(clause, required);
+    }
+    let mut cleaned = String::new();
+    let mut group = String::new();
+    let mut adjunct = false;
+    let mut depth = 0;
+    for c in clause.chars() {
+        match c {
+            '(' => {
+                if depth == 0 {
+                    cleaned.push(' ');
+                } else {
+                    group.push(' ');
+                }
+                depth += 1;
+            }
+            ')' => {
+                if depth == 0 {
+                    return false;
+                }
+                depth -= 1;
+                if depth == 0 {
+                    adjunct |= cadence_adjunct(&group, required);
+                    cleaned.push(' ');
+                    group.clear();
+                } else {
+                    group.push(' ');
+                }
+            }
+            _ if depth > 0 => group.push(c),
+            _ => cleaned.push(c),
+        }
+    }
+    depth == 0 && (adjunct || frequency_words(&cleaned, required))
+}
+
+fn frequency_words(clause: &str, required: &BTreeSet<String>) -> bool {
+    let recurrent = clause.split_whitespace().any(recurring_word);
     if recurrent {
         return true;
     }
