@@ -15,6 +15,7 @@ use std::{
 pub enum Acceleration {
     #[default]
     Cpu,
+    /// Prefer a graph measurement, otherwise try advertised providers in order.
     Auto,
     /// Reuse this process's measured provider for this graph, otherwise CPU.
     Measured,
@@ -219,7 +220,7 @@ impl Graph {
 
 static MEASUREMENTS: Mutex<VecDeque<(Graph, Acceleration)>> = Mutex::new(VecDeque::new());
 
-/// Remember the benchmark's eligible provider for the next measured session.
+/// Remember the benchmark's eligible provider for new Auto and Measured sessions.
 /// Qualcomm HTP requires explicit vendor provisioning even after profiling.
 pub fn remember_measurement(model: &Path, threads: Option<u32>, provider: Acceleration) {
     let Some(graph) = Graph::new(model, threads) else {
@@ -231,7 +232,7 @@ pub fn remember_measurement(model: &Path, threads: Option<u32>, provider: Accele
     cache.retain(|(entry, _)| entry.path != graph.path || entry.threads != threads);
     if !matches!(
         provider,
-        Acceleration::Auto | Acceleration::Measured | Acceleration::Qnn | Acceleration::Cpu
+        Acceleration::Auto | Acceleration::Measured | Acceleration::Qnn
     ) {
         cache.push_front((graph, provider));
         cache.truncate(16);
@@ -248,14 +249,44 @@ fn measured(model: &Path, threads: Option<u32>) -> Option<Acceleration> {
         .map(|(_, provider)| *provider)
 }
 
-/// Candidate order for automatic placement, ending with CPU.
-pub fn providers() -> Result<Vec<Acceleration>, Error> {
+fn provider_order() -> [Acceleration; 6] {
     use Acceleration::*;
+    [CoreML, Nnapi, Cuda, DirectML, Qnn, Cpu]
+}
+
+/// Advertised providers, including explicit-only QNN.
+pub fn providers() -> Result<Vec<Acceleration>, Error> {
     initialize()?;
-    Ok([CoreML, Nnapi, Cuda, DirectML, Qnn, Cpu]
+    Ok(provider_order()
         .into_iter()
         .filter(|p| p.available())
         .collect())
+}
+
+fn select<T>(
+    model: &Path,
+    options: SessionOptions,
+    available: impl Fn(Acceleration) -> bool,
+    open: impl FnMut(Acceleration) -> Result<T, Error>,
+) -> Result<(T, Acceleration), Error> {
+    use Acceleration::*;
+    let policy = options.acceleration;
+    if matches!(policy, Auto | Measured) {
+        let winner = measured(model, options.threads);
+        // A missing entry permits Auto's heuristic. A CPU win or a vanished
+        // accelerator must go straight to CPU, without trying slower providers.
+        if winner.is_some() || policy == Measured {
+            return match winner {
+                Some(p) if p != Cpu && available(p) => choose(Auto, &[p, Cpu], open),
+                _ => choose(Cpu, &[Cpu], open),
+            };
+        }
+    }
+    let candidates: Vec<_> = provider_order()
+        .into_iter()
+        .filter(|&p| available(p))
+        .collect();
+    choose(policy, &candidates, open)
 }
 
 fn choose<T>(
@@ -297,21 +328,13 @@ pub fn open_with_profile(
     profile: Option<&Path>,
 ) -> Result<(Session, Acceleration), Error> {
     let threads = resolve_threads(options.threads)?;
-    if options.acceleration == Acceleration::Measured {
-        initialize()?;
-        let preferred = measured(model, options.threads).filter(|p| p.available());
-        let candidates = [preferred.unwrap_or(Acceleration::Cpu), Acceleration::Cpu];
-        return choose(Acceleration::Auto, &candidates, |p| {
-            p.open(model, threads, profile)
-        });
-    }
+    initialize()?;
     if options.acceleration == Acceleration::Cpu {
-        initialize()?;
         return Acceleration::Cpu
             .open(model, threads, profile)
             .map(|s| (s, Acceleration::Cpu));
     }
-    choose(options.acceleration, &providers()?, |p| {
+    select(model, options, Acceleration::available, |p| {
         p.open(model, threads, profile)
     })
 }
@@ -337,7 +360,54 @@ mod tests {
         assert_eq!(measured(&graph, Some(2)), None);
         remember_measurement(&graph, Some(2), DirectML);
         remember_measurement(&graph, Some(2), Cpu);
-        assert_eq!(measured(&graph, Some(2)), None);
+        assert_eq!(measured(&graph, Some(2)), Some(Cpu));
+        for provider in [Auto, Measured, Qnn] {
+            remember_measurement(&graph, Some(2), provider);
+            assert_eq!(measured(&graph, Some(2)), None);
+        }
+    }
+
+    #[test]
+    fn auto_uses_heuristics_only_before_calibration() {
+        let graph = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs");
+        let run = |acceleration, threads, absent, failing| {
+            let mut tried = Vec::new();
+            let (_, provider) = select(
+                &graph,
+                SessionOptions {
+                    acceleration,
+                    threads,
+                },
+                |p| Some(p) != absent,
+                |p| {
+                    tried.push(p);
+                    if Some(p) == failing {
+                        Err(Error::Unavailable)
+                    } else {
+                        Ok(())
+                    }
+                },
+            )
+            .unwrap();
+            assert_eq!(tried.last(), Some(&provider));
+            tried
+        };
+        let threads = Some(3);
+        assert_eq!(run(Auto, threads, None, None), [CoreML]);
+        assert_eq!(run(Measured, threads, None, None), [Cpu]);
+        remember_measurement(&graph, threads, Cuda);
+        assert_eq!(run(Auto, Some(1), None, None), [CoreML]);
+        assert_eq!(run(Measured, Some(1), None, None), [Cpu]);
+        assert_eq!(run(Nnapi, threads, None, None), [Nnapi]);
+        for policy in [Auto, Measured] {
+            assert_eq!(run(policy, threads, None, None), [Cuda]);
+            assert_eq!(run(policy, threads, Some(Cuda), None), [Cpu]);
+            assert_eq!(run(policy, threads, None, Some(Cuda)), [Cuda, Cpu]);
+        }
+        remember_measurement(&graph, threads, Cpu);
+        for policy in [Auto, Measured] {
+            assert_eq!(run(policy, threads, None, None), [Cpu]);
+        }
     }
 
     #[test]

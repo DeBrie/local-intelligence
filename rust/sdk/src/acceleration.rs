@@ -141,12 +141,23 @@ fn measure(graph: &Path, input: &Input, options: SessionOptions) -> Result<Timin
     })
 }
 
-fn eligible(counts: &BTreeMap<String, usize>, score: f64, ms: f64, cpu_ms: f64) -> bool {
-    score >= 0.999
-        && ms < cpu_ms * 0.95
-        && counts.iter().any(|(name, &n)| {
-            n > 0 && name != "CPUExecutionProvider" && name.ends_with("ExecutionProvider")
-        })
+fn eligible(
+    provider: Acceleration,
+    counts: &BTreeMap<String, usize>,
+    score: f64,
+    ms: f64,
+    cpu_ms: f64,
+) -> bool {
+    use ort::ep::{self, ExecutionProvider};
+    let expected = match provider {
+        Acceleration::CoreML => ep::CoreML::default().name(),
+        Acceleration::Nnapi => ep::NNAPI::default().name(),
+        Acceleration::Cuda => ep::CUDA::default().name(),
+        Acceleration::DirectML => ep::DirectML::default().name(),
+        Acceleration::Qnn => ep::QNN::default().name(),
+        _ => return false,
+    };
+    score >= 0.999 && ms > 0. && ms < cpu_ms * 0.95 && counts.get(expected).is_some_and(|&n| n > 0)
 }
 
 pub(super) fn benchmark(request: &Value) -> Result<Value> {
@@ -176,6 +187,7 @@ pub(super) fn benchmark(request: &Value) -> Result<Value> {
     options.acceleration = Acceleration::Cpu;
     let cpu = measure(graph, &input, options)?;
     let mut best = (Acceleration::Cpu, cpu.median_ms);
+    let mut automatic = best;
     let mut results = Vec::new();
     for provider in std::iter::once(Acceleration::Cpu)
         .chain(providers.into_iter().filter(|p| *p != Acceleration::Cpu))
@@ -205,16 +217,23 @@ pub(super) fn benchmark(request: &Value) -> Result<Value> {
             Err(err) => return Err(err),
         };
         let counts = profile(graph, &input, options, &scratch).unwrap_or_default();
-        if sample.median_ms < best.1 && eligible(&counts, score, sample.median_ms, cpu.median_ms) {
-            best = (provider, sample.median_ms);
+        if eligible(provider, &counts, score, sample.median_ms, cpu.median_ms) {
+            if sample.median_ms < best.1 {
+                best = (provider, sample.median_ms);
+            }
+            // Keep the fastest eligible automatic provider even if the
+            // independently provisioned QNN diagnostic is faster still.
+            if provider != Acceleration::Qnn && sample.median_ms < automatic.1 {
+                automatic = (provider, sample.median_ms);
+            }
         }
         results.push(
             json!({"provider":provider,"status":"ok","loadMs":sample.load_ms,
             "medianMs":sample.median_ms,"cosine":score,"kernels":counts}),
         );
     }
-    onnx::remember_measurement(graph, options.threads, best.0);
-    Ok(json!({"recommended":best.0,"results":results}))
+    onnx::remember_measurement(graph, options.threads, automatic.0);
+    Ok(json!({"recommended":best.0,"recommendedAuto":automatic.0,"results":results}))
 }
 
 #[cfg(test)]
@@ -233,6 +252,16 @@ mod tests {
             let report = benchmark(&json!({"workload": workload, "modelPath":base.join(graph),
                 "scratchPath":tmp.path()}))
             .unwrap();
+            let session = onnx::open_session(
+                &base.join(graph),
+                SessionOptions {
+                    acceleration: Acceleration::Auto,
+                    threads: None,
+                },
+            )
+            .unwrap();
+            assert_eq!(json!(session.1), report["recommendedAuto"]);
+            assert_ne!(report["recommendedAuto"], "qnn");
             let cpu = &report["results"][0];
             assert_eq!(cpu["provider"], "cpu");
             assert!(cpu["kernels"]["CPUExecutionProvider"].as_u64().unwrap() > 0);
@@ -248,11 +277,14 @@ mod tests {
             {"cat":"Node","args":{"provider":"CPUExecutionProvider"}},
             {"cat":"Node","args":{}}
         ]));
-        assert!(!eligible(&counts, 1., 1., 2.));
+        assert!(!eligible(Acceleration::CoreML, &counts, 1., 1., 2.));
         counts.insert("CoreMLExecutionProvider".into(), 1);
-        assert!(eligible(&counts, 1., 1., 2.));
-        assert!(!eligible(&counts, 0.98, 1., 2.));
-        assert!(!eligible(&counts, 1., 1.98, 2.));
+        assert!(eligible(Acceleration::CoreML, &counts, 1., 1., 2.));
+        assert!(!eligible(Acceleration::CoreML, &counts, 0.98, 1., 2.));
+        assert!(!eligible(Acceleration::CoreML, &counts, 1., 1.98, 2.));
+        assert!(!eligible(Acceleration::Nnapi, &counts, 1., 1., 2.));
+        counts.insert("NnapiExecutionProvider".into(), 1);
+        assert!(eligible(Acceleration::Nnapi, &counts, 1., 1., 2.));
         assert!(cosine(&[0.], &[0.]).is_err());
     }
 }
