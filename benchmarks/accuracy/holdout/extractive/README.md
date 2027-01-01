@@ -1,5 +1,7 @@
 # Verifying a cited answer locally
 
+See the [follow-up on page context and evidence verification](../consistent/README.md) for a separate experiment that requires each round to meet its targets.
+
 **The revised index returned 549 exact answers out of 900 (61%) and answered 8 of 900 unsupported questions (0.89%).** The native strict baseline returned 48 exact answers and no unsupported answers on those same questions. The revised index answered 360 of 450 light paraphrases and 189 of 450 indirect questions. It declined the other 351 supported questions. Every citation on a supported question matched the annotated sentence, page and document. This experimental Python index runs on Apple silicon and leaves strict mode unchanged.
 
 **The pooled sample meets both targets. No individual 300-pair round did.** Confirmation and Transfer fell short of 60% exact. Replication exceeded the unsupported limit. One more unsupported answer in the pool would bring the rate to exactly 1%, outside the target. Indirect questions remain difficult at 42% exact.

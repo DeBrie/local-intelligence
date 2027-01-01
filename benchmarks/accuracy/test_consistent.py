@@ -1,10 +1,11 @@
 """Model-free checks for fresh blind extractive rounds."""
 
+import json
 import unittest
 from unittest.mock import Mock
 
 from consistent import consistency, evaluate, round_totals, validate_cases
-from consistent_run import fixtures
+from consistent_run import BASE, ROUNDS, fixtures
 
 
 def _cases():
@@ -47,6 +48,17 @@ def _round(name, exact=90, unsupported=0):
 class ConsistencyTest(unittest.TestCase):
     def test_pinned_inputs(self):
         self.assertEqual(len(fixtures()), 9)
+
+    def test_published_results(self):
+        results = {}
+        for tag, names in ROUNDS.items():
+            results[tag] = json.loads((BASE / f"{tag}.json").read_text())
+            self.assertEqual(set(results[tag]), set(names))
+        self.assertFalse(consistency(results))
+        self.assertEqual(
+            [(t["exact"], t["unsupported"]) for t in map(round_totals, results.values())],
+            [(256, 2), (254, 2), (228, 6)],
+        )
 
     def test_scoring_restores_order_and_does_not_send_labels(self):
         cases = _cases()

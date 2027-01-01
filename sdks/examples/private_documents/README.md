@@ -2,7 +2,7 @@
 
 Run a terminal review app on a desktop with Python 3.11+, Rust and a local model directory. It uses the [Python SDK](../../../rust/sdk/python/local_intelligence_sdk/documents.py) from this checkout. No server, API key or remote inference is involved.
 
-On Apple silicon, you can also [ask questions over a small collection of approved pages](../../../benchmarks/accuracy/holdout/extractive/README.md) with the experimental extractive index. It runs in a separate process and leaves the desk’s strict answers unchanged.
+On Apple silicon, you can also [ask questions over a small collection of approved pages](../../../benchmarks/accuracy/holdout/extractive/README.md) with the experimental extractive index. The optional [contextual profile](../../../benchmarks/accuracy/holdout/consistent/README.md) includes page context and a larger local verifier. Both profiles run in a separate process and leave the desk’s strict answers unchanged.
 
 ## Try a two-page example
 
