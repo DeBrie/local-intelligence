@@ -12,6 +12,7 @@ ROUNDS = {
     "first": ("finance", "public", "rental"),
     "confirmation": ("makers", "media", "logistics"),
     "replication": ("culture", "environment", "events"),
+    "transfer": ("catering", "offices", "transport"),
 }
 
 
