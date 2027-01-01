@@ -20,20 +20,26 @@ use tempfile::NamedTempFile;
 use zeroize::Zeroizing;
 
 const MAGIC: &[u8] = b"LI-SQLITE-1\0";
-const LIMIT: usize = 64 * 1024 * 1024;
+const MIB: usize = 1024 * 1024;
+fn default_max_size() -> u16 {
+    64
+}
 const INVALID: Error = Error::Invalid("Invalid encrypted index or incorrect key");
-const TOO_LARGE: Error = Error::Invalid("Encrypted indexes are limited to 64 MiB");
+const TOO_LARGE: Error = Error::Invalid("Encrypted index exceeds its configured maxSizeMiB");
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Location<'a> {
     encrypted_path: &'a str,
     key_hex: &'a str,
+    #[serde(rename = "maxSizeMiB", default = "default_max_size")]
+    max_size_mib: u16,
 }
 
 struct Snapshot {
     path: PathBuf,
     key: LessSafeKey,
+    limit: usize,
     // Keep a separate lock across atomic replacements of the data file.
     _lock: File,
 }
@@ -43,8 +49,13 @@ impl Snapshot {
         let Location {
             encrypted_path,
             key_hex,
-        } = Location::deserialize(location)
-            .map_err(|_| Error::Invalid("Expected encryptedPath and keyHex"))?;
+            max_size_mib,
+        } = Location::deserialize(location).map_err(|_| {
+            Error::Invalid("Expected encryptedPath, keyHex and optional integer maxSizeMiB")
+        })?;
+        if !(1..=256).contains(&max_size_mib) {
+            return Err(Error::Invalid("Expected maxSizeMiB in 1..=256"));
+        }
         if encrypted_path.trim().is_empty()
             || encrypted_path == ":memory:"
             || encrypted_path.starts_with("file:")
@@ -76,17 +87,24 @@ impl Snapshot {
         Ok(Self {
             path,
             key,
+            limit: usize::from(max_size_mib) * MIB,
             _lock: lock,
         })
     }
 
     fn load(&self, db: &mut Connection) -> Result<()> {
-        let file = File::open(&self.path)?;
-        let max = MAGIC.len() + NONCE_LEN + LIMIT + AES_256_GCM.tag_len();
-        let mut buffer = Zeroizing::new(Vec::new());
-        file.take(max as u64 + 1).read_to_end(&mut buffer)?;
-        if buffer.len() > max {
+        let mut file = File::open(&self.path)?;
+        let max = MAGIC.len() + NONCE_LEN + self.limit + AES_256_GCM.tag_len();
+        let size = file.metadata()?.len();
+        if size > max as u64 {
             return Err(TOO_LARGE);
+        }
+        // Avoid doubling a large buffer at EOF. Reject a concurrent
+        // change in file length instead of processing a prefix.
+        let mut buffer = Zeroizing::new(vec![0u8; size as usize]);
+        file.read_exact(&mut buffer)?;
+        if file.read(&mut [0u8])? != 0 {
+            return Err(INVALID);
         }
         if !buffer.starts_with(MAGIC)
             || buffer.len() <= MAGIC.len() + NONCE_LEN + AES_256_GCM.tag_len()
@@ -111,8 +129,15 @@ impl Snapshot {
     }
 
     fn save(&self, db: &Connection, create: bool) -> Result<()> {
-        check_size(db)?;
-        let mut data = Zeroizing::new(db.serialize(MAIN_DB)?.to_vec());
+        check_size(db, self.limit)?;
+        let mut data = {
+            let pages = db.serialize(MAIN_DB)?;
+            // Reserve the tag now so sealing cannot reallocate the plaintext.
+            let mut buffer =
+                Zeroizing::new(Vec::with_capacity(pages.len() + AES_256_GCM.tag_len()));
+            buffer.extend_from_slice(&pages);
+            buffer
+        };
         let mut nonce = [0; NONCE_LEN];
         SystemRandom::new()
             .fill(&mut nonce)
@@ -139,13 +164,13 @@ impl Snapshot {
     }
 }
 
-fn check_size(db: &Connection) -> Result<()> {
+fn check_size(db: &Connection, limit: usize) -> Result<()> {
     let size: u64 = db.query_row(
         "SELECT page_size*page_count FROM pragma_page_size, pragma_page_count",
         [],
         |row| row.get(0),
     )?;
-    if size > LIMIT as u64 {
+    if size > limit as u64 {
         return Err(TOO_LARGE);
     }
     Ok(())
@@ -185,7 +210,7 @@ impl Database {
             "PRAGMA temp_store=MEMORY; PRAGMA journal_mode=MEMORY; PRAGMA secure_delete=ON;",
         )?;
         let page_size: usize = db.query_row("PRAGMA page_size", [], |row| row.get(0))?;
-        db.pragma_update(None, "max_page_count", LIMIT / page_size)?;
+        db.pragma_update(None, "max_page_count", snapshot.limit / page_size)?;
         Ok(Self {
             conn: Some(db),
             snapshot: Some(snapshot),
@@ -250,7 +275,7 @@ pub(crate) fn backup(src: &Value, dest: &Value, directory: &Path) -> Result<()> 
         let source =
             Connection::open_with_flags(directory.join(name), OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         let tx = source.unchecked_transaction()?;
-        check_size(&tx)?;
+        check_size(&tx, destination.limit)?;
         if !matches!(Backup::new(&tx, &mut db)?.step(-1)?, StepResult::Done) {
             return Err(Error::Invalid("Index is busy"));
         }

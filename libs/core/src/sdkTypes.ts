@@ -42,6 +42,8 @@ export interface EncryptedDatabase {
   encryptedPath: string;
   /** 32 cryptographically random bytes encoded as 64 hexadecimal digits. */
   keyHex: string;
+  /** SQLite page budget in MiB, from 1 to 256. Defaults to 64. */
+  maxSizeMiB?: number;
 }
 
 export type DatabasePath = string | EncryptedDatabase;
