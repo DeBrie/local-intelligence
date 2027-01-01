@@ -138,3 +138,27 @@ export function openVisionLanguage(
   folder: string,
   options: { provider?: Provider | 'auto'; transformers: unknown },
 ): Promise<VisionLanguage>;
+
+/** Subset of Wllama 2.3.7 used by the local SmolLM2 Q4_K_M backend. */
+export interface GgufRuntime {
+  isModelLoaded(): boolean;
+  loadModel(
+    blobs: Blob[],
+    options: { n_ctx: number; n_batch: number; n_threads: number },
+  ): Promise<void>;
+  getModelMetadata(): {
+    meta: Record<string, string>;
+    hparams: { nVocab: number; nLayer: number; nCtxTrain: number };
+  };
+  lookupToken(piece: string): Promise<number>;
+  tokenize(text: string, special: boolean): Promise<number[]>;
+  kvClear(): Promise<void>;
+  samplingInit(config: { temp: number }): Promise<void>;
+  samplingAccept(tokens: number[]): Promise<void>;
+  samplingSample(): Promise<{ token: number; piece: Uint8Array }>;
+  isTokenEOG(token: number): boolean;
+  decode(tokens: number[], options: Record<string, never>): Promise<unknown>;
+  exit(): Promise<void>;
+}
+/** Takes ownership of an unused Wllama instance configured with local WASM. */
+export function openGgufChat(blob: Blob, runtime: GgufRuntime): Promise<Chat>;

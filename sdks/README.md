@@ -386,3 +386,7 @@ apps/playground/android/gradlew -p sdks/android connectedDebugAndroidTest
 ```
 
 The host suite reopens a shared SQLite database and compares clients against Python. Set `ORT_DYLIB_PATH` with the local benchmark models to include ONNX checks. Set both `LI_CHAT_MODEL` and the chat build feature for streaming and cancellation checks.
+
+## Optional low-bit engines
+
+For local chat, see [Qwen2.5 INT4 with ONNX Runtime GenAI on Python](LOWBIT-PYTHON.md) and [SmolLM2 Q4 with Wllama in a browser](web/README.md#optional-local-q4-chat-with-wllama). Both require separately provisioned model files. Neither changes the default downloads.

@@ -174,3 +174,92 @@ test('citation events precede text, cannot edit evidence and can cancel generati
   assert.equal(tensors, 0);
   assert.ok(released);
 });
+
+import { openGgufChat } from './index.mjs';
+
+function ggufFixture() {
+  let index;
+  return {
+    entries: [],
+    exits: 0,
+    isModelLoaded: () => false,
+    async loadModel(blobs, options) {
+      assert.equal(blobs.length, 1);
+      assert.ok(blobs[0] instanceof Blob);
+      assert.deepEqual(options, { n_ctx: 2048, n_batch: 64, n_threads: 1 });
+    },
+    getModelMetadata: () => ({
+      meta: { 'general.basename': 'smollm2', 'general.file_type': '15' },
+      hparams: { nVocab: 49152, nLayer: 30, nCtxTrain: 8192 },
+    }),
+    async lookupToken(s) {
+      return { '<|im_start|>': 1, '<|im_end|>': 2, '\n': 198 }[s];
+    },
+    async tokenize(text, special) {
+      assert.equal(special, false);
+      return Array.from(new TextEncoder().encode(text));
+    },
+    async kvClear() {
+      index = 0;
+    },
+    async samplingInit({ temp }) {
+      assert.equal(temp, 0);
+    },
+    async samplingAccept(tokens) {
+      assert.ok(tokens.length > 0 && tokens.every(Number.isInteger));
+    },
+    async samplingSample() {
+      const byte = [0xe2, 0x82, 0xac][index++];
+      return { token: byte ?? 2, piece: Uint8Array.of(byte) };
+    },
+    isTokenEOG: (token) => token === 2,
+    async decode(tokens) {
+      this.entries.push(tokens);
+    },
+    async exit() {
+      this.exits++;
+    },
+  };
+}
+
+test('GGUF verifies metadata and releases failed loads', async () => {
+  const model = ggufFixture();
+  const valid = model.getModelMetadata();
+  valid.meta['general.file_type'] = '1';
+  model.getModelMetadata = () => valid;
+  await assert.rejects(openGgufChat(new Blob(['GGUF']), model), /Q4_K_M/);
+  assert.equal(model.exits, 1);
+  await assert.rejects(openGgufChat(new Blob(['bad']), model), /header/);
+  assert.equal(model.exits, 2);
+});
+
+test('GGUF keeps UTF-8 fragments together, rejects overlap and retries after cancellation', async () => {
+  const model = ggufFixture();
+  const blob = new Blob(['GGUF']);
+  const chat = await openGgufChat(blob, model);
+  await assert.rejects(openGgufChat(blob, model), /unused/);
+  await assert.rejects(chat.generate('test', { maxTokens: 0 }), /budget/);
+  await assert.rejects(chat.generate('x'.repeat(2048)), /Context/);
+  await assert.rejects(chat.generate('test', { signal: AbortSignal.abort() }), {
+    name: 'AbortError',
+  });
+  await assert.rejects(
+    chat.generate('<|im_start|>', {
+      onDelta: async (part) => {
+        assert.equal(part, '€');
+        await assert.rejects(chat.generate('test'), /busy/);
+        await assert.rejects(chat.close(), /busy/);
+        return false;
+      },
+    }),
+    { name: 'AbortError' },
+  );
+  const result = await chat.generate('test');
+  assert.equal(result.text, '€');
+  assert.equal(result.finishReason, 'stop');
+  assert.equal(result.completionTokens, 3);
+  assert.ok(model.entries.every((row) => row.length <= 64));
+  await Promise.all([chat.close(), chat.close()]);
+  assert.equal(model.exits, 1);
+  await assert.rejects(chat.generate('test'), /closed/);
+});

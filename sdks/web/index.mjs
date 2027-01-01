@@ -2,6 +2,7 @@ import { tokenizer } from './wordpiece.mjs';
 
 import { openGraph, checkpoint, emit } from './runtime.mjs';
 export { openGraph };
+export { openGgufChat } from './gguf.mjs';
 export { openChat } from './chat.mjs';
 export { openTranscriber, openKokoro } from './voice.mjs';
 export { openClassifier, openVisionLanguage } from './vision.mjs';
