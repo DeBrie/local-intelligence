@@ -1,0 +1,50 @@
+Local Intelligence browser playground
+
+The staged site includes the Local Intelligence browser SDK (sdk/LICENSE.txt).
+The following model files run on the visitor's device.
+
+SmolLM2 135M Instruct by Hugging Face
+See chat/LICENSE.txt and chat/NOTICE.txt.
+
+Wav2Vec2 Base 960h, ONNX export by Xenova
+See transcribe/LICENSE.txt and transcribe/NOTICE.txt.
+
+Kokoro 82M v1.0 by Hexgrad, ONNX export by ONNX Community
+The playground includes only the af_heart voice from the package.
+See speech/LICENSE.txt and speech/NOTICE.txt.
+
+all-MiniLM-L6-v2 by Sentence Transformers, ONNX export by Xenova
+https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9
+SmolVLM 256M Instruct by Hugging Face
+https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/tree/d039ab0d4b9311b617e8ffec1d06c8464364aeb3
+Apache License 2.0 (see chat/LICENSE.txt).
+
+Transformers.js 3.8.1 by Hugging Face (transformers-LICENSE.txt)
+https://github.com/huggingface/transformers.js/tree/3.8.1
+
+Phonemizer.js 1.2.1 by Xenova (phonemizer-LICENSE.txt)
+https://github.com/xenova/phonemizer.js
+Uses eSpeak NG. See https://github.com/espeak-ng/espeak-ng
+
+ONNX Runtime Web
+https://github.com/microsoft/onnxruntime
+MIT License
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

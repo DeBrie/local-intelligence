@@ -75,6 +75,32 @@ Use `chat.generate(prompt, options)` directly for standalone chat. A conversatio
 
 `index.embed(text)` returns a normalized 384-element Float32Array. Split inputs into passages of at most 256 WordPiece tokens including special tokens. `search(query, {limit, minScore})` ranks by cosine similarity. Use `remove(id)` or `clear()` to delete entries. Closing the session clears the in-memory index.
 
+## Private documents and PII review
+
+These helpers work without a model. `detectPII(text)` returns non-overlapping candidate spans with UTF-16 offsets suitable for `text.slice(start, end)`. `redactPII(text)` also returns a masked draft. The local patterns cover common email addresses, phone numbers, US Social Security number formats, checksum-valid card numbers and IPv4 addresses. Expect false positives and missed identifiers, including names. Always let a person check and edit the draft. Text inputs are limited to 65,536 UTF-16 units.
+
+`reviewDocument(file)` accepts a non-empty UTF-8 Blob up to 64 KiB, including plain text and Markdown. It returns `source`, `text` (masked) and `findings`. Keep the original in the review UI. Only pass explicitly approved text to the index. Render untrusted excerpts as text. PDF, OCR and rich document formats require separate extraction.
+
+```js
+const draft = await sdk.reviewDocument(file);
+editor.value = draft.text;
+
+// Call this from the approval action with a dedicated MiniLM session.
+async function searchReviewed(index, question) {
+  index.clear();
+  try {
+    for (const { id, text } of sdk.documentPassages(editor.value)) {
+      await index.upsert(id, text);
+    }
+    return await index.answer(question, { limit: 2 });
+  } finally {
+    index.clear();
+  }
+}
+```
+
+`documentPassages` splits paragraphs into numbered passages sized for the MiniLM tokenizer. The IDs are passage numbers, independent of printed page numbers. The [playground](../../docs/site/README.md) shows the complete flow.
+
 ## Audio and a spoken conversation
 
 Use the Wav2Vec2 and Kokoro models from the [audio fixtures](https://github.com/DeBrie/local-intelligence/blob/main/sdks/models/audio/README.md). Provide a local English phonemizer, such as `phonemizer@1.2.1`. Its dictionary loader requires async iteration over ReadableStream. The repository's browser test includes a WebKit compatibility shim to load before that optional module. Review third-party asset licenses and notices when distributing them.
@@ -108,7 +134,7 @@ try {
 }
 ```
 
-Use a local PNG, JPEG or WebP Blob. For visual questions use the optional `@huggingface/transformers@3.8.1` browser bundle and SmolVLM-256M-Instruct q8. Serve its matching runtime files from a separate same-origin directory. The VLM loader rejects remote model IDs or URLs. It expects an origin-relative model folder and local-only runtime settings.
+Use a local PNG, JPEG or WebP Blob. For download progress, pass an optional `onProgress(file, loaded)` callback to `openVisionLanguage`. It receives cumulative bytes per file from Transformers.js. For visual questions use the optional `@huggingface/transformers@3.8.1` browser bundle and SmolVLM-256M-Instruct q8. Serve its matching runtime files from a separate same-origin directory. The VLM loader rejects remote model IDs or URLs. It expects an origin-relative model folder and local-only runtime settings.
 
 ```js
 import * as transformers from '@huggingface/transformers';

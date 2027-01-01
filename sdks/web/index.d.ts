@@ -136,5 +136,34 @@ export interface VisionLanguage extends Session {
 }
 export function openVisionLanguage(
   folder: string,
-  options: { provider?: Provider | 'auto'; transformers: unknown },
+  options: {
+    provider?: Provider | 'auto';
+    transformers: unknown;
+    /** Cumulative bytes per model file. */
+    onProgress?: (file: string, loaded: number) => void;
+  },
 ): Promise<VisionLanguage>;
+
+export interface PIIFinding {
+  type: 'email' | 'card' | 'ssn' | 'ipv4' | 'phone';
+  /** UTF-16 start offset, inclusive. */
+  start: number;
+  /** UTF-16 end offset, exclusive. */
+  end: number;
+}
+export interface Redaction {
+  text: string;
+  findings: PIIFinding[];
+}
+/** Find potential identifiers using local patterns. Always review for misses. */
+export function detectPII(text: string): PIIFinding[];
+/** Mask potential identifiers with category labels. */
+export function redactPII(text: string): Redaction;
+/** Read a local UTF-8 document up to 64 KiB and draft redactions. */
+export function reviewDocument(
+  file: Blob,
+): Promise<Redaction & { source: string }>;
+/** Prepare numbered passages for MiniLM from manually approved text. */
+export function documentPassages(
+  reviewedText: string,
+): { id: string; text: string }[];

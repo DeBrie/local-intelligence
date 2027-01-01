@@ -5,27 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Try private, on-device document search. Build with the Local Intelligence SDK for mobile, desktop and server apps."
+      content="Try local chat, document search, PII protection, voice, vision and benchmarks. Build with the Local Intelligence SDK for mobile, desktop and server apps."
     />
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"
     />
-    <title>Local Intelligence — On-device document search</title>
+    <title>Local Intelligence — Browser playground</title>
     <link rel="icon" type="image/svg+xml" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./playground.css" />
+    <script type="module" src="./playground.mjs"></script>
     <script type="module" src="./app.mjs"></script>
   </head>
   <body>
-    <a class="skip" href="#demo">Skip to demo</a>
+    <a class="skip" href="#playground">Skip to playground</a>
     <header class="frame bar">
       <a href="./" class="brand"
         ><img src="./mark.svg" width="32" height="32" alt="" />Local
         Intelligence</a
       >
       <nav aria-label="Main">
-        <a href="#demo">Demo</a>
+        <a href="#playground">Playground</a>
         <a href="#quickstart">Quickstart</a>
         <a href="#guides">Guides</a>
         <a class="external" href="https://github.com/DeBrie/local-intelligence"
@@ -34,10 +36,280 @@
       </nav>
     </header>
     <main>
+      <section id="playground" class="frame" aria-label="Browser playground">
+        <div class="intro">
+          <div>
+            <div class="kicker">
+              <span class="dot"></span> Browser playground
+            </div>
+            <h1>Run AI <em>on your device.</em></h1>
+            <p>
+              Try the browser SDK. Your text, files and audio stay in this tab.
+            </p>
+          </div>
+          <img src="./processor.svg" width="360" height="180" alt="" />
+        </div>
+        <div class="modes" role="group" aria-label="Choose a demo">
+          <button data-mode="chat" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2Z M8 9h8M8 13h5"
+              /></svg
+            >Chat
+          </button>
+          <button data-mode="documents">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 2h10l4 4v16H5z M14 2v5h5M9 12h6M9 16h4" /></svg
+            >Private documents
+          </button>
+          <button data-mode="pii">
+            <svg viewBox="0 0 24 24">
+              <path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5z M9 11l2 2 4-4" /></svg
+            >PII protection
+          </button>
+          <button data-mode="voice">
+            <svg viewBox="0 0 24 24">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6" /></svg
+            >Voice
+          </button>
+          <button data-mode="vision">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <path d="m3 17 5-5 4 4 5-6 4 5" />
+              <circle cx="9" cy="8" r="1.5" /></svg
+            >Vision
+          </button>
+          <button data-mode="benchmark">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 18a10 10 0 1 1 18 0H3z M12 14l5-6M6 12h1m5-6v1"
+              /></svg
+            >Benchmark
+          </button>
+        </div>
+        <div class="workspace" spellcheck="false">
+          <div class="desk">
+            <div id="chat" class="pane">
+              <div class="line">
+                <h2>Chat</h2>
+                <button id="new-chat" class="link">Clear chat</button>
+              </div>
+              <div
+                id="thread"
+                role="log"
+                aria-label="Conversation"
+                tabindex="0"
+              >
+                <div id="welcome">
+                  <img src="./mark.svg" width="32" height="32" alt="" />
+                  <div>
+                    <strong>What would you like to ask?</strong>
+                    <p>
+                      Download the model to start chatting, or pick a prompt to
+                      try.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="starters">
+                <button>Why is the sky blue?</button>
+                <button>Write a haiku about rain</button>
+                <button>Explain gravity</button>
+              </div>
+              <form class="compose" autocomplete="off">
+                <input
+                  id="chat-input"
+                  aria-label="Message"
+                  maxlength="512"
+                  placeholder="Type a message…"
+                  required
+                />
+                <button class="primary run" aria-label="Send message" disabled>
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 20V4m-7 7 7-7 7 7" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+            <div id="documents" class="pane" hidden>
+              <div class="line">
+                <h2>Private documents</h2>
+                <button class="link" id="sample">Use sample</button>
+              </div>
+              <label for="document-file"
+                >Import UTF-8 text or Markdown · up to 64 KiB</label
+              >
+              <input
+                type="file"
+                id="document-file"
+                accept=".txt,.md,.markdown,text/plain,text/markdown"
+              />
+              <details>
+                <summary id="review-count"></summary>
+                <div id="source" class="excerpt"></div>
+              </details>
+              <label for="draft">Review and edit redactions</label>
+              <textarea
+                id="draft"
+                rows="4"
+                maxlength="65536"
+                autocomplete="off"
+              ></textarea>
+              <p>
+                Check for missed details, including names. Ask a question to
+                find matching passages in the edited text.
+              </p>
+              <form class="compose" autocomplete="off">
+                <input
+                  id="doc-input"
+                  maxlength="125"
+                  aria-label="Document question"
+                  placeholder="Ask a question…"
+                  required
+                />
+                <button class="primary run" disabled>Approve &amp; ask</button>
+              </form>
+              <div id="passages" class="excerpt" role="status"></div>
+            </div>
+            <div id="pii" class="pane" hidden>
+              <div class="line">
+                <h2>PII protection</h2>
+                <button class="link" id="clear-pii">Clear text</button>
+              </div>
+              <p>
+                Checks for common email, phone, card, US Social Security and
+                IPv4 patterns. It can miss details, including names. Use sample
+                data.
+              </p>
+              <label for="raw">Paste or edit text</label>
+              <textarea rows="4" id="raw" autocomplete="off" maxlength="65536">
+Email alex@example.org or call (415) 555-0198 to confirm the booking.</textarea
+              >
+              <strong id="hits" role="status"></strong>
+              <div id="marked" class="excerpt"></div>
+              <strong>Redacted text</strong>
+              <div id="masked" class="excerpt"></div>
+            </div>
+            <div id="voice" class="pane" hidden>
+              <h2>Voice</h2>
+              <p>
+                Ask a short question in English. After the models load, speech
+                recognition, chat and playback work offline.
+              </p>
+              <div class="center">
+                <div class="wave" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                  ><i></i>
+                </div>
+                <button class="primary run" id="record" disabled>
+                  Start recording
+                </button>
+                <p>Microphone access required · 10 seconds maximum</p>
+              </div>
+              <p id="transcript"></p>
+              <div id="spoken" class="excerpt" role="status"></div>
+              <button id="replay" class="link" hidden>Replay answer</button>
+            </div>
+            <div id="vision" class="pane" hidden>
+              <h2>Vision</h2>
+              <label for="photo"
+                >Choose a JPEG, PNG or WebP · up to 16 MiB and 16 MP</label
+              >
+              <input
+                id="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+              />
+              <img id="preview" alt="Selected image" hidden />
+              <form class="compose" autocomplete="off">
+                <input
+                  id="image-input"
+                  maxlength="256"
+                  aria-label="Image question"
+                  required
+                  value="What is in this image?"
+                />
+                <button class="primary run" disabled>Ask</button>
+              </form>
+              <div id="caption" role="status" class="excerpt"></div>
+            </div>
+            <div id="benchmark" class="pane" hidden>
+              <h2>Benchmark</h2>
+              <p>
+                Measure how fast this browser turns a sentence into an
+                embedding. One warm-up, then 20 timed runs of the same sentence.
+              </p>
+              <div class="center">
+                <strong id="score">—</strong>
+                <p id="timing">Download and setup time excluded</p>
+                <button class="primary run" id="bench" disabled>
+                  Run benchmark
+                </button>
+              </div>
+              <label for="provider">Execution provider</label>
+              <select id="provider">
+                <option value="wasm">WASM · CPU</option>
+                <option value="auto">Try WebGPU with WASM fallback</option>
+              </select>
+            </div>
+          </div>
+          <aside aria-label="Runtime details">
+            <div class="line">
+              <span class="kicker">Runtime</span><span id="state">Idle</span>
+            </div>
+            <h3 id="model">SmolLM2 135M</h3>
+            <p id="description">Instruct · INT8</p>
+            <button class="primary" id="load">Download model</button>
+            <progress
+              id="progress"
+              max="1"
+              value="0"
+              aria-label="Model download"
+            ></progress>
+            <div class="line" id="bytes">
+              <span id="downloaded"></span><span id="percent"></span>
+            </div>
+            <dl>
+              <div>
+                <dt>Model size</dt>
+                <dd id="size">—</dd>
+              </div>
+              <div>
+                <dt>Provider</dt>
+                <dd id="execution">—</dd>
+              </div>
+              <div>
+                <dt id="heap-label">WASM heap</dt>
+                <dd id="memory">—</dd>
+              </div>
+              <div>
+                <dt>Inference speed</dt>
+                <dd id="speed">—</dd>
+              </div>
+            </dl>
+            <p id="notice" role="status" aria-live="polite"></p>
+          </aside>
+        </div>
+        <div class="footnote">
+          <span
+            >Switching demos clears chat and unloads the model. Runtime files
+            add to the download.</span
+          >
+          <a
+            class="external"
+            href="https://github.com/DeBrie/local-intelligence/tree/main/sdks/web"
+            >Browser SDK</a
+          >
+        </div>
+      </section>
+
       <section id="demo" class="frame spread" aria-label="Document search demo">
         <div class="search">
-          <div class="kicker"><span class="dot"></span> Interactive demo</div>
-          <h1>Search documents<br /><em>on device.</em></h1>
+          <div class="kicker"><span class="dot"></span> Lexical search</div>
+          <h2 class="search-title">
+            Search documents<br /><em>on device.</em>
+          </h2>
           <p class="lede">
             The Local Intelligence SDK brings search, OCR and text redaction to
             your app. Try a word search in this tab.
@@ -398,10 +670,7 @@
         <a href="https://github.com/DeBrie/local-intelligence/blob/main/LICENSE"
           >MIT licence</a
         >
-        <a
-          href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/models/CDN-LICENSES.md"
-          >Model terms</a
-        >
+        <a href="./notices.txt">Model notices</a>
         <a href="https://github.com/DeBrie/local-intelligence/issues">Issues</a>
       </nav>
     </footer>

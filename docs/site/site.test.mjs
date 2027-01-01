@@ -43,7 +43,9 @@ test('all local assets, script targets and anchor links exist', () => {
   )) {
     assert.ok(ids.includes(id), 'Missing target ' + id);
   }
-  for (const [, id] of read('app.mjs').matchAll(/\$\('([^']+)'\)/g)) {
+  for (const [, id] of (read('app.mjs') + read('playground.mjs')).matchAll(
+    /\$\('([^']+)'\)/g,
+  )) {
     assert.ok(ids.includes(id), 'Missing script target ' + id);
   }
   for (const [, asset] of html.matchAll(/(?:src|href)="\.\/([^"]+)"/g))
@@ -52,6 +54,25 @@ test('all local assets, script targets and anchor links exist', () => {
   assert.ok(html.includes("form-action 'none'"));
   assert.doesNotMatch(html, /src="https?:/);
   assert.doesNotMatch(read('app.mjs'), /innerHTML|localStorage|fetch\(/);
+});
+
+test('six playground panels use local assets and opt-in workers', () => {
+  const modes = [...html.matchAll(/data-mode="(\w+)"/g)].map(
+    ([, mode]) => mode,
+  );
+  assert.deepEqual(modes, [
+    'chat',
+    'documents',
+    'pii',
+    'voice',
+    'vision',
+    'benchmark',
+  ]);
+  for (const mode of modes) assert.ok(html.includes('id="' + mode + '"'));
+  assert.ok(html.includes("connect-src 'self';"));
+  assert.ok(html.includes("worker-src 'self';"));
+  assert.doesNotMatch(read('playground.mjs'), /innerHTML|localStorage|fetch\(/);
+  assert.doesNotMatch(read('inference.mjs'), /https?:|localStorage/);
 });
 
 const parity = process.env.PARITY;
