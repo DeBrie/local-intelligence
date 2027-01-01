@@ -1,6 +1,6 @@
 # Documentation and browser playground
 
-Build from the repository root with Node.js 22+, Python 3.9+, npm, Bash, curl, tar and shasum. The first build downloads the browser runtimes and model fixtures. Allow several GB of temporary space. Only publish `dist/site` (about 633 MiB). The host must serve `.mjs` as JavaScript and `.wasm` as WebAssembly. Use HTTPS or loopback for microphone access.
+Build from the repository root with Node.js 22+, Python 3.9+, npm, Bash, curl, tar and shasum. The first build downloads the browser runtimes and model fixtures. Allow several GB of temporary space. Only publish `dist/site` (about 635 MiB). The host must serve `.mjs` as JavaScript and `.wasm` as WebAssembly. Use HTTPS or loopback for microphone access.
 
 ```sh
 npm install --prefix sdks/web --no-package-lock --ignore-scripts
@@ -20,11 +20,13 @@ The page starts without model weights. Each model demo loads its own worker afte
 | Chat | 139 MB | SmolLM2 output tokens per second including prompt processing. Keeps two previous exchanges as context. |
 | Private documents | 23 MB | MiniLM embeddings per second including the question. Review a UTF-8 text or Markdown file up to 64 KiB, then search the edited text for up to two verbatim passages. Similarity alone cannot verify an answer. |
 | PII protection | None | Local pattern scan time. It may miss identifiers or flag harmless text. Review manually. |
-| Voice | 327 MB | Seconds for Wav2Vec2 transcription, SmolLM2 response and Kokoro synthesis. Speak English for up to ten seconds. |
+| Voice | 330 MB | Seconds for Wav2Vec2 transcription, SmolLM2 response and Kokoro synthesis. Speak English for up to ten seconds. Includes the 2.8 MB pronunciation dictionary. |
 | Vision | 263 MB | Seconds for SmolVLM to process one image and answer. |
 | Benchmark | 23 MB | One untimed warm-up, then 20 MiniLM embeddings. Reports throughput, median and nearest-rank p95 latency. |
 
 The default is single-threaded WASM. Benchmark can try WebGPU with automatic fallback. The provider is the SDK session setting. Individual kernels may run elsewhere. The loader samples the allocated ONNX WASM heap after setup and each inference. It excludes GPU allocations and other browser memory. PII shows an approximate page JS heap where supported. Small models can give incorrect answers.
+
+The English voice demo uses the pinned [HeadTTS English G2P module](https://github.com/met4citizen/HeadTTS/tree/30e7a4ff5b4d9773fa018c0e9b2e6916c3162741) (MIT) and its CMUdict 0.7b data (BSD, notice retained in the dictionary). Only source modules and the English dictionary are staged; no eSpeak binary is shipped. The dictionary loads before the voice demo is ready. Pronunciation of unfamiliar words and abbreviations is approximate; very long words or numbers are rejected rather than silently mispronounced.
 
 ## Lexical search
 

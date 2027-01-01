@@ -22,9 +22,13 @@ Apache License 2.0 (see chat/LICENSE.txt).
 Transformers.js 3.8.1 by Hugging Face (transformers-LICENSE.txt)
 https://github.com/huggingface/transformers.js/tree/3.8.1
 
-Phonemizer.js 1.2.1 by Xenova (phonemizer-LICENSE.txt)
-https://github.com/xenova/phonemizer.js
-Uses eSpeak NG. See https://github.com/espeak-ng/espeak-ng
+HeadTTS English grapheme-to-phoneme modules by Mika Suominen
+MIT License (headtts/LICENSE). Pinned source:
+https://github.com/met4citizen/HeadTTS/tree/30e7a4ff5b4d9773fa018c0e9b2e6916c3162741
+CMUdict 0.7b pronunciation dictionary (Carnegie Mellon University),
+converted to Kokoro-compatible phonemes by HeadTTS. The BSD notice is
+retained verbatim in headtts/dictionaries/en-us.txt. No eSpeak NG binary
+or other HeadTTS runtime is included.
 
 ONNX Runtime Web
 https://github.com/microsoft/onnxruntime

@@ -45,11 +45,15 @@ def stage(site):
         copyfile(ROOT / 'docs/site/wasm-loader.mjs', dest / (stem + '.mjs'))
         for name in [script, stem + '.wasm']:
             copyfile(runtime / 'dist' / name, dest / name)
-    copyfile(EXTRAS / 'phonemizer/dist/phonemizer.js', site / 'phonemizer.js')
-    for package in ['phonemizer', 'transformers']:
-        copyfile(EXTRAS / package / 'LICENSE', site / (package + '-LICENSE.txt'))
-
-    sizes = {}
+    copyfile(EXTRAS / 'transformers/LICENSE', site / 'transformers-LICENSE.txt')
+    # Copy only the pinned English G2P source, the dictionary and its notices.
+    for line in (WEB / 'fixtures.sha256').read_text().splitlines():
+        name = line.split()[1]
+        if name.startswith('headtts/'):
+            (site / name).parent.mkdir(parents=True, exist_ok=True)
+            copyfile(EXTRAS / name, site / name)
+    dictionary = 'headtts/dictionaries/en-us.txt'
+    sizes = {dictionary: (site / dictionary).stat().st_size}
     for task in ['chat', 'transcribe', 'speech', 'minilm', 'SmolVLM']:
         if task == 'SmolVLM':
             source = EXTRAS / task

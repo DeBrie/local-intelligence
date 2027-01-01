@@ -1,6 +1,6 @@
 import * as sdk from './sdk/index.mjs';
 import { allocatedBytes } from './heap.mjs';
-import { ensureStreamAsyncIterator } from './stream-iterator.mjs';
+import { createEnglishPhonemizer } from './english-phonemizer.mjs';
 import sizes from './sizes.mjs';
 
 let session;
@@ -69,8 +69,11 @@ async function load(mode, provider) {
     options,
   );
   if (mode === 'voice') {
-    ensureStreamAsyncIterator();
-    const { phonemize } = await import('./phonemizer.js');
+    const { Language } = await import('./headtts/modules/language-en-us.mjs');
+    const phonemize = createEnglishPhonemizer(
+      Language,
+      await text('headtts/dictionaries/en-us.txt'),
+    );
     const transcriber = await sdk.openTranscriber(
       await bytes('transcribe/model_quantized.onnx'),
       await json('transcribe/vocab.json'),

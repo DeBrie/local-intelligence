@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { guide, search, strictExamples } from './public/search.mjs';
-import { ensureStreamAsyncIterator } from './public/stream-iterator.mjs';
+import { normaliseEnglish } from './public/english-phonemizer.mjs';
 
 const read = (file) =>
   readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
@@ -76,40 +76,11 @@ test('six playground panels use local assets and opt-in workers', () => {
   assert.doesNotMatch(read('inference.mjs'), /https?:|localStorage/);
 });
 
-test('voice stream compatibility preserves native iteration and unlocks fallback readers', async () => {
-  const nativeIterator = ReadableStream.prototype[Symbol.asyncIterator];
-  ensureStreamAsyncIterator();
-  assert.equal(ReadableStream.prototype[Symbol.asyncIterator], nativeIterator);
-  class LegacyStream {
-    constructor() {
-      this.stream = new ReadableStream({
-        start(controller) {
-          controller.enqueue('first');
-          controller.enqueue('second');
-          controller.close();
-        },
-      });
-    }
-    getReader() {
-      return this.stream.getReader();
-    }
-  }
-  ensureStreamAsyncIterator(LegacyStream.prototype);
-  const iterator = LegacyStream.prototype[Symbol.asyncIterator];
-  ensureStreamAsyncIterator(LegacyStream.prototype);
-  assert.equal(LegacyStream.prototype[Symbol.asyncIterator], iterator);
-  const stream = new LegacyStream();
-  const values = [];
-  for await (const value of stream) values.push(value);
-  assert.deepEqual(values, ['first', 'second']);
-  assert.equal(stream.stream.locked, false);
-
-  const early = new LegacyStream();
-  for await (const value of early) {
-    assert.equal(value, 'first');
-    break;
-  }
-  assert.equal(early.stream.locked, false);
+test('English text normalization preserves units and common titles', () => {
+  assert.equal(
+    normaliseEnglish('Dr. Smith paid £12.50 & $1. It’s 20%.'),
+    "Doctor Smith paid 12.50 pounds and 1 dollar. It's 20 percent.",
+  );
 });
 
 const parity = process.env.PARITY;

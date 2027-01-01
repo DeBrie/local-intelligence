@@ -103,10 +103,14 @@ async function searchReviewed(index, question) {
 
 ## Audio and a spoken conversation
 
-Use the Wav2Vec2 and Kokoro models from the [audio fixtures](https://github.com/DeBrie/local-intelligence/blob/main/sdks/models/audio/README.md). Provide a local English phonemizer, such as `phonemizer@1.2.1`. Its dictionary loader requires async iteration over ReadableStream. The repository's browser test includes a WebKit compatibility shim to load before that optional module. Review third-party asset licenses and notices when distributing them.
+Use the Wav2Vec2 and Kokoro models from the [audio fixtures](https://github.com/DeBrie/local-intelligence/blob/main/sdks/models/audio/README.md). Provide a local English phonemizer through the callback. The playground and browser tests use the pinned MIT HeadTTS English G2P source and BSD CMUdict data (see the [playground notes](../../docs/site/README.md)). Review third-party asset licences and notices when distributing them.
 
 ```js
-import { phonemize } from 'phonemizer';
+// Example: stage the same pinned English modules, dictionary and adapter
+// as docs/site/build.py beside your app. Initialise before going offline.
+import { Language } from './headtts/modules/language-en-us.mjs';
+import { createEnglishPhonemizer } from './english-phonemizer.mjs';
+const phonemize = createEnglishPhonemizer(Language, await text('headtts/dictionaries/en-us.txt'));
 
 const transcriber = await sdk.openTranscriber(await bytes('asr/model_quantized.onnx'), await json('asr/vocab.json'), options);
 const prefix = 'kokoro-82m-v1-int8/';
@@ -158,7 +162,7 @@ VLM inference uses one image without high-resolution tiling. It defaults to WASM
 
 ## Reproduce browser checks
 
-The test harness serves only local files over loopback and blocks external requests. It disables fetch during inference. Provide the repository's `dist/parity` fixtures for chat, vision, audio and language. The first two setup commands below download test browsers and pinned optional test assets. The latter include the [SmolVLM q8 files](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/tree/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx), Transformers.js and phonemizer. Omit `--download` to recheck the cached files offline.
+The test harness serves only local files over loopback and blocks external requests. It disables fetch during inference. Provide the repository's `dist/parity` fixtures for chat, vision, audio and language. The first two setup commands below download test browsers and pinned optional test assets. The latter include the [SmolVLM q8 files](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/tree/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx), Transformers.js and the HeadTTS English G2P source/dictionary. Omit `--download` to recheck the cached files offline.
 
 ```sh
 cd sdks/web

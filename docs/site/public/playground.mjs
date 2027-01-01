@@ -10,7 +10,7 @@ const modes = {
   voice: [
     'Voice assistant',
     'Wav2Vec2 · SmolLM2 · Kokoro',
-    ['chat', 'transcribe', 'speech'],
+    ['chat', 'transcribe', 'speech', 'headtts'],
   ],
   vision: ['SmolVLM 256M', 'Instruct · Q8', ['SmolVLM']],
   benchmark: ['MiniLM L6', 'Sentence embeddings · INT8', ['minilm']],
