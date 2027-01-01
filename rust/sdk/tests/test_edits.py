@@ -1,5 +1,6 @@
 """Model-free tests for the experimental local edit detector."""
 
+import csv
 import math
 import tempfile
 import unittest
@@ -12,6 +13,40 @@ from local_intelligence_sdk._edits import EditIndex, _decision, _load, _signals,
 
 
 class EditTest(unittest.TestCase):
+    def test_historical_score_replay(self):
+        # Use the saved per-candidate margins to check the decision rule alone.
+        # Fresh rounds always run the full reader.
+        root = Path(__file__).resolve().parents[3] / "benchmarks/accuracy/holdout"
+        idx = EditIndex.__new__(EditIndex)
+        idx.verifier = Mock()
+        idx.comparison = Mock()
+        totals = {}
+        with (root / "consistent/development.csv").open(newline="") as stream:
+            for row in csv.DictReader(stream):
+                support = float(row["support"])
+                idx._forward = Mock(
+                    return_value=[(support, float(row["risk"] or 0), float(row["peak"] or 0))]
+                )
+                idx.verifier.score.return_value = [float(row["premise"] or 0)]
+                idx.comparison.score.return_value = [float(row["comparison"] or 0)]
+                (value,) = idx._scores([("Question?", "Evidence.")], [float(row["reader"])])
+                result = totals.setdefault(row["domain"], [0, 0])
+                # All six historical sets alternate supported and unsupported.
+                if value > _CUTOFF:
+                    result[int(row["question"]) % 2] += 1
+        self.assertEqual(
+            totals,
+            {
+                "business": [94, 0],
+                "finance": [88, 1],
+                "makers": [94, 0],
+                "operations": [92, 0],
+                "public": [88, 0],
+                "rental": [88, 1],
+            },
+        )
+        self.assertEqual(idx.comparison.score.call_count, 61)
+
     def test_classifier_layout(self):
         weights = np.arange(4096 * 4).reshape(4096, 4)
         bias = np.array([3, -1, 0, 2])

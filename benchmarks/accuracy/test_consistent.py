@@ -7,7 +7,7 @@ from contextlib import redirect_stderr
 from unittest.mock import Mock, patch
 
 from consistent import consistency, evaluate, round_totals, validate_cases
-from consistent_run import BASE, FOLLOWUP, ROUNDS, fixtures, main
+from consistent_run import BASE, FOLLOWUP, ROUNDS, SERIES, fixtures, main
 
 
 def _cases():
@@ -73,8 +73,23 @@ class ConsistencyTest(unittest.TestCase):
             [(267, 4), (265, 8), (270, 5)],
         )
 
-    def test_cli_target_is_enforced_for_both_series(self):
-        for series in ("first", "followup"):
+    def test_verification_snapshot(self):
+        self.assertEqual(len(fixtures("verification")), 9)
+        results = {}
+        for tag, names in SERIES["verification"][0].items():
+            results[tag] = json.loads((BASE / f"{tag}.json").read_text())
+            self.assertEqual(set(results[tag]), set(names))
+        self.assertEqual(consistency(results), False)
+        self.assertEqual(
+            [
+                (t["exact"], t["unsupported"], t["incorrect"], t["indirect"])
+                for t in map(round_totals, results.values())
+            ],
+            [(274, 7, 0, 131), (278, 15, 0, 134), (276, 14, 0, 137)],
+        )
+
+    def test_cli_target_exits_one_for_failed_series(self):
+        for series in ("first", "followup", "verification"):
             args = ["consistent_run.py", "--summary", "--series", series, "--require-target"]
             with (
                 self.subTest(series=series),
