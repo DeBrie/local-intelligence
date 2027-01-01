@@ -4,6 +4,12 @@ The shared SDK accepts `document.extract`, `document.fields` and `document.inges
 
 Build from this checkout to use `document.fields`, `redactFields` or the `business` preset. SDK 0.2.1 and React Native 0.4.0 support import and masking without those additions.
 
+## Private document workspace
+
+The [Python reference app](examples/private_documents/README.md) demonstrates masked import, editing, explicit page approval, encrypted storage, scoped search, cited answers, comparisons and text-only PDF export. It requires the SDK built from this checkout. The default strict answer path is unchanged.
+
+Set `reconstructTables: true` on `document.extract` to request tab-separated rows for regular grids in images and OCR-rendered PDF pages. The workspace enables this option. Geometry is applied after masking. A change in the number of lines suppresses reconstruction for that page. Interleaved prose, merged cells and irregular grids can prevent detection. Review the resulting rows and column assignments before indexing. Native PDF text and DOCX have no OCR coordinates.
+
 ## Review before saving
 
 For sensitive material, extract into memory, review every page and index the corrected text. Use an opaque document ID. The SDK stores the ID with its passages, so avoid names or other sensitive values in it.

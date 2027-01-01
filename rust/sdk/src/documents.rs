@@ -42,6 +42,7 @@ pub(super) fn execute(v: &Value) -> Result<Value> {
             "op" | "acceleration" | "intraOpNumThreads" => true,
             "modelRoot" | "filePath" | "redactPII" | "redactTerms" | "redactFields"
             | "piiProtection" | "piiEntityModelPath" | "piiEntityMode" | "pdfOcr" => !reviewed,
+            "reconstructTables" => extract_only && v[key].is_boolean(),
             "fields" => fields_only,
             "reviewedPages" => !extract_only,
             "databasePath" | "id" | "tableName" | "chunkSize" | "hybrid" => {
@@ -83,7 +84,8 @@ pub(super) fn execute(v: &Value) -> Result<Value> {
             .as_bool()
             .ok_or_else(|| error("Set redactPII explicitly"))?;
         let protection = Protection::from_request(v)?;
-        let mut pages = extract(v)?;
+        let mut grids = Vec::new();
+        let mut pages = extract(v, &mut grids)?;
         check_pages(&pages)?;
         if redact {
             let root = Path::new(field(v, "modelRoot")?);
@@ -108,6 +110,10 @@ pub(super) fn execute(v: &Value) -> Result<Value> {
                     },
                 )
                 .map_err(error)?;
+        }
+        // Apply geometry only after scanning the original line breaks for private fields.
+        for (page, lines, tables) in grids {
+            reconstruct(&mut pages[page], lines, &tables);
         }
         pages
     };
@@ -173,7 +179,59 @@ fn read_limited(input: impl Read, limit: usize) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-fn extract(v: &Value) -> Result<Vec<String>> {
+// Retain only line indices and counts, never a second copy of the OCR text.
+type Grids = Vec<(usize, usize, Value)>;
+
+fn capture_grid(grids: &mut Grids, page: usize, result: &mut Value) {
+    if let (Some(lines), Some(_)) = (result["lines"].as_array(), result["tables"].as_array()) {
+        grids.push((page, lines.len(), result["tables"].take()));
+    }
+}
+
+fn reconstruct(page: &mut String, count: usize, tables: &Value) {
+    // A multi-line mask invalidates the indices. Never infer a new position.
+    let mut lines: Vec<_> = page.split('\n').collect();
+    if lines.len() != count {
+        return;
+    }
+    let mut joins = vec![false; count];
+    for table in tables.as_array().into_iter().flatten() {
+        let Ok(rows) = serde_json::from_value::<Vec<Vec<usize>>>(table["rows"].clone()) else {
+            continue;
+        };
+        let cells: Vec<_> = rows.iter().flatten().copied().collect();
+        let Some(&first) = cells.iter().min() else {
+            continue;
+        };
+        let mut indices = cells.clone();
+        indices.sort_unstable();
+        // Reorder only a complete contiguous block. Keep surrounding prose in place.
+        if first + indices.len() > count
+            || !indices.iter().copied().eq(first..first + indices.len())
+        {
+            continue;
+        }
+        let ordered: Vec<_> = cells.iter().map(|&i| lines[i]).collect();
+        lines[first..first + ordered.len()].copy_from_slice(&ordered);
+        let mut offset = first;
+        for row in rows {
+            for i in 0..row.len() {
+                joins[offset + i] = i > 0;
+            }
+            offset += row.len();
+        }
+    }
+    let mut output = String::with_capacity(page.len());
+    for (i, line) in lines.into_iter().enumerate() {
+        if i > 0 {
+            output.push(if joins[i] { '\t' } else { '\n' });
+        }
+        output.push_str(line);
+    }
+    *page = output;
+}
+
+fn extract(v: &Value, grids: &mut Grids) -> Result<Vec<String>> {
     let path = Path::new(field(v, "filePath")?);
     let meta = path.metadata().map_err(error)?;
     if !meta.is_file() || meta.len() > FILE_LIMIT as u64 {
@@ -194,13 +252,15 @@ fn extract(v: &Value) -> Result<Vec<String>> {
                 request[key] = value.clone();
             }
         }
-        let result: Value =
+        request["includeTables"] = json!(v["reconstructTables"] == true);
+        let mut result: Value =
             serde_json::from_str(&crate::execute(request.to_string())?).map_err(error)?;
+        capture_grid(grids, 0, &mut result);
         return Ok(vec![field(&result, "text")?.to_owned()]);
     }
     let file = File::open(path).map_err(error)?;
     match ext.as_str() {
-        "pdf" => pdf(&read_limited(file, FILE_LIMIT)?, v),
+        "pdf" => pdf(&read_limited(file, FILE_LIMIT)?, v, grids),
         "docx" => docx(&read_limited(file, FILE_LIMIT)?),
         "txt" | "md" | "html" | "htm" => {
             let bytes = read_limited(file, TEXT_LIMIT)?;
@@ -492,7 +552,7 @@ mod tests {
             assert!(!db.exists());
         }
         assert!(read_limited(Cursor::new(b"1234"), 3).is_err());
-        assert!(pdf(b"Not a PDF", &Value::Null).is_err());
+        assert!(pdf(b"Not a PDF", &Value::Null, &mut vec![]).is_err());
         assert!(docx(b"Not a DOCX").is_err());
     }
 
@@ -511,6 +571,17 @@ mod tests {
             docx(&zip.finish().unwrap().into_inner()).unwrap(),
             ["\nTom & Sam", "Second"]
         );
+    }
+
+    #[test]
+    fn tables_use_only_aligned_remaining_lines() {
+        let tables = json!([{"rows":[[2,1],[3,4],[5,6]]}]);
+        let mut page = "title\nprice\nitem\nfruit\n[REDACTED]\nbread\n5\nend".to_owned();
+        let original = page.clone();
+        reconstruct(&mut page, 9, &tables);
+        assert_eq!(page, original);
+        reconstruct(&mut page, 8, &tables);
+        assert_eq!(page, "title\nitem\tprice\nfruit\t[REDACTED]\nbread\t5\nend");
     }
 
     #[test]
@@ -538,7 +609,7 @@ mod tests {
         doc.trailer.set("Root", root);
         let mut bytes = Vec::new();
         doc.save_to(&mut bytes).unwrap();
-        let pages = pdf(&bytes, &Value::Null).unwrap();
+        let pages = pdf(&bytes, &Value::Null, &mut vec![]).unwrap();
         assert_eq!(
             pages.iter().map(|s| s.trim()).collect::<Vec<_>>(),
             ["First", "Second"]
