@@ -44,7 +44,9 @@ def strict(cases):
             )
 
         for doc, pages in cases["documents"].items():
-            call("document.ingest", id=doc, reviewedPages=pages)
+            result = call("document.ingest", id=doc, reviewedPages=pages)
+            if result.get("id") != doc or result.get("pages") != len(pages):
+                raise ValueError(f"Failed to ingest {doc}")
         responses = [call("rag.answer", answerMode="strict", question=q) for _, q, *_ in cases["questions"]]
     score(cases["documents"], cases["questions"], responses)
     return responses

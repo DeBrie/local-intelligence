@@ -1,5 +1,7 @@
 # Can an extractive reader verify a retrieved sentence?
 
+See the [follow-up experiment](../extractive/README.md) for a trained local reader and fresh independent questions.
+
 **The experimental filter returned the exact sentence for 80 of 300 supported questions and answered 3 of 300 unsupported questions.** The target is at least 180 correct answers and at most two unsupported answers on a set this size. The more permissive threshold reached 150 correct but produced 13 unsupported answers. Keep strict abstentions visible when offering the [optional reviewer](../../../../sdks/examples/private_documents/README.md).
 
 ## First run on independently written questions

@@ -2,6 +2,8 @@
 
 Run a terminal review app on a desktop with Python 3.11+, Rust and a local model directory. It uses the [Python SDK](../../../rust/sdk/python/local_intelligence_sdk/documents.py) from this checkout. No server, API key or remote inference is involved.
 
+On Apple silicon, you can also [ask questions over a small collection of approved pages](../../../benchmarks/accuracy/holdout/extractive/README.md) with the experimental extractive index. It runs in a separate process and leaves the desk’s strict answers unchanged.
+
 ## Try a two-page example
 
 From the repository root, build the SDK and install the app dependencies in a virtual environment. Prepare the [BERT PII model](../../MODELS.md) at `models/bert-small-pii/latest`. Add [PP-OCRv4](../../models/vision/README.md) at `models/pp-ocrv4` for scans. Downloads and package installation are separate from the offline app.
