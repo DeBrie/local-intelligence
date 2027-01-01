@@ -2,9 +2,27 @@ name: Documentation and demo
 on:
   push:
     branches: [main]
-    paths: ['docs/site/**', '.github/workflows/docs-site.yml']
+    paths:
+      [
+        'docs/site/**',
+        'examples/desktop/**',
+        'rust/sdk/src/catalog.json',
+        'rust/sdk/src/defaults.json',
+        'benchmarks/perf/portable-chat-m4.json',
+        'LICENSE',
+        '.github/workflows/docs-site.yml',
+      ]
   pull_request:
-    paths: ['docs/site/**', '.github/workflows/docs-site.yml']
+    paths:
+      [
+        'docs/site/**',
+        'examples/desktop/**',
+        'rust/sdk/src/catalog.json',
+        'rust/sdk/src/defaults.json',
+        'benchmarks/perf/portable-chat-m4.json',
+        'LICENSE',
+        '.github/workflows/docs-site.yml',
+      ]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +38,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - run: python3 -m unittest discover -s docs/site
+      - run: python3 docs/site/build.py
       - run: node --test docs/site/*.test.mjs
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

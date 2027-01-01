@@ -8,11 +8,11 @@ See [Flutter and Dart](flutter/README.md) for native FFI and [the browser SDK](w
 
 If your registry still serves an earlier version, use the [verified GitHub release downloads](RELEASE-DOWNLOADS.md).
 
-[Python](#python) · [Node.js](#typescript) · [React Native](../README.md#react-native-packages) · [Android](#android) · [iOS](#ios) · [C#](#c-net) · [Rust](#rust) · [C++](#c-cmake)
+[Python](#python) · [Node.js](#typescript) · [React Native](../GUIDE.md#react-native-packages) · [Android](#android) · [iOS](#ios) · [C#](#c-net) · [Rust](#rust) · [C++](#c-cmake)
 
-The [installation table](../README.md#install) lists the commands side by side. Each guide below starts with the published package. Expand the source instructions only if you want to build from a checkout.
+The [installation table](../GUIDE.md#install) lists the commands side by side. Each guide below starts with the published package. Expand the source instructions only if you want to build from a checkout.
 
-Try [indexing a passage in Python and searching it in Node.js](../README.md#getting-started). It works with the initial release and needs no model download.
+Try [indexing a passage in Python and searching it in Node.js](../GUIDE.md#getting-started). It works with the initial release and needs no model download.
 
 In SDK 0.2.1, the [model manager](MODELS.md) adds discovery, explicit installation, verification and session controls across all clients. Use the checkout installer with the initial releases.
 
@@ -243,7 +243,7 @@ yarn add @local-intelligence/sdk
 bun add @local-intelligence/sdk
 ```
 
-For a mobile app, use [React Native core](../README.md#react-native-packages).
+For a mobile app, use [React Native core](../GUIDE.md#react-native-packages).
 
 <details>
 <summary>Build from source</summary>

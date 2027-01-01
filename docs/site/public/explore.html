@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Models, platforms and benchmarks · Local Intelligence</title>
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./explore.css" />
+    <script type="module" src="./explore.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#models">Skip to catalogue</a>
+    <header class="frame bar">
+      <a class="brand" href="./"
+        ><img src="./mark.svg" width="32" height="32" alt="" />Local
+        Intelligence</a
+      >
+      <nav aria-label="Explorer">
+        <a href="./#quickstart">Quickstart</a><a href="#platforms">Platforms</a
+        ><a href="#benchmarks">Benchmarks</a><a href="#apps">Apps</a>
+      </nav>
+    </header>
+    <main class="frame">
+      <section id="models">
+        <div class="kicker">
+          <span class="dot"></span> Native SDK · Source catalogue
+        </div>
+        <h1>Choose a model <em>for your device.</em></h1>
+        <p>
+          Filter by task and download size. Check runtime support with
+          <code>local-intelligence doctor</code> in a
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/MODELS.md"
+            >source build</a
+          >. Memory use can exceed file size.
+        </p>
+        <noscript
+          >Enable JavaScript for the catalogue and charts or browse the
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/GUIDE.md#models"
+            >model tables</a
+          >.</noscript
+        >
+        <div class="filters">
+          <label
+            >Task<select id="task">
+              <option value="">All tasks</option>
+            </select></label
+          >
+          <label
+            >Download budget<select id="budget">
+              <option value="0">Any size</option>
+              <option value="50">Up to 50 MB</option>
+              <option value="150">Up to 150 MB</option>
+              <option value="500">Up to 500 MB</option>
+            </select></label
+          >
+          <label
+            >Search<input
+              id="filter"
+              type="search"
+              placeholder="Name or model ID"
+              autocomplete="off"
+          /></label>
+          <output id="count" aria-live="polite"></output>
+        </div>
+        <div class="grid" id="catalogue"></div>
+        <p class="fine">
+          Sizes include package files in decimal MB. Bars show relative size on
+          a logarithmic scale. A default is the standard choice for its
+          operation. Check
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/models/CDN-LICENSES.md"
+            >CDN licences</a
+          >
+          and upstream terms before redistribution.
+        </p>
+      </section>
+      <section id="platforms">
+        <div class="kicker">Compatibility matrix</div>
+        <h2>Where it ran</h2>
+        <p>
+          These results describe specific runs and builds. They do not guarantee
+          every operation on every device.
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/docs/capabilities.md"
+            >Read the verification notes</a
+          >.
+        </p>
+        <div
+          class="table"
+          tabindex="0"
+          role="region"
+          aria-label="Tested configurations"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th>Environment</th>
+                <th>Build and evidence</th>
+                <th>Passed checks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>macOS 26.6.1 · arm64</th>
+                <td>
+                  <a
+                    href="https://github.com/DeBrie/local-intelligence/tree/main/examples/desktop#adapt-and-test"
+                    >Desktop source apps · Python 3.12</a
+                  >
+                </td>
+                <td>
+                  OCR, masking, encrypted queries, chat, classification, local
+                  timing and synthetic voice turns. Live audio devices and Linux
+                  remain unverified.
+                </td>
+              </tr>
+              <tr>
+                <th>Apple M4 · physical</th>
+                <td>
+                  <a
+                    href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/tests/README.md"
+                    >Source parity suite</a
+                  >
+                </td>
+                <td>
+                  50 requests each in Python, Rust, TypeScript, C++, C# and Dart
+                </td>
+              </tr>
+              <tr>
+                <th>Android API 36 · emulator</th>
+                <td>
+                  <a
+                    href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/flutter/README.md"
+                    >Flutter archive</a
+                  >
+                </td>
+                <td>
+                  Cited retrieval, abstention, classification and photo
+                  questions
+                </td>
+              </tr>
+              <tr>
+                <th>iOS 27.2 · simulator</th>
+                <td>
+                  <a
+                    href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/flutter/README.md"
+                    >Flutter via SwiftPM and CocoaPods</a
+                  >
+                </td>
+                <td>
+                  Cited retrieval, abstention, classification and photo
+                  questions
+                </td>
+              </tr>
+              <tr>
+                <th>Chrome, WebKit and Firefox</th>
+                <td>
+                  <a
+                    href="https://github.com/DeBrie/local-intelligence/blob/main/sdks/web/README.md"
+                    >Browser archive · WASM</a
+                  >
+                </td>
+                <td>
+                  Search, chat, vision, transcription and speech. WebGPU subset
+                  in Chrome only.
+                </td>
+              </tr>
+              <tr>
+                <th>Physical phones</th>
+                <td>Unverified here</td>
+                <td>
+                  Measure sustained latency, battery and microphone routing on
+                  target hardware.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="benchmarks">
+        <div class="kicker">Benchmarks · Physical Apple M4</div>
+        <h2>How fast was local chat?</h2>
+        <p>
+          SmolLM2 Instruct INT8 on a 16 GiB Mac running macOS 26.6.1. The debug
+          Python extension used ONNX Runtime 1.20.1 with two CPU threads and
+          greedy decoding up to 24 tokens.
+        </p>
+        <div class="chart">
+          <label
+            >Compare<select id="metric">
+              <option value="medianMs">Warm median · ms</option>
+              <option value="firstMs">First request · ms</option>
+              <option value="tokensPerSecond">
+                Completion tokens / second
+              </option>
+              <option value="matches">Expected keyword present</option>
+            </select></label
+          >
+          <div id="bars" aria-live="polite"></div>
+          <p id="interpretation"></p>
+        </div>
+        <p>
+          Each model received one warmup, then the same 12 prompts. Output
+          lengths differ. A single Mac run cannot predict phone performance.
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/perf/portable-chat-m4.json"
+            >Inspect prompts, outputs and raw times</a
+          >
+          or
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/perf/portable-chat.md"
+            >reproduce this run</a
+          >.
+        </p>
+        <h3>How often did strict document answers succeed?</h3>
+        <p>
+          On the final two held-out English sets, strict mode returned the exact
+          evidence for <strong>8 of 200</strong> supported paraphrases and
+          declined <strong>200 of 200</strong> unsupported questions. Indirect
+          wording often needs manual review.
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/benchmarks/accuracy/holdout/semantics/README.md"
+            >See the questions, scoring and regression results</a
+          >.
+        </p>
+      </section>
+      <section id="apps">
+        <div class="kicker">Reference applications</div>
+        <h2>Start with a working app</h2>
+        <p>
+          Each ZIP includes Python source and setup instructions. Use Python
+          3.12, Rust and the SDK source on macOS arm64 or Linux x64. Download
+          weights separately.
+          <a
+            href="https://github.com/DeBrie/local-intelligence/tree/main/examples/desktop"
+            >Browse the code</a
+          >.
+        </p>
+        <div class="grid">
+          <article>
+            <h3>Private Document Assistant</h3>
+            <p>
+              Read scans, review masked pages and search an encrypted session
+              for cited quotes.
+            </p>
+            <a download href="./downloads/documents.zip"
+              >Download documents.zip</a
+            >
+          </article>
+          <article>
+            <h3>Offline Voice Assistant</h3>
+            <p>
+              Speak, pause for a response, then interrupt it with your next
+              question.
+            </p>
+            <a download href="./downloads/voice.zip">Download voice.zip</a>
+          </article>
+          <article>
+            <h3>Local AI Studio</h3>
+            <p>
+              Manage model files, chat, classify photos and time requests on
+              your machine.
+            </p>
+            <a download href="./downloads/studio.zip">Download studio.zip</a>
+          </article>
+        </div>
+        <p>
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/docs/runanywhere.md"
+            >Migrate from RunAnywhere</a
+          >
+          ·
+          <a
+            href="https://github.com/DeBrie/local-intelligence/blob/main/ROADMAP.md"
+            >Roadmap</a
+          >
+          ·
+          <a
+            href="https://github.com/DeBrie/local-intelligence/tree/main/skills/local-intelligence"
+            >Coding-agent skill</a
+          >
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
