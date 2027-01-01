@@ -23,7 +23,7 @@ impl PcmTranscriber {
         }
         let _guard = crate::models::inference_guard("transcribe")?;
         Ok(Self {
-            model: AcousticModel::open(dir, options)?,
+            model: AcousticModel::open(dir, "en", options)?,
             decoder: Decoder::default(),
             samples: Vec::new(),
             start: 0,

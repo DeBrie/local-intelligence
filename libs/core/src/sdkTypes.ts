@@ -395,6 +395,13 @@ export type Request =
       voice?: KokoroVoice;
     } & AudioInput)
   | ({
+      op: 'audio.diarize';
+      audioPath: string;
+      modelPath: string;
+      maxSpeakers?: number;
+      minSimilarity?: number;
+    } & OnnxOptions)
+  | ({
       op: 'transcribe';
       audioPath: string;
       windowSeconds?: number;
@@ -564,6 +571,11 @@ export interface Responses
   'vision.detect': DetectedObject[];
   ocr: { text: string; lines: TextLine[] };
   speech: { outputPath: string; sampleRate: number; duration: number };
+  'audio.diarize': Array<{
+    start: number;
+    end: number;
+    speaker: number | null;
+  }>;
   transcribe: { text: string; segments: TranscriptSegment[] };
   'voice.turn': {
     transcript: Responses['transcribe'];

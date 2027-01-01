@@ -20,6 +20,7 @@ const WAV: WavSpec = WavSpec {
 };
 
 mod live;
+mod speakers;
 pub use live::PcmTranscriber;
 #[cfg(feature = "portable-chat")]
 mod conversation;
@@ -85,14 +86,28 @@ pub(super) fn execute(op: &str, request: &Value, emit: impl FnMut(&str) -> bool)
             .filter(|s| !s.trim().is_empty())
             .ok_or_else(|| error(format!("Expected non-empty string field {key}")))
     };
-    if request.get("language").is_some()
-        && !matches!(
-            field("language")?.to_ascii_lowercase().as_str(),
-            "en" | "en-us"
-        )
-    {
-        return Err(error("This audio profile supports English only"));
+    if op == "audio.diarize" {
+        return speakers::run(
+            Path::new(field("modelPath")?),
+            field("audioPath")?,
+            request,
+            options,
+        );
     }
+    let language = if request.get("language").is_some() {
+        field("language")?.to_ascii_lowercase()
+    } else {
+        "en".to_owned()
+    };
+    let profile = match language.as_str() {
+        "en" | "en-us" => "en",
+        "es" | "es-es" if op == "transcribe" => "es",
+        "fr" | "fr-fr" if op == "transcribe" => "fr",
+        _ if op == "transcribe" => {
+            return Err(error("Expected English, Spanish or French transcription"))
+        }
+        _ => return Err(error("This audio profile supports English only")),
+    };
     let dir = Path::new(field("modelPath")?);
     match op {
         "speech" => {
@@ -128,6 +143,7 @@ pub(super) fn execute(op: &str, request: &Value, emit: impl FnMut(&str) -> bool)
                 .ok_or_else(|| error("Expected windowSeconds in 1..=12"))?;
             transcribe(
                 dir,
+                profile,
                 field("audioPath")?,
                 options,
                 seconds as usize * RATE,
@@ -327,7 +343,6 @@ fn seconds(samples: usize) -> f64 {
 // and produce a CTC emission every 320 samples (20 ms).
 const FIELD: usize = 400;
 const STRIDE: usize = 320;
-const LABELS: usize = 32;
 
 #[derive(Default, Serialize)]
 pub struct Word {
@@ -380,17 +395,35 @@ impl Decoder {
     }
 }
 
-fn ctc_labels(dir: &Path) -> Result<Vec<String>> {
+fn ctc_labels(dir: &Path, profile: &str) -> Result<Vec<String>> {
+    let count = match profile {
+        "en" => 32,
+        "es" => 41,
+        "fr" => 59,
+        _ => return Err(error("Unsupported transcription profile")),
+    };
+    if profile != "en" {
+        let manifest = fs::read(dir.join("export_manifest.json"))
+            .map_err(|_| error("Expected a language-specific XLSR model directory"))?;
+        let meta: Value = serde_json::from_slice(&manifest).map_err(error)?;
+        if meta["language"] != profile {
+            return Err(error("Transcription model language mismatch"));
+        }
+    }
     let vocab = vocabulary(dir)?;
-    let mut labels = vec![String::new(); LABELS];
+    let mut labels = vec![String::new(); count];
     for (symbol, id) in vocab {
-        if id >= LABELS || !labels[id].is_empty() {
+        if id >= count || symbol.is_empty() || !labels[id].is_empty() {
             return Err(error("Invalid CTC token ID"));
         }
         labels[id] = symbol;
     }
-    if labels[0] != "<pad>" || labels[4] != "|" || labels[5..].iter().any(|s| s.len() != 1) {
-        return Err(error("Expected English Wav2Vec2 vocabulary"));
+    if labels[..5] != ["<pad>", "<s>", "</s>", "<unk>", "|"]
+        || labels[5..]
+            .iter()
+            .any(|s| s.chars().count() != 1 || s.contains(char::is_control))
+    {
+        return Err(error("Invalid Wav2Vec2 vocabulary"));
     }
     Ok(labels)
 }
@@ -449,10 +482,21 @@ struct AcousticModel {
 }
 
 impl AcousticModel {
-    fn open(dir: &Path, options: local_intelligence::onnx::SessionOptions) -> Result<Self> {
+    fn open(
+        dir: &Path,
+        profile: &str,
+        options: local_intelligence::onnx::SessionOptions,
+    ) -> Result<Self> {
         Ok(Self {
-            labels: ctc_labels(dir)?,
-            model: session(&dir.join("model_quantized.onnx"), options)?,
+            labels: ctc_labels(dir, profile)?,
+            model: session(
+                &dir.join(if profile == "en" {
+                    "model_quantized.onnx"
+                } else {
+                    "model_int8.onnx"
+                }),
+                options,
+            )?,
         })
     }
 
@@ -479,13 +523,14 @@ impl AcousticModel {
             .ok_or_else(|| error("Missing CTC logits"))?
             .try_extract_tensor::<f32>()
             .map_err(error)?;
-        if shape[..] != [1, frames as i64, LABELS as i64] || scores.iter().any(|x| !x.is_finite()) {
+        let labels = self.labels.len();
+        if shape[..] != [1, frames as i64, labels as i64] || scores.iter().any(|x| !x.is_finite()) {
             return Err(error("Invalid Wav2Vec2 logits"));
         }
-        for (frame, row) in scores.chunks_exact(LABELS).enumerate() {
+        for (frame, row) in scores.chunks_exact(labels).enumerate() {
             let at = left + frame * STRIDE;
             if target.contains(&at) {
-                let id = (1..LABELS).fold(0, |best, i| if row[i] > row[best] { i } else { best });
+                let id = (1..labels).fold(0, |best, i| if row[i] > row[best] { i } else { best });
                 decoder.emit(id, &self.labels[id], at);
             }
         }
@@ -495,6 +540,7 @@ impl AcousticModel {
 
 fn transcribe(
     dir: &Path,
+    profile: &str,
     path: &str,
     options: local_intelligence::onnx::SessionOptions,
     window: usize,
@@ -515,7 +561,7 @@ fn transcribe(
             "Expected a mono 16 or 24 kHz PCM16 WAV of at least 25 ms",
         ));
     }
-    let mut model = AcousticModel::open(dir, options)?;
+    let mut model = AcousticModel::open(dir, profile, options)?;
     let mut published = 0;
     let mut decoder = Decoder::default();
 
@@ -568,6 +614,28 @@ mod tests {
         );
         for bad in ["...", "é", "123", &"o".repeat(241)] {
             assert!(encode(bad, &vocab).is_err());
+        }
+    }
+
+    #[test]
+    fn xlsr_validates_language_and_unicode_labels() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path();
+        let vocab = path.join("vocab.json");
+        let mut tokens = json!({"<pad>":0,"<s>":1,"</s>":2,"<unk>":3,"|":4,"ñ":5});
+        for id in 6..41u32 {
+            tokens[char::from_u32(0x100 + id).unwrap().to_string()] = json!(id);
+        }
+        fs::write(&vocab, tokens.to_string()).unwrap();
+        assert!(ctc_labels(path, "es").is_err());
+        fs::write(path.join("export_manifest.json"), r#"{"language":"es"}"#).unwrap();
+        assert_eq!(ctc_labels(path, "es").unwrap()[5], "ñ");
+        assert!(ctc_labels(path, "fr").is_err());
+        assert!(ctc_labels(path, "en").is_err());
+        for invalid in [0, 41] {
+            tokens["ñ"] = json!(invalid);
+            fs::write(&vocab, tokens.to_string()).unwrap();
+            assert!(ctc_labels(path, "es").is_err());
         }
     }
 
