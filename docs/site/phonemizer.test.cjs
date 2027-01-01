@@ -62,7 +62,7 @@ test('English G2P uses the verified dictionary and rules, with no runtime networ
     assert.equal(phonemize('50–60%'), phonemize('50 to 60 percent'));
     assert.equal(phonemize('3/4'), phonemize('3 over 4'));
     assert.equal(phonemize('Dr. Smith'), phonemize('Doctor Smith'));
-    assert.equal(phonemize('AI and SDK'), 'ˈA I ənd ˈɛs dˈi kˈA');
+    assert.equal(phonemize('AI and SDK'), 'ˈA ˈI ənd ˈɛs dˈi kˈA');
     assert.equal(phonemize('U.K.'), 'jˈu kˈA.');
     assert.match(phonemize('Bramblewick is beautiful.'), /bɹæmbəlwɪk/);
     assert.throws(() => phonemize('你好'), /English text only/);

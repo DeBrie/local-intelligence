@@ -290,29 +290,39 @@ async function exercise({ task, provider }) {
       );
       offline();
       try {
+        const as16k = async (samples) => {
+          const decoder = new OfflineAudioContext(
+            1,
+            Math.ceil((samples.length * 2) / 3),
+            16000,
+          );
+          const source = decoder.createBufferSource();
+          source.buffer = decoder.createBuffer(1, samples.length, 24000);
+          source.buffer.copyToChannel(samples, 0);
+          source.connect(decoder.destination);
+          source.start();
+          return (await decoder.startRendering()).getChannelData(0);
+        };
         const { samples } = await tts.synthesize(
           'What is the capital of France?',
         );
-        const decoder = new OfflineAudioContext(
-          1,
-          Math.ceil((samples.length * 2) / 3),
-          16000,
+        const input = await as16k(samples);
+        // Synthesize a numeric value and initialism, then use the real local
+        // recognizer to check they survived the phonemizer and TTS path.
+        const units = await tts.synthesize('The AI saved £42.');
+        const unitTranscript = await transcriber.transcribe(
+          await as16k(units.samples),
         );
-        const source = decoder.createBufferSource();
-        source.buffer = decoder.createBuffer(1, samples.length, 24000);
-        source.buffer.copyToChannel(samples, 0);
-        source.connect(decoder.destination);
-        source.start();
-        const input = await decoder.startRendering();
         const deltas = [];
         const { transcript, reply, audio } = await sdk.voiceTurn(
           { transcriber, chat, speech: tts },
-          input.getChannelData(0),
+          input,
           { maxTokens: 14, onDelta: (delta) => deltas.push(delta) },
         );
         return {
           provider: tts.provider,
           transcript: transcript.text,
+          unitTranscript: unitTranscript.text,
           text: reply.text,
           stream: deltas.join(''),
           peak: audio.samples.reduce(
@@ -461,6 +471,7 @@ async function main() {
             }
             if (task === 'turn') {
               assert.match(result.transcript, /FRANCE/);
+              assert.match(result.unitTranscript, /\bA ?I\b.*FORTY TWO POUNDS/);
               assert.ok(
                 result.text &&
                   result.stream === result.text &&

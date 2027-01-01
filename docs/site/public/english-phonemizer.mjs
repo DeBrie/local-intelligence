@@ -41,9 +41,10 @@ export function createEnglishPhonemizer(Language, dictionary) {
     Object.keys(language.dictionary).length < 100_000
   )
     throw new Error('Incomplete English pronunciation dictionary');
-  // In the upstream character map, A has a reduced vowel. Spell it as the
-  // letter when reading an initialism instead of saying the article “a”.
+  // The upstream character map uses a reduced A and an unstressed I.
+  // Stress the letter names rather than pronouncing A as the article.
   language.charactersToPhonemes.A = 'ˈA';
+  language.charactersToPhonemes.I = 'ˈI';
   return (input, locale = 'en-us') => {
     if (locale !== 'en-us' || typeof input !== 'string' || input.length > 4096)
       throw new Error('Expected English speech text');
