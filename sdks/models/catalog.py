@@ -63,6 +63,17 @@ def catalog():
             'onnx/model_quantized.onnx': [1714119846, 'b1110061268f161512c234c4d43cd9dbe61eeb1454e9b94b652edf4de55ae51c'],
             'tokenizer.json': [2104556, '9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c'],
         }))
+    # Single-file GGUF packages from the publisher (Apache-2.0). Opt-in only.
+    models.append(dict(
+        id='qwen2.5-0.5b-instruct-q4_k_m', operation='chat', name='Qwen2.5 0.5B Instruct Q4_K_M',
+        base='https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67',
+        files={'qwen2.5-0.5b-instruct-q4_k_m.gguf': [
+            491400032, '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db']}))
+    models.append(dict(
+        id='qwen3-0.6b-q8_0', operation='chat', name='Qwen3 0.6B Q8_0',
+        base='https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a',
+        files={'Qwen3-0.6B-Q8_0.gguf': [
+            639446688, '9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031']}))
     return models
 
 

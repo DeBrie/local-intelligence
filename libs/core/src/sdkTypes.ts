@@ -319,7 +319,7 @@ export interface ModelInfoEntry {
   name: string;
   operation: string;
   sizeBytes: number;
-  format: 'onnx' | 'tflite';
+  format: 'onnx' | 'tflite' | 'gguf';
   platform: 'portable' | 'android';
   source: 'cdn' | 'huggingface';
   isDefault: boolean;
@@ -335,6 +335,8 @@ export type ModelAction =
 export interface ManagedModel {
   id: string;
   path: string;
+  /** Single-file GGUF inference path inside the managed directory. */
+  modelPath?: string;
   state: 'missing' | 'incomplete' | 'corrupt' | 'ready';
   loaded: boolean;
   verified: boolean;
