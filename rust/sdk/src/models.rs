@@ -23,6 +23,9 @@ static CATALOG: LazyLock<Vec<Model>> = LazyLock::new(|| {
 static DEFAULTS: LazyLock<Value> =
     LazyLock::new(|| serde_json::from_str(include_str!("defaults.json")).unwrap());
 static FILES: RwLock<()> = RwLock::new(());
+// Shared with the portable decoder so preflight follows the actual batch bound.
+pub(super) const PREFILL_BATCH: usize = 64;
+pub(super) const VOCAB: usize = 49152;
 const MEDIUM_CHAT: &str = "smollm2-360m-instruct-int8";
 const LARGE_CHAT: &str = "smollm2-1.7b-instruct-int8";
 
@@ -267,7 +270,9 @@ impl Model {
             // portable_chat::State holds input and output KV tensors during a
             // decode step. At 1024 tokens each layer/head pair costs 1 MiB:
             // 2 sets * 2 K/V * 64 values * 4 bytes * 1024. Also budget prefill
-            // logits (49152 * 4 bytes * 1024) even if the peaks do not coincide.
+            // logits for one prefill batch, never the entire context.
+            let logits =
+                (PREFILL_BATCH * VOCAB * std::mem::size_of::<f32>()).div_ceil(1 << 20) as u64;
             let kv = match self.id.as_str() {
                 MEDIUM_CHAT => 32 * 5,
                 LARGE_CHAT => 24 * 32,
@@ -276,8 +281,8 @@ impl Model {
             (
                 2,
                 128,
-                192 + kv,
-                format!(" + 192 MiB logits + {kv} MiB KV for 1024 tokens"),
+                logits + kv,
+                format!(" + {logits} MiB logits for {PREFILL_BATCH} tokens + {kv} MiB KV for 1024 tokens"),
             )
         } else {
             (2, 128, 0, String::new())
@@ -714,9 +719,9 @@ mod tests {
             ("minilm-l6-v2", 2 + 64),
             ("smollm2-135m-instruct-q4_k_m", 2 + 128 + 256),
             ("smolvlm-256m-instruct-q8_0", 2 + 128 + 512),
-            ("chat", 4 + 128 + 192 + 90),
-            (MEDIUM_CHAT, 4 + 128 + 192 + 160),
-            (LARGE_CHAT, 4 + 128 + 192 + 768),
+            ("chat", 4 + 128 + 12 + 90),
+            (MEDIUM_CHAT, 4 + 128 + 12 + 160),
+            (LARGE_CHAT, 4 + 128 + 12 + 768),
         ] {
             assert_eq!(
                 lookup(id).unwrap().working_set(over_one_mib).0,

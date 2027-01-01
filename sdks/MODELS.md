@@ -66,11 +66,11 @@ Omit the optional byte limit to consider packages of any size. To check one entr
 
 ### Budget for working memory
 
-In a source build, `maxWorkingSetMiB` is an optional inclusive integer limit for **one** model. It excludes entries with reason `working-set-budget` after the engine, runtime and download checks. At 768 MiB the estimated 676 MiB compact ONNX chat package fits. At 675 MiB it drops out and no default chat remains. GGUF models require explicit selection even when smaller. Use the returned ID when installing. A compatibility request does not set a persistent limit on downloads or inference.
+In a source build, `maxWorkingSetMiB` is an optional inclusive integer limit for **one** model. It excludes entries with reason `working-set-budget` after the engine, runtime and download checks. At 768 MiB the estimated 496 MiB compact ONNX chat package fits. At 495 MiB it drops out and no default chat remains. GGUF models require explicit selection even when smaller. Use the returned ID when installing. A compatibility request does not set a persistent limit on downloads or inference.
 
 Each package in `model.list`, `model.prepare` plans and compatibility reports includes `sourceUrl`, `verification`, `estimatedWorkingSetMiB` and `memoryEstimateBasis`. The catalogue pins byte counts and SHA-256 per file. `verification` describes that policy. Run `model.verify` to check the local installation and look for `verified: true`. A status lookup checks sizes only.
 
-The estimates use package size rounded up to MiB. ONNX reserves two copies for weight packing, plus 128 MiB of runtime space. Portable chat adds prefill logits and old and new key/value tensors at 1,024 tokens. GGUF chat reserves one copy plus 128 MiB of runtime space and a 256 MiB cache allowance at 1,024 tokens. Vision chat budgets 512 MiB for image work and context instead. Android TFLite uses one copy plus 64 MiB.
+The estimates use package size rounded up to MiB. ONNX reserves two copies for weight packing, plus 128 MiB of runtime space. Portable chat adds 12 MiB of logits for a 64-token prefill batch and old and new key/value tensors at 1,024 tokens. GGUF chat reserves one copy plus 128 MiB of runtime space and a 256 MiB cache allowance at 1,024 tokens. Vision chat budgets 512 MiB for image work and context instead. Android TFLite uses one copy plus 64 MiB.
 
 These planning estimates have no measured safety margin. Physical RAM reported in `memoryMiB` can exceed the app's available memory. Reserve room for the app, other sessions, longer inputs and GPU buffers. Measure peak usage on each target before setting a production budget. See the [model evidence and acceptance checks](models/EVALUATION.md).
 
