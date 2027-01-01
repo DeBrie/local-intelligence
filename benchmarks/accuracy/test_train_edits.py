@@ -25,7 +25,12 @@ class TrainingTest(unittest.TestCase):
         from train_edits import _DOMAINS
 
         self.assertEqual(len(set(_DOMAINS)), 27)
-        self.assertTrue(set(fixtures("verification")).isdisjoint(Path(d).name for d in _DOMAINS))
+        from verification_bounds import DOMAINS
+
+        training = {Path(d).name for d in _DOMAINS}
+        self.assertTrue(training.isdisjoint(DOMAINS))
+        for series in ("verification", "alternative"):
+            self.assertTrue(training.isdisjoint(fixtures(series)))
 
     def test_alignment_is_local_to_each_pair(self):
         from train_edits import _targets

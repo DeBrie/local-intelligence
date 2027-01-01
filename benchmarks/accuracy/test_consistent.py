@@ -1,9 +1,11 @@
 """Model-free checks for fresh blind extractive rounds."""
 
+import hashlib
 import io
 import json
 import unittest
 from contextlib import redirect_stderr
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from consistent import consistency, evaluate, round_totals, validate_cases
@@ -88,8 +90,23 @@ class ConsistencyTest(unittest.TestCase):
             [(274, 7, 0, 131), (278, 15, 0, 134), (276, 14, 0, 137)],
         )
 
+    def test_alternative_snapshot(self):
+        self.assertEqual(len(fixtures("alternative")), 9)
+        results = {}
+        for tag, names in SERIES["alternative"][0].items():
+            results[tag] = json.loads((BASE / f"{tag}.json").read_text())
+            self.assertEqual(set(results[tag]), set(names))
+        self.assertEqual(consistency(results), False)
+        self.assertEqual(
+            [
+                (t["exact"], t["unsupported"], t["incorrect"], t["indirect"])
+                for t in map(round_totals, results.values())
+            ],
+            [(266, 2, 0, 121), (269, 3, 0, 126), (261, 4, 0, 121)],
+        )
+
     def test_cli_target_exits_one_for_failed_series(self):
-        for series in ("first", "followup", "verification"):
+        for series in ("first", "followup", "verification", "alternative"):
             args = ["consistent_run.py", "--summary", "--series", series, "--require-target"]
             with (
                 self.subTest(series=series),
@@ -99,6 +116,55 @@ class ConsistencyTest(unittest.TestCase):
             ):
                 main()
             self.assertEqual(caught.exception.code, 1)
+
+    def test_first_run_fingerprints_and_counts(self):
+        for series in ("verification", "alternative"):
+            with self.subTest(series=series):
+                reader = json.loads((BASE / f"{series}-reader.json").read_text())
+                manifest = BASE / f"{series}-sha256.json"
+                self.assertEqual(reader[manifest.name], hashlib.sha256(manifest.read_bytes()).hexdigest())
+                lines = (BASE / f"{series}-run.txt").read_text().splitlines()
+                self.assertEqual(json.loads(lines[0].removeprefix("SHA256 ")), reader)
+                for tag, names in SERIES[series][0].items():
+                    reports = json.loads((BASE / f"{tag}.json").read_text())
+                    for name in names:
+                        row = reports[name]
+                        self.assertIn(
+                            f"{tag} {name} exact {len(row['exact'])} unsupported {len(row['unsupported'])} "
+                            f"incorrect {len(row['incorrect'])} indirect {row['indirect']}",
+                            lines,
+                        )
+
+    def test_changed_reader_rejected_for_live_target(self):
+        args = ["consistent_run.py", "models", "--series", "verification", "--require-target"]
+        with (
+            patch("sys.argv", args),
+            patch("consistent_run.fingerprint", return_value={}),
+            patch("consistent_run.measure") as measure,
+            self.assertRaisesRegex(ValueError, "frozen series"),
+        ):
+            main()
+        measure.assert_not_called()
+
+    def test_replay_validates_saved_indices_before_comparing(self):
+        reports = list(_round("a").values())
+        cases = dict(zip(ROUNDS["a"], reports, strict=True))
+        args = ["consistent_run.py", "models", "--round", "a", "--check"]
+        for invalid in (False, 0.0):
+            saved = json.loads(json.dumps(cases))
+            saved["harbor"]["exact"][0] = invalid
+            self.assertEqual(saved, cases)
+            with (
+                self.subTest(invalid=invalid),
+                patch("sys.argv", args),
+                patch("consistent_run.fixtures", return_value=cases),
+                patch("consistent_run.fingerprint", return_value={}),
+                patch("consistent_run.measure", side_effect=reports),
+                patch.object(Path, "read_text", return_value=json.dumps(saved)),
+                redirect_stderr(io.StringIO()),
+                self.assertRaisesRegex(ValueError, "Invalid or duplicate"),
+            ):
+                main()
 
     def test_scoring_restores_order_and_does_not_send_labels(self):
         cases = _cases()

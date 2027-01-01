@@ -1,7 +1,14 @@
 import unittest
 from itertools import combinations, product
 
-from verification_bounds import DOMAINS, ceilings, development, limits
+from verification_bounds import (
+    DOMAINS,
+    _dominates,
+    affine_bound,
+    ceilings,
+    development,
+    limits,
+)
 
 
 class VerificationBoundsTest(unittest.TestCase):
@@ -35,3 +42,18 @@ class VerificationBoundsTest(unittest.TestCase):
         triples = {g: limits(rows, g, 2)[2] for g in combinations(DOMAINS, 3)}
         self.assertEqual(sum(v >= 270 for v in triples.values()), 9)
         self.assertEqual(max(v for g, v in triples.items() if "rental" in g), 267)
+
+    def test_seven_signal_oracle(self):
+        rows = development(additional=True)
+        self.assertEqual(limits(rows, DOMAINS, 5), [557, 571, 575, 577, 579, 580])
+        triples = [limits(rows, g, 2)[2] for g in combinations(DOMAINS, 3)]
+        self.assertEqual((min(triples), max(triples)), (281, 296))
+
+    def test_affine_thresholds_require_too_many_misses(self):
+        self.assertTrue(_dominates((0, 4), (4, 0), (1, 3)))
+        self.assertFalse(_dominates((0, 4), (4, 0), (1, 4)))
+        self.assertTrue(_dominates((1, 4), (1, 4), (1, 3)))
+        self.assertFalse(_dominates((1, 4), (1, 4), (2, 3)))
+        rows = development(additional=True)
+        self.assertLessEqual(affine_bound(rows, ("finance", "makers", "rental")), 268)
+        self.assertLessEqual(affine_bound(rows, ("finance", "operations", "rental")), 267)

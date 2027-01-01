@@ -1,6 +1,6 @@
 # Page-aware retrieval in rounds A–F
 
-See [token-level verification in rounds G–I](edits.md) for the next experiment.
+See [token-level verification in rounds G–I](edits.md) and [disputed evidence in J–L](disputes.md) for subsequent experiments.
 
 **None of the six rounds met both requirements.** Round F reached 90% exact, but five unsupported answers exceeded its limit of two. Rounds A and B stayed under 1% unsupported and both missed the coverage target. Only Hospitality passed both checks at the individual collection level, where a single unsupported answer would be 1%. Both profiles remain experimental and opt-in.
 

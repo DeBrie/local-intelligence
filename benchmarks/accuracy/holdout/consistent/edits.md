@@ -23,6 +23,8 @@ After the run, three additional agents each inspected one round’s false approv
 
 The reviewers found no clearly answerable cases. They flagged ambiguity in Fieldwork 101 (visitor direction), Observatories 119 (location specificity) and Registry 109 (appointment timing). This review used the paired sentence, which need not be the sentence the model selected. We kept every original label and score. Even discounting those three possible ambiguities would leave each round over the limit.
 
+See the [next three rounds](disputes.md) for a separate experiment on disputed evidence.
+
 ## Blind protocol
 
 Nine independent agents wrote the [nine collections](verification-sha256.json) in separate contexts. Each wrote 50 fictional English notes with two facts on one page. There is a light paraphrase of the first fact and an indirect question about the second fact. Each has a similar unsupported question. Three more agents reviewed the wording before scoring. They adjusted [121 questions](verification-review.json) without changing the order, labels or supporting facts. Indices start at zero in each collection.
@@ -44,7 +46,7 @@ The routing has limitations. Strengthening one signal can trigger stricter revie
 
 ## Development evidence
 
-The [trainer](../../train_edits.py) uses 2,700 paired questions from 27 retired domains. Both variants see the same evidence. Token alignment supplies weak supervision, since even an innocent paraphrase can change words. The four logistic classifiers fit 90,822 token states. The six other domains used for the [earlier threshold study](README.md#what-can-changing-the-thresholds-achieve) served as development controls. Their results influenced the rules and cutoffs. The fresh domains are excluded from training.
+The [trainer](../../train_edits.py) uses 2,700 pairs (5,400 questions) from 27 retired domains. Both variants see the same evidence. Token alignment supplies weak supervision, since even an innocent paraphrase can change words. The four logistic classifiers fit 90,822 token states. The six other domains used for the [earlier threshold study](README.md#what-can-changing-the-thresholds-achieve) served as development controls. Their results influenced the rules and cutoffs. The fresh domains are excluded from training.
 
 | Cached development rule | Exact out of 600 | Unsupported out of 600 | Passing triples out of 20 |
 | --- | ---: | ---: | ---: |

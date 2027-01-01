@@ -152,7 +152,7 @@ def main():
     if not args.summary:
         frozen = fingerprint(args.series, args.models)
         if (
-            args.check
+            (args.check or args.require_target)
             and args.series in ("verification", "alternative")
             and frozen != json.loads((BASE / f"{args.series}-reader.json").read_text())
         ):
@@ -186,8 +186,13 @@ def main():
                     file=sys.stderr,
                     flush=True,
                 )
-            if args.check and reports != json.loads(path.read_text()):
-                raise ValueError(f"Replay differs from {path}")
+            if args.check:
+                saved = json.loads(path.read_text())
+                # Validate before comparison. Python otherwise treats False
+                # and 0, or 2.0 and 2, as identical row IDs.
+                round_totals(saved)
+                if reports != saved:
+                    raise ValueError(f"Replay differs from {path}")
 
         if set(reports) != set(names):
             raise ValueError(f"Wrong set names for {tag}")
