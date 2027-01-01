@@ -160,6 +160,30 @@ fn eligible(
     score >= 0.999 && ms > 0. && ms < cpu_ms * 0.95 && counts.get(expected).is_some_and(|&n| n > 0)
 }
 
+struct Winners {
+    overall: (Acceleration, f64),
+    automatic: (Acceleration, f64),
+}
+
+impl Winners {
+    fn new(cpu_ms: f64) -> Self {
+        Self {
+            overall: (Acceleration::Cpu, cpu_ms),
+            automatic: (Acceleration::Cpu, cpu_ms),
+        }
+    }
+
+    fn consider(&mut self, provider: Acceleration, ms: f64) {
+        if ms < self.overall.1 {
+            self.overall = (provider, ms);
+        }
+        // QNN always requires explicit provisioning, even if it is fastest.
+        if provider != Acceleration::Qnn && ms < self.automatic.1 {
+            self.automatic = (provider, ms);
+        }
+    }
+}
+
 pub(super) fn benchmark(request: &Value) -> Result<Value> {
     let field = |key: &str| {
         request[key]
@@ -186,8 +210,7 @@ pub(super) fn benchmark(request: &Value) -> Result<Value> {
         .map_err(error)?;
     options.acceleration = Acceleration::Cpu;
     let cpu = measure(graph, &input, options)?;
-    let mut best = (Acceleration::Cpu, cpu.median_ms);
-    let mut automatic = best;
+    let mut winners = Winners::new(cpu.median_ms);
     let mut results = Vec::new();
     for provider in std::iter::once(Acceleration::Cpu)
         .chain(providers.into_iter().filter(|p| *p != Acceleration::Cpu))
@@ -218,22 +241,17 @@ pub(super) fn benchmark(request: &Value) -> Result<Value> {
         };
         let counts = profile(graph, &input, options, &scratch).unwrap_or_default();
         if eligible(provider, &counts, score, sample.median_ms, cpu.median_ms) {
-            if sample.median_ms < best.1 {
-                best = (provider, sample.median_ms);
-            }
-            // Keep the fastest eligible automatic provider even if the
-            // independently provisioned QNN diagnostic is faster still.
-            if provider != Acceleration::Qnn && sample.median_ms < automatic.1 {
-                automatic = (provider, sample.median_ms);
-            }
+            winners.consider(provider, sample.median_ms);
         }
         results.push(
             json!({"provider":provider,"status":"ok","loadMs":sample.load_ms,
             "medianMs":sample.median_ms,"cosine":score,"kernels":counts}),
         );
     }
-    onnx::remember_measurement(graph, options.threads, automatic.0);
-    Ok(json!({"recommended":best.0,"recommendedAuto":automatic.0,"results":results}))
+    onnx::remember_measurement(graph, options.threads, winners.automatic.0);
+    Ok(
+        json!({"recommended":winners.overall.0,"recommendedAuto":winners.automatic.0,"results":results}),
+    )
 }
 
 #[cfg(test)]
@@ -267,6 +285,23 @@ mod tests {
             assert!(cpu["kernels"]["CPUExecutionProvider"].as_u64().unwrap() > 0);
             assert!(cpu["medianMs"].as_f64().unwrap() > 0.);
             assert!(tmp.path().read_dir().unwrap().next().is_none());
+        }
+    }
+
+    #[test]
+    fn qnn_win_keeps_the_best_automatic_candidate_in_either_order() {
+        use Acceleration::*;
+        let mut winners = Winners::new(10.);
+        winners.consider(Qnn, 2.);
+        assert_eq!(winners.overall.0, Qnn);
+        assert_eq!(winners.automatic.0, Cpu);
+        for entries in [[(Nnapi, 5.), (Qnn, 2.)], [(Qnn, 2.), (Nnapi, 5.)]] {
+            let mut winners = Winners::new(10.);
+            for (provider, ms) in entries {
+                winners.consider(provider, ms);
+            }
+            assert_eq!(winners.overall.0, Qnn);
+            assert_eq!(winners.automatic.0, Nnapi);
         }
     }
 
