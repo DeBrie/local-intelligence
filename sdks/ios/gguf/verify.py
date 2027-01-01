@@ -26,7 +26,11 @@ def verify(package):
         for arch in architectures:
             for binary in (sdk, ort):
                 subprocess.run(["xcrun", "lipo", binary, "-verify_arch", arch], check=True)
-            names = subprocess.check_output(["xcrun", "nm", "-arch", arch, "-gUj", sdk], text=True)
+            # Inspect the linked Mach-O symbols. Rust standard libraries can
+            # include bitcode newer than the LLVM reader bundled with Xcode.
+            names = subprocess.check_output(
+                ["xcrun", "nm", "--no-llvm-bc", "-arch", arch, "-gUj", sdk], text=True
+            )
             check_slice(set(names.splitlines()), folder.endswith("-simulator"))
 
 

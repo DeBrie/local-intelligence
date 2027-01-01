@@ -11,6 +11,8 @@ class SwiftPackageTests(unittest.TestCase):
     def test_lipo_checks_one_architecture_per_binary(self, run, symbols):
         symbols.side_effect = ["\n".join(CPU | METAL), "\n".join(CPU), "\n".join(CPU)]
         verify(Path("package"))
+        for invocation in symbols.call_args_list:
+            self.assertIn("--no-llvm-bc", invocation.args[0])
         arches = []
         for invocation in run.call_args_list:
             tool, command, path, flag, arch = invocation.args[0]
