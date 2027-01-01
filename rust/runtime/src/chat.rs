@@ -1,4 +1,5 @@
 //! Offline GGUF chat using the model's embedded chat template and CPU or opt-in GPU inference.
+mod speculative;
 use super::Error;
 use llama_cpp_2::{
     context::params::LlamaContextParams,
@@ -8,6 +9,7 @@ use llama_cpp_2::{
     sampling::LlamaSampler,
     token::LlamaToken,
 };
+pub use speculative::SpeculativeResult;
 use std::{num::NonZeroU32, path::Path, sync::LazyLock};
 
 static ENGINE: LazyLock<Result<LlamaBackend, String>> = LazyLock::new(|| {
@@ -296,6 +298,27 @@ impl Chat {
         filter: Option<&mut TokenFilter<'_>>,
         emit: impl FnMut(&str) -> bool,
     ) -> Result<String, Error> {
+        let tokens = self.prompt_tokens(prompt, max_tokens, chat_template)?;
+        let params = self.context_params((tokens.len() + max_tokens) as u32, tokens.len() as u32);
+        let mut ctx = self
+            .model
+            .new_context(self.backend, params)
+            .map_err(engine)?;
+        if let Some((adapter, scale)) = self.adapter.as_mut() {
+            ctx.lora_adapter_set(adapter, *scale).map_err(engine)?;
+        }
+        let mut batch = LlamaBatch::new(tokens.len(), 1);
+        batch.add_sequence(&tokens, 0, false).map_err(engine)?;
+        ctx.decode(&mut batch).map_err(engine)?;
+        self.decode(ctx, tokens.len() as i32, max_tokens, filter, emit)
+    }
+
+    fn prompt_tokens(
+        &self,
+        prompt: &str,
+        max_tokens: usize,
+        chat_template: Option<&str>,
+    ) -> Result<Vec<LlamaToken>, Error> {
         if prompt.trim().is_empty() || prompt.len() > 1_048_576 || !(1..=4096).contains(&max_tokens)
         {
             return Err(Error::Invalid("invalid prompt or generation budget"));
@@ -319,18 +342,7 @@ impl Chat {
                 "prompt and generation exceed context window",
             ));
         }
-        let params = self.context_params((tokens.len() + max_tokens) as u32, tokens.len() as u32);
-        let mut ctx = self
-            .model
-            .new_context(self.backend, params)
-            .map_err(engine)?;
-        if let Some((adapter, scale)) = self.adapter.as_mut() {
-            ctx.lora_adapter_set(adapter, *scale).map_err(engine)?;
-        }
-        let mut batch = LlamaBatch::new(tokens.len(), 1);
-        batch.add_sequence(&tokens, 0, false).map_err(engine)?;
-        ctx.decode(&mut batch).map_err(engine)?;
-        self.decode(ctx, tokens.len() as i32, max_tokens, filter, emit)
+        Ok(tokens)
     }
 
     /// Describe one RGB frame using a matching local llama.cpp vision projector.

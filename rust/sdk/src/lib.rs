@@ -172,6 +172,62 @@ fn with_gguf<T>(
     .map_err(error)
 }
 
+#[cfg(feature = "chat")]
+fn chat_template(v: &Value) -> Result<Option<&str>, SdkError> {
+    v.get("chatTemplate")
+        .map(|name| {
+            name.as_str()
+                .ok_or_else(|| error("Expected string chatTemplate"))
+        })
+        .transpose()
+}
+
+#[cfg(feature = "chat")]
+fn speculative(v: &Value, emit: impl FnMut(&str) -> bool) -> Result<Value, SdkError> {
+    for field in [
+        "modelRoot",
+        "acceleration",
+        "intraOpNumThreads",
+        "promptCacheKey",
+    ] {
+        if v.get(field).is_some() {
+            return Err(error(format!("gguf.speculative does not support {field}")));
+        }
+    }
+    let prompt = v["prompt"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty() && s.len() <= 1_048_576)
+        .ok_or_else(|| error("Expected non-empty prompt up to 1048576 bytes"))?;
+    let budget = |field: &str, default: usize, max: u64| match v.get(field) {
+        None => Ok(default),
+        Some(value) => value
+            .as_u64()
+            .filter(|n| (1..=max).contains(n))
+            .map(|n| n as usize)
+            .ok_or_else(|| error(format!("Expected integer {field} in 1..={max}"))),
+    };
+    let max_tokens = budget("maxTokens", 128, 4096)?;
+    let draft_tokens = budget("draftTokens", 4, 8)?;
+    let template = chat_template(v)?;
+    let path = v["modelPath"]
+        .as_str()
+        .ok_or_else(|| error("Expected local modelPath"))?;
+    let path = std::path::Path::new(path).canonicalize().map_err(error)?;
+    if !path.is_file() {
+        return Err(error("Expected modelPath to be a regular GGUF file"));
+    }
+    let result = with_gguf(v, &path, |model| {
+        model.generate_speculative(prompt, max_tokens, template, draft_tokens, emit)
+    })?;
+    Ok(json!({
+        "text": result.text,
+        "generated": result.generated,
+        "proposed": result.proposed,
+        "accepted": result.accepted,
+        "rounds": result.rounds,
+    }))
+}
+
 #[cfg(any(feature = "chat", feature = "portable-chat"))]
 fn generate(v: &Value, prompt: &str, emit: impl FnMut(&str) -> bool) -> Result<String, SdkError> {
     generate_filtered(v, prompt, None, emit)
@@ -213,13 +269,7 @@ fn generate_filtered(
     ));
     #[cfg(feature = "chat")]
     {
-        let template = v
-            .get("chatTemplate")
-            .map(|name| {
-                name.as_str()
-                    .ok_or_else(|| error("Expected string chatTemplate"))
-            })
-            .transpose()?;
+        let template = chat_template(v)?;
         with_gguf(v, &path, |model| {
             if let Some(d) = decoder {
                 model.generate_filtered(
@@ -286,6 +336,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             && matches!(
                 op,
                 "chat"
+                    | "gguf.speculative"
                     | "vision.chat"
                     | "chat.structured"
                     | "chat.tools"
@@ -305,7 +356,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
     // A streaming callback may re-enter the SDK. Never wait for its own session.
     let _inference = models::inference_guard(match op {
         "pii.redact" => "pii",
-        "voice.turn" => "chat",
+        "voice.turn" | "gguf.speculative" => "chat",
         "chat.tools" | "chat.structured" | "chat.completion" | "gguf.probe" | "vision.chat" => {
             "chat"
         }
@@ -414,6 +465,8 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
             }
             json!(freed)
         }
+        #[cfg(feature = "chat")]
+        "gguf.speculative" => speculative(&v, _emit)?,
         #[cfg(feature = "portable-chat")]
         "chat.completion" => portable_chat::completion(&v, _emit)?,
         #[cfg(any(feature = "chat", feature = "portable-chat"))]
@@ -769,6 +822,67 @@ mod tests {
             assert_eq!(result["label"], "positive");
         }
         assert_eq!(execute(r#"{"op":"unload"}"#.into()).unwrap(), "true");
+    }
+
+    #[cfg(feature = "chat")]
+    #[test]
+    fn speculative_requires_gguf_and_bounded_budgets() {
+        let request = json!({"op":"gguf.speculative","prompt":"Hi","modelPath":"."});
+        let rejects = |value: &Value, expected: &str| {
+            let err = execute(value.to_string()).unwrap_err().to_string();
+            assert!(err.contains(expected), "{value}: {err}");
+        };
+        rejects(&request, "regular GGUF file");
+        for (field, invalid) in [
+            ("draftTokens", json!([null, false, "4", 1.5, -1, 0, 9])),
+            ("maxTokens", json!([null, true, "2", 1.5, -1, 0, 4097])),
+            ("prompt", json!([null, "  "])),
+            ("chatTemplate", json!([null, 1])),
+            ("modelPath", json!([null])),
+            ("modelRoot", json!(["models"])),
+            ("acceleration", json!(["cpu"])),
+            ("intraOpNumThreads", json!([1])),
+            ("promptCacheKey", json!(["cache"])),
+        ] {
+            for value in invalid.as_array().unwrap() {
+                let mut bad = request.clone();
+                bad[field] = value.clone();
+                rejects(&bad, field);
+            }
+        }
+    }
+
+    #[cfg(feature = "chat")]
+    #[test]
+    #[ignore = "set LI_CHAT_MODEL to the pinned SmolLM2 GGUF"]
+    fn speculative_stream_matches_chat() {
+        let mut request = json!({
+            "op": "chat",
+            "modelPath": std::env::var("LI_CHAT_MODEL").unwrap(),
+            "prompt": "List all the integers from 1 through 100 in order, one per line.",
+            "maxTokens": 32,
+            "ggufAcceleration": "cpu",
+        });
+        let expected: String =
+            serde_json::from_str(&execute(request.to_string()).unwrap()).unwrap();
+        request["op"] = json!("gguf.speculative");
+        let mut deltas = String::new();
+        let raw = dispatch(request.to_string(), |s| {
+            deltas.push_str(s);
+            true
+        })
+        .unwrap();
+        let result: Value = serde_json::from_str(&raw).unwrap();
+        assert!(!deltas.is_empty());
+        assert_eq!(deltas, expected);
+        assert_eq!(result["text"], expected);
+        assert!((1..=32).contains(&result["generated"].as_u64().unwrap()));
+        assert!(result["accepted"].as_u64().unwrap() <= result["proposed"].as_u64().unwrap());
+        assert!(result["rounds"].is_u64());
+        assert!(dispatch(request.to_string(), |_| false)
+            .unwrap_err()
+            .to_string()
+            .contains("cancelled"));
     }
 
     #[test]

@@ -32,6 +32,7 @@ export function stream<
         | 'chat'
         | 'chat.completion'
         | 'vision.chat'
+        | 'gguf.speculative'
         | 'rag.answer'
         | 'transcribe'
         | 'voice.turn';

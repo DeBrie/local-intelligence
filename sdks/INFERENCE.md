@@ -208,3 +208,22 @@ Use one standalone ONNX graph with embedded weights that runs on both CPU and QN
 The runner stages only the supplied graph and a configuration in the test app's private directory. It compares host and device SHA-256 digests and checks for a 64-bit ARM process, advertised QNN support and a successful explicit QNN probe. It rejects missing or mixed kernel placement, nonpositive median timings and CPU cosine agreement below 0.999. The CPU and QNN profile sessions must each record at least one node for their own provider and no nodes for other providers. Failed device checks return a nonzero exit status and retain the diagnostic report when the device returned one.
 
 The report includes raw benchmark results and the ratio of CPU to QNN median latency over five timed runs after warmup. A ratio above one means QNN was faster on this fixture. Verified placement may still be slower. This fixed-input check does not measure task accuracy, sustained performance or battery use. Run `python3 sdks/tests/android_qnn_test.py` to exercise the host verifier without a device.
+
+### Speculative decoding for GGUF
+
+With the Rust `chat` feature, use `gguf.speculative` for greedy prompt lookup. This is most useful to test on repeated text such as structured lists and document edits. It uses the same local GGUF, chat template and optional adapter as `chat`. No draft model or additional weights are needed.
+
+```json
+{"op":"gguf.speculative","modelPath":"/models/chat.gguf","prompt":"Repeat exactly: red green blue red green blue red green blue.","maxTokens":32,"draftTokens":4,"ggufAcceleration":"cpu"}
+```
+
+The runtime looks for a recent matching sequence of two to five tokens in the last 1,024 committed tokens. It proposes up to `draftTokens` following tokens (1–8, default 4). The target model verifies proposals in one batch. Only verified text reaches the callback. A mismatch removes the rejected suffix from the KV cache. Use ordinary `chat` for architectures that cannot remove a partial sequence. Context and cancellation follow the same limits as GGUF chat. Sampling constraints and multimodal inputs are outside this operation.
+
+The response contains `text`, the number of generated tokens (`generated`), total draft tokens submitted (`proposed`), matched draft tokens (`accepted`) and target decode calls after prefill (`rounds`). Discarded proposals still count towards `proposed`. A high acceptance ratio alone cannot establish a latency improvement. Compare actual elapsed time and output against `chat` with the same weights, prompt, device and settings. Batch-dependent numerical differences can change close token choices.
+
+With `LI_CHAT_MODEL` pointing to the SmolLM2 135M Instruct Q4_K_M fixture, run the focused CPU comparisons from the repository root.
+
+```sh
+cargo test --manifest-path rust/Cargo.toml -p local-intelligence --features chat --release --lib speculative -- --include-ignored --nocapture
+cargo test --manifest-path rust/Cargo.toml -p local-intelligence-sdk --features chat --release --lib speculative -- --include-ignored
+```

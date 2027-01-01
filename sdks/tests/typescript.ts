@@ -170,6 +170,26 @@ function checkRequestTypes() {
     .offloadedLayers;
   void execute({ op: 'gguf.probe', modelPath, ggufAcceleration: 'vulkan' })
     .provider;
+  const speculative = {
+    op: 'gguf.speculative',
+    modelPath,
+    prompt: 'Hi',
+    maxTokens: 32,
+    draftTokens: 4,
+    ggufAcceleration: 'cpu',
+    chatTemplate: 'chatml',
+    adapterPath: '/models/adapter.gguf',
+    adapterScale: 1,
+  } as const;
+  void execute(speculative).proposed;
+  const result = stream(speculative, () => true);
+  void [result.text, result.generated, result.accepted, result.rounds];
+  // @ts-expect-error speculative decoding requires an explicit GGUF file
+  execute({ op: 'gguf.speculative', modelRoot: '/models', prompt: 'Hi' });
+  // @ts-expect-error ONNX providers do not apply to speculative decoding
+  stream({ ...speculative, acceleration: 'cpu' }, () => true);
+  // @ts-expect-error draftTokens is numeric
+  execute({ ...speculative, draftTokens: '4' });
   // @ts-expect-error Core ML is an ONNX provider
   execute({ op: 'gguf.probe', modelPath, ggufAcceleration: 'coreml' });
 }
@@ -180,18 +200,22 @@ for (const line of readFileSync(0, 'utf8').trim().split('\n')) {
   if (
     (request.op === 'chat' ||
       request.op === 'chat.completion' ||
+      request.op === 'gguf.speculative' ||
       request.op === 'rag.answer') &&
     (request.modelPath || request.modelRoot)
   ) {
     const path = request.modelPath;
     assert.ok(path || request.modelRoot);
-    const generation = path
-      ? { ...request, modelPath: path, modelRoot: undefined }
-      : {
-          ...request,
-          modelRoot: request.modelRoot ?? '',
-          modelPath: undefined,
-        };
+    const generation =
+      request.op === 'gguf.speculative'
+        ? request
+        : path
+          ? { ...request, modelPath: path, modelRoot: undefined }
+          : {
+              ...request,
+              modelRoot: request.modelRoot ?? '',
+              modelPath: undefined,
+            };
     let text = '';
     const result = stream(generation, (part) => {
       text += part;
