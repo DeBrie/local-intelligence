@@ -153,6 +153,18 @@ function checkRequestTypes() {
     prompt: 'The capital of France is',
   } as const;
   void stream(raw, () => true).text;
+  const cached = { ...raw, promptCacheKey: 'conversation' };
+  const reused: number | undefined =
+    execute(cached).usage.prompt_tokens_details?.cached_tokens;
+  void reused;
+  // @ts-expect-error a cache key must be a string
+  execute({ ...raw, promptCacheKey: 123 });
+  // @ts-expect-error prefix caching is only available on portable chat.completion
+  execute({ ...cached, op: 'chat' });
+  // @ts-expect-error the portable completion path cannot select a GGUF backend
+  execute({ ...cached, ggufAcceleration: 'cpu' });
+  // @ts-expect-error GGUF probes do not retain portable ONNX prompt state
+  execute({ op: 'gguf.probe', modelPath, promptCacheKey: 'conversation' });
   // @ts-expect-error a completion accepts one raw prompt or a conversation
   execute({ ...raw, messages: [] });
   const clip = { audioPath: '/local/input.wav', modelRoot: '/models' };
@@ -206,6 +218,32 @@ for (const line of readFileSync(0, 'utf8').trim().split('\n')) {
           : result.answer,
       text,
     );
+    if (
+      generation.op === 'chat.completion' &&
+      generation.promptCacheKey === undefined
+    ) {
+      assert.ok(typeof result !== 'string' && 'usage' in result);
+      assert.equal(result.usage.prompt_tokens_details, undefined);
+      for (const key of [' ', '🌊'.repeat(33)]) {
+        assert.throws(
+          () => execute({ ...generation, promptCacheKey: key }),
+          /promptCacheKey/,
+        );
+      }
+      const keyed = { ...generation, promptCacheKey: 'parity-session' };
+      const cold = execute(keyed);
+      const warm = stream(keyed, () => true);
+      assert.equal(cold.usage.prompt_tokens_details?.cached_tokens, 0);
+      const cached = warm.usage.prompt_tokens_details?.cached_tokens;
+      assert.ok(cached && cached > 0 && cached <= cold.usage.prompt_tokens);
+      assert.equal(warm.text, result.text);
+      assert.equal(warm.usage.total_tokens, result.usage.total_tokens);
+      assert.throws(() => stream(keyed, () => false), /cancelled/);
+      assert.equal(
+        execute(keyed).usage.prompt_tokens_details?.cached_tokens,
+        0,
+      );
+    }
     assert.throws(() => stream(generation, () => false), /cancelled/);
     console.log(JSON.stringify(result));
   } else {

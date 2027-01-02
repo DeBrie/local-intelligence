@@ -254,6 +254,7 @@ export type ModelLocation =
 type Generate = OnnxOptions & ModelLocation & { maxTokens?: number };
 
 type AdapterOptions = {
+  promptCacheKey?: never;
   adapterPath?: string;
   adapterScale?: number;
 };
@@ -462,7 +463,15 @@ export type Request =
     } & EntityOptions &
       Inference)
   | ({ op: 'chat'; prompt: string } & ChatGeneration)
-  | ({ op: 'chat.completion' } & Generate &
+  | ({
+      op: 'chat.completion';
+      /** Opt in to portable ONNX prefix reuse. Scope the nonblank key (1–128 UTF-8 bytes) to one conversation. */
+      promptCacheKey?: string;
+      ggufAcceleration?: never;
+      chatTemplate?: never;
+      adapterPath?: never;
+      adapterScale?: never;
+    } & Generate &
       (
         | { prompt: string; messages?: never }
         | {
@@ -489,7 +498,12 @@ export type Request =
           toolRouting: ToolRouting;
         })
     ))
-  | { op: 'gguf.probe'; modelPath: string; ggufAcceleration?: GgufAcceleration }
+  | {
+      op: 'gguf.probe';
+      modelPath: string;
+      ggufAcceleration?: GgufAcceleration;
+      promptCacheKey?: never;
+    }
   | {
       op: 'acceleration.benchmark';
       modelPath: string;
@@ -635,6 +649,8 @@ export interface Responses
     finishReason: 'stop' | 'length';
     usage: {
       prompt_tokens: number;
+      /** Included only when promptCacheKey is supplied. Reused tokens still count towards prompt_tokens. */
+      prompt_tokens_details?: { cached_tokens: number };
       completion_tokens: number;
       total_tokens: number;
     };

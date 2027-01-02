@@ -34,7 +34,7 @@ pub fn generate(
     CHAT.run_with_options(path, options, Model::load, |model| {
         let tokens = model.tokenizer.template(prompt)?;
         model
-            .run(&tokens, max_tokens, decoder, emit)
+            .run(&tokens, max_tokens, decoder, None, emit)
             .map(|result| result.text)
     })
     .map_err(error)
@@ -43,6 +43,7 @@ pub fn generate(
 struct Completion {
     text: String,
     generated: usize,
+    cached: usize,
 }
 
 /// Preserve chat roles and count actual BPE tokens, including partial UTF-8 fragments.
@@ -50,6 +51,14 @@ pub(super) fn completion(
     v: &serde_json::Value,
     emit: impl FnMut(&str) -> bool,
 ) -> Result<serde_json::Value, SdkError> {
+    let key = v
+        .get("promptCacheKey")
+        .map(|key| {
+            key.as_str()
+                .filter(|s| !s.trim().is_empty() && s.len() <= 128)
+                .ok_or_else(|| error("Expected a nonblank promptCacheKey up to 128 bytes"))
+        })
+        .transpose()?;
     let path = Path::new(
         v["modelPath"]
             .as_str()
@@ -106,13 +115,18 @@ pub(super) fn completion(
         } else {
             model.tokenizer.messages(&messages)?
         };
-        let result = model.run(&tokens, limit, None, emit)?;
-        Ok(serde_json::json!({
+        let result = model.run(&tokens, limit, None, key, emit)?;
+        let mut response = serde_json::json!({
             "text": result.text,
             "finishReason": if result.generated == limit { "length" } else { "stop" },
             "usage": {"prompt_tokens": tokens.len(), "completion_tokens":result.generated,
                       "total_tokens": tokens.len() + result.generated}
-        }))
+        });
+        if key.is_some() {
+            response["usage"]["prompt_tokens_details"] =
+                serde_json::json!({"cached_tokens": result.cached});
+        }
+        Ok(response)
     })
     .map_err(error)
 }
@@ -126,6 +140,41 @@ pub(super) struct Model {
     session: Session,
     layers: usize,
     heads: usize,
+    prefix: Option<Prefix>,
+}
+
+struct Prefix {
+    key: String,
+    ids: Vec<i64>,
+    state: State,
+    next: usize,
+}
+
+const BATCH: usize = 64;
+
+// Preserve the same batch boundaries as cold inference. Short prompts cache
+// their full state and first greedy token for identical retries.
+fn checkpoint(length: usize, layers: usize, heads: usize) -> usize {
+    let bytes_per_token = 2 * layers * heads * 64 * size_of::<f32>();
+    let limit = (32 * 1024 * 1024 / bytes_per_token / BATCH) * BATCH;
+    if length <= BATCH {
+        length
+    } else {
+        (length - 1).min(limit) / BATCH * BATCH
+    }
+}
+
+fn matches_prefix(
+    key: &str,
+    prefix: &[i64],
+    requested: Option<&str>,
+    ids: &[i64],
+    target: usize,
+) -> bool {
+    requested == Some(key)
+        && ids.starts_with(prefix)
+        && prefix.len() <= target
+        && (prefix.len() == ids.len() || prefix.len().is_multiple_of(BATCH))
 }
 
 impl Model {
@@ -155,6 +204,7 @@ impl Model {
             session,
             layers,
             heads,
+            prefix: None,
         })
     }
 
@@ -182,6 +232,7 @@ impl Model {
         tokens: &[i64],
         max_tokens: usize,
         mut decoder: Option<&mut super::structured::Decoder>,
+        key: Option<&str>,
         mut emit: impl FnMut(&str) -> bool,
     ) -> Result<Completion, Error> {
         if tokens.len() + max_tokens > CONTEXT {
@@ -189,19 +240,47 @@ impl Model {
                 "Prompt and generation exceed context window",
             ));
         }
-        // Per-request cache. Reusing the model must never reuse another conversation.
-        let mut state = State::new(self.layers, self.heads)?;
+        let previous = self.prefix.take();
+        let target = checkpoint(tokens.len(), self.layers, self.heads);
+        let hit =
+            previous.filter(|entry| matches_prefix(&entry.key, &entry.ids, key, tokens, target));
+        let (mut state, first) = match hit {
+            Some(entry) => (entry.state, entry.next),
+            None => (State::new(self.layers, self.heads)?, 0),
+        };
+        let cached = state.length;
+        let mut saved = None;
+        // Hold one immutable snapshot. The next step uses shared ORT input
+        // handles and produces new outputs. Never retain generated tokens.
+        if key.is_some() && cached == target && target > 0 {
+            saved = Some((state.snapshot()?, first));
+        }
+        // Walk the original batch boundaries even on a hit. Skip an entire
+        // cached batch without invoking ORT or modifying the saved state.
+        let mut skip = cached;
         // Prefill in bounded batches to avoid allocating 8192 x 49152 logits.
         let mut token = 0;
         for batch in tokens.chunks(64) {
             let last = state.length + batch.len() == tokens.len();
+            if skip > 0 {
+                skip = skip
+                    .checked_sub(batch.len())
+                    .ok_or(Error::Invalid("Invalid cache boundary"))?;
+                token = first;
+                continue;
+            }
+            // The next prompt may end exactly at this checkpoint.
+            let need_token = last || (key.is_some() && state.length + batch.len() == target);
             token = state.advance(&mut self.session, batch, |row| {
-                if last {
+                if need_token {
                     Self::choose(&self.tokenizer, row, decoder.as_deref_mut())
                 } else {
                     Ok(0)
                 }
             })?;
+            if key.is_some() && state.length == target {
+                saved = Some((state.snapshot()?, token));
+            }
         }
         let mut output = String::new();
         let mut pending = Vec::new();
@@ -229,7 +308,17 @@ impl Model {
                 })?;
             }
         }
+        // Publish only after success, including the final streaming callback.
+        if let (Some(key), Some((state, next))) = (key, saved) {
+            self.prefix = Some(Prefix {
+                key: key.to_owned(),
+                ids: tokens[..target].to_vec(),
+                state,
+                next,
+            });
+        }
         Ok(Completion {
+            cached,
             text: output,
             generated,
         })
@@ -264,6 +353,24 @@ impl State {
             }
         }
         Ok(Self { length: 0, kv })
+    }
+
+    fn snapshot(&self) -> Result<Self, Error> {
+        let kv = self
+            .kv
+            .iter()
+            .map(|(name, value)| {
+                let shared = value
+                    .view()
+                    .try_upgrade()
+                    .map_err(|_| Error::Invalid("Cannot retain chat KV state"))?;
+                Ok((name.clone(), shared))
+            })
+            .collect::<Result<_, Error>>()?;
+        Ok(Self {
+            length: self.length,
+            kv,
+        })
     }
 
     fn advance(
@@ -320,6 +427,32 @@ impl State {
 mod tests {
     use super::*;
     #[test]
+    fn bounded_prefix_isolation() {
+        for (layers, heads) in [(30, 3), (32, 5), (24, 32)] {
+            let n = checkpoint(8191, layers, heads);
+            assert!(n > 0 && n * 2 * layers * heads * 64 * 4 <= 32 * 1024 * 1024);
+        }
+        let prefix = [1; BATCH];
+        assert!(matches_prefix("a", &prefix, Some("a"), &[1; 128], 64));
+        assert!(!matches_prefix("a", &prefix, Some("b"), &[1; 128], 64));
+        assert!(!matches_prefix("a", &prefix, None, &prefix, 64));
+        assert!(!matches_prefix("a", &prefix, Some("a"), &[2; 128], 64));
+        assert!(!matches_prefix("a", &[1], Some("a"), &[1; 128], 64));
+        for key in [
+            serde_json::json!(null),
+            serde_json::json!(" "),
+            serde_json::json!("a".repeat(129)),
+        ] {
+            assert!(
+                completion(&serde_json::json!({"promptCacheKey": key}), |_| true)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("promptCacheKey")
+            );
+        }
+    }
+
+    #[test]
     fn streams_complete_code_points() {
         let parts = "a🌱".as_bytes();
         assert_eq!(complete_utf8(&parts[..3]).unwrap(), "a");
@@ -346,6 +479,58 @@ mod tests {
         assert!(answer.contains("Paris"), "{answer}");
         let err = generate(&dir, question, 7, Some(2).into(), None, |_| false).unwrap_err();
         assert_eq!(err.to_string(), "Generation cancelled");
+        assert!(unload());
+        let mut req = serde_json::json!({"modelPath":dir, "prompt":"The capital of France is", "maxTokens":5, "intraOpNumThreads":2});
+        let run = |req: &serde_json::Value| completion(req, |_| true).unwrap();
+        let cold = run(&req);
+        assert!(cold["usage"].get("prompt_tokens_details").is_none());
+        req["prompt"] = " hello".repeat(64).into();
+        let boundary = run(&req);
+        assert!(!boundary["text"].as_str().unwrap().is_empty());
+        req["promptCacheKey"] = "alice".into();
+        req["prompt"] = " hello".repeat(65).into();
+        run(&req);
+        req["prompt"] = " hello".repeat(64).into();
+        let shorter = run(&req);
+        assert_eq!(shorter["text"], boundary["text"]);
+        assert_eq!(
+            shorter["usage"]["prompt_tokens_details"]["cached_tokens"],
+            64
+        );
+        req["prompt"] = "The capital of France is".into();
+        let counts = |v: &serde_json::Value| {
+            v["usage"]["prompt_tokens_details"]["cached_tokens"]
+                .as_u64()
+                .unwrap()
+        };
+        assert_eq!(counts(&run(&req)), 0);
+        // A rejected request in the same session must not evict a valid key.
+        let mut oversized = req.clone();
+        oversized["prompt"] = " hello".repeat(8192).into();
+        oversized["promptCacheKey"] = "bob".into();
+        let err = completion(&oversized, |_| true).unwrap_err();
+        assert!(err.to_string().contains("exceed context window"), "{err}");
+        let hot = run(&req);
+        assert_eq!(
+            counts(&hot),
+            cold["usage"]["prompt_tokens"].as_u64().unwrap()
+        );
+        assert_eq!(hot["text"], cold["text"]);
+        assert!(completion(&req, |_| false).is_err());
+        assert_eq!(counts(&run(&req)), 0);
+        req["promptCacheKey"] = "bob".into();
+        assert_eq!(counts(&run(&req)), 0);
+        req["prompt"] = format!("{} apple", "hello ".repeat(90)).into();
+        assert_eq!(counts(&run(&req)), 0);
+        req["prompt"] = format!("{} orange", "hello ".repeat(90)).into();
+        let reused = run(&req);
+        assert_eq!(counts(&reused), 64);
+        req.as_object_mut().unwrap().remove("promptCacheKey");
+        assert_eq!(reused["text"], run(&req)["text"]);
+        req["promptCacheKey"] = "bob".into();
+        assert_eq!(counts(&run(&req)), 0);
+        assert!(unload());
+        assert_eq!(counts(&run(&req)), 0);
         assert!(unload());
     }
 }
