@@ -1,3 +1,6 @@
+import { createClient, type LocalAIOptions } from './localAI';
+import { executeLocal, streamLocal } from './LocalIntelligenceCore';
+
 export {
   DEFAULT_MODELS,
   models,
@@ -78,3 +81,21 @@ export type {
   Request as LocalRequest,
   Responses as LocalResponses,
 } from './sdkTypes';
+
+export type {
+  LocalAIOptions,
+  LocalAIClient,
+  InstallOptions,
+  ReviewOptions,
+} from './localAI';
+
+/** Create an offline-first mobile client using app-owned absolute paths. */
+export const LocalAI = {
+  async create(options: LocalAIOptions) {
+    if (!options.modelRoot.startsWith('/'))
+      throw new TypeError('Expected an absolute local model directory');
+    return createClient(executeLocal, streamLocal, options);
+  },
+};
+
+export { useDocument } from './useDocument';

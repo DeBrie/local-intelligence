@@ -12,9 +12,11 @@ If your registry still serves an earlier version, use the [verified GitHub relea
 npm install @local-intelligence/sdk
 ```
 
-The npm package includes native addons for macOS and Linux (glibc) on x64 and arm64. Local builds target the build host. Calls are synchronous, so run expensive tasks on a worker thread.
+The npm package includes native addons for macOS and Linux (glibc) on x64 and arm64. Local builds target the build host. The low-level calls are synchronous, so run expensive tasks on a worker thread. The LocalAI client below handles this for you.
 
 ## Try the CLI
+
+With a source build, run `npx local-intelligence setup` to choose a model interactively. See [LocalAI and starter apps](https://github.com/DeBrie/local-intelligence/blob/main/sdks/LOCAL-AI.md) for the asynchronous client and examples.
 
 ```sh
 npx --yes @local-intelligence/sdk@0.2.1 demo

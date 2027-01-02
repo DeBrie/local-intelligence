@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   executeLocal,
   type OnnxOptions,
@@ -73,4 +74,57 @@ export async function diarize(
       'Expected absolute local audio and speaker model paths',
     );
   return executeLocal({ ...options, op: 'audio.diarize', audioPath });
+}
+
+interface TranscriptionState {
+  status: 'idle' | 'transcribing' | 'complete' | 'error' | 'cancelled';
+  transcript: Transcript | null;
+  error: Error | null;
+}
+
+/** Transcribe on demand. Cancel discards the result of an in-flight native file read. */
+export function useTranscription() {
+  const [state, setState] = useState<TranscriptionState>({
+    status: 'idle',
+    transcript: null,
+    error: null,
+  });
+  const current = useRef<symbol | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      current.current = null;
+    };
+  }, []);
+  const cancel = useCallback(() => {
+    if (!current.current) return;
+    current.current = null;
+    setState({ status: 'cancelled', transcript: null, error: null });
+  }, []);
+  const start = useCallback(
+    async (path: string, options?: TranscriptionOptions) => {
+      if (!mounted.current || current.current) return;
+      const token = Symbol();
+      current.current = token;
+      setState({ status: 'transcribing', transcript: null, error: null });
+      try {
+        const transcript = await transcribe(path, options);
+        if (current.current === token)
+          setState({ status: 'complete', transcript, error: null });
+      } catch (error) {
+        if (current.current === token)
+          setState({
+            status: 'error',
+            transcript: null,
+            error: error instanceof Error ? error : new Error(String(error)),
+          });
+      } finally {
+        if (current.current === token) current.current = null;
+      }
+    },
+    [],
+  );
+  return { ...state, transcribe: start, cancel };
 }

@@ -16,6 +16,8 @@ Evaluate [retrieval and PII](benchmarks/accuracy/README.md) or [tool selection](
 
 ## Additional capabilities in the source checkout
 
+[Create a Node or Expo app](tools/create-local-intelligence-app/README.md) and use [LocalAI](sdks/LOCAL-AI.md) for device-aware chat, embeddings and document review. The examples use packages built from this checkout.
+
 Use [encrypted indexes](rust/retrieval/README.md#encrypted-indexes), [field-level citations](sdks/DOCUMENTS.md#extract-labeled-fields-with-citations), [device-aware model setup](sdks/MODELS.md#choose-a-chat-model-for-the-device) and [streaming transcription](sdks/models/audio/README.md#incremental-transcription). Build the [Flutter mobile archive](sdks/flutter/README.md) or [browser package](sdks/web/README.md) for local inference. Check the installed native backends with [doctor](sdks/MODELS.md#check-compatibility-before-installing).
 
 For optional services, see the [local OpenAI-compatible server](sdks/SERVER.md) and [self-hosted fleet manager](tools/fleet/README.md). See [vision and image generation](sdks/VISUAL.md) for native photo questions and Python image generation, and [LoRA](sdks/INFERENCE.md#apply-a-local-lora-adapter) for local adapters. See the [capability review](docs/capabilities.md) for measured results, platform limits and the RunAnywhere comparison.

@@ -3,7 +3,7 @@ import type {
   ModelInfoEntry,
   ManagedModel,
   ModelAction,
-  ModelLocation,
+  StreamRequest,
   Request,
   Responses,
 } from './sdkTypes';
@@ -113,21 +113,7 @@ export async function executeLocal<R extends Request>(
 let streamId = 0;
 
 /** React Native delivers fragments asynchronously. Returning false requests cancellation. */
-export async function streamLocal<
-  R extends Extract<
-    Request,
-    {
-      op:
-        | 'chat'
-        | 'chat.completion'
-        | 'vision.chat'
-        | 'rag.answer'
-        | 'transcribe'
-        | 'voice.turn';
-    }
-  > &
-    ModelLocation,
->(
+export async function streamLocal<R extends StreamRequest>(
   request: R,
   onDelta: (delta: string) => boolean,
   signal?: AbortSignal,

@@ -271,6 +271,7 @@ fn resolve_default(v: &mut Value) -> Result<(), SdkError> {
 }
 
 /// Run a request with synchronous UTF-8 chat or transcription deltas.
+/// model.download emits cumulative byte counts as decimal strings.
 /// Returning false cancels the operation.
 pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<String, SdkError> {
     let mut v: Value = serde_json::from_str(&request).map_err(error)?;
@@ -300,7 +301,7 @@ pub fn dispatch(request: String, _emit: impl FnMut(&str) -> bool) -> Result<Stri
         return Err(error("LoRA requires a GGUF model and chat build"));
     }
     if op.starts_with("model.") {
-        return models::request(&v).map(|result| result.to_string());
+        return models::request_with_progress(&v, _emit).map(|result| result.to_string());
     }
     // A streaming callback may re-enter the SDK. Never wait for its own session.
     let _inference = models::inference_guard(match op {

@@ -6,6 +6,8 @@ For Node.js, install [`@local-intelligence/sdk`](https://www.npmjs.com/package/@
 
 ## Installation
 
+For the source build, see [LocalAI and useDocument](https://github.com/DeBrie/local-intelligence/blob/main/sdks/LOCAL-AI.md) for model selection, cancellable setup and reviewed pages.
+
 Use React Native 0.76 or later with the New Architecture enabled.
 
 ```bash
