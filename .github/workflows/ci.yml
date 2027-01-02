@@ -38,6 +38,7 @@ jobs:
         run: |
           python3 -m unittest discover -s sdks/tests -p test_measurement.py
           python3 sdks/tests/android_qnn_test.py
+          python3 sdks/tests/android_litert_test.py
           python3 rust/sdk/tests/test_actions.py
           python3 -m unittest discover -s benchmarks/accuracy
           python3 -m unittest discover -s benchmarks/accuracy/strict
@@ -170,6 +171,7 @@ jobs:
           for engine in mediapipe litertlm; do
             ./gradlew -PlocalIntelligenceChatEngine="$engine" :local-intelligence-chat:testDebugUnitTest
           done
+          ./gradlew -PlocalIntelligenceChatEngine=litertlm :local-intelligence-chat:assembleDebugAndroidTest
 
       - name: Build standalone Android SDK and Java and Kotlin tests
         run: apps/playground/android/gradlew --stacktrace -p sdks/android assembleRelease assembleDebugAndroidTest

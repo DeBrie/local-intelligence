@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import subprocess
 import tarfile
 import uuid
@@ -10,8 +11,22 @@ from pathlib import Path
 PACKAGE = "com.localintelligence.test"
 
 
+def valid_device_name(value):
+    return (
+        isinstance(value, str)
+        and bool(value.strip())
+        and value.strip().lower() != "unknown"
+        and not re.search(
+            "ranchu|goldfish|generic|sdk_gphone|emulator|genymotion|cuttlefish|vbox|qemu",
+            value,
+            re.IGNORECASE,
+        )
+    )
+
+
 def instrument(adb, files, test_class, *, config=None, requests=None, timeout=600):
-    run_as = [*adb, "shell", "-T", "run-as", PACKAGE]
+    package = "com.localintelligence.chat.test" if test_class == "chat.LiteRtTest" else PACKAGE
+    run_as = [*adb, "shell", "-T", "run-as", package]
     token = "hardware-" + uuid.uuid4().hex
     target = "files/" + token
     for source in files.values():
@@ -57,7 +72,7 @@ def instrument(adb, files, test_class, *, config=None, requests=None, timeout=60
                 "-e",
                 "class",
                 f"com.localintelligence.{test_class}",
-                PACKAGE + "/androidx.test.runner.AndroidJUnitRunner",
+                package + "/androidx.test.runner.AndroidJUnitRunner",
             ],
             text=True,
             timeout=timeout,

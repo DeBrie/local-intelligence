@@ -208,3 +208,16 @@ Use one standalone ONNX graph with embedded weights that runs on both CPU and QN
 The runner stages only the supplied graph and a configuration in the test app's private directory. It compares host and device SHA-256 digests and checks for a 64-bit ARM process, advertised QNN support and a successful explicit QNN probe. It rejects missing or mixed kernel placement, nonpositive median timings and CPU cosine agreement below 0.999. The CPU and QNN profile sessions must each record at least one node for their own provider and no nodes for other providers. Failed device checks return a nonzero exit status and retain the diagnostic report when the device returned one.
 
 The report includes raw benchmark results and the ratio of CPU to QNN median latency over five timed runs after warmup. A ratio above one means QNN was faster on this fixture. Verified placement may still be slower. This fixed-input check does not measure task accuracy, sustained performance or battery use. Run `python3 sdks/tests/android_qnn_test.py` to exercise the host verifier without a device.
+
+### Android LiteRT-LM and QNN device evidence
+
+For text generation, build and install the [LiteRT-LM instrumentation APK](../libs/chat/README.md) on an authorised ARM64 phone. Use Python 3.11 or later with a local instruction model and a SHA-256 digest obtained independently from its publisher.
+
+```sh
+python3 sdks/tests/android_litert.py --serial "$ANDROID_SERIAL" \
+  --model /trusted/model.litertlm --sha256 "$MODEL_SHA256" --output litert-report.json
+```
+
+The runner checks the model before transfer and again in the test app. It requires the expected answer before and after reload, cancellation and a complete device report. A correct answer to this single question is a lifecycle smoke check. Evaluate model quality on a separate task suite.
+
+For QNN, retain the native library hashes from the installed test APK alongside the device and graph metadata. Build tools can strip native binaries, so these hashes identify the installed dependencies. Keep both reports private until reviewed. A passing host verifier alone provides no evidence of successful execution on a handset.
