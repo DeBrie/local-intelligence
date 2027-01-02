@@ -34,6 +34,8 @@ rust/mobile/build.sh android
 
 ### Optional GGUF chat
 
+For the standalone SDK, [install a prebuilt GGUF package](../../sdks/gguf/README.md) or build from source as described below.
+
 Enable llama.cpp in a source build to load a local GGUF instruction model on 64-bit Android and iOS. The default packages use ONNX chat and keep the smaller build. Add CMake, Clang, libclang and a C++ toolchain to the [source build prerequisites](#building-from-source). For Android, put CMake on PATH, for example with `export PATH="$ANDROID_HOME/cmake/3.22.1/bin:$PATH"`. The NDK supplies the target compiler.
 
 Keep the environment variable set for both the Rust build and any Gradle or CocoaPods step which can rebuild it. Pick the commands for the app you are building.

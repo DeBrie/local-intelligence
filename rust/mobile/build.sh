@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 case "${1:-}" in
   ios|android|host|all) platform=$1 ;;
-  *) echo "Usage: $0 ios|android|host|all [sdk]" >&2; exit 2 ;;
+  *) echo "Usage: $0 ios|android|host|all [sdk [absolute-output-directory]]" >&2; exit 2 ;;
 esac
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/../target}"
 out="$PWD/../../libs/core/dist/mobile"
@@ -21,6 +21,17 @@ case "${2:-}" in
     ;;
   *) echo "Unknown mobile library: $2" >&2; exit 2 ;;
 esac
+# Keep staged variants out of the default SDK's generated files.
+if (( $# > 2 )); then
+  if [[ $# != 3 || $2 != sdk || $3 != /* || $3 == / ]]; then
+    echo "Expected sdk and an absolute staging directory" >&2
+    exit 2
+  fi
+  out=$3
+  # Cargo writes the same final archive name for every feature set. Keep a
+  # simultaneous portable build from replacing it before lipo or llvm-strip.
+  export CARGO_TARGET_DIR="$CARGO_TARGET_DIR/gguf-package/$platform"
+fi
 # Host-generated bindings have the same surface with and without GGUF.
 # Keep the llama.cpp compiler out of host binding and default release builds.
 gguf=${LI_MOBILE_GGUF:-0}
