@@ -1,4 +1,5 @@
 //! Offline GGUF chat using the model's embedded chat template and CPU or opt-in GPU inference.
+mod speculative;
 use super::Error;
 use llama_cpp_2::{
     context::params::LlamaContextParams,
@@ -8,6 +9,7 @@ use llama_cpp_2::{
     sampling::LlamaSampler,
     token::LlamaToken,
 };
+pub use speculative::SpeculativeResult;
 use std::{num::NonZeroU32, path::Path, sync::LazyLock};
 
 static ENGINE: LazyLock<Result<LlamaBackend, String>> = LazyLock::new(|| {
@@ -265,6 +267,34 @@ impl Chat {
             .with_n_threads_batch(4)
     }
 
+    fn prompt_tokens(
+        &self,
+        prompt: &str,
+        max_tokens: usize,
+        chat_template: Option<&str>,
+    ) -> Result<Vec<LlamaToken>, Error> {
+        let template = match chat_template {
+            Some(name) => named_template(name)?,
+            None => self.model.chat_template(None).map_err(|_| {
+                Error::Invalid("GGUF has no readable chat template. Supply chatTemplate")
+            })?,
+        };
+        let user = LlamaChatMessage::new("user".into(), prompt.into()).map_err(engine)?;
+        let formatted = self
+            .model
+            .apply_chat_template(&template, &[user], true)
+            .map_err(engine)?;
+        let vocab = self.model.vocab();
+        let tokens = vocab.tokenize(formatted.as_bytes(), true, true);
+        let capacity = self.model.n_ctx_train().min(8192);
+        if tokens.is_empty() || tokens.len() + max_tokens > capacity as usize {
+            return Err(Error::Invalid(
+                "prompt and generation exceed context window",
+            ));
+        }
+        Ok(tokens)
+    }
+
     /// The callback receives ordered UTF-8 fragments. Return false to cancel
     /// decoding immediately. Each request gets an independent context.
     pub fn generate(
@@ -300,25 +330,7 @@ impl Chat {
         {
             return Err(Error::Invalid("invalid prompt or generation budget"));
         }
-        let template = match chat_template {
-            Some(name) => named_template(name)?,
-            None => self.model.chat_template(None).map_err(|_| {
-                Error::Invalid("GGUF has no readable chat template. Supply chatTemplate")
-            })?,
-        };
-        let user = LlamaChatMessage::new("user".into(), prompt.into()).map_err(engine)?;
-        let formatted = self
-            .model
-            .apply_chat_template(&template, &[user], true)
-            .map_err(engine)?;
-        let vocab = self.model.vocab();
-        let tokens = vocab.tokenize(formatted.as_bytes(), true, true);
-        let capacity = self.model.n_ctx_train().min(8192);
-        if tokens.is_empty() || tokens.len() + max_tokens > capacity as usize {
-            return Err(Error::Invalid(
-                "prompt and generation exceed context window",
-            ));
-        }
+        let tokens = self.prompt_tokens(prompt, max_tokens, chat_template)?;
         let params = self.context_params((tokens.len() + max_tokens) as u32, tokens.len() as u32);
         let mut ctx = self
             .model

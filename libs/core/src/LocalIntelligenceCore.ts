@@ -121,6 +121,7 @@ export async function streamLocal<
         | 'chat'
         | 'chat.completion'
         | 'vision.chat'
+        | 'gguf.speculative'
         | 'rag.answer'
         | 'transcribe'
         | 'voice.turn';

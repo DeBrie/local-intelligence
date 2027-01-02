@@ -499,6 +499,21 @@ export type Request =
     }
   | { op: 'acceleration.providers' }
   | ({ op: 'acceleration.probe'; modelPath: string } & OnnxOptions)
+  | ({
+      op: 'gguf.speculative';
+      modelPath: string;
+      modelRoot?: never;
+      acceleration?: never;
+      intraOpNumThreads?: never;
+      promptCacheKey?: never;
+      prompt: string;
+      /** Maximum output tokens (1–4096, default 128). */
+      maxTokens?: number;
+      /** Maximum draft tokens per round (1–8, default 4). */
+      draftTokens?: number;
+      chatTemplate?: ChatTemplate;
+      ggufAcceleration?: GgufAcceleration;
+    } & AdapterOptions)
   | ({ op: 'document.extract' } & DocumentFile & OnnxOptions)
   | ({ op: 'document.fields'; fields: readonly string[] } & DocumentSource &
       OnnxOptions)
@@ -649,6 +664,13 @@ export interface Responses
       | 'metal-load-failed'
       | 'vulkan-unavailable'
       | 'vulkan-load-failed';
+  };
+  'gguf.speculative': {
+    text: string;
+    generated: number;
+    proposed: number;
+    accepted: number;
+    rounds: number;
   };
   'acceleration.benchmark': ProviderBenchmark;
   'acceleration.providers': OnnxProvider[];
