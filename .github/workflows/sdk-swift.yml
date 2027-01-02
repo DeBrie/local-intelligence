@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p swift/Sources/LocalIntelligence swift/Tests
           cp sdks/ios/Sources/*.swift sdks/ios/dist/Bindings/local_intelligence_sdk.swift swift/Sources/LocalIntelligence/
-          cp -R sdks/ios/Tests/{ClientTests.swift,EnergyBenchmark.swift,EnergyTests.swift,EnergyFixture} swift/Tests/
+          cp -R sdks/ios/Tests/{ClientTests.swift,MemoryPressureTests.swift,EnergyBenchmark.swift,EnergyTests.swift,EnergyFixture} swift/Tests/
           cp sdks/ios/dist/LICENSE swift/ONNX-LICENSE.txt
           cp LICENSE rust/sdk/PHONEME-NOTICES.txt rust/sdk/PDF-FONT-NOTICES.txt swift/
           cd sdks/ios/dist
