@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "suite": "chat",
+  "started": "2027-01-01T16:38:46.774Z",
+  "engine": "llama.cpp",
+  "configuration": {
+    "cpu": "Apple M4",
+    "arch": "arm64",
+    "platform": "darwin",
+    "os": "25.6.0",
+    "memoryBytes": 17179869184,
+    "device": "m4-host-1",
+    "conditions": "shared host, uncontrolled background load, page cache warmed by SHA-256",
+    "quantisation": "Q4_K_M",
+    "modelBytes": 105454432,
+    "modelSha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+    "workload": {
+      "prompt": "List all the integers from 1 through 100 in order, one per line.",
+      "maxTokens": 64,
+      "provider": "cpu",
+      "threads": 4,
+      "template": "embedded",
+      "temperature": 0,
+      "cache": "fresh-context"
+    },
+    "repetitions": 5
+  },
+  "runnerSha256": "97ee27ffa15d172e52e64a6563f9972c1d650979e2ed5949ef6c93218a642e22",
+  "raw": {
+    "cache": "fresh-context",
+    "engine": "llama.cpp",
+    "loadMs": 128.548541,
+    "peakRssBytes": 199819264,
+    "provider": "cpu",
+    "rows": [
+      {
+        "elapsedMs": 364.539125,
+        "firstMs": 61.339749999999995,
+        "lastMs": 364.396792,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 302.01066599999996,
+        "firstMs": 40.088791,
+        "lastMs": 301.869083,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 392.033167,
+        "firstMs": 53.470334,
+        "lastMs": 391.768834,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 287.839958,
+        "firstMs": 47.534583,
+        "lastMs": 287.704041,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 710.813667,
+        "firstMs": 52.156084,
+        "lastMs": 710.352625,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 412.976042,
+        "firstMs": 56.096959,
+        "lastMs": 412.570459,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      }
+    ],
+    "temperature": 0,
+    "template": "embedded",
+    "threads": 4,
+    "timing": "sampled"
+  },
+  "summary": {
+    "engine": "llama.cpp",
+    "comparisonBlocker": null,
+    "runnerSha256": "97ee27ffa15d172e52e64a6563f9972c1d650979e2ed5949ef6c93218a642e22",
+    "loadMs": 128.548541,
+    "peakRssBytes": 199819264,
+    "medianFirstTokenMs": 52.156084,
+    "medianDecodeTokensPerSecond": 186.2260695805627,
+    "decodeSamples": 5,
+    "medianElapsedMs": 392.033167
+  }
+}

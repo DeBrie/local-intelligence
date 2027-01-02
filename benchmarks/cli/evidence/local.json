@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "suite": "chat",
+  "started": "2027-01-01T16:06:40.765Z",
+  "engine": "local",
+  "configuration": {
+    "cpu": "Apple M4",
+    "arch": "arm64",
+    "platform": "darwin",
+    "os": "25.6.0",
+    "memoryBytes": 17179869184,
+    "device": "m4-host-1",
+    "conditions": "shared host, uncontrolled background load, page cache warmed by SHA-256",
+    "quantisation": "Q4_K_M",
+    "modelBytes": 105454432,
+    "modelSha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+    "workload": {
+      "prompt": "List all the integers from 1 through 100 in order, one per line.",
+      "maxTokens": 64,
+      "provider": "cpu",
+      "threads": 4,
+      "template": "embedded",
+      "temperature": 0,
+      "cache": "fresh-context"
+    },
+    "repetitions": 5
+  },
+  "runnerSha256": "3d7db2a385a96ce88c37a4487895ea8dfa41ab00c3d7706575e60362f5218da9",
+  "raw": {
+    "cache": "fresh-context",
+    "engine": "local",
+    "loadMs": 612.61125,
+    "peakRssBytes": 191856640,
+    "provider": "cpu",
+    "rows": [
+      {
+        "elapsedMs": 4485.073625,
+        "firstMs": 1237.769542,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 2781.736375,
+        "firstMs": 1178.579541,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 886.468208,
+        "firstMs": 213.086333,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 488.42025,
+        "firstMs": 95.61316599999999,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 1056.850708,
+        "firstMs": 49.663667000000004,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      },
+      {
+        "elapsedMs": 2129.6510839999996,
+        "firstMs": 1508.7230840000002,
+        "outputSha256": "1196a543c994d4f9c19bc07a552fc6ebb6d3c2f89cfd4c26883e85b2e6727f75",
+        "tokens": 64
+      }
+    ],
+    "temperature": 0,
+    "template": "embedded",
+    "threads": 4
+  },
+  "summary": {
+    "engine": "local",
+    "comparisonBlocker": null,
+    "runnerSha256": "3d7db2a385a96ce88c37a4487895ea8dfa41ab00c3d7706575e60362f5218da9",
+    "loadMs": 612.61125,
+    "peakRssBytes": 191856640,
+    "medianFirstTokenMs": 213.086333,
+    "medianDecodeTokensPerSecond": 93.55761171920464,
+    "decodeSamples": 5,
+    "medianElapsedMs": 1056.850708
+  }
+}

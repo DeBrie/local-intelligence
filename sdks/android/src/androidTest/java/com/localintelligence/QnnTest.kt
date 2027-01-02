@@ -4,7 +4,6 @@ import android.os.Build
 import android.os.Process
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
-import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
@@ -13,19 +12,6 @@ import org.junit.Test
 /** Preserve provider or probe failures in the report. The host checks placement
  * and CPU agreement independently of the graph benchmark's recommendation. */
 class QnnTest {
-    private fun sha256(file: File): String {
-        val hash = MessageDigest.getInstance("SHA-256")
-        file.inputStream().buffered().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                hash.update(buffer, 0, n)
-            }
-        }
-        return hash.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
-    }
-
     @Test fun placement() {
         val token = InstrumentationRegistry.getArguments().getString("fixture")
         assumeTrue(token?.matches(Regex("hardware-[0-9a-f]{32}")) == true)

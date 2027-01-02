@@ -6,11 +6,11 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
+import android.os.Process
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -26,6 +26,20 @@ class SustainedTest {
     private fun ms(start: Long) = (now() - start) / 1e6
     private fun thermal(): Int? = if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else null
     private fun tooHot() = (thermal() ?: 0) >= 3 // THERMAL_STATUS_SEVERE
+
+    // Linux VmHWM is process-lifetime peak RSS in KiB. Some Android builds
+    // restrict access to /proc, so an unavailable measurement stays null.
+    private fun peakResidentBytes(): Long? = try {
+        File("/proc/self/status").useLines { lines ->
+            lines.firstOrNull { it.startsWith("VmHWM:") }?.substringAfter(':')
+                ?.trim()?.removeSuffix("kB")?.trim()?.toLongOrNull()
+                ?.takeIf { it > 0 }?.times(1024)
+        }
+    } catch (_: java.io.IOException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
 
     private fun sample(start: Long): JSONObject {
         val status = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -68,7 +82,7 @@ class SustainedTest {
         val path = File(dir, if (chat) "model.gguf" else "minilm")
         val request = JSONObject().put("modelPath", path.path)
         if (chat) {
-            request.put("op","chat").put("ggufAcceleration",policy).put("maxTokens",64)
+            request.put("op","gguf.benchmark").put("ggufAcceleration",policy).put("maxTokens",64)
                 .put("prompt","List all the integers from 1 through 100 in order, one per line.")
         } else {
             request.put("op","embed").put("acceleration",policy)
@@ -76,12 +90,25 @@ class SustainedTest {
         }
         val report = JSONObject().put("config",config).put("device",LocalIntelligence.device())
             .put("androidApi",Build.VERSION.SDK_INT).put("deviceModel",Build.MODEL)
-        val emulator = config.optBoolean("emulator") || Build.HARDWARE in listOf("ranchu","goldfish") ||
-            Build.FINGERPRINT.contains("generic") || Build.MODEL.contains("sdk_gphone")
-        report.put("emulator",emulator)
+        val identity = listOf(Build.HARDWARE, Build.FINGERPRINT, Build.MODEL, Build.PRODUCT,
+            Build.DEVICE, Build.MANUFACTURER).joinToString(" ").lowercase()
+        val emulator = config.getBoolean("emulator") ||
+            listOf("ranchu", "goldfish", "generic", "sdk_gphone", "emulator", "genymotion",
+                "cuttlefish", "vbox", "qemu").any { it in identity }
+        report.put("emulator", emulator)
+            .put("environment", if (emulator) "Android-emulator" else "Android-device")
+            .put("abi", Build.SUPPORTED_ABIS.first()).put("is64Bit", Process.is64Bit())
+            .put("hardware", Build.HARDWARE).put("os", Build.VERSION.RELEASE)
+        if (chat) {
+            val digest = sha256(path)
+            assertEquals(config.getString("weightSha256"), digest)
+            report.put("modelSha256", digest).put("prompt", request.getString("prompt"))
+                .put("maxTokens", request.getInt("maxTokens"))
+        }
         var stop: String? = null
         fun save() {
             report.put("stopReason",stop ?: "complete")
+                .put("peakResidentBytes", peakResidentBytes() ?: JSONObject.NULL)
             File(dir,"report.json").writeText(report.toString())
         }
         fun phase(name: String, seconds: Int, run: (() -> JSONObject)?) {
@@ -120,7 +147,10 @@ class SustainedTest {
         else probe.put("op","acceleration.probe").put("modelPath",File(path,"model_quantized.onnx").path)
         val load = now()
         val placement = LocalIntelligence.execute(probe) as JSONObject
-        report.put("probeMs",ms(load)).put("placement",placement)
+        val probeMs = ms(load)
+        report.put("probeMs", probeMs).put("placement", placement)
+        // GGUF keeps this cached session. An ONNX probe may use another session.
+        if (chat) report.put("loadMs", probeMs)
         if (policy != "auto") assertEquals(policy, placement.getString("provider"))
         if (chat && placement.getString("provider") == "vulkan") assertTrue(placement.getInt("offloadedLayers") > 0)
         val encoded = request.toString()
@@ -129,11 +159,16 @@ class SustainedTest {
             val record = JSONObject()
             if (chat) {
                 var first = -1.0
+                var visible = -1.0
                 var checkAt = started
                 val output = StringBuilder()
                 val raw = try {
                     LocalIntelligence.stream(encoded) { part ->
-                        if (first < 0 && part.isNotEmpty()) first = ms(started)
+                        if (visible < 0) {
+                            val elapsed = ms(started)
+                            if (first < 0 && part.isNotEmpty()) first = elapsed
+                            if (part.isNotBlank()) visible = elapsed
+                        }
                         output.append(part)
                         if (now() >= checkAt) {
                             if (tooHot()) stop = "thermal"
@@ -146,9 +181,22 @@ class SustainedTest {
                     throw e
                 }
                 record.put("latencyMs",ms(started)).put("firstDeltaMs",first)
-                assertTrue(output.isNotEmpty() && first >= 0)
-                assertEquals(output.toString(),JSONTokener(raw).nextValue())
-                record.put("outputBytes",output.toString().toByteArray().size)
+                assertTrue(visible >= 0 && first >= 0)
+                val result = JSONObject(raw)
+                assertEquals(output.toString(), result.getString("text"))
+                // Sampled tokens may span several UTF-8 fragments or contain spaces.
+                val tokens = result.getInt("generatedTokens")
+                val firstToken = result.getDouble("firstTokenMs")
+                val decode = result.getDouble("decodeMs")
+                assertTrue(tokens in 1..request.getInt("maxTokens"))
+                assertTrue(firstToken > 0 && firstToken <= visible)
+                assertTrue(if (tokens == 1) decode == 0.0 else decode > 0)
+                assertTrue(firstToken + decode <= record.getDouble("latencyMs"))
+                record.put("generatedTokens", tokens)
+                    .put("firstTokenMs", firstToken)
+                    .put("decodeMs", decode)
+                    .put("firstVisibleDeltaMs", visible)
+                    .put("outputBytes", output.toString().toByteArray().size)
             } else {
                 val raw = LocalIntelligence.execute(encoded)
                 record.put("latencyMs",ms(started))

@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "suite": "chat",
+  "started": "2027-01-01T16:07:10.319Z",
+  "engine": "runanywhere",
+  "configuration": {
+    "cpu": "Apple M4",
+    "arch": "arm64",
+    "platform": "darwin",
+    "os": "25.6.0",
+    "memoryBytes": 17179869184,
+    "device": "m4-host-1",
+    "conditions": "shared host, uncontrolled background load, page cache warmed by SHA-256",
+    "quantisation": "Q4_K_M",
+    "modelBytes": 105454432,
+    "modelSha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+    "workload": {
+      "prompt": "List all the integers from 1 through 100 in order, one per line.",
+      "maxTokens": 64,
+      "provider": "cpu",
+      "threads": 4,
+      "template": "embedded",
+      "temperature": 0,
+      "cache": "fresh-context"
+    },
+    "repetitions": 5
+  },
+  "runnerSha256": "0a9b2566e13f4f19d397966a2092796aaa8639d5b291c52365cc9d1d6920b94e",
+  "raw": {
+    "engine": "runanywhere",
+    "version": "0.20.31",
+    "node": "v25.2.1",
+    "backend": "LLAMA_CPP",
+    "provider": "cpu",
+    "temperature": 0,
+    "threads": null,
+    "template": null,
+    "cache": null,
+    "loadMs": 575.2612080000004,
+    "peakRssBytes": 311033856,
+    "rows": [
+      {
+        "firstMs": 391.5754159999997,
+        "elapsedMs": 4167.781583,
+        "reportedTokens": 62,
+        "inputTokens": 28,
+        "outputSha256": "bb13fb7e04f824fdba557204ffe09f6f258b9211114ade4630711a571df703eb"
+      },
+      {
+        "firstMs": 126.24083299999984,
+        "elapsedMs": 4195.352583,
+        "reportedTokens": 62,
+        "inputTokens": 28,
+        "outputSha256": "bb13fb7e04f824fdba557204ffe09f6f258b9211114ade4630711a571df703eb"
+      },
+      {
+        "firstMs": 2517.576416,
+        "elapsedMs": 8425.468125,
+        "reportedTokens": 62,
+        "inputTokens": 28,
+        "outputSha256": "bb13fb7e04f824fdba557204ffe09f6f258b9211114ade4630711a571df703eb"
+      },
+      {
+        "firstMs": 1076.8894579999978,
+        "elapsedMs": 4593.902374999998,
+        "reportedTokens": 62,
+        "inputTokens": 28,
+        "outputSha256": "bb13fb7e04f824fdba557204ffe09f6f258b9211114ade4630711a571df703eb"
+      },
+      {
+        "firstMs": 238.67379100000107,
+        "elapsedMs": 1053.3396659999999,
+        "reportedTokens": 62,
+        "inputTokens": 28,
+        "outputSha256": "bb13fb7e04f824fdba557204ffe09f6f258b9211114ade4630711a571df703eb"
+      },
+      {
+        "firstMs": 157.2233750000014,
+        "elapsedMs": 533.023500000003,
+        "reportedTokens": 62,
+        "inputTokens": 28,
+        "outputSha256": "bb13fb7e04f824fdba557204ffe09f6f258b9211114ade4630711a571df703eb"
+      }
+    ]
+  },
+  "summary": {
+    "engine": "runanywhere",
+    "comparisonBlocker": "Unverified context, cache and token accounting",
+    "runnerSha256": "0a9b2566e13f4f19d397966a2092796aaa8639d5b291c52365cc9d1d6920b94e",
+    "loadMs": 575.2612080000004,
+    "peakRssBytes": 311033856,
+    "medianFirstTokenMs": 238.67379100000107,
+    "medianDecodeTokensPerSecond": null,
+    "decodeSamples": 0,
+    "medianElapsedMs": 4195.352583
+  }
+}

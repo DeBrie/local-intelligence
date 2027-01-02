@@ -14,6 +14,55 @@ from measurement import annotate
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def emulator_flag(adb):
+    if adb[-1].startswith("emulator-"):
+        return True
+    for prop in ("ro.kernel.qemu", "ro.boot.qemu"):
+        value = (
+            subprocess.check_output([*adb, "shell", "getprop", prop], timeout=30)
+            .strip()
+            .lower()
+        )
+        if value not in (b"", b"0", b"false"):
+            return True
+    return False
+
+
+def verify_sustained(data, config, require_physical):
+    if data.get("config") != config:
+        raise SystemExit("Unexpected measurement configuration")
+    if type(data.get("emulator")) is not bool or (
+        config["emulator"] and not data["emulator"]
+    ):
+        raise SystemExit("Conflicting Android emulator flags")
+    if require_physical and (
+        data["emulator"]
+        or data.get("environment") != "Android-device"
+        or data.get("abi") != "arm64-v8a"
+        or data.get("is64Bit") is not True
+        or any(
+            data.get(field) in ("", "unknown", None)
+            for field in ("hardware", "deviceModel")
+        )
+    ):
+        raise SystemExit("Expected a physical ARM64 device and a current test APK")
+    if config["workload"] == "gguf":
+        if data.get("modelSha256") != config["weightSha256"]:
+            raise SystemExit("Check model SHA-256 and rebuild the test APK from source")
+        if data.get("stopReason") == "complete":
+            placement = data.get("placement", {})
+            provider = placement.get("provider")
+            policy = config["policy"]
+            if (
+                provider not in ("cpu", "vulkan")
+                or (policy != "auto" and provider != policy)
+                or type(placement.get("offloadedLayers")) is not int
+                or (provider == "cpu" and placement["offloadedLayers"] != 0)
+                or (provider == "vulkan" and placement["offloadedLayers"] <= 0)
+            ):
+                raise SystemExit("Unexpected GGUF provider placement")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -45,6 +94,11 @@ def main():
         help="Idle interval before model warmup, 0–300",
     )
     parser.add_argument(
+        "--require-physical",
+        action="store_true",
+        help="Reject virtual or unidentified devices in sustained ARM64 runs",
+    )
+    parser.add_argument(
         "--output", type=Path, help="Save complete report including raw samples"
     )
     parser.add_argument(
@@ -54,6 +108,10 @@ def main():
     )
     args = parser.parse_args()
     adb = [shutil.which("adb") or "adb", "-s", args.serial]
+    if args.require_physical and (
+        args.workload not in ("gguf", "embed") or args.policy == "qnn"
+    ):
+        parser.error("--require-physical is only for sustained GGUF or embedding tests")
     if args.policy == "qnn":
         if not args.qnn_graph or args.workload not in ("embed", "vision.classify"):
             parser.error(
@@ -110,14 +168,22 @@ def main():
                 else name == "model.gguf"
             )
         }
+    if args.output and any(
+        args.output.resolve() == source.resolve()
+        or (args.output.exists() and source.exists() and args.output.samefile(source))
+        for source in files.values()
+    ):
+        parser.error("The report must not overwrite an input file")
     if sustained:
-        qemu = subprocess.check_output(
-            [*adb, "shell", "getprop", "ro.kernel.qemu"], timeout=30
-        ).strip()
+        emulator = emulator_flag(adb)
+        if args.require_physical and emulator:
+            parser.error("A physical Android device is required")
         digest = hashlib.sha256()
         graph = files[
             "model.gguf" if args.workload == "gguf" else "minilm/model_quantized.onnx"
         ]
+        if not graph.is_file() or graph.is_symlink():
+            parser.error("Expected a regular model file")
         with graph.open("rb") as f:
             for chunk in iter(lambda: f.read(1048576), b""):
                 digest.update(chunk)
@@ -126,7 +192,7 @@ def main():
             "policy": args.policy,
             "durationSeconds": args.seconds,
             "baselineSeconds": args.baseline_seconds,
-            "emulator": qemu == b"1",
+            "emulator": emulator,
             "weightSha256": digest.hexdigest(),
         }
     report = instrument(
@@ -138,10 +204,9 @@ def main():
     )
     data = json.loads(report)
     if sustained:
-        if data.get("config") != config:
-            raise SystemExit("Unexpected measurement configuration")
+        verify_sustained(data, config, args.require_physical)
         annotate(data)
-    encoded = json.dumps(data, indent=2)
+    encoded = json.dumps(data, indent=2, allow_nan=False)
     if args.output:
         args.output.write_text(encoded + "\n")
     print(encoded)

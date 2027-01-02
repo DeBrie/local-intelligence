@@ -34,6 +34,11 @@ jobs:
           python3 tools/release/versions.py rn
           python3 -m unittest discover -s tools/release
 
+      - name: Test the standalone benchmark CLI
+        run: |
+          npm ci --prefix benchmarks/cli --ignore-scripts
+          npm test --prefix benchmarks/cli
+
       - name: Check device measurements and accuracy scoring without models
         run: |
           python3 -m unittest discover -s sdks/tests -p test_measurement.py

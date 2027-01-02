@@ -1302,6 +1302,7 @@ version = "0.2.1"
 dependencies = [
  "cc",
  "encoding_rs",
+ "libc",
  "libloading 0.9.1",
  "llama-cpp-2",
  "llama-cpp-sys-2",
@@ -1309,6 +1310,8 @@ dependencies = [
  "ort",
  "ort-sys",
  "serde",
+ "serde_json",
+ "sha2 0.10.9",
  "thiserror",
 ]
 

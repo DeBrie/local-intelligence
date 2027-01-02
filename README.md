@@ -406,6 +406,8 @@ npm run release      # Actual release
 
 ### Verification
 
+Run the [benchmark CLI](benchmarks/cli/README.md) for offline retrieval, GGUF inference, transcription, app size and sustained phone reports. The [host smoke runs](benchmarks/cli/evidence/README.md) include compatibility checks and limitations.
+
 Run the [native regression checks](benchmarks/README.md) on a booted Android emulator with `npm run benchmark`. For a single suite, use `npm run benchmark:pii`, `npm run benchmark:sentiment` or `npm run benchmark:semantic`. The benchmark guide also covers iOS and model-free retrieval tests.
 
 See the [performance measurements](benchmarks/perf/README.md), [Rust tests](rust/README.md#build-and-test) and [SDK parity suite](sdks/tests/README.md) for additional checks. The [contributing guide](CONTRIBUTING.md) covers commit conventions and pull requests.

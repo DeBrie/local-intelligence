@@ -1,0 +1,30 @@
+{
+  "name": "@local-intelligence/benchmark",
+  "version": "0.1.0",
+  "description": "Reproducible local inference, retrieval and transcription benchmarks",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DeBrie/local-intelligence.git",
+    "directory": "benchmarks/cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "benchmark": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "lib"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@local-intelligence/sdk": "0.1.0"
+  },
+  "scripts": {
+    "test": "node --test test.mjs"
+  }
+}
