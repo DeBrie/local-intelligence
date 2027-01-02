@@ -148,6 +148,8 @@ export type Acceleration = 'auto' | 'measured' | OnnxProvider;
 export type GgufAcceleration = 'cpu' | 'auto' | 'metal' | 'vulkan';
 export type ProviderBenchmark = {
   recommended: OnnxProvider;
+  /** Eligible for automatic placement after calibration. */
+  recommendedAuto: Exclude<OnnxProvider, 'qnn'>;
   results: ({ provider: OnnxProvider } & (
     | { status: 'failed' }
     | {
