@@ -59,10 +59,20 @@ Choose a trusted publisher and check the model license and engine requirements. 
 ## Check compatibility before installing
 
 ```json
-{"op":"model.compatibility","maxDownloadBytes":200000000}
+{"op":"model.compatibility","maxDownloadBytes":200000000,"maxWorkingSetMiB":768}
 ```
 
 Omit the optional byte limit to consider packages of any size. To check one entry, add `modelId`. Each entry has a `compatible` flag and an exclusion reason when unavailable. The report includes the device, detected memory in MiB when available, ONNX providers, GGUF backends, LoRA and native vision chat support. `recommendedChat` selects an eligible default for this device, or returns null. At 200 MB the 135M model fits and the 360M model exceeds the budget. This check loads no model weights. Use `--check-runtime` to verify the installed files and [measure a graph](INFERENCE.md#measure-an-onnx-graph) to confirm provider placement.
+
+### Budget for working memory
+
+In a source build, `maxWorkingSetMiB` is an optional inclusive integer limit for **one** model. It excludes entries with reason `working-set-budget` after the engine, runtime and download checks. At 768 MiB the estimated 496 MiB compact ONNX chat package fits. At 495 MiB it drops out and no default chat remains. GGUF models require explicit selection even when smaller. Use the returned ID when installing. A compatibility request does not set a persistent limit on downloads or inference.
+
+Each package in `model.list`, `model.prepare` plans and compatibility reports includes `sourceUrl`, `verification`, `estimatedWorkingSetMiB` and `memoryEstimateBasis`. The catalogue pins byte counts and SHA-256 per file. `verification` describes that policy. Run `model.verify` to check the local installation and look for `verified: true`. A status lookup checks sizes only.
+
+The estimates use package size rounded up to MiB. ONNX reserves two copies for weight packing, plus 128 MiB of runtime space. Portable chat adds 12 MiB of logits for a 64-token prefill batch and old and new key/value tensors at 1,024 tokens. GGUF chat reserves one copy plus 128 MiB of runtime space and a 256 MiB cache allowance at 1,024 tokens. Vision chat budgets 512 MiB for image work and context instead. Android TFLite uses one copy plus 64 MiB.
+
+These planning estimates have no measured safety margin. Physical RAM reported in `memoryMiB` can exceed the app's available memory. Reserve room for the app, other sessions, longer inputs and GPU buffers. Measure peak usage on each target before setting a production budget. See the [model evidence and acceptance checks](models/EVALUATION.md).
 
 ## Prepare packages
 
@@ -100,6 +110,7 @@ These optional packages require a [GGUF-enabled source build](INFERENCE.md). Che
 
 | Model ID | Publisher revision | Download |
 | --- | --- | --- |
+| `smollm2-135m-instruct-q4_k_m` | [SmolLM2 135M Instruct, converted by bartowski](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/tree/09816acd5d99df7be770d85ea30822623dab342c) | 105 MB |
 | `qwen2.5-0.5b-instruct-q4_k_m` | [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) | 491 MB |
 | `qwen3-0.6b-q8_0` | [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a) | 639 MB |
 
@@ -108,6 +119,8 @@ These optional packages require a [GGUF-enabled source build](INFERENCE.md). Che
 ```
 
 After verification, pass the returned `modelPath` to `chat`. The `path` field identifies the enclosing directory. Qwen3 can include reasoning tags in the raw text. Use the same ID and root with `model.load`, `model.status`, `model.unload` or `model.delete`. Loading explicitly uses CPU. To try GPU placement, pass `ggufAcceleration: "auto"` during inference and check `gguf.probe`.
+
+For [image questions](VISUAL.md#ask-about-an-image-with-the-native-sdk), request `smolvlm-256m-instruct-q8_0` explicitly. Its 279 MB package requires the `vlm` feature and estimates 906 MiB for one request. Download and verify the pair as one unit. Pass both returned paths to `vision.chat` as `modelPath` and `projectorPath`. Loading verifies both files and caches the text decoder. The projector opens for each image, so check an image answer before relying on the package.
 
 ## Try a translation
 

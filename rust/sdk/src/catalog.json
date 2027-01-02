@@ -451,5 +451,33 @@
         "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
       ]
     }
+  },
+  {
+    "id": "smollm2-135m-instruct-q4_k_m",
+    "operation": "chat",
+    "name": "SmolLM2 135M Instruct Q4_K_M",
+    "base": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c",
+    "files": {
+      "SmolLM2-135M-Instruct-Q4_K_M.gguf": [
+        105454432,
+        "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d"
+      ]
+    }
+  },
+  {
+    "id": "smolvlm-256m-instruct-q8_0",
+    "operation": "vision.chat",
+    "name": "SmolVLM 256M Instruct Q8_0",
+    "base": "https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF/resolve/b9e4379657e1450d04d02eec8e345667265b0a00",
+    "files": {
+      "SmolVLM-256M-Instruct-Q8_0.gguf": [
+        175054528,
+        "2a31195d3769c0b0fd0a4906201666108834848db768af11de1d2cef7cd35e65"
+      ],
+      "mmproj-SmolVLM-256M-Instruct-Q8_0.gguf": [
+        103769856,
+        "7e943f7c53f0382a6fc41b6ee0c2def63ba4fded9ab8ed039cc9e2ab905e0edd"
+      ]
+    }
   }
 ]

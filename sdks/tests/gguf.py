@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -39,18 +40,30 @@ def main():
         requests = [dict(op="model.compatibility"), base, adapted, dict(adapted, adapterScale=0), base]
         if args.vision:
             name = "SmolVLM-256M-Instruct-Q8_0.gguf"
-            requests.append(dict(op="vision.chat", modelPath=str(args.vision / name),
-                                 projectorPath=str(args.vision / ("mmproj-" + name)),
+            package = dict(modelRoot=folder, modelId="smolvlm-256m-instruct-q8_0")
+            installed = Path(folder) / package["modelId"]
+            installed.mkdir()
+            for filename in (name, "mmproj-" + name):
+                shutil.copyfile(args.vision / filename, installed / filename)
+            requests.append(dict(op="model.load", **package))
+            requests.append(dict(op="vision.chat", modelPath=str(installed / name),
+                                 projectorPath=str(installed / ("mmproj-" + name)),
                                  imagePath="dist/parity/vision/dog.jpg", maxTokens=10,
                                  prompt="What animal is in this photo? Answer in a single word."))
+            requests.append(dict(op="model.unload", **package))
         result = subprocess.run([args.driver], text=True, stdout=subprocess.PIPE, check=True,
                                 input="".join(json.dumps(row) + "\n" for row in requests), timeout=180)
         report, original, changed, zero_scale, restored, *vision = map(json.loads, result.stdout.splitlines())
         assert report["backends"]["lora"] and "cpu" in report["backends"]["gguf"]
         assert original == restored == zero_scale and changed != original, result.stdout
         if args.vision:
-            assert report["backends"]["visionChat"] and "dog" in vision[0].lower(), result.stdout
-        print("Adapter, restoration, streaming and cancellation passed", *vision)
+            loaded, answer, unloaded = vision
+            assert loaded["verified"] and loaded["loaded"] and not unloaded["loaded"], vision
+            assert loaded["modelPath"] == requests[-2]["modelPath"], loaded
+            assert loaded["projectorPath"] == requests[-2]["projectorPath"], loaded
+            assert report["backends"]["visionChat"] and "dog" in answer.lower(), answer
+            print("Verified paired model, image answer and unload", answer)
+        print("Adapter, restoration, streaming and cancellation passed")
 
 
 if __name__ == "__main__":

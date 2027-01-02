@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import cdn
 from language.fetch import MODELS
-from vision.fetch import CLIP, CLIP_FILES, CLIP_ID
+from vision.fetch import CLIP, CLIP_FILES, CLIP_ID, SMOLVLM, SMOLVLM_FILES
 
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE.parents[1] / 'rust/sdk/src/catalog.json'
@@ -74,6 +74,18 @@ def catalog():
         base='https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a',
         files={'Qwen3-0.6B-Q8_0.gguf': [
             639446688, '9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031']}))
+    # Opt-in third-party conversion. Pin the exact bytes used for mobile tests.
+    models.append(dict(
+        id='smollm2-135m-instruct-q4_k_m', operation='chat', name='SmolLM2 135M Instruct Q4_K_M',
+        base='https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c',
+        files={'SmolLM2-135M-Instruct-Q4_K_M.gguf': [
+            105454432, '2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d']}))
+    # The projector is coupled to this revision and verified with the text model.
+    sizes = {'SmolVLM-256M-Instruct-Q8_0.gguf': 175054528,
+             'mmproj-SmolVLM-256M-Instruct-Q8_0.gguf': 103769856}
+    models.append(dict(
+        id='smolvlm-256m-instruct-q8_0', operation='vision.chat', name='SmolVLM 256M Instruct Q8_0',
+        base=SMOLVLM, files={name: [sizes[name], digest] for name, digest in SMOLVLM_FILES.items()}))
     return models
 
 

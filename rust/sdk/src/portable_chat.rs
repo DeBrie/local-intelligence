@@ -10,7 +10,7 @@ use ort::{
 use std::{path::Path, sync::LazyLock, time::Duration};
 use tokenizer::Tokenizer;
 
-const VOCAB: usize = 49152;
+use super::models::{PREFILL_BATCH, VOCAB};
 const CONTEXT: usize = 8192;
 
 pub(super) static CHAT: LazyLock<SessionCache<Model, local_intelligence::onnx::SessionOptions>> =
@@ -193,7 +193,7 @@ impl Model {
         let mut state = State::new(self.layers, self.heads)?;
         // Prefill in bounded batches to avoid allocating 8192 x 49152 logits.
         let mut token = 0;
-        for batch in tokens.chunks(64) {
+        for batch in tokens.chunks(PREFILL_BATCH) {
             let last = state.length + batch.len() == tokens.len();
             token = state.advance(&mut self.session, batch, |row| {
                 if last {
