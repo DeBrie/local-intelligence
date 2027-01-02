@@ -1,0 +1,14 @@
+SHA256 {"_contextual.py": "1c29621c843aaac339fb19969229a6711f173fc44d0457a33f9fec2655dfff84", "_reader.py": "90374e3d8e4280127cd12f2701691e5178bbfdb3240cc51afb5fa416a74b078f", "evidence.py": "260a84bc0db40ac219572801045ef86491128863fabdc88751ff89391ce7ee62", "extractive.py": "902e3d3e23518702fcfbd76e8671213221e63136fd9af005d116157af7cb95f6", "sha256.json": "a3744bac053d7831d42a24ea0722b2c6a1705126fc906b786c29ada17531f9d8"}
+a harbor exact 88 unsupported 0 incorrect 0 indirect 39
+a housing exact 81 unsupported 1 incorrect 0 indirect 33
+a arts exact 87 unsupported 1 incorrect 0 indirect 39
+a {'per_class': 300, 'exact': 256, 'incorrect': 0, 'unsupported': 2, 'indirect': 111, 'target_met': False}
+b garden exact 79 unsupported 2 incorrect 0 indirect 31
+b insurance exact 86 unsupported 0 incorrect 0 indirect 38
+b library exact 89 unsupported 0 incorrect 0 indirect 41
+b {'per_class': 300, 'exact': 254, 'incorrect': 0, 'unsupported': 2, 'indirect': 110, 'target_met': False}
+c utilities exact 69 unsupported 0 incorrect 0 indirect 25
+c workshops exact 75 unsupported 5 incorrect 0 indirect 28
+c campus exact 84 unsupported 1 incorrect 0 indirect 35
+c {'per_class': 300, 'exact': 228, 'incorrect': 0, 'unsupported': 6, 'indirect': 88, 'target_met': False}
+All rounds passed False

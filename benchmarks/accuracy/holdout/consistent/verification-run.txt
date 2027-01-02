@@ -1,0 +1,14 @@
+SHA256 {"_comparison.py": "8a750a79da8efecae39fc3a3220876065e12a9b49bc029119857f6b231c4c896", "_contextual.py": "c774fb4e8cbfffa162f25aca4091ea719d55b04d50287a0dcca8990f245443c2", "_edits.py": "40d70008388addabd586c9f8dac488c87c5eb19128e9a72211f792d6b0b6e0ab", "_reader.py": "90374e3d8e4280127cd12f2701691e5178bbfdb3240cc51afb5fa416a74b078f", "edits-v1.f64": "658d30a08ae7bde54899e8137e610aa7b1ac2704bcb1ea90c0a6da0c33ce17c5", "evidence.py": "260a84bc0db40ac219572801045ef86491128863fabdc88751ff89391ce7ee62", "extractive.py": "418308aeab83f1747cc6c4d1fcb983acc279b5d8cce49978379ce6dcb095c966", "verification-sha256.json": "395a40b4bd359be8c441554b7782b574f909eba1ec5c7f46236e729dbd94c4cc"}
+g animals exact 91 unsupported 2 incorrect 0 indirect 43
+g trades exact 88 unsupported 2 incorrect 0 indirect 41
+g fieldwork exact 95 unsupported 3 incorrect 0 indirect 47
+g {'per_class': 300, 'exact': 274, 'incorrect': 0, 'unsupported': 7, 'indirect': 131, 'target_met': False}
+h apparel exact 92 unsupported 5 incorrect 0 indirect 45
+h observatories exact 94 unsupported 7 incorrect 0 indirect 45
+h recycling exact 92 unsupported 3 incorrect 0 indirect 44
+h {'per_class': 300, 'exact': 278, 'incorrect': 0, 'unsupported': 15, 'indirect': 134, 'target_met': False}
+i registry exact 97 unsupported 7 incorrect 0 indirect 48
+i trekking exact 93 unsupported 4 incorrect 0 indirect 45
+i electronics exact 86 unsupported 3 incorrect 0 indirect 44
+i {'per_class': 300, 'exact': 276, 'incorrect': 0, 'unsupported': 14, 'indirect': 137, 'target_met': False}
+All rounds passed False

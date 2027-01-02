@@ -90,8 +90,9 @@ pub(super) fn recognize_page(
     dir: &Path,
     image: &RgbImage,
     options: local_intelligence::onnx::SessionOptions,
+    tables: bool,
 ) -> Result<Value> {
-    ocr::recognize(dir, image, 0.5, false, options)
+    ocr::recognize(dir, image, 0.5, tables, options)
 }
 
 pub(super) fn read_image(path: &str) -> Result<RgbImage> {

@@ -9,7 +9,7 @@ use std::{cell::LazyCell, io::Cursor, path::Path};
 #[used]
 static PDF_FONT_NOTICES: &[u8] = include_bytes!("../../PDF-FONT-NOTICES.txt");
 
-pub(super) fn pdf(bytes: &[u8], v: &Value) -> Result<Vec<String>> {
+pub(super) fn pdf(bytes: &[u8], v: &Value, grids: &mut super::Grids) -> Result<Vec<String>> {
     let always = match v.get("pdfOcr") {
         None => false,
         Some(mode) if mode == "auto" => false,
@@ -59,8 +59,14 @@ pub(super) fn pdf(bytes: &[u8], v: &Value) -> Result<Vec<String>> {
             .map_err(|_| error(format!("Could not render PDF page {number}")))?
             .map_err(|e| error(format!("PDF page {number}: {e}")))?;
             let _guard = models::inference_guard("ocr")?;
-            let result = crate::vision::recognize_page(&dir, &image, session_options(v)?)
-                .map_err(|e| error(format!("OCR failed on PDF page {number}: {e}")))?;
+            let mut result = crate::vision::recognize_page(
+                &dir,
+                &image,
+                session_options(v)?,
+                v["reconstructTables"] == true,
+            )
+            .map_err(|e| error(format!("OCR failed on PDF page {number}: {e}")))?;
+            super::capture_grid(grids, output.len(), &mut result);
             text = field(&result, "text")
                 .map_err(|_| error(format!("OCR found no text on PDF page {number}")))?
                 .to_owned();

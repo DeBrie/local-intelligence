@@ -32,7 +32,7 @@ Use the [shared request reference](../rust/README.md#request-examples) for every
 | `voice.turn` | [Transcription, chat and synthesis](models/audio/README.md) |
 | `pii`, `pii.redact` | [Detect spans or return only masked text and a count](DOCUMENTS.md#protect-a-text-string) |
 | `chat.structured`, `chat.tools` | [Constrained JSON, tool proposals and optional MiniLM routing](INFERENCE.md) |
-| `document.extract`, `document.fields`, `document.ingest` | [Offline extraction, masking and page citations](DOCUMENTS.md) |
+| `document.extract`, `document.fields`, `document.ingest` | [Offline extraction, masking and page citations](DOCUMENTS.md) · [Python review app](examples/private_documents/README.md) |
 | `rag.index`, `rag.retrieve`, `rag.answer` | Lexical retrieval or [hybrid search with MiniLM](../rust/retrieval/README.md#hybrid-search-with-the-sdk) |
 | `gguf.probe` | [Check GGUF placement and Metal fallback](../rust/mobile/README.md#metal-on-apple-devices) |
 | `vision.chat` | [Local photo questions](VISUAL.md#ask-about-an-image-with-the-native-sdk) in the optional `vlm` build |

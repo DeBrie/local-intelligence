@@ -1,0 +1,1258 @@
+{
+  "natural": {
+    "documents": {
+      "c001": [
+        "The Cedar Wing reception desk opens at seven on weekdays. A brass bell beside the lift summons the overnight porter."
+      ],
+      "c002": [
+        "Finance sends the linen contractor a usage report every fortnight. Ward clerks have five working days to dispute a laundry charge."
+      ],
+      "c003": [
+        "Westbridge Hospital reserves six courtyard spaces for visiting interpreters. The transport office issues temporary parking permits on presentation of a booking email."
+      ],
+      "c004": [
+        "The patient council elects a new chair each September. An audio recording of every patient council meeting goes on the staff intranet within two days."
+      ],
+      "c005": [
+        "North Quay Clinic keeps spare wheelchair cushions in the green cupboard. The welcome team lends folding stools to people waiting for taxis."
+      ],
+      "c006": [
+        "All new switchboard operators attend a two-hour induction. Callers who select the wrong department can press zero to return to the main menu."
+      ],
+      "c007": [
+        "The Orchard Unit receives fresh staff uniforms on Thursday mornings. A tailor visits the Orchard Unit twice a month to shorten trouser legs free of charge."
+      ],
+      "c008": [
+        "The atrium café accepts meal vouchers until four in the afternoon. Night staff collect prepaid sandwiches from a chilled locker opposite payroll."
+      ],
+      "c009": [
+        "The records team scans referral letters in batches of twenty. A purple cover sheet marks a file that has already been checked for duplicate pages."
+      ],
+      "c010": [
+        "The Moorland shuttle leaves the east entrance every half hour. Passengers can track the Moorland shuttle on a map displayed above the ticket machine."
+      ],
+      "c011": [
+        "Harbour House allocates the top floor to relatives staying overnight. The family liaison officer holds a spare key for anyone locked out of a guest room."
+      ],
+      "c012": [
+        "The translation unit posts large-print appointment letters by first-class mail. Families can request appointment letters in Braille by ticking a box on the registration form."
+      ],
+      "c013": [
+        "The estates workshop lends cordless drills for a maximum of three days. A signed receipt from the tool bench releases the deposit on borrowed equipment."
+      ],
+      "c014": [
+        "The volunteer choir rehearses in the old chapel on Tuesday evenings. Visitors can suggest songs for the volunteer choir’s summer concert in a notebook at the chapel door."
+      ],
+      "c015": [
+        "The outpatient booking office holds cancelled slots for the waiting list until noon. Anyone who turns down a short-notice appointment keeps their place in the queue."
+      ],
+      "c016": [
+        "The education centre seats forty people in its largest seminar room. A sliding partition lets two classes share the largest seminar room without seeing each other."
+      ],
+      "c017": [
+        "Payroll adds weekend travel reimbursements to the following month's salary. Staff without a bank account collect expense cheques from the cashier on Fridays."
+      ],
+      "c018": [
+        "The birch garden closes for mowing every other Wednesday. While mowing the birch garden the grounds crew directs walkers through the covered arcade."
+      ],
+      "c019": [
+        "The staff library permits ten books on a single membership card. A return chute in the loading bay takes library books after hours."
+      ],
+      "c020": [
+        "The surgical offices order recycled envelopes from Pine Mill Supplies. Stationery requests above fifty pounds require a second signature from the office manager."
+      ],
+      "c021": [
+        "The Meadow Centre displays estimated reception waits on a screen facing the entrance. A vibrating pager alerts visitors when a receptionist is free to see them."
+      ],
+      "c022": [
+        "The staff crèche charges eight pounds for a late collection. Parents nominate up to three adults to take a child home from the staff crèche in their absence."
+      ],
+      "c023": [
+        "The hospital museum accepts donations of obsolete office equipment. A volunteer archivist photographs each item donated to the hospital museum before it enters storage."
+      ],
+      "c024": [
+        "The Elm Ward day room has a hearing loop fitted beneath the carpet. Visitors borrow the television remote by leaving a name at the nurses' desk."
+      ],
+      "c025": [
+        "The courier collects sealed mailbags from the south lodge at three each afternoon. Red string distinguishes letters bound for other hospitals from ordinary post."
+      ],
+      "c026": [
+        "The catering committee samples proposed breakfast dishes on the first Monday of each month. Kitchen staff discard a recipe if fewer than half the tasters vote to keep it."
+      ],
+      "c027": [
+        "The Lakeside sleep centre rents a suite of offices above the town bakery. A side entrance on Mill Lane gives employees access to the sleep centre offices before the bakery opens."
+      ],
+      "c028": [
+        "The hospital trust publishes its board papers ten days before each public meeting. Speakers at public board meetings draw numbered cards to determine their order."
+      ],
+      "c029": [
+        "The staff cycle shed contains twelve sockets for electric bikes. Cyclists can inflate a flat tyre with the foot pump chained to the rear gate."
+      ],
+      "c030": [
+        "The dental reception team sends appointment reminders by text four days in advance. Patients can stop future dental reminders by replying with the word STOP."
+      ],
+      "c031": [
+        "The Riverbank campus hosts its annual recruitment fair in March. Candidates who arrive at the recruitment fair by train can exchange a ticket stub for a lunch token."
+      ],
+      "c032": [
+        "The maintenance team tests the auditorium lights before every lecture. Presenters control the height of the lectern with a pedal hidden under the base."
+      ],
+      "c033": [
+        "The visiting artists hang new paintings in the main corridor every six weeks. A small blue dot beside a painting means a buyer has reserved it."
+      ],
+      "c034": [
+        "The rural outreach van carries a folding awning for village fairs. Local organisers supply a level patch of ground at least five metres wide for the rural outreach van."
+      ],
+      "c035": [
+        "The complaints office acknowledges written feedback within three working days. An independent reader removes personal names from comments chosen for the annual report."
+      ],
+      "c036": [
+        "The staff swimming pool dedicates the first hour on Saturdays to beginners. Swimmers retrieve forgotten goggles from a clear box under the lifeguard's chair."
+      ],
+      "c037": [
+        "The pathology department books the small conference suite for interviews every Friday. A discreet lamp outside the small conference suite glows amber while an interview is in progress."
+      ],
+      "c038": [
+        "The outpatient pharmacy sells reusable shopping bags for a pound each. Pharmacy customers can exchange a torn bag for a new one by showing the original till receipt."
+      ],
+      "c039": [
+        "The district nursing office shares a photocopier with the housing team. Each team using the photocopier enters a different four-digit code so finance can divide the copying bill."
+      ],
+      "c040": [
+        "The hospital radio station broadcasts local sports results at half past six each evening. Hospital radio listeners leave birthday greetings on a voicemail line that the evening host checks at five."
+      ],
+      "c041": [
+        "The workforce office processes shift swaps in order of receipt. Both employees receive a calendar invitation once a shift swap is approved."
+      ],
+      "c042": [
+        "The Oak Street health centre hosts a monthly drop-in for unpaid carers. Participants in the carers’ group can claim bus fare home by handing a travel slip to the session leader."
+      ],
+      "c043": [
+        "The main storeroom keeps empty archive boxes on the highest shelf. Porters flatten damaged boxes and send them to the paper mill for recycling."
+      ],
+      "c044": [
+        "The staff association subsidises half the cost of evening language classes. Employees who finish a language course collect their certificates at the winter social."
+      ],
+      "c045": [
+        "The radiology waiting area stocks puzzles suitable for children aged six and over. A picture on the underside of each puzzle tray shows where the pieces belong."
+      ],
+      "c046": [
+        "The staff dining hall serves a roast on the last Thursday of the month. Employees bring their own containers to take leftover vegetables home after lunch."
+      ],
+      "c047": [
+        "The community transport desk accepts group bookings for up to nine passengers. Groups travelling with a folding buggy must mention it when reserving seats."
+      ],
+      "c048": [
+        "The estates team repaints the footbridge railings each spring. A temporary walkway behind the laundry connects the two wings while paint on the footbridge railings dries."
+      ],
+      "c049": [
+        "The hospital book club chooses its next novel by secret ballot. Book club members who miss the vote can find the winning title on their next payslip."
+      ],
+      "c050": [
+        "The community clinic delivers its quarterly newsletter to every household in Ashwick. Residents submit neighbourhood notices through a letterbox built into the community clinic fence."
+      ]
+    },
+    "questions": [
+      [
+        "positive",
+        "When does Cedar Wing reception open on weekdays?",
+        "c001",
+        1,
+        "The Cedar Wing reception desk opens at seven on weekdays."
+      ],
+      [
+        "unsupported",
+        "When does Cedar Wing reception open on Sundays?"
+      ],
+      [
+        "positive",
+        "How can someone by the lift call for a porter during the night?",
+        "c001",
+        1,
+        "A brass bell beside the lift summons the overnight porter."
+      ],
+      [
+        "unsupported",
+        "How can someone by the lift call for a porter during the day?"
+      ],
+      [
+        "positive",
+        "How often does finance send the linen contractor its usage report?",
+        "c002",
+        1,
+        "Finance sends the linen contractor a usage report every fortnight."
+      ],
+      [
+        "unsupported",
+        "How often does finance send the linen contractor its payment advice?"
+      ],
+      [
+        "positive",
+        "What is the deadline for a ward clerk to challenge an amount on the laundry bill?",
+        "c002",
+        1,
+        "Ward clerks have five working days to dispute a laundry charge."
+      ],
+      [
+        "unsupported",
+        "What is the deadline for a ward clerk to report a missing laundry delivery?"
+      ],
+      [
+        "positive",
+        "How many courtyard parking spaces are set aside for visiting interpreters at Westbridge?",
+        "c003",
+        1,
+        "Westbridge Hospital reserves six courtyard spaces for visiting interpreters."
+      ],
+      [
+        "unsupported",
+        "How many courtyard parking spaces are set aside for visiting tutors at Westbridge?"
+      ],
+      [
+        "positive",
+        "What proof should I show the transport office to get a short-term parking pass?",
+        "c003",
+        1,
+        "The transport office issues temporary parking permits on presentation of a booking email."
+      ],
+      [
+        "unsupported",
+        "What proof should I show the transport office to renew an annual parking pass?"
+      ],
+      [
+        "positive",
+        "In which month does the patient council elect its chair?",
+        "c004",
+        1,
+        "The patient council elects a new chair each September."
+      ],
+      [
+        "unsupported",
+        "In which month does the patient council elect its treasurer?"
+      ],
+      [
+        "positive",
+        "How soon can employees listen online to a patient council meeting they missed?",
+        "c004",
+        1,
+        "An audio recording of every patient council meeting goes on the staff intranet within two days."
+      ],
+      [
+        "unsupported",
+        "How soon can employees read an approved transcript online of a patient council meeting they missed?"
+      ],
+      [
+        "positive",
+        "Where are spare wheelchair cushions stored at North Quay Clinic?",
+        "c005",
+        1,
+        "North Quay Clinic keeps spare wheelchair cushions in the green cupboard."
+      ],
+      [
+        "unsupported",
+        "Where are spare wheelchair footrests stored at North Quay Clinic?"
+      ],
+      [
+        "positive",
+        "Who can lend me a seat while I wait for my cab?",
+        "c005",
+        1,
+        "The welcome team lends folding stools to people waiting for taxis."
+      ],
+      [
+        "unsupported",
+        "Who can lend me an umbrella while I wait for my cab?"
+      ],
+      [
+        "positive",
+        "How long is induction for new switchboard operators?",
+        "c006",
+        1,
+        "All new switchboard operators attend a two-hour induction."
+      ],
+      [
+        "unsupported",
+        "How long is refresher training for experienced switchboard operators?"
+      ],
+      [
+        "positive",
+        "Which key takes me back to the original choices if I pick the wrong department?",
+        "c006",
+        1,
+        "Callers who select the wrong department can press zero to return to the main menu."
+      ],
+      [
+        "unsupported",
+        "Which key repeats the choices if I miss the name of a department?"
+      ],
+      [
+        "positive",
+        "When do clean staff uniforms arrive at the Orchard Unit?",
+        "c007",
+        1,
+        "The Orchard Unit receives fresh staff uniforms on Thursday mornings."
+      ],
+      [
+        "unsupported",
+        "When do used staff uniforms leave the Orchard Unit?"
+      ],
+      [
+        "positive",
+        "How often can employees at Orchard get their trousers taken up at no cost?",
+        "c007",
+        1,
+        "A tailor visits the Orchard Unit twice a month to shorten trouser legs free of charge."
+      ],
+      [
+        "unsupported",
+        "How often can employees at Orchard get their jackets taken in at no cost?"
+      ],
+      [
+        "positive",
+        "What time does the atrium café stop taking meal vouchers?",
+        "c008",
+        1,
+        "The atrium café accepts meal vouchers until four in the afternoon."
+      ],
+      [
+        "unsupported",
+        "What time does the atrium café stop serving hot meals?"
+      ],
+      [
+        "positive",
+        "Where should I go on the night shift for a sandwich I paid for in advance?",
+        "c008",
+        1,
+        "Night staff collect prepaid sandwiches from a chilled locker opposite payroll."
+      ],
+      [
+        "unsupported",
+        "Where should I go on the night shift to pay for a sandwich in cash?"
+      ],
+      [
+        "positive",
+        "How many referral letters does the records team scan per batch?",
+        "c009",
+        1,
+        "The records team scans referral letters in batches of twenty."
+      ],
+      [
+        "unsupported",
+        "How many consent forms does the records team scan per batch?"
+      ],
+      [
+        "positive",
+        "How can I tell at a glance that somebody has looked for repeated pages in a file?",
+        "c009",
+        1,
+        "A purple cover sheet marks a file that has already been checked for duplicate pages."
+      ],
+      [
+        "unsupported",
+        "How can I tell at a glance that somebody has looked for missing signatures in a file?"
+      ],
+      [
+        "positive",
+        "How frequently does the Moorland shuttle depart from the east entrance?",
+        "c010",
+        1,
+        "The Moorland shuttle leaves the east entrance every half hour."
+      ],
+      [
+        "unsupported",
+        "How frequently does the Moorland shuttle depart from the railway station?"
+      ],
+      [
+        "positive",
+        "Where can riders see the current position of the Moorland shuttle?",
+        "c010",
+        1,
+        "Passengers can track the Moorland shuttle on a map displayed above the ticket machine."
+      ],
+      [
+        "unsupported",
+        "Where can riders see tomorrow's timetable for the Moorland shuttle?"
+      ],
+      [
+        "positive",
+        "Which floor at Harbour House is for relatives spending the night?",
+        "c011",
+        1,
+        "Harbour House allocates the top floor to relatives staying overnight."
+      ],
+      [
+        "unsupported",
+        "Which floor at Harbour House is for relatives attending daytime workshops?"
+      ],
+      [
+        "positive",
+        "Who can help me get back into my guest room if I left the key inside?",
+        "c011",
+        1,
+        "The family liaison officer holds a spare key for anyone locked out of a guest room."
+      ],
+      [
+        "unsupported",
+        "Who can help me extend my guest room booking if I need an extra night?"
+      ],
+      [
+        "positive",
+        "What postal service does the translation unit use for large-print appointment letters?",
+        "c012",
+        1,
+        "The translation unit posts large-print appointment letters by first-class mail."
+      ],
+      [
+        "unsupported",
+        "What postal service does the translation unit use for large-print discharge letters?"
+      ],
+      [
+        "positive",
+        "How can a family indicate during registration that they want correspondence in Braille?",
+        "c012",
+        1,
+        "Families can request appointment letters in Braille by ticking a box on the registration form."
+      ],
+      [
+        "unsupported",
+        "How can a family indicate during registration that they want correspondence in Welsh?"
+      ],
+      [
+        "positive",
+        "How long can someone borrow a cordless drill from the estates workshop?",
+        "c013",
+        1,
+        "The estates workshop lends cordless drills for a maximum of three days."
+      ],
+      [
+        "unsupported",
+        "How long can someone borrow a stepladder from the estates workshop?"
+      ],
+      [
+        "positive",
+        "What paperwork gets my deposit back after I return a borrowed tool?",
+        "c013",
+        1,
+        "A signed receipt from the tool bench releases the deposit on borrowed equipment."
+      ],
+      [
+        "unsupported",
+        "What paperwork gets my deposit reduced before I borrow a tool?"
+      ],
+      [
+        "positive",
+        "Where does the volunteer choir practise on Tuesday evenings?",
+        "c014",
+        1,
+        "The volunteer choir rehearses in the old chapel on Tuesday evenings."
+      ],
+      [
+        "unsupported",
+        "Where does the volunteer choir perform on Christmas Eve?"
+      ],
+      [
+        "positive",
+        "How do guests put forward a tune for the choir's summer programme?",
+        "c014",
+        1,
+        "Visitors can suggest songs for the volunteer choir’s summer concert in a notebook at the chapel door."
+      ],
+      [
+        "unsupported",
+        "How do guests put forward a tune for the choir's winter programme?"
+      ],
+      [
+        "positive",
+        "Until when are outpatient cancellations reserved for the waiting list?",
+        "c015",
+        1,
+        "The outpatient booking office holds cancelled slots for the waiting list until noon."
+      ],
+      [
+        "unsupported",
+        "Until when are newly added outpatient slots reserved for the waiting list?"
+      ],
+      [
+        "positive",
+        "Will I lose my turn if I decline an appointment offered at the last minute?",
+        "c015",
+        1,
+        "Anyone who turns down a short-notice appointment keeps their place in the queue."
+      ],
+      [
+        "unsupported",
+        "Will I lose my turn if I forget to attend an appointment offered at the last minute?"
+      ],
+      [
+        "positive",
+        "How many people fit in the education centre's biggest seminar room?",
+        "c016",
+        1,
+        "The education centre seats forty people in its largest seminar room."
+      ],
+      [
+        "unsupported",
+        "How many people fit in the education centre's smallest seminar room?"
+      ],
+      [
+        "positive",
+        "What keeps one class out of sight of another when both use the same seminar room?",
+        "c016",
+        1,
+        "A sliding partition lets two classes share the largest seminar room without seeing each other."
+      ],
+      [
+        "unsupported",
+        "What keeps one class from hearing another when both use the same seminar room?"
+      ],
+      [
+        "positive",
+        "When are weekend travel costs repaid through payroll?",
+        "c017",
+        1,
+        "Payroll adds weekend travel reimbursements to the following month's salary."
+      ],
+      [
+        "unsupported",
+        "When are weekday travel costs repaid through payroll?"
+      ],
+      [
+        "positive",
+        "Where do employees who lack banking facilities pick up a paper payment for expenses?",
+        "c017",
+        1,
+        "Staff without a bank account collect expense cheques from the cashier on Fridays."
+      ],
+      [
+        "unsupported",
+        "Where do employees who lack banking facilities pick up a paper payment for wages?"
+      ],
+      [
+        "positive",
+        "How often is the birch garden closed for mowing?",
+        "c018",
+        1,
+        "The birch garden closes for mowing every other Wednesday."
+      ],
+      [
+        "unsupported",
+        "How often is the birch garden closed for hedge trimming?"
+      ],
+      [
+        "positive",
+        "Which way should pedestrians go while the grass is being cut?",
+        "c018",
+        1,
+        "While mowing the birch garden the grounds crew directs walkers through the covered arcade."
+      ],
+      [
+        "unsupported",
+        "Which way should pedestrians go while the arcade is being painted?"
+      ],
+      [
+        "positive",
+        "How many books can be borrowed on one staff library card?",
+        "c019",
+        1,
+        "The staff library permits ten books on a single membership card."
+      ],
+      [
+        "unsupported",
+        "How many magazines can be borrowed on one staff library card?"
+      ],
+      [
+        "positive",
+        "Where can I drop off a book once the staff library has shut?",
+        "c019",
+        1,
+        "A return chute in the loading bay takes library books after hours."
+      ],
+      [
+        "unsupported",
+        "Where can I pick up a reserved book once the staff library has shut?"
+      ],
+      [
+        "positive",
+        "Who supplies recycled envelopes to the surgical offices?",
+        "c020",
+        1,
+        "The surgical offices order recycled envelopes from Pine Mill Supplies."
+      ],
+      [
+        "unsupported",
+        "Who supplies recycled printer paper to the surgical offices?"
+      ],
+      [
+        "positive",
+        "Whose additional approval do I need for a sixty-pound stationery order?",
+        "c020",
+        1,
+        "Stationery requests above fifty pounds require a second signature from the office manager."
+      ],
+      [
+        "unsupported",
+        "Whose additional approval do I need for a sixty-pound catering order?"
+      ],
+      [
+        "positive",
+        "What does the entrance screen at the Meadow Centre show about reception?",
+        "c021",
+        1,
+        "The Meadow Centre displays estimated reception waits on a screen facing the entrance."
+      ],
+      [
+        "unsupported",
+        "What does the entrance screen at the Meadow Centre show about the dispensary?"
+      ],
+      [
+        "positive",
+        "How will I know it's my turn at reception if I can't hear announcements?",
+        "c021",
+        1,
+        "A vibrating pager alerts visitors when a receptionist is free to see them."
+      ],
+      [
+        "unsupported",
+        "How will I know it's my turn at the dispensary if I can't hear announcements?"
+      ],
+      [
+        "positive",
+        "What is the fee for collecting a child late from the staff crèche?",
+        "c022",
+        1,
+        "The staff crèche charges eight pounds for a late collection."
+      ],
+      [
+        "unsupported",
+        "What is the fee for cancelling a morning at the staff crèche?"
+      ],
+      [
+        "positive",
+        "How many other grown-ups can I authorise to pick up my child if I can't make it?",
+        "c022",
+        1,
+        "Parents nominate up to three adults to take a child home from the staff crèche in their absence."
+      ],
+      [
+        "unsupported",
+        "How many other grown-ups can I bring to my child's crèche induction?"
+      ],
+      [
+        "positive",
+        "What kind of equipment does the hospital museum accept as donations?",
+        "c023",
+        1,
+        "The hospital museum accepts donations of obsolete office equipment."
+      ],
+      [
+        "unsupported",
+        "What kind of equipment does the hospital museum offer for sale?"
+      ],
+      [
+        "positive",
+        "Who makes a photographic record of a gift before the museum puts it away?",
+        "c023",
+        1,
+        "A volunteer archivist photographs each item donated to the hospital museum before it enters storage."
+      ],
+      [
+        "unsupported",
+        "Who estimates the value of a gift before the museum puts it away?"
+      ],
+      [
+        "positive",
+        "Where is the hearing loop installed in the Elm Ward day room?",
+        "c024",
+        1,
+        "The Elm Ward day room has a hearing loop fitted beneath the carpet."
+      ],
+      [
+        "unsupported",
+        "Where is the hearing loop installed in the Elm Ward meeting room?"
+      ],
+      [
+        "positive",
+        "What do I have to do to get the remote so I can change channels on a visit?",
+        "c024",
+        1,
+        "Visitors borrow the television remote by leaving a name at the nurses' desk."
+      ],
+      [
+        "unsupported",
+        "What do I have to do to get headphones so I can watch television on a visit?"
+      ],
+      [
+        "positive",
+        "At what time does the courier pick up sealed mailbags at the south lodge?",
+        "c025",
+        1,
+        "The courier collects sealed mailbags from the south lodge at three each afternoon."
+      ],
+      [
+        "unsupported",
+        "At what time does the courier drop off incoming mailbags at the south lodge?"
+      ],
+      [
+        "positive",
+        "How do I recognise correspondence being sent to another hospital in the outgoing mail?",
+        "c025",
+        1,
+        "Red string distinguishes letters bound for other hospitals from ordinary post."
+      ],
+      [
+        "unsupported",
+        "How do I recognise correspondence being sent overseas in the outgoing mail?"
+      ],
+      [
+        "positive",
+        "When does the catering committee try out new breakfast dishes?",
+        "c026",
+        1,
+        "The catering committee samples proposed breakfast dishes on the first Monday of each month."
+      ],
+      [
+        "unsupported",
+        "When does the catering committee try out new supper dishes?"
+      ],
+      [
+        "positive",
+        "What happens to a recipe if only a third of the tasting panel wants to keep it?",
+        "c026",
+        1,
+        "Kitchen staff discard a recipe if fewer than half the tasters vote to keep it."
+      ],
+      [
+        "unsupported",
+        "What happens to a recipe if the tasting panel requests a cheaper ingredient?"
+      ],
+      [
+        "positive",
+        "Which business is below the Lakeside sleep centre offices?",
+        "c027",
+        1,
+        "The Lakeside sleep centre rents a suite of offices above the town bakery."
+      ],
+      [
+        "unsupported",
+        "Which business is next door to the Lakeside sleep centre offices?"
+      ],
+      [
+        "positive",
+        "How do early arrivals get upstairs to work while the bakery is still closed?",
+        "c027",
+        1,
+        "A side entrance on Mill Lane gives employees access to the sleep centre offices before the bakery opens."
+      ],
+      [
+        "unsupported",
+        "How do early arrivals get into the staff garage while the bakery is still closed?"
+      ],
+      [
+        "positive",
+        "How far ahead of a public meeting does the trust publish board papers?",
+        "c028",
+        1,
+        "The hospital trust publishes its board papers ten days before each public meeting."
+      ],
+      [
+        "unsupported",
+        "How far ahead of a public meeting does the trust publish the guest list?"
+      ],
+      [
+        "positive",
+        "How is the speaking order settled at an open board session?",
+        "c028",
+        1,
+        "Speakers at public board meetings draw numbered cards to determine their order."
+      ],
+      [
+        "unsupported",
+        "How is the seating order settled at an open board session?"
+      ],
+      [
+        "positive",
+        "How many charging sockets are there for electric bikes in the staff shed?",
+        "c029",
+        1,
+        "The staff cycle shed contains twelve sockets for electric bikes."
+      ],
+      [
+        "unsupported",
+        "How many secure stands are there for electric bikes in the staff shed?"
+      ],
+      [
+        "positive",
+        "Where can I find something to put air in my bicycle tyre?",
+        "c029",
+        1,
+        "Cyclists can inflate a flat tyre with the foot pump chained to the rear gate."
+      ],
+      [
+        "unsupported",
+        "Where can I find something to mend a puncture in my bicycle tyre?"
+      ],
+      [
+        "positive",
+        "How early does dental reception text appointment reminders?",
+        "c030",
+        1,
+        "The dental reception team sends appointment reminders by text four days in advance."
+      ],
+      [
+        "unsupported",
+        "How early does dental reception email appointment reminders?"
+      ],
+      [
+        "positive",
+        "What should I send back if I no longer want appointment notifications?",
+        "c030",
+        1,
+        "Patients can stop future dental reminders by replying with the word STOP."
+      ],
+      [
+        "unsupported",
+        "What should I send back if I want to move my appointment to another date?"
+      ],
+      [
+        "positive",
+        "When is the annual recruitment fair at the Riverbank campus?",
+        "c031",
+        1,
+        "The Riverbank campus hosts its annual recruitment fair in March."
+      ],
+      [
+        "unsupported",
+        "When is the annual awards dinner at the Riverbank campus?"
+      ],
+      [
+        "positive",
+        "How can a job applicant turn proof of a rail journey into a meal at the fair?",
+        "c031",
+        1,
+        "Candidates who arrive at the recruitment fair by train can exchange a ticket stub for a lunch token."
+      ],
+      [
+        "unsupported",
+        "How can a job applicant turn proof of a rail journey into a fare refund at the fair?"
+      ],
+      [
+        "positive",
+        "What does maintenance check in the auditorium before each lecture?",
+        "c032",
+        1,
+        "The maintenance team tests the auditorium lights before every lecture."
+      ],
+      [
+        "unsupported",
+        "What does maintenance check in the auditorium after each lecture?"
+      ],
+      [
+        "positive",
+        "How can a speaker raise the reading stand without using their hands?",
+        "c032",
+        1,
+        "Presenters control the height of the lectern with a pedal hidden under the base."
+      ],
+      [
+        "unsupported",
+        "How can a speaker tilt the reading stand without using their hands?"
+      ],
+      [
+        "positive",
+        "How often do visiting artists change the paintings in the main corridor?",
+        "c033",
+        1,
+        "The visiting artists hang new paintings in the main corridor every six weeks."
+      ],
+      [
+        "unsupported",
+        "How often do visiting artists change the sculptures in the main corridor?"
+      ],
+      [
+        "positive",
+        "What tells me that someone has already put a picture on hold?",
+        "c033",
+        1,
+        "A small blue dot beside a painting means a buyer has reserved it."
+      ],
+      [
+        "unsupported",
+        "What tells me that someone has already paid for a picture in full?"
+      ],
+      [
+        "positive",
+        "What shelter does the rural outreach van take to village fairs?",
+        "c034",
+        1,
+        "The rural outreach van carries a folding awning for village fairs."
+      ],
+      [
+        "unsupported",
+        "What seating does the rural outreach van take to village fairs?"
+      ],
+      [
+        "positive",
+        "What's the minimum width of flat space a village needs to set aside for the vehicle?",
+        "c034",
+        1,
+        "Local organisers supply a level patch of ground at least five metres wide for the rural outreach van."
+      ],
+      [
+        "unsupported",
+        "What's the minimum length of flat space a village needs to set aside for the vehicle?"
+      ],
+      [
+        "positive",
+        "How quickly does the complaints office acknowledge written feedback?",
+        "c035",
+        1,
+        "The complaints office acknowledges written feedback within three working days."
+      ],
+      [
+        "unsupported",
+        "How quickly does the complaints office resolve written complaints?"
+      ],
+      [
+        "positive",
+        "Who makes sure people aren't named in the remarks published in the yearly report?",
+        "c035",
+        1,
+        "An independent reader removes personal names from comments chosen for the annual report."
+      ],
+      [
+        "unsupported",
+        "Who chooses which remarks appear in the yearly report?"
+      ],
+      [
+        "positive",
+        "Who gets the first hour at the staff pool on Saturdays?",
+        "c036",
+        1,
+        "The staff swimming pool dedicates the first hour on Saturdays to beginners."
+      ],
+      [
+        "unsupported",
+        "Who gets the last hour at the staff pool on Saturdays?"
+      ],
+      [
+        "positive",
+        "Where should I look for goggles I left behind after a swim?",
+        "c036",
+        1,
+        "Swimmers retrieve forgotten goggles from a clear box under the lifeguard's chair."
+      ],
+      [
+        "unsupported",
+        "Where should I look for a towel I left behind after a swim?"
+      ],
+      [
+        "positive",
+        "Which department reserves the small conference suite for Friday interviews?",
+        "c037",
+        1,
+        "The pathology department books the small conference suite for interviews every Friday."
+      ],
+      [
+        "unsupported",
+        "Which department reserves the small conference suite for Monday interviews?"
+      ],
+      [
+        "positive",
+        "How can I tell from the hallway whether an interview is underway?",
+        "c037",
+        1,
+        "A discreet lamp outside the small conference suite glows amber while an interview is in progress."
+      ],
+      [
+        "unsupported",
+        "How can I tell from the hallway which candidate is being interviewed?"
+      ],
+      [
+        "positive",
+        "What does a reusable bag cost at the outpatient pharmacy?",
+        "c038",
+        1,
+        "The outpatient pharmacy sells reusable shopping bags for a pound each."
+      ],
+      [
+        "unsupported",
+        "What does a paper bag cost at the outpatient pharmacy?"
+      ],
+      [
+        "positive",
+        "What proof of purchase do I need to swap a ripped bag for a replacement?",
+        "c038",
+        1,
+        "Pharmacy customers can exchange a torn bag for a new one by showing the original till receipt."
+      ],
+      [
+        "unsupported",
+        "What proof of purchase do I need to get a cash refund for a ripped bag?"
+      ],
+      [
+        "positive",
+        "Who shares the district nursing office's photocopier?",
+        "c039",
+        1,
+        "The district nursing office shares a photocopier with the housing team."
+      ],
+      [
+        "unsupported",
+        "Who services the district nursing office's photocopier?"
+      ],
+      [
+        "positive",
+        "How does finance know which team to charge for each copy?",
+        "c039",
+        1,
+        "Each team using the photocopier enters a different four-digit code so finance can divide the copying bill."
+      ],
+      [
+        "unsupported",
+        "How does finance decide which team pays for each photocopier repair?"
+      ],
+      [
+        "positive",
+        "What time are local sports results read out on hospital radio?",
+        "c040",
+        1,
+        "The hospital radio station broadcasts local sports results at half past six each evening."
+      ],
+      [
+        "unsupported",
+        "What time are local weather forecasts read out on hospital radio?"
+      ],
+      [
+        "positive",
+        "How can I record a birthday message for the radio presenter to pick up?",
+        "c040",
+        1,
+        "Hospital radio listeners leave birthday greetings on a voicemail line that the evening host checks at five."
+      ],
+      [
+        "unsupported",
+        "How can I record a request to join the radio station as a presenter?"
+      ],
+      [
+        "positive",
+        "In what order does the workforce office handle shift swap requests?",
+        "c041",
+        1,
+        "The workforce office processes shift swaps in order of receipt."
+      ],
+      [
+        "unsupported",
+        "In what order does the workforce office handle holiday requests?"
+      ],
+      [
+        "positive",
+        "How will my colleague and I find out that we can trade shifts?",
+        "c041",
+        1,
+        "Both employees receive a calendar invitation once a shift swap is approved."
+      ],
+      [
+        "unsupported",
+        "How will my colleague and I find out that our shift trade has been refused?"
+      ],
+      [
+        "positive",
+        "How frequently does Oak Street health centre run its drop-in for unpaid carers?",
+        "c042",
+        1,
+        "The Oak Street health centre hosts a monthly drop-in for unpaid carers."
+      ],
+      [
+        "unsupported",
+        "How frequently does Oak Street health centre run its drop-in for new parents?"
+      ],
+      [
+        "positive",
+        "What should I give the person running the carers' group to cover my bus ride back?",
+        "c042",
+        1,
+        "Participants in the carers’ group can claim bus fare home by handing a travel slip to the session leader."
+      ],
+      [
+        "unsupported",
+        "What should I give the person running the carers' group to cover my taxi ride back?"
+      ],
+      [
+        "positive",
+        "Which shelf in the main storeroom holds empty archive boxes?",
+        "c043",
+        1,
+        "The main storeroom keeps empty archive boxes on the highest shelf."
+      ],
+      [
+        "unsupported",
+        "Which shelf in the main storeroom holds full archive boxes?"
+      ],
+      [
+        "positive",
+        "Where do broken boxes end up after the porters collapse them?",
+        "c043",
+        1,
+        "Porters flatten damaged boxes and send them to the paper mill for recycling."
+      ],
+      [
+        "unsupported",
+        "Where do broken pallets end up after the porters dismantle them?"
+      ],
+      [
+        "positive",
+        "What share of evening language tuition does the staff association pay?",
+        "c044",
+        1,
+        "The staff association subsidises half the cost of evening language classes."
+      ],
+      [
+        "unsupported",
+        "What share of evening language examination fees does the staff association pay?"
+      ],
+      [
+        "positive",
+        "At which gathering do staff receive proof that they completed a language course?",
+        "c044",
+        1,
+        "Employees who finish a language course collect their certificates at the winter social."
+      ],
+      [
+        "unsupported",
+        "At which gathering do staff receive prizes for the highest language scores?"
+      ],
+      [
+        "positive",
+        "What is the youngest age the puzzles in radiology are intended for?",
+        "c045",
+        1,
+        "The radiology waiting area stocks puzzles suitable for children aged six and over."
+      ],
+      [
+        "unsupported",
+        "What is the youngest age the board games in radiology are intended for?"
+      ],
+      [
+        "positive",
+        "Where can a child look for a visual clue to fitting the puzzle together?",
+        "c045",
+        1,
+        "A picture on the underside of each puzzle tray shows where the pieces belong."
+      ],
+      [
+        "unsupported",
+        "Where can a child look for a spare piece if part of the puzzle is missing?"
+      ],
+      [
+        "positive",
+        "When is roast day in the staff dining hall?",
+        "c046",
+        1,
+        "The staff dining hall serves a roast on the last Thursday of the month."
+      ],
+      [
+        "unsupported",
+        "When is curry day in the staff dining hall?"
+      ],
+      [
+        "positive",
+        "What do I need to bring if I want to take home the vegetables left after lunch?",
+        "c046",
+        1,
+        "Employees bring their own containers to take leftover vegetables home after lunch."
+      ],
+      [
+        "unsupported",
+        "What do I need to bring if I want to take home the bread left after lunch?"
+      ],
+      [
+        "positive",
+        "How many people can travel on a single group booking through community transport?",
+        "c047",
+        1,
+        "The community transport desk accepts group bookings for up to nine passengers."
+      ],
+      [
+        "unsupported",
+        "How many people can travel on a single family ticket through community transport?"
+      ],
+      [
+        "positive",
+        "At what point do we tell the transport desk we're bringing a collapsible pushchair?",
+        "c047",
+        1,
+        "Groups travelling with a folding buggy must mention it when reserving seats."
+      ],
+      [
+        "unsupported",
+        "At what point do we tell the transport desk we're bringing a bicycle?"
+      ],
+      [
+        "positive",
+        "What season does the estates team repaint the footbridge railings?",
+        "c048",
+        1,
+        "The estates team repaints the footbridge railings each spring."
+      ],
+      [
+        "unsupported",
+        "What season does the estates team replace the footbridge decking?"
+      ],
+      [
+        "positive",
+        "How can I get from one wing to the other while the railings are wet with paint?",
+        "c048",
+        1,
+        "A temporary walkway behind the laundry connects the two wings while paint on the footbridge railings dries."
+      ],
+      [
+        "unsupported",
+        "How can I get from one wing to the other while the bridge decking is being replaced?"
+      ],
+      [
+        "positive",
+        "How does the hospital book club select its next novel?",
+        "c049",
+        1,
+        "The hospital book club chooses its next novel by secret ballot."
+      ],
+      [
+        "unsupported",
+        "How does the hospital book club select its discussion leader?"
+      ],
+      [
+        "positive",
+        "Where will an absent member see the result of the book vote when they get paid?",
+        "c049",
+        1,
+        "Book club members who miss the vote can find the winning title on their next payslip."
+      ],
+      [
+        "unsupported",
+        "Where can an absent member find the number of votes each book received?"
+      ],
+      [
+        "positive",
+        "How often do Ashwick households receive the community clinic newsletter?",
+        "c050",
+        1,
+        "The community clinic delivers its quarterly newsletter to every household in Ashwick."
+      ],
+      [
+        "unsupported",
+        "How often do Ashwick households receive the community clinic survey?"
+      ],
+      [
+        "positive",
+        "Where can I drop off a local announcement without entering the clinic grounds?",
+        "c050",
+        1,
+        "Residents submit neighbourhood notices through a letterbox built into the community clinic fence."
+      ],
+      [
+        "unsupported",
+        "Where can I pick up extra copies of the newsletter without entering the clinic grounds?"
+      ]
+    ]
+  }
+}

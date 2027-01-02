@@ -10,9 +10,19 @@ requires-python = ">=3.9"
 dynamic = ["version"]
 
 [project.optional-dependencies]
+evidence = ["onnxruntime>=1.20.1,<2", "numpy>=1.24", "tokenizers>=0.22,<0.23"]
+documents = ["onnxruntime>=1.20.1,<2", "reportlab>=4,<6"]
 server = ["aiohttp>=3.12,<4", "onnxruntime>=1.20.1,<2"]
 discovery = ["zeroconf>=0.147,<1"]
 mlx = ["mlx-lm==0.29.1; platform_system == 'Darwin' and platform_machine == 'arm64'", "transformers>=4.53,<5; platform_system == 'Darwin' and platform_machine == 'arm64'"]
+contextual = [
+    "mlx==0.33.0; platform_system == 'Darwin' and platform_machine == 'arm64'",
+    "mlx-lm==0.32.2; platform_system == 'Darwin' and platform_machine == 'arm64'",
+    "transformers==5.27.1; platform_system == 'Darwin' and platform_machine == 'arm64'",
+    "tokenizers==0.23.3; platform_system == 'Darwin' and platform_machine == 'arm64'",
+    "onnxruntime>=1.20.1,<2; platform_system == 'Darwin' and platform_machine == 'arm64'",
+    "numpy>=1.24; platform_system == 'Darwin' and platform_machine == 'arm64'",
+]
 onnx = ["onnxruntime>=1.20.1,<2"]
 vlm = ["torch>=2.6,<3", "transformers>=4.53,<5", "Pillow>=11"]
 diffusion = ["torch>=2.6,<3", "transformers>=4.53,<5", "Pillow>=11", "diffusers>=0.35,<0.37", "accelerate>=1,<2"]
